@@ -46,3 +46,7 @@ layers:
     session:
       version: v1
       sha256: 1c790e9ccabf3a130fc20261464bbaf66dd7e5ddb7a2d324c24be234c461f3c0
+  utility:
+    planner:
+      version: v1
+      sha256: d6b965a4299901bb9159970173a4b283a3d4faec430e32bf6875a6ca3578a6a8

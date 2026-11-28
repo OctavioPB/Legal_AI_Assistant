@@ -134,6 +134,13 @@ class Composer:
             f"{layer}/{name}@{version}"
         )
 
+    def utility(self, name: Literal["planner"]) -> tuple[str, str]:
+        """A pinned `utility/` prompt (ADR-056): the whole system prompt of a bounded helper call.
+        It takes no variables at all; the user's text goes in the USER turn."""
+        if name not in ("planner",):
+            raise ValueError(f"no utility prompt {name!r}")
+        return self._layer("utility", name)
+
     def compose(
         self,
         session: SessionPrompt,

@@ -148,6 +148,15 @@ class Settings(BaseSettings):
     # at once (more is refused, not queued), and the list shows the newest `pipeline_runs_listed`.
     pipeline_max_active_per_user: int = 3
     pipeline_runs_listed: int = 20
+    # ADR-056: a planner (the utility model, JSON schema) splits a multi-issue question into
+    # sub-questions that only ADD searches: the user's own query keeps its ranks and alone decides
+    # the tau gate; each sub-question may add its best hit(s) that clear tau. Off by default
+    # (empty), switched on per workflow only with a golden run that says so.
+    planner_workflows: tuple[str, ...] = ()
+    planner_max_subqueries: int = 3
+    planner_max_words: int = 25
+    planner_hits_per_subquery: int = 1
+    planner_max_tokens: int = 256
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:
@@ -157,6 +166,13 @@ class Settings(BaseSettings):
             raise ValueError("rrf_k and refusal_min_fragments must be >= 1")
         if not 0.0 <= self.retrieval_convex_alpha <= 1.0:
             raise ValueError("retrieval_convex_alpha must be within [0, 1]")
+        if not (
+            1 <= self.planner_max_subqueries <= 5
+            and 1 <= self.planner_hits_per_subquery <= 3
+            and 3 <= self.planner_max_words <= 60
+            and 32 <= self.planner_max_tokens <= 512
+        ):
+            raise ValueError("planner bounds out of range (ADR-056)")
         if self.pipeline_max_active_per_user < 1 or not 1 <= self.pipeline_runs_listed <= 100:
             raise ValueError(
                 "need pipeline_max_active_per_user >= 1 and 1 <= pipeline_runs_listed <= 100"

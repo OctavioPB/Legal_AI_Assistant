@@ -73,6 +73,8 @@ class TraceRecord(BaseModel):
     validator_config: dict[str, int] = {}  # thresholds the verdicts were computed with
     # ADR-033: citation strings the typed records were rendered with (None: free text)
     typed_citations: dict[str, str] | None = None
+    # ADR-056: the planner's output and what each sub-question's search found (None: planner off)
+    planner: dict[str, object] | None = None
 
 
 class Tracer(Protocol):
