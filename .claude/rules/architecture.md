@@ -1023,11 +1023,11 @@ below are the original one-liners and are Accepted.
   file name carries the reform date: a reform published under a new name is NOT seen by the watcher.
   Evidence: suite `evals/golden/golden_states_v1.jsonl` (25 ai-draft cases: one same-subject question per state
   with the other states' articles as distractors, exact identifiers, cross-lingual, refusals incl. Nevada and
-  Texas workers' compensation, which is not loaded). Retrieval-only `golden-20261128T180752Z-states-v1-retrieval`;
-  full run (gemma4:26b, production configuration) `golden-20261128T181942Z-states-v1-full`: recall 21/21 [84-100 %],
+  Texas workers' compensation, which is not loaded). Retrieval-only `golden-20261128T183115Z-states-v1-retrieval`;
+  full run (gemma4:26b, production configuration) `golden-20261128T184222Z-states-v1-full`: recall 21/21 [84-100 %],
   leakage 0/25 [0-14 %], other states' distractors in the top 5 0/25, false refusal 0/21 [0-16 %], refusals 4/4,
   citation precision 30/30, gold cited 21/21, regenerations 5/25, median 20 s. Existing suite after ingestion:
-  `golden-20261128T180833Z-after-states-retrieval` vs `golden-20261128T032627Z-adr042D-top5`: all 25 cases retrieve
+  `golden-20261128T183153Z-after-states-retrieval` vs `golden-20261128T032627Z-adr042D-top5`: all 25 cases retrieve
   the same units with the same gate decision (the predicate keeps other states out by construction; with identical
   context and T = 0 the answers are identical, so no full re-run). Consequences: (+) the pre-filter, the gate and
   the validator are now measured on four codes they were not built on, in both countries; (−) all 25 cases are
