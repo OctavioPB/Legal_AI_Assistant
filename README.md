@@ -194,8 +194,11 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, about 18,400 current retrieval units in eight laws, each loaded with its
-legal structure and an official route for updates:
+The demo corpus is statutes, each loaded with its legal structure: eight laws with an official route for
+updates (about 18,400 current retrieval units), and seven more added from official sources on 2026-11-28
+(12,698 chunks, [ADR-053](.claude/rules/architecture.md)). Four of those seven have no fixed official
+file to watch, so a new version of them is brought through the inbox
+([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
 |---|---|
@@ -203,6 +206,11 @@ legal structure and an official route for updates:
 | Mexico, Nuevo León (state) | Código Civil para el Estado de Nuevo León |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |
 | United States, California | Labor Code |
+| Mexico, Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
+| United States, Texas | Labor Code, Title 2 (Protection of Laborers) |
+| United States, Florida | Florida Statutes ch. 448, 450 and 760 (labor regulations, child labor, civil rights) |
+| United States, Arizona | Arizona Revised Statutes 23-350 to 23-381 (wages, minimum wage, earned paid sick time) |
+| United States, Nevada | nothing: the official site refuses automated downloads (403); a Nevada session is refused |
 
 Selecting Monterrey searches Monterrey, Nuevo León and the federation, and nothing from any other
 state ([.claude/rules/jurisdictions.md](.claude/rules/jurisdictions.md)). Case law is not loaded.

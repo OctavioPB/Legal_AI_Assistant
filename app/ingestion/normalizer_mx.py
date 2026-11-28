@@ -49,6 +49,12 @@ _ARTICLE = re.compile(
     re.IGNORECASE,
 )
 _TRANS_HEAD = re.compile(r"^TRANSITORIOS?\s*:?\s*$", re.IGNORECASE)
+# corpus expansion 2026-11-28: none of the texts loaded before it has such a line (checked), so the
+# rule changes no existing chunk
+_HISTORY = re.compile(
+    r"^ART[IÍ]CULOS?\s+\d+[^.]{0,30}\.\s*-\s*Fue(?:ron)?\s+(?:reformad|derogad|adicionad)",
+    re.IGNORECASE,
+)
 _TRANS_ITEM = re.compile(rf"^(?:Art[ií]culo\s+)?(?P<ord>{_ORD})\s*[.\-–—]+\s*(?P<rest>.*)$", re.I)
 _FRACCION = re.compile(
     rf"^(?P<num>{_ROMAN})(?:[\s-]+(?P<suf>Bis|Ter|[A-ZÑ]))?\s*[.\-–—)]+\s*(?P<rest>.*)$"
@@ -162,6 +168,7 @@ def parse(src: str) -> list[Node]:
     held = pending_at = replay_until = pending_end = n_decree = 0
     held_pub = pending_blank = False
     nav: _Open | None = None
+    hist: _Open | None = None  # a code's printed reform history (see _HISTORY)
     pos = 0
     lines = src.split("\n")
     i = 0
@@ -245,6 +252,22 @@ def parse(src: str) -> list[Node]:
             nav.touch(end, own=True)
             continue
         nav = None
+
+        # --- a code's printed reform history: Baja California's Civil Code ends with one line per
+        # touched article ("ARTÍCULO 498.- Fue reformado por Decreto No. 208, publicado en el
+        # Periódico Oficial ..."), ~590 of them. Publication data, not law, and read as articles
+        # they would duplicate the real ones: one hidden unit (stored, never searched, like an
+        # índice) that keeps the lines that follow until the next heading or real article.
+        structure = _HEADING.match(core) or _TRANS_HEAD.match(core) or _ARTICLE.match(core)
+        if _HISTORY.match(core) or (hist is not None and not structure):
+            if hist is None:
+                hist = _Open("parrafo", "Historial de reformas", "HIST", "n", start)
+                hist.nav = True
+                stack = []
+                roots.append(hist)
+            hist.touch(end, own=True)
+            continue
+        hist = None
 
         pub = _PUBLISHED.match(stripped)
         if pub and not in_trans and decree is None:
