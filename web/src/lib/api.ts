@@ -256,33 +256,46 @@ export interface CompareCell {
   only_federal_scope: boolean; // ADR-054: answered only with federal-matters-only codes (CCF/CPF)
 }
 
-export interface CompareResult {
-  comparison_id: string;
+// ADR-061: a comparison runs in the background; the page polls it, so a reload loses nothing.
+export type RunStatus = "queued" | "running" | "done" | "cancelled" | "failed" | "interrupted";
+
+export interface PendingCell {
+  jurisdiction_id: number;
+  label: string;
+  status: "pending";
+}
+
+export interface CompareRun {
+  id: string;
+  kind: "compare";
+  status: RunStatus;
   query: string;
-  cells: CompareCell[];
+  jurisdiction_ids: number[];
+  cells: (CompareCell | PendingCell)[];
+  progress: { index?: number; stage?: string }; // the cell in flight, while queued or running
+  error_key: string | null;
+  created_at: string;
+  finished_at: string | null;
 }
 
-export type CompareProgress =
-  | { kind: "start"; index: number }
-  | { kind: "stage"; index: number; stage: string }
-  | { kind: "cell"; index: number; cell: CompareCell };
+export const isActive = (r: CompareRun) => r.status === "queued" || r.status === "running";
 
-/** One answer per jurisdiction, each validated alone; the result arrives once all cells ran. */
-export async function compareJurisdictions(
-  body: { query: string; jurisdiction_ids: number[]; persona: string; language: "es" | "en" },
-  onProgress: (p: CompareProgress) => void,
-): Promise<CompareResult> {
-  const res = await send("compare/stream", "POST", body);
-  for await (const ev of readSse(res)) {
-    const d = ev.data as { index?: number; stage?: string } & CompareCell;
-    if (ev.event === "cell_start") onProgress({ kind: "start", index: d.index ?? 0 });
-    else if (ev.event === "stage") onProgress({ kind: "stage", index: d.index ?? 0, stage: String(d.stage) });
-    else if (ev.event === "cell") onProgress({ kind: "cell", index: d.index ?? 0, cell: d });
-    else if (ev.event === "result") return ev.data as CompareResult;
-    else if (ev.event === "error") throw new ApiError(500, (ev.data as { code?: string }).code ?? "error");
-  }
-  throw new ApiError(502, "stream_ended");
+export async function startCompare(body: {
+  query: string;
+  jurisdiction_ids: number[];
+  persona: string;
+  language: "es" | "en";
+}): Promise<CompareRun> {
+  return (await (await send("compare/runs", "POST", body)).json()) as CompareRun;
 }
+export const getCompareRun = (id: string) => json<CompareRun>(`compare/runs/${encodeURIComponent(id)}`);
+export const listCompareRuns = () => json<CompareRun[]>("compare/runs");
+export async function cancelCompareRun(id: string): Promise<CompareRun> {
+  return (await (await send(`compare/runs/${encodeURIComponent(id)}/cancel`, "POST")).json()) as CompareRun;
+}
+export const deleteCompareRun = async (id: string) => {
+  await send(`compare/runs/${encodeURIComponent(id)}`, "DELETE");
+};
 
 // ---- 1. law navigator --------------------------------------------------------------------------
 export interface Law {

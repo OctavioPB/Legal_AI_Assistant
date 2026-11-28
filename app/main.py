@@ -156,7 +156,8 @@ def build_state(settings: Settings) -> AppState:
         RateLimiter(settings.rate_user_per_s, settings.rate_user_burst),
     )
     engine = create_engine(settings.app_url(), pool_size=8, pool_pre_ping=True)
-    return AppState(settings=settings, engine=engine, chat=chat, limits=limits, jobs=WorkerJobs())
+    return AppState(settings=settings, engine=engine, chat=chat, limits=limits, jobs=WorkerJobs(),
+                    pipelines=WorkerJobs("pipelines"))  # fmt: skip
 
 
 def create_app(state: AppState | None = None) -> FastAPI:
@@ -166,8 +167,9 @@ def create_app(state: AppState | None = None) -> FastAPI:
         check_configuration(st.settings)
         app.state.legal = st
         yield
-        if isinstance(st.jobs, WorkerJobs):
-            st.jobs.shutdown()
+        for pool in (st.jobs, st.pipelines):
+            if isinstance(pool, WorkerJobs):
+                pool.shutdown()
         st.engine.dispose()
 
     app = FastAPI(title="Legal AI Assistant", version="0.1.0", lifespan=lifespan,

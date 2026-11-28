@@ -92,7 +92,8 @@
       "model_declined": "The external model provider declined the request. No answer was generated.",
       "cites_matter_files": "This conversation cites documents of another matter. So that people outside that matter never see them, it can only stay in its original matter or outside every matter.",
       "session": "Your session ended. Please sign in again.",
-      "generic": "The request could not be completed. Please try again."
+      "generic": "The request could not be completed. Please try again.",
+      "compare_queue_full": "You already have several comparisons in progress. Wait for one to finish or cancel it."
     }
   },
   "answer": {
@@ -788,7 +789,8 @@
       "answered": "Ready",
       "refused": "No support",
       "not_run": "Not run",
-      "error": "Not run"
+      "error": "Not run",
+      "queued": "Queued"
     },
     "resultTitle": "Comparison result",
     "supported": "Supported: {list}",
@@ -801,9 +803,35 @@
       "rate_limited": "Not run: the request limit was reached. Try again in a few minutes.",
       "llm_unavailable": "Not run: the model is not available right now.",
       "model_unavailable": "Not run: the chosen model is not available.",
-      "other": "Not run because of an internal error."
+      "other": "Not run because of an internal error.",
+      "cancelled": "Not run: the comparison was cancelled.",
+      "interrupted": "Not run: the comparison was interrupted."
     },
     "footer": "Each column was verified separately against its jurisdiction's sources. The system does not write the comparison: compare the columns.",
-    "federalOnlyNote": "This column was answered only with a code that governs federal matters; it cites none of the jurisdiction's own code. Look it up in Leyes before comparing."
+    "federalOnlyNote": "This column was answered only with a code that governs federal matters; it cites none of the jurisdiction's own code. Look it up in Leyes before comparing.",
+    "background": "You can leave or reload this page: the comparison keeps running on the server and you will find it under “Recent comparisons”.",
+    "asked": "Question: {q}",
+    "cancel": "Cancel comparison",
+    "cancelling": "Cancelling: the jurisdiction in progress finishes and the others are not run.",
+    "queuedNote": "Queued: it starts when the previous comparison ends.",
+    "end": {
+      "cancelled": "Comparison cancelled: the pending jurisdictions were not run.",
+      "interrupted": "The comparison was interrupted because the server restarted. Finished jurisdictions are kept; compare again for the others.",
+      "failed": "The comparison could not be completed."
+    },
+    "recent": "Recent comparisons",
+    "recentEmpty": "No comparisons yet.",
+    "open": "Open",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirmDelete": "Delete this comparison?",
+    "runStatus": {
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Finished",
+      "cancelled": "Cancelled",
+      "failed": "Not completed",
+      "interrupted": "Interrupted"
+    }
   }
 }

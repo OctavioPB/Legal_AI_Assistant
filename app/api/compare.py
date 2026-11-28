@@ -1,25 +1,34 @@
-"""ADR-057: compare one question across the jurisdictions the user picked (SSE).
+"""ADR-057 + ADR-061: compare one question across the jurisdictions the user picked, as a background
+run with persisted step state.
 
-Events: `cell_start` {index, jurisdiction_id, label}, `stage` {index, stage}, `cell` {index, ...},
-then ONE `result` (the whole comparison) or ONE `error` {code}. Like /chat/stream, no model text is
-streamed: a cell is shown only after the validator accepted or refused it.
+`POST /compare/runs` validates every jurisdiction against the catalog (a bad request is a 422 before
+anything is stored or any model is called), stores the run as `queued` and hands it to the single
+pipeline thread. The page polls `GET /compare/runs/{id}`: a cell is shown only after the validator
+accepted or refused it, never as text in flight. `POST .../cancel` stops the run before its next
+cell; `DELETE` removes it (its cells' audit rows stay, ADR-013).
 """
 
 from __future__ import annotations
 
-import json
 import logging
-import queue
-import threading
-from collections.abc import Iterator
-from typing import Any, Literal
+import uuid
+from typing import Literal
 
-from fastapi import APIRouter, HTTPException, status
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, HTTPException, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.agents.compare import CompareError, CompareRequest, compare, load_cells
-from app.api.deps import PrincipalDep, StateDep
+from app.agents.compare import CompareError, CompareRequest, load_cells
+from app.agents.runs import (
+    RunOut,
+    active_runs,
+    cancel_run,
+    create_run,
+    delete_run,
+    execute_compare,
+    get_run,
+    list_runs,
+)
+from app.api.deps import CodedError, PrincipalDep, StateDep
 from app.api.routes import stream_error_code
 from app.prompts.composer import Persona
 from app.rag.context import UnknownJurisdictionError
@@ -47,18 +56,25 @@ def _request(body: CompareBody) -> CompareRequest:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "compare_distinct") from None
 
 
-@router.post("/stream")
-def compare_stream(body: CompareBody, p: PrincipalDep, st: StateDep) -> StreamingResponse:
+@router.post("/runs", status_code=status.HTTP_202_ACCEPTED)
+def start_run(body: CompareBody, p: PrincipalDep, st: StateDep) -> RunOut:
     req = _request(body)
-    # Every jurisdiction is checked before the stream starts: a bad request is a 422, not an event.
     try:
-        load_cells(st.engine, p.tenant_id, p.user_id, req, st.settings.compare_max_jurisdictions)
+        cells = load_cells(
+            st.engine, p.tenant_id, p.user_id, req, st.settings.compare_max_jurisdictions
+        )
     except CompareError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from None
     except UnknownJurisdictionError:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown jurisdiction") from None
+    if (
+        active_runs(st.engine, p.tenant_id, p.user_id, st.started_at)
+        >= st.settings.pipeline_max_active_per_user
+    ):
+        raise CodedError(status.HTTP_429_TOO_MANY_REQUESTS, "compare_queue_full")
     st.limits.check(str(p.tenant_id), str(p.user_id))  # the first cell's turn: fail fast
-    events: queue.Queue[tuple[str, Any] | None] = queue.Queue()
+    labels = [(ctx.jurisdiction_id, label) for ctx, label in cells]
+    run_id = create_run(st.engine, p.tenant_id, p.user_id, req, labels)
     first = [True]
 
     def before_cell() -> None:  # one rate-limit token per answered cell
@@ -67,29 +83,47 @@ def compare_stream(body: CompareBody, p: PrincipalDep, st: StateDep) -> Streamin
             return
         st.limits.check(str(p.tenant_id), str(p.user_id))
 
-    def work() -> None:
+    def job() -> None:
         try:
-            result = compare(
-                st.engine, p.tenant_id, p.user_id, req, st.chat,
-                on_event=lambda name, data: events.put((name, data)),
+            execute_compare(
+                st.engine, p.tenant_id, p.user_id, run_id, req, st.chat,
                 before_cell=before_cell, error_code=stream_error_code,
             )  # fmt: skip
-            events.put(("result", result.model_dump(mode="json")))
-        except Exception as exc:
-            code = stream_error_code(exc)
-            if code == "internal":
-                log.exception("compare stream failed")
-            events.put(("error", {"code": code}))
-        finally:
-            events.put(None)
+        except Exception:  # execute_compare records every outcome; this is a bug, never silent
+            log.exception("compare run %s failed outside the pipeline", run_id)
 
-    threading.Thread(target=work, daemon=True).start()
+    st.pipelines.submit(job)
+    out = get_run(st.engine, p.tenant_id, p.user_id, run_id, st.started_at)
+    assert out is not None
+    return out
 
-    def gen() -> Iterator[str]:
-        while (item := events.get()) is not None:
-            name, data = item
-            yield f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
-    return StreamingResponse(
-        gen(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}
+@router.get("/runs")
+def runs(p: PrincipalDep, st: StateDep) -> list[RunOut]:
+    return list_runs(
+        st.engine, p.tenant_id, p.user_id, st.started_at, st.settings.pipeline_runs_listed
     )
+
+
+@router.get("/runs/{run_id}")
+def run(run_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> RunOut:
+    out = get_run(st.engine, p.tenant_id, p.user_id, run_id, st.started_at)
+    if out is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "run not found")
+    return out
+
+
+@router.post("/runs/{run_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
+def cancel(run_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> RunOut:
+    if not cancel_run(st.engine, p.tenant_id, p.user_id, run_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "run not found")
+    out = get_run(st.engine, p.tenant_id, p.user_id, run_id, st.started_at)
+    assert out is not None
+    return out
+
+
+@router.delete("/runs/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(run_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> Response:
+    if not delete_run(st.engine, p.tenant_id, p.user_id, run_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "run not found")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -418,9 +418,18 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
   configured maximum may be chosen (the federal row compares federal law itself); a line under the group counts them ("2 de 4 seleccionadas") and says why
   "Comparar" is disabled when the count is outside the range. A fixed sentence before the button: each jurisdiction
   is answered separately, only with its own sources, and it takes about 40 s per jurisdiction.
-- While it runs: one row per jurisdiction with its state as text and icon, never colour alone: "En espera",
-  "Buscando", "Redactando", "Lista ✓", "Sin respaldo ⌕", "No se ejecutó"; the row being worked on is announced
-  (`role=status`) and the elapsed time is shown, not announced (§11.3's running note).
+- While it runs (ADR-061: in the background; the page polls and keeps `?run=<id>` in the address, so a reload or a
+  closed tab loses nothing): the question as asked, then one row per jurisdiction with its state as text and icon,
+  never colour alone: "En cola", "En espera", "Buscando", "Redactando", "Lista ✓", "Sin respaldo ⌕", "No se
+  ejecutó"; the row being worked on is announced (`role=status`) and the elapsed time is shown, not announced
+  (§11.3's running note). A fixed sentence says the page may be left or reloaded. Columns already verified appear
+  below as they finish. "Cancelar comparación" (quiet button) stops it before the next jurisdiction; the line
+  then says the one in progress finishes and the others are not run.
+- A run that ended early opens its result with a quiet notice: cancelled, or interrupted by a server restart
+  (finished columns kept, "compare again for the others"); a column never run says why in its own notice.
+- "Comparaciones recientes" under the page: the user's own runs, newest first, each with its question, date,
+  jurisdictions and state as text; "Abrir" and "Eliminar" (inline confirmation, §9.7's pattern: "¿Eliminar esta
+  comparación?" · Eliminar · Conservar); the open run is marked with `aria-current` and the primary left rule.
 - Result: an `h2` that receives focus, then ONE summary line written by code from the cells: "Con respaldo: A, B ·
   Sin respaldo: C · No se ejecutó: D". Then the columns (side by side from 64 rem, up to 4; one column below), each an
   `h3` with the jurisdiction's stacked scope and either the answer of §11.3 with its own numbered sources, or the

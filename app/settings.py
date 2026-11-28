@@ -144,6 +144,10 @@ class Settings(BaseSettings):
     # reaches a bound stops with a system status, never a silent truncation.
     compare_max_jurisdictions: int = 4
     pipeline_max_seconds: int = 600
+    # ADR-061: runs queue behind ONE background thread; a user may hold this many queued or running
+    # at once (more is refused, not queued), and the list shows the newest `pipeline_runs_listed`.
+    pipeline_max_active_per_user: int = 3
+    pipeline_runs_listed: int = 20
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:
@@ -153,6 +157,10 @@ class Settings(BaseSettings):
             raise ValueError("rrf_k and refusal_min_fragments must be >= 1")
         if not 0.0 <= self.retrieval_convex_alpha <= 1.0:
             raise ValueError("retrieval_convex_alpha must be within [0, 1]")
+        if self.pipeline_max_active_per_user < 1 or not 1 <= self.pipeline_runs_listed <= 100:
+            raise ValueError(
+                "need pipeline_max_active_per_user >= 1 and 1 <= pipeline_runs_listed <= 100"
+            )
         if not 2 <= self.compare_max_jurisdictions <= 8 or self.pipeline_max_seconds < 30:
             raise ValueError(
                 "need 2 <= compare_max_jurisdictions <= 8 and pipeline_max_seconds >= 30"

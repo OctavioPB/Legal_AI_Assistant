@@ -73,7 +73,7 @@ function writeParam(id: string | null) {
   if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", next);
 }
 
-const ERROR_KEYS = ["rate_limited", "llm_unavailable", "model_not_allowed", "model_unavailable", "model_declined", "cites_matter_files"] as const;
+const ERROR_KEYS = ["rate_limited", "llm_unavailable", "model_not_allowed", "model_unavailable", "model_declined", "cites_matter_files", "compare_queue_full"] as const;
 export type ErrorKey = (typeof ERROR_KEYS)[number] | "generic";
 
 export function errorKey(code: string): ErrorKey {

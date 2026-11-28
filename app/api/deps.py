@@ -29,8 +29,8 @@ class WorkerJobs:
     """ONE background thread (ADR-025): parsing and embedding a file are CPU-heavy on a local
     machine, so uploads queue behind each other instead of starving the answers."""
 
-    def __init__(self) -> None:
-        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="client-files")
+    def __init__(self, name: str = "client-files") -> None:
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix=name)
 
     def submit(self, job: Callable[[], None]) -> None:
         self._pool.submit(job)
@@ -54,6 +54,9 @@ class AppState:
     chat: ChatDeps
     limits: TenantUserLimits
     jobs: InlineJobs | WorkerJobs = field(default_factory=InlineJobs)
+    # ADR-061: pipeline runs get their own single thread, so a comparison of several minutes never
+    # holds an upload back (and the reverse); one run at a time, the rest queue.
+    pipelines: InlineJobs | WorkerJobs = field(default_factory=InlineJobs)
     # ADR-025 runs client-file jobs in THIS process: a job still `processing` from before this
     # moment was lost in a restart and can never finish.
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))

@@ -17,7 +17,8 @@
   verifier's grammar (`verify.py`, ADR-019). `app/ingestion/watch.py` + `reform.py`: the reform watcher, the only
   network-using component (official URLs of `corpus.py`).
 - `app/agents/` — multi-step pipelines (ADR-055): code-orchestrated steps, budgets from settings; `compare.py`
-  answers one question per chosen jurisdiction through `answer_query` (ADR-057, `POST /compare/stream`).
+  answers one question per chosen jurisdiction through `answer_query` (ADR-057); `runs.py` runs it in the
+  background with its cells persisted in `pipeline_runs` (ADR-061, `/compare/runs`).
 - `app/ingestion/rebuild.py` — index generations (ADR-006): builds the next generation of doc_nodes/chunks aside as
   the superuser, switches it in or back in one transaction, prunes a retired one. `doctor` checks that exactly one
   generation is active and that it was cut by the code's chunker.
@@ -1139,7 +1140,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   ~2 min locally); the "differences" sentence across columns is the one place states meet: it is written by code
   from the cells (which aspect is present or absent), never by the model. Pending: owner's choice; cases of a new
   category `comparison` built from golden_states_v1 (leakage 0 per cell is a hard gate).
-  Built 2026-11-28 (v1): `app/agents/compare.py` + `POST /compare/stream` (SSE: cell_start, stage, cell, result) +
+  Built 2026-11-28 (v1): `app/agents/compare.py` + `POST /compare/stream` (SSE: cell_start, stage, cell, result;
+  replaced the same day by background runs, ADR-061) +
   `/comparar` (Brand.md 9.11). Every jurisdiction is checked against the catalog before any model call; each cell is
   `answer_query` in its own tenant transaction and SessionContext with the existing `conversar@v1` prompt (no new
   prompt, so invariant 2 needs no golden run for a prompt); one rate-limit token per cell; a failing cell does not
@@ -1201,7 +1203,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   weakening the contract; (−) warnings that are wrong erode trust: shown only with their measured agreement.
   Pending: ADR-034 and ADR-035 (lawyer labels).
 
-- ADR-061 (Proposed, 2026-11-28): Pipelines run as background jobs with persisted step state, so a long pipeline
+- ADR-061 (Accepted 2026-11-28 for option B, chosen by the owner by asking to build it; built with three deviations
+  recorded below): Pipelines run as background jobs with persisted step state, so a long pipeline
   survives a page reload and can be cancelled.
   Context: a comparison of 3 states or a 3-round debate takes minutes locally (ADR-055 (6)); the current turn is
   one HTTP request with streamed stages (useWorkbench `running`). Options: (A) keep long requests (a reload loses
@@ -1213,6 +1216,27 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   restart reported as `interrupted` like client files; (−) a migration, two tables to keep under RLS tests, UI work
   under Brand.md. Pending: owner's choice; the UI states in Brand.md (queued, running step k of n, refused step,
   cancelled).
+  Built 2026-11-28 (migration 0019, `app/agents/runs.py`, `app/api/compare.py`, `/comparar`). Deviations from B, each
+  for a reason found while building: (1) ONE table `pipeline_runs` (private + personal, a nullable `matter_id` so the
+  template applies unchanged), its cells in a `steps` jsonb rewritten after each cell, instead of a second
+  `pipeline_steps` table: one RLS surface fewer, and a cell is only ever read with its run; (2) the cell and stage in
+  flight live in the process's memory, not in the row: writing them needs a second connection while the cell's own
+  transaction is open (the isolation tests run on ONE pooled connection on purpose, and they deadlocked), and they
+  mean nothing after a restart; (3) runs get their OWN single thread, not the client-file thread of ADR-025, so a
+  comparison of several minutes never holds an upload back. Kept from B: one run at a time, queued; a run queued or
+  running before the process started is reported `interrupted` on read (finished cells kept); cancel and delete are
+  read before each cell, so a started cell ends validated (ADR-055 (5)); results are a comparison run, not messages
+  of a conversation (a comparison has no conversation). `POST /compare/stream` was replaced by `POST /compare/runs`
+  + `GET /compare/runs[/{id}]` + `POST .../cancel` + `DELETE`; a user holds at most `pipeline_max_active_per_user`
+  (3) active runs (`compare_queue_full`, 429). Evidence: 16 tests in `tests/test_compare.py` (7 new: kept and seen
+  only by its author, not by a colleague or another firm; queued cells pending; cancel before the start and during a
+  cell; queue limit per user; restart -> interrupted; delete of a queued run), `pipeline_runs` in the isolation
+  registry, the matter-sharing test and the erase order; full suite 2 242 passed; browser checks 129/129 (a
+  reopened, cancelled run in light and dark). Live (gemma4:26b, real corpus): TX+AZ+CA in 101 s, polled only, each
+  column citing its own state (Tex. Lab. Code § 61.014, A.R.S. 23-353, Cal. Lab. Code § 201(a)); the API killed after
+  the first column and restarted: the run read back `interrupted` with the Texas column kept. Pending: the cap of 4
+  jurisdictions stays until a real 8-column comparison is measured; progress is per process (a multi-process
+  deployment needs Celery, option C).
 
 - ADR-062 (Proposed, 2026-11-28): Every pipeline is evaluated against the single-call baseline on its own golden
   category, step by step, and is kept only if it wins without a hard gate getting worse.

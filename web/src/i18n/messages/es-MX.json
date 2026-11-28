@@ -92,7 +92,8 @@
       "model_declined": "El proveedor del modelo externo rechazó la solicitud. No se generó respuesta.",
       "cites_matter_files": "Esta conversación cita documentos de otro asunto. Para no mostrarlos a quien no es miembro de ese asunto, solo puede quedar en su asunto original o fuera de todo asunto.",
       "session": "Su sesión terminó. Inicie sesión de nuevo.",
-      "generic": "No fue posible completar la consulta. Intente de nuevo."
+      "generic": "No fue posible completar la consulta. Intente de nuevo.",
+      "compare_queue_full": "Ya tiene varias comparaciones en curso. Espere a que termine una o cancélela."
     }
   },
   "answer": {
@@ -788,7 +789,8 @@
       "answered": "Lista",
       "refused": "Sin respaldo",
       "not_run": "No se ejecutó",
-      "error": "No se ejecutó"
+      "error": "No se ejecutó",
+      "queued": "En cola"
     },
     "resultTitle": "Resultado de la comparación",
     "supported": "Con respaldo: {list}",
@@ -801,9 +803,35 @@
       "rate_limited": "No se ejecutó: se alcanzó el límite de consultas. Intente de nuevo en unos minutos.",
       "llm_unavailable": "No se ejecutó: el modelo no está disponible en este momento.",
       "model_unavailable": "No se ejecutó: el modelo elegido no está disponible.",
-      "other": "No se ejecutó por un error interno."
+      "other": "No se ejecutó por un error interno.",
+      "cancelled": "No se ejecutó: la comparación se canceló.",
+      "interrupted": "No se ejecutó: la comparación se interrumpió."
     },
     "footer": "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta la comparación: compare las columnas.",
-    "federalOnlyNote": "Esta columna se respondió solo con un código que rige en asuntos del orden federal; no cita el código propio de la jurisdicción. Búsquelo en Leyes antes de comparar."
+    "federalOnlyNote": "Esta columna se respondió solo con un código que rige en asuntos del orden federal; no cita el código propio de la jurisdicción. Búsquelo en Leyes antes de comparar.",
+    "background": "Puede salir de esta página o recargarla: la comparación sigue en el servidor y la encuentra en «Comparaciones recientes».",
+    "asked": "Pregunta: {q}",
+    "cancel": "Cancelar comparación",
+    "cancelling": "Cancelando: la jurisdicción en curso termina y las demás no se ejecutan.",
+    "queuedNote": "En cola: comienza cuando termine la comparación anterior.",
+    "end": {
+      "cancelled": "Comparación cancelada: las jurisdicciones pendientes no se ejecutaron.",
+      "interrupted": "La comparación se interrumpió porque el servidor se reinició. Se conservan las jurisdicciones terminadas; vuelva a comparar para las demás.",
+      "failed": "La comparación no pudo completarse."
+    },
+    "recent": "Comparaciones recientes",
+    "recentEmpty": "Aún no hay comparaciones.",
+    "open": "Abrir",
+    "delete": "Eliminar",
+    "keep": "Conservar",
+    "confirmDelete": "¿Eliminar esta comparación?",
+    "runStatus": {
+      "queued": "En cola",
+      "running": "En curso",
+      "done": "Terminada",
+      "cancelled": "Cancelada",
+      "failed": "No completada",
+      "interrupted": "Interrumpida"
+    }
   }
 }

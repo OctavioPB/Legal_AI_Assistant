@@ -25,6 +25,17 @@ await context.addCookies([{ name: "session", value: session, url: BASE }]);
 // No API on purpose: the shell, i18n, theme and a11y are checked against a stubbed gateway (the
 // workspace loads the closed catalogs on mount; without them it shows the catalog error instead).
 const J = (id, country, level, state_code, municipality, name_es, name_en = name_es) => ({ id, country, level, state_code, municipality, name_es, name_en });
+const RUN_ID = "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+// ADR-061: a comparison that was cancelled after its first jurisdiction (one answered, one pending)
+const RUN = { id: RUN_ID, kind: "compare", status: "cancelled", query: "¿Cuándo existe un contrato de arrendamiento?",
+  jurisdiction_ids: [2, 5], created_at: "2026-11-28T20:00:00Z", finished_at: "2026-11-28T20:01:10Z", error_key: null, progress: {},
+  cells: [
+    { jurisdiction_id: 2, label: "Federal (México) + Nuevo Leon", status: "answered", reason: null, only_federal_scope: false,
+      result: { request_id: "r1", status: "answered", refusal_block: null, refusal_reason: null,
+        answer: "Hay arrendamiento cuando las dos partes se obligan recíprocamente [cite: MX-NL-CCNL-ART2295-v2026.11].",
+        citations: [{ cite_id: "MX-NL-CCNL-ART2295-v2026.11", citation_string: "Código Civil para el Estado de Nuevo León, art. 2295" }] } },
+    { jurisdiction_id: 5, label: "Federal (EE. UU.) + California", status: "pending" },
+  ] };
 const STUBS = {
   me: { email: "e2e@demo.local", display_name: "E2E", role: "member", preferred_language: "es-MX" },
   "catalog/jurisdictions": [
@@ -36,6 +47,8 @@ const STUBS = {
   ],
   "catalog/personas": [{ code: "general", label_es: "General", label_en: "General" }, { code: "labor", label_es: "Laboral", label_en: "Labor" }],
   conversations: [], // ADR-016: an empty history in every workspace
+  "compare/runs": [RUN],
+  [`compare/runs/${RUN_ID}`]: RUN,
   // features 1, 2, 5, 6 (Brand.md 9): enough for every tool page to render its real states
   laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" },
     // ADR-057: two more laws so Comparar renders both country groups
@@ -341,6 +354,7 @@ await tabReachesEverything("/argumentar", "Argumentar");
 await tabReachesEverything("/leyes?ley=LFT&p=d.tsegundo.civ.art47", "Leyes");
 await tabReachesEverything("/verificar", "Verificar");
 await tabReachesEverything("/comparar", "Comparar");
+await tabReachesEverything(`/comparar?run=${RUN_ID}`, "Comparar (an earlier run)");
 await tabReachesEverything(`/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`, "Asuntos");
 await tabReachesEverything("/reformas", "Reformas");
 await tabReachesEverything("/noticias", "Noticias");
@@ -387,7 +401,7 @@ for (const p of ["conversar", "investigacion", "argumentar"]) {
   await axe(`${p} (dark)`);
   await pick("Claro");
 }
-for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
+for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
   await page.goto(`${BASE}/${p}`);
   await page.locator(ready).waitFor();
   await axe(`${p.split("?")[0]} (light)`);
@@ -400,6 +414,18 @@ await axe("login (light)");
 await pick("Oscuro");
 await axe("login (dark)");
 await pick("Sistema");
+
+// ---- comparison runs (ADR-061, Brand.md 9.11) ---------------------------------------------------
+await page.goto(`${BASE}/comparar?run=${RUN_ID}`);
+await page.locator("#compare-result").waitFor();
+const cmp = await page.locator(".tool-page").innerText();
+check("Comparar: a run in the link reopens with its question", cmp.includes("Pregunta: ¿Cuándo existe un contrato de arrendamiento?"));
+check("Comparar: a cancelled run says so and why its pending column has no answer", cmp.includes("Comparación cancelada") && cmp.includes("No se ejecutó: la comparación se interrumpió."));
+check("Comparar: the finished column keeps its verified answer", (await page.locator(".compare-column").first().innerText()).includes("Hay arrendamiento"));
+check("Comparar: the recent list shows the run, marked as the open one", (await page.locator('.compare-recent li[aria-current="true"]').innerText()).includes("Cancelada"));
+await page.locator(".compare-recent li").first().getByRole("button", { name: "Eliminar" }).click();
+check("Comparar: deleting a run asks first", (await page.locator(".compare-recent li").first().innerText()).includes("¿Eliminar esta comparación?"));
+await page.locator(".compare-recent li").first().getByRole("button", { name: "Conservar" }).click();
 
 // ---- firm documents (ADR-025, Brand.md 9.7) ----------------------------------------------------
 await page.goto(`${BASE}/documentos?matter=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);
