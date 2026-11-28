@@ -142,6 +142,25 @@ citations, a structured refusal visible in the UI, and golden suite v1 green.
 
 ---
 
+## WS10 — Multi-agent features (2026-11-28, planned; ADR-055 to ADR-062, all Proposed)
+
+Every pipeline obeys ADR-055: code orchestrates fixed steps, scope comes only from the user's catalog choices, each
+legal output is validated against its own retrieved set, refusals are the system's, budgets are settings. Order:
+foundation and measurement first, then the features by value / risk.
+
+| ID | Task | deps | DoD |
+|---|---|---|---|
+| WS10.T01 `[ ]` | Pipeline foundation (ADR-055) + evaluation harness (ADR-062): `app/agents/` (step graph, typed budgets checked at startup, per-step trace/audit, cancellation), `evals.run --pipeline NAME` with per-step metrics | — | Property test: no pipeline step can change jurisdiction, matter, as-of or tenant (the jurisdictions.md test extended); budget overrun ends with a system message; `replay` re-validates a whole pipeline; a 1-step pipeline reproduces today's answers byte for byte on golden_v2 |
+| WS10.T02 `[ ]` | Background pipeline runs (ADR-061): migration `pipeline_runs`/`pipeline_steps` (personal RLS, isolation registry, erase order), worker thread queue, UI states per Brand.md | T01 | Isolation test green with the new tables; reload keeps progress; cancel stops before the next model call; restart reports `interrupted` |
+| WS10.T03 `[ ]` | Jurisdiction comparison (ADR-057): multi-select of catalog rows, one scoped answer per jurisdiction, table built by code | T01, T02 | Category `comparison` (>= 10 cases from golden_states_v1, lawyer-reviewed): leakage 0 PER CELL (hard gate), every cell validated alone, refused cells shown as such |
+| WS10.T04 `[ ]` | Multi-issue planner (ADR-056): utility model, closed JSON schema, sub-queries only fill slots (ADR-009), one direct synthesis (ADR-008), per-issue coverage by code | T01 | Category `multi_issue` (>= 10 lawyer-reviewed): recall and false refusal better than the single call with no category worse (McNemar), distractor rate not worse; ADR-009's bilingual measurement recorded |
+| WS10.T05 `[ ]` | Automatic sparring rounds (ADR-058): attack/strengthen loop, `debate_max_rounds`, repetition stop by code, per-round validation | T01, T02 | 3-round sessions on the e2e cases: 0 invalid citations, drift and repetition rates reported; lawyer feedback recorded |
+| WS10.T06 `[ ]` | Reform impact notes (ADR-059): code diff + validated note per (matter, changed unit), drafts in the matter, local profile only | T01, T02, WS9.T04 | On the CPF reform of 2026-11-13: notes only for matters that cite changed units, each citing only old/new units, reviewed by a lawyer |
+| WS10.T07 `[ ]` | Advisory checker roles (ADR-060): warnings only, agreement logged | T01, ADR-034, ADR-035 | Agreement with two lawyers measured (PPI interval) before any warning is shown by default |
+
+Latency budget to keep in view (local profile, ADR-041/042): ~36 s median per drafting call, so T03 with 3 states
+and T05 with 3 rounds are ~2 min each; T02 exists because of that.
+
 ## Critical sequence (minimum path to the demo)
 
 ```
@@ -162,6 +181,7 @@ WS3.T04 τ calibration, WS5.T06 protocol) precede any optimization of recall or 
 
 | Date | WS | Change |
 |---|---|---|
+| 2026-11-28 | WS10 planned · ADR-055…062 (Proposed) | Multi-agent features planned at the owner's request: a code-orchestrated foundation (no autonomous tool loop, scope only from catalog choices, per-step validation, budgets, background runs) and six features (multi-issue planner, comparison across jurisdictions, automatic sparring rounds, reform impact notes, advisory checkers), each kept only if it beats the single call on its own lawyer-reviewed golden category. Nothing built. |
 | 2026-11-28 | ADR-054 (Accepted, warning mode) | Decided by Claude. A citation of the Código Civil Federal or Código Penal Federal (art. 1o: federal matters only) in a Mexican state or municipal session carries the notice `federal_scope`; nothing re-ranked or refused. Replayed over stored answers: flags the 5 CCF citations of gs1-001..005 in `golden-20261128T184222Z-states-v1-full`, none of 50 in the production `golden_v2` run. Re-ranking (option B) left open for lawyer-reviewed cases. |
 | 2026-11-28 | WS2 corpus expansion · ADR-053 (Accepted) | Decided by Claude on the owner's instruction. Civil codes of Baja California, Michoacán, Guanajuato and Jalisco and the employment law of Texas, Florida and Arizona, from official sources (MANIFEST.md); Nevada refused automation (403) and is recorded, not evaded. Migration 0018 (AZ, TX, NV, FL in the catalog), `scripts/extract_us_statutes.py`, glued-heading and list-marker clean-up, hidden reform-history unit, state law names in the verifier; no live document's parse changed. 12 698 chunks into generation 4. New suite `golden_states_v1` (25 ai-draft): full run `golden-20261128T184222Z-states-v1-full` 25/25 (recall 21/21, leakage 0/25, false refusal 0/21, refusals 4/4, citation precision 30/30); `golden_v2` retrieval identical case by case. Found, left for their own change: the Federal Civil Code ranks above the state code in state civil questions; ~130 glued articles in the live Nuevo León text. |
 | 2026-11-28 | production measurement | Golden on the production configuration (generation 4, typed records v2, 5 fragments): false refusal 1/20 [0–25 %], recall 19/20, leakage 0/25, citation precision 50/50, refusals 5/5, median 36 s, no regeneration (`golden-20261128T064911Z-production-2026-11-28`); temporal track 4/4 (`golden-20261128T065129Z-production-temporal-2026-11-28`). README and PITCH updated. |

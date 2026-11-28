@@ -1061,6 +1061,145 @@ below are the original one-liners and are Accepted.
   the federal article still ranks first in those questions; B stays open, to be measured with lawyer-reviewed
   cases (a re-rank must not hide federal matters). Pending: lawyer review of the list and the wording.
 
+### Multi-agent features (ADR-055 to ADR-062, Proposed 2026-11-28, planned by Claude at the owner's request)
+ADR-055 is the foundation every other one obeys; 056-062 are features, each measured before it stays (rag.md:
+"keep only what earns its place"). Tasks and order: docs/PLAN.md WS10. Nothing here is built yet.
+
+- ADR-055 (Proposed, 2026-11-28): Agents are bounded model roles inside a pipeline that code orchestrates; no
+  role decides scope, verifies another model's law, or loops on its own.
+  Context: multi-step work (multi-issue research, comparisons across states, sparring, reacting to reforms) needs
+  more than one model call, but the zero-hallucination contract rests on invariants that an agent framework would
+  break by default: scope comes only from the validated SessionContext (jurisdictions.md), the system verifies the
+  model and never the reverse (invariant 6), the refusal is written by code (ADR-007), a rewrite never replaces the
+  user's query (ADR-009), synthesis is direct generation over the context (ADR-008). The drafting model answers one
+  request at a time on an 8 GB GPU (~36 s median per answer, ADR-041/042), so N roles cost N times that.
+  Options: (A) no multi-agent work, one call per turn as today; (B) code-orchestrated pipelines: a fixed graph of
+  steps written in Python (`app/agents/`), where a model is called only for a bounded role (plan, draft, attack,
+  summarise) with its own versioned prompt, and every step that produces legal content goes through the SAME
+  retrieval predicate and validator as a single answer; (C) an autonomous tool-calling agent (the model chooses
+  tools, queries and when to stop) - rejected: the model would choose what to search and could widen scope by
+  wording, its stopping and self-checks are model judgements, and its cost and latency are unbounded.
+  Recommendation: B, with these rules as code and tests: (1) scope: every retrieval in a pipeline is built from a
+  SessionContext the user chose (one per jurisdiction or matter, from the closed catalog); a model's text never
+  produces or changes jurisdiction, matter, as-of date or tenant (the property test of jurisdictions.md extends to
+  every pipeline); (2) tools are read-only and scoped: retrieval, lineage and the law navigator through the same
+  RLS session; no pipeline writes law, deletes, or calls the network (ADR-017 stays: only the watcher has
+  network); (3) verification is code: each legal output is validated against the retrieved set of ITS step; a
+  model may produce warnings about another model's output only as an advisory role whose agreement with lawyers
+  is measured before it gates anything (anti-roadmap; ADR-034); (4) refusal: a step that fails validation is
+  refused by the system like any answer, and a pipeline reports which step refused (never "fills in" a gap with
+  another step's text); (5) budgets in typed settings, checked at startup like every budget: max steps, max model
+  calls, max total tokens, max wall time per pipeline; exceeding one ends the pipeline with a system message,
+  never a silent truncation; (6) execution is sequential on local profiles (one drafting call at a time,
+  cancellable from the UI, progress shown per step); the Claude profile may run independent steps in parallel,
+  behind the same opt-in (ADR-024); (7) traces and audit rows per step (prompt version, retrieved ids, verdict,
+  tokens, time), so `replay` re-validates a whole pipeline (ADR-038 B); (8) prompts of every role are layer-2
+  files, versioned and pinned (prompts.md). Consequences: (+) multi-step features without a new trust boundary;
+  every step is measurable on its own; (−) less flexible than an agent loop by design; each pipeline is code to
+  write and test; latency adds up (a 3-step pipeline is ~2 min locally). Pending: owner's choice; the budget
+  values (measured, not guessed).
+
+- ADR-056 (Proposed, 2026-11-28): A planner role splits a multi-issue question into sub-questions that only ADD
+  searches; the user's question keeps its ranks and the answer stays one direct generation.
+  Context: a question such as "despido de una trabajadora embarazada sin aviso escrito: ¿qué reclama y en qué
+  plazo?" mixes three issues (cause, aviso, prescription); one search ranks the best of one issue and the context
+  of 5 fragments (ADR-042) misses the others. Options: (A) keep one search; (B) planner (utility model, closed JSON
+  schema: at most `planner_max_subqueries` sub-questions, each <= N words, no jurisdiction words honoured) whose
+  sub-questions run under the SAME SessionContext and only fill slots after the original query's hits (ADR-009),
+  then one drafting call over the union (ADR-008), with a per-issue coverage table written by code from which
+  sub-question each cited unit came; (C) one answer per sub-question then merged (map-reduce: rejected by ADR-008
+  unless it wins on fidelity AND refusal accuracy). Recommendation: B, behind a switch, off by default.
+  Consequences: (+) multi-issue recall; the user sees which issue has no support (the system says it, the model
+  does not); (−) one extra utility call (~2-5 s); a sub-question can pull distractors into the context;
+  ADR-009's bilingual measurement (still pending) is done with it. Pending: a golden category `multi_issue`
+  (lawyer-reviewed, >= 10 cases); retrieval-only and full runs before/after per category; false refusal and
+  distractor rate must not get worse.
+
+- ADR-057 (Proposed, 2026-11-28): A comparison across jurisdictions runs one scoped answer per jurisdiction the
+  user picked and assembles the table in code; no cell may cite another jurisdiction.
+  Context: ADR-053 loaded five Mexican civil codes and four US employment codes, so "¿cómo regulan el arrendamiento
+  BC, Guanajuato y Jalisco?" is now answerable, but one session can hold one jurisdiction and widening scope is a
+  user action, never an inference (jurisdictions.md). Options: (A) none (the user opens one conversation per
+  state); (B) a comparison pipeline: the user selects 2-`compare_max_jurisdictions` catalog rows; for each, a
+  SessionContext of its own, retrieval, gate and one drafting call with a comparison prompt (a fixed set of
+  aspects the user picks from a closed list, or free aspects only in the USER turn); the validator runs per cell
+  against THAT cell's retrieved set, so a citation of another state is an invalid id by construction; code builds
+  the table (rows = aspects, columns = jurisdictions), a refused cell says "sin respaldo en {jurisdicción}" in the
+  system's words; (C) one call with all states' fragments (cheaper, but a sentence could mix states and the
+  validator would accept a real id of the wrong state). Recommendation: B. Consequences: (+) the expansion becomes a
+  feature; isolation stays provable per cell; ADR-054's notice applies per cell; (−) N drafting calls (3 states
+  ~2 min locally); the "differences" sentence across columns is the one place states meet: it is written by code
+  from the cells (which aspect is present or absent), never by the model. Pending: owner's choice; cases of a new
+  category `comparison` built from golden_states_v1 (leakage 0 per cell is a hard gate).
+
+- ADR-058 (Proposed, 2026-11-28): Sparring may run N automatic rounds between an opposing-counsel role and a
+  strengthening role, each round validated; the user starts, sees and can stop every round.
+  Context: Argumentar (ADR-016 d) is one round per user action: attack (`adversarial@v3`) or strengthen
+  (`argumentar@v2`). A lawyer preparing a hearing wants several exchanges. Options: (A) keep one round per action;
+  (B) a debate pipeline: round k = attack of the current argument, then a strengthened argument that answers it;
+  both validated like any answer ([cite:] for law, `[razonamiento estratégico]` for strategy); bounded by
+  `debate_max_rounds` and the ADR-055 budgets; retrieval per round uses the argument text AS WRITTEN plus the
+  case's carried ids (ADR-016 c); the user's own argument is never rewritten by the model without a mark;
+  (C) a judge role that scores who "won" (rejected: an uncalibrated judge, and trial-outcome prediction is in the
+  anti-roadmap). Recommendation: B, with the rounds shown as they finish and a stop button. Consequences: (+) a
+  real sparring session; (−) rounds compound: a strengthened argument built on an earlier round's reasoning can
+  drift from the sources, so each round's citations must come from its own retrieval, and repetition must be
+  detected by code (same cited ids and near-identical text -> stop). Pending: lawyer feedback on 3-round sessions;
+  the drift and repetition rates measured on the e2e cases.
+
+- ADR-059 (Proposed, 2026-11-28): When the reform watcher records a change, an impact role drafts, per affected
+  matter, a note of what changed in the units the matter cited, verified, and shown as a draft.
+  Context: the watcher already raises deterministic alerts for every conversation, saved source and verification
+  that cites an amended, repealed or removed unit (ADR-017 e). The lawyer still has to open both versions and work
+  out what it means for the matter. Options: (A) keep the alerts only; (B) an impact pipeline per (matter,
+  changed unit): the diff of the two versions is computed by code (the navigator's word diff), the model writes a
+  short note citing only the old and new units (both in its retrieved set), validated like an answer, stored as a
+  draft in the matter (as visible as the matter, RLS `matter_child`), never sent anywhere; runs inside the daily
+  task after the watcher, with the model profile the matter's conversations use and the ADR-055 budgets; (C) the
+  model also re-answers the matter's old questions (rejected: an unrequested answer the lawyer did not ask for,
+  and it multiplies model calls). Recommendation: B. Consequences: (+) the reform alert becomes actionable; (−) runs
+  without a user present, so it is limited to the local profile (no remote data flow without the user, ADR-024) and
+  to `impact_max_notes_per_run`; a wrong paraphrase of a reform is the risk the validator does not catch (ADR-034).
+  Pending: a lawyer's review of notes on a real reform (the CPF reform of 2026-11-13 is in the corpus).
+
+- ADR-060 (Proposed, 2026-11-28): Advisory checker roles (fidelity, applicability) may annotate another role's
+  output but never pass or fail it until their agreement with lawyers is measured.
+  Context: ADR-055 (3). The validator proves provenance; fidelity and applicability are where wrong answers still
+  get through (ADR-031, ADR-034, ADR-054). A second model reading the first one's answer is the obvious multi-agent
+  idea and the one the anti-roadmap forbids as a sole verifier. Options: (A) none; (B) an advisory checker (the
+  MiniCheck model of ADR-034, or the utility model with a fixed rubric) that adds per-sentence warnings shown like
+  ADR-031/054 notices, logged with its inputs; promotion to a gate only through ADR-035's measurement (agreement
+  with two lawyers, PPI intervals); (C) the drafting model re-checks its own answer (rejected: invariant 6).
+  Recommendation: B, after ADR-034's download decision. Consequences: (+) a place for model-based checks without
+  weakening the contract; (−) warnings that are wrong erode trust: shown only with their measured agreement.
+  Pending: ADR-034 and ADR-035 (lawyer labels).
+
+- ADR-061 (Proposed, 2026-11-28): Pipelines run as background jobs with persisted step state, so a long pipeline
+  survives a page reload and can be cancelled.
+  Context: a comparison of 3 states or a 3-round debate takes minutes locally (ADR-055 (6)); the current turn is
+  one HTTP request with streamed stages (useWorkbench `running`). Options: (A) keep long requests (a reload loses
+  the work; proxies time out); (B) a `pipeline_runs` / `pipeline_steps` pair of tables (tenant-private, personal
+  RLS like conversations, in the isolation registry and the erase order), run by the in-process worker thread of
+  ADR-025 (one at a time, queued), with the UI polling or streaming step status and a cancel action; results are
+  messages of the conversation when done; (C) Celery (WS2.T01): right for a multi-process deployment, more than the
+  demo needs. Recommendation: B now, C with the multi-process deployment. Consequences: (+) reliable long work,
+  restart reported as `interrupted` like client files; (−) a migration, two tables to keep under RLS tests, UI work
+  under Brand.md. Pending: owner's choice; the UI states in Brand.md (queued, running step k of n, refused step,
+  cancelled).
+
+- ADR-062 (Proposed, 2026-11-28): Every pipeline is evaluated against the single-call baseline on its own golden
+  category, step by step, and is kept only if it wins without a hard gate getting worse.
+  Context: rag.md and the Library-RAG lessons: plausible pieces lost when measured (map-reduce, equal-weight
+  fusion). A pipeline has more ways to fail than one call, and its cost is several calls. Options: (A) judge by
+  demos; (B) for each pipeline: a lawyer-reviewed golden category (`multi_issue`, `comparison`, `debate`,
+  `impact`), the single-call baseline and the pipeline run on the same cases (>= 3 runs where the model is not
+  deterministic), per-step metrics recorded in the run (retrieval per step, verdict per step, budget hits), the
+  hard gates unchanged (leakage 0, citation precision 1.00) and checked PER STEP, McNemar on flips (ADR-032),
+  latency and model calls reported with the gain; `evals.run` learns `--pipeline NAME`. Recommendation: B.
+  Consequences: (+) a pipeline that does not earn its latency is removed, as any other piece; (−) four new
+  categories need lawyer time before any of these features is called better. Pending: lawyer authors and
+  reviewers; the harness work (WS10.T01).
+
 ## Data flow (query path)
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
