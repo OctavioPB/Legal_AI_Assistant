@@ -409,6 +409,28 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - The date is per conversation and is not remembered between conversations (the date of the facts belongs to
   each case).
 
+### 9.11 Comparar (ADR-057, 2026-11-28)
+- A tool in the side rail ("Comparar", two-column icon), page `/comparar`. A form in a card: the question (the
+  `.field` textarea of §4), the profile (persona select), and the jurisdictions as checkboxes grouped by country
+  (`fieldset` + `legend` per country; only catalog rows that have laws of their own loaded, with one sentence saying
+  so: a state without its own laws would be answered from federal law alone, which misleads a comparison; never
+  free text). Between 2 and the
+  configured maximum may be chosen (the federal row compares federal law itself); a line under the group counts them ("2 de 4 seleccionadas") and says why
+  "Comparar" is disabled when the count is outside the range. A fixed sentence before the button: each jurisdiction
+  is answered separately, only with its own sources, and it takes about 40 s per jurisdiction.
+- While it runs: one row per jurisdiction with its state as text and icon, never colour alone: "En espera",
+  "Buscando", "Redactando", "Lista ✓", "Sin respaldo ⌕", "No se ejecutó"; the row being worked on is announced
+  (`role=status`) and the elapsed time is shown, not announced (§11.3's running note).
+- Result: an `h2` that receives focus, then ONE summary line written by code from the cells: "Con respaldo: A, B ·
+  Sin respaldo: C · No se ejecutó: D". Then the columns (side by side from 64 rem, up to 4; one column below), each an
+  `h3` with the jurisdiction's stacked scope and either the answer of §11.3 with its own numbered sources, or the
+  Refusal of §3.2, or a quiet notice saying why it did not run (time limit, request limit, service down). The
+  citation notices of §9.8 and ADR-054 apply per column. A column answered ONLY with a federal-matters-only code
+  (ADR-054) opens with the same notice style saying it cites none of the jurisdiction's own code, and the summary
+  lists it apart ("Solo con código federal: …"), never under "Con respaldo".
+- Footer, fixed: "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta
+  la comparación: compare las columnas." Nothing in the page states a difference the code did not compute.
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.

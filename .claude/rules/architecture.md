@@ -16,6 +16,8 @@
 - `app/corpus/` — reading the corpus without a model: reform lineage (`lineage.py`, ADR-017) and the brief
   verifier's grammar (`verify.py`, ADR-019). `app/ingestion/watch.py` + `reform.py`: the reform watcher, the only
   network-using component (official URLs of `corpus.py`).
+- `app/agents/` — multi-step pipelines (ADR-055): code-orchestrated steps, budgets from settings; `compare.py`
+  answers one question per chosen jurisdiction through `answer_query` (ADR-057, `POST /compare/stream`).
 - `app/ingestion/rebuild.py` — index generations (ADR-006): builds the next generation of doc_nodes/chunks aside as
   the superuser, switches it in or back in one transaction, prunes a retired one. `doctor` checks that exactly one
   generation is active and that it was cut by the code's chunker.
@@ -1065,7 +1067,7 @@ below are the original one-liners and are Accepted.
 ADR-055 is the foundation every other one obeys; 056-062 are features, each measured before it stays (rag.md:
 "keep only what earns its place"). Tasks and order: docs/PLAN.md WS10. Nothing here is built yet.
 
-- ADR-055 (Proposed, 2026-11-28): Agents are bounded model roles inside a pipeline that code orchestrates; no
+- ADR-055 (Accepted 2026-11-28 for v1, chosen by the owner by asking to build WS10 starting with the comparison; budget values provisional): Agents are bounded model roles inside a pipeline that code orchestrates; no
   role decides scope, verifies another model's law, or loops on its own.
   Context: multi-step work (multi-issue research, comparisons across states, sparring, reacting to reforms) needs
   more than one model call, but the zero-hallucination contract rests on invariants that an agent framework would
@@ -1098,6 +1100,12 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   every step is measurable on its own; (−) less flexible than an agent loop by design; each pipeline is code to
   write and test; latency adds up (a 3-step pipeline is ~2 min locally). Pending: owner's choice; the budget
   values (measured, not guessed).
+  Built 2026-11-28 (v1, with ADR-057): `app/agents/` (`budget.py`: steps and wall time from typed settings
+  `compare_max_jurisdictions` 4 and `pipeline_max_seconds` 600, validated at startup and checked BEFORE each step, so a
+  started step always ends validated or refused). Rules (1)-(4), (6) and (7) hold for the comparison by reusing the
+  single-answer path per step; (8) holds because v1 adds no prompt. Not built yet: the pipeline-wide property test
+  for every future pipeline, `evals.run --pipeline` (ADR-062), parallel steps for the Claude profile, background
+  runs (ADR-061). The budget values are provisional until measured on real comparisons.
 
 - ADR-056 (Proposed, 2026-11-28): A planner role splits a multi-issue question into sub-questions that only ADD
   searches; the user's question keeps its ranks and the answer stays one direct generation.
@@ -1115,7 +1123,7 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   (lawyer-reviewed, >= 10 cases); retrieval-only and full runs before/after per category; false refusal and
   distractor rate must not get worse.
 
-- ADR-057 (Proposed, 2026-11-28): A comparison across jurisdictions runs one scoped answer per jurisdiction the
+- ADR-057 (Accepted 2026-11-28 for v1, option B, chosen by the owner; gate pending): A comparison across jurisdictions runs one scoped answer per jurisdiction the
   user picked and assembles the table in code; no cell may cite another jurisdiction.
   Context: ADR-053 loaded five Mexican civil codes and four US employment codes, so "¿cómo regulan el arrendamiento
   BC, Guanajuato y Jalisco?" is now answerable, but one session can hold one jurisdiction and widening scope is a
@@ -1131,6 +1139,25 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   ~2 min locally); the "differences" sentence across columns is the one place states meet: it is written by code
   from the cells (which aspect is present or absent), never by the model. Pending: owner's choice; cases of a new
   category `comparison` built from golden_states_v1 (leakage 0 per cell is a hard gate).
+  Built 2026-11-28 (v1): `app/agents/compare.py` + `POST /compare/stream` (SSE: cell_start, stage, cell, result) +
+  `/comparar` (Brand.md 9.11). Every jurisdiction is checked against the catalog before any model call; each cell is
+  `answer_query` in its own tenant transaction and SessionContext with the existing `conversar@v1` prompt (no new
+  prompt, so invariant 2 needs no golden run for a prompt); one rate-limit token per cell; a failing cell does not
+  hide the others; the summary line (supported / no support / not run) and the columns are code. Choices made while
+  building: the form offers only catalog rows with laws of their own loaded (a state without them would be answered
+  from federal law alone); v1 has no 'aspects' rows (one question, one cell per jurisdiction); comparisons are not
+  stored (each cell's audit row and trace are). Found in the first live run and handled: in "¿Cuándo existe un
+  contrato de arrendamiento?" for Baja California and Jalisco, Jalisco's column cited only CCF art. 2398 although its
+  own art. 1980 defines the lease (ADR-054's ranking problem); a cell answered ONLY with federal-matters-only codes
+  is now marked `only_federal_scope`, said in the column and in the summary ("Solo con código federal"). Evidence:
+  `tests/test_compare.py` (9: per-cell isolation on the same article number in two states, a query naming another
+  state moves no cell, bad requests refused before any model call, failing model, rate limit, time budget, one
+  audit row per cell, the federal-only flag, settings bounds); browser checks 121/121 (keyboard 19/19 and axe light
+  and dark on `/comparar`); live, gemma4:26b on the real corpus: BC+JAL 71 s, TX+AZ 33 s ("How soon must an employer
+  pay an employee who was fired?": TX § 61.014 and A.R.S. 23-353, each column only its own state). Pending: the
+  `comparison` category, lawyer-reviewed, with per-cell leakage as a hard gate; option B of ADR-054 (state code
+  first in state sessions), which the comparison makes more visible; background runs (ADR-061) before more than 4
+  jurisdictions.
 
 - ADR-058 (Proposed, 2026-11-28): Sparring may run N automatic rounds between an opposing-counsel role and a
   strengthening role, each round validated; the user starts, sees and can stop every round.

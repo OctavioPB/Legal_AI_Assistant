@@ -139,6 +139,11 @@ class Settings(BaseSettings):
     ocr_tessdata: str | None = None  # default: %LOCALAPPDATA%/legalai or tomd/tessdata
     validator_quote_min_words: int = 5  # a quoted run shorter than this is not checked
     validator_coverage_min_words: int = 6  # shorter units (headings, labels) need no citation
+    # ADR-055/057: pipelines of model steps. A comparison answers once per jurisdiction (~36 s each
+    # with the local drafting model), so the count and the wall time are bounded; a pipeline that
+    # reaches a bound stops with a system status, never a silent truncation.
+    compare_max_jurisdictions: int = 4
+    pipeline_max_seconds: int = 600
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:
@@ -148,6 +153,10 @@ class Settings(BaseSettings):
             raise ValueError("rrf_k and refusal_min_fragments must be >= 1")
         if not 0.0 <= self.retrieval_convex_alpha <= 1.0:
             raise ValueError("retrieval_convex_alpha must be within [0, 1]")
+        if not 2 <= self.compare_max_jurisdictions <= 8 or self.pipeline_max_seconds < 30:
+            raise ValueError(
+                "need 2 <= compare_max_jurisdictions <= 8 and pipeline_max_seconds >= 30"
+            )
         return self
 
     def url(self, user: str, password: str, database: str | None = None) -> URL:

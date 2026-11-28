@@ -37,7 +37,10 @@ const STUBS = {
   "catalog/personas": [{ code: "general", label_es: "General", label_en: "General" }, { code: "labor", label_es: "Laboral", label_en: "Labor" }],
   conversations: [], // ADR-016: an empty history in every workspace
   // features 1, 2, 5, 6 (Brand.md 9): enough for every tool page to render its real states
-  laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" }],
+  laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" },
+    // ADR-057: two more laws so Comparar renders both country groups
+    { official_id: "CC_NL", title: "Codigo Civil para el Estado de Nuevo Leon", doc_type: "codigo", language: "es", version_label: "2026.11", valid_from: null, jurisdiction_id: 2, jurisdiction_es: "Nuevo Leon", jurisdiction_en: "Nuevo Leon", last_reform: null },
+    { official_id: "CA_LABOR_CODE", title: "California Labor Code", doc_type: "statute", language: "en", version_label: "2025", valid_from: null, jurisdiction_id: 5, jurisdiction_es: "California", jurisdiction_en: "California", last_reform: null }],
   "laws/LFT/toc": [{ path: "d.tsegundo", node_type: "titulo", label: "TITULO SEGUNDO", heading: "Relaciones Individuales de Trabajo", children: [
     { path: "d.tsegundo.civ", node_type: "capitulo", label: "CAPITULO IV", heading: "Rescisión de las relaciones de trabajo", children: [
       { path: "d.tsegundo.civ.art47", node_type: "articulo", label: "Artículo 47", heading: "Son causas de rescisión…", children: [] },
@@ -155,7 +158,7 @@ await page.getByLabel("Mensaje").fill("");
 
 // ---- the three workspaces (ADR-016, Brand.md 8) ----------------------------------------------
 const nav = page.getByRole("navigation", { name: "Secciones" });
-check("the side rail links home, the three workspaces and the tools (Brand.md 11.1)", (await nav.getByRole("link").allInnerTexts()).join("|") === "Inicio|Conversar|Investigación|Argumentar|Leyes|Documentos|Verificar|Asuntos|Reformas|Noticias");
+check("the side rail links home, the three workspaces and the tools (Brand.md 11.1)", (await nav.getByRole("link").allInnerTexts()).join("|") === "Inicio|Conversar|Investigación|Argumentar|Leyes|Documentos|Verificar|Comparar|Asuntos|Reformas|Noticias");
 check("the open workspace is aria-current", (await nav.getByRole("link", { name: "Conversar" }).getAttribute("aria-current")) === "page");
 check("an empty history says so", (await page.locator(".history").innerText()).includes("Aún no hay conversaciones"));
 await nav.getByRole("link", { name: "Investigación" }).click();
@@ -290,11 +293,11 @@ check("skip link is visible when focused", skipVisible);
 const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + " " + getComputedStyle(document.activeElement).outlineWidth);
 check("focused control has a visible outline", outline.startsWith("solid") && outline.endsWith("2px"), outline);
 const tabStops = [];
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 14; i++) { // wordmark, home, 3 workspaces, 7 tools, settings (+ slack)
   await page.keyboard.press("Tab");
   tabStops.push(await page.evaluate(() => document.activeElement?.textContent?.trim()));
 }
-check("the settings button is reachable by keyboard from the side rail", tabStops.includes("Ajustes"), tabStops.slice(0, 12).join(" | "));
+check("the settings button is reachable by keyboard from the side rail", tabStops.includes("Ajustes"), tabStops.slice(0, 14).join(" | "));
 await page.getByRole("button", { name: "Ajustes" }).focus();
 await page.keyboard.press("Enter");
 await page.locator("dialog.settings-dialog[open]").waitFor();
@@ -337,6 +340,7 @@ await tabReachesEverything("/investigacion", "Investigación");
 await tabReachesEverything("/argumentar", "Argumentar");
 await tabReachesEverything("/leyes?ley=LFT&p=d.tsegundo.civ.art47", "Leyes");
 await tabReachesEverything("/verificar", "Verificar");
+await tabReachesEverything("/comparar", "Comparar");
 await tabReachesEverything(`/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`, "Asuntos");
 await tabReachesEverything("/reformas", "Reformas");
 await tabReachesEverything("/noticias", "Noticias");
@@ -383,7 +387,7 @@ for (const p of ["conversar", "investigacion", "argumentar"]) {
   await axe(`${p} (dark)`);
   await pick("Claro");
 }
-for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
+for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
   await page.goto(`${BASE}/${p}`);
   await page.locator(ready).waitFor();
   await axe(`${p.split("?")[0]} (light)`);

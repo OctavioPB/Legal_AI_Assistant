@@ -15,6 +15,7 @@
     "settings": "Ajustes",
     "leyes": "Leyes",
     "verificar": "Verificar",
+    "comparar": "Comparar",
     "asuntos": "Asuntos",
     "home": "Inicio",
     "work": "Trabajo",
@@ -760,5 +761,49 @@
     "disclaimer": "Herramienta de apoyo; no sustituye el criterio profesional del abogado.",
     "notFound": "Esta hoja no existe o no tiene acceso a ella.",
     "loading": "Cargando la hoja…"
+  },
+  "compare": {
+    "title": "Comparar jurisdicciones",
+    "intro": "La misma pregunta, respondida por separado en cada jurisdicción que elija, solo con sus propias fuentes.",
+    "loading": "Cargando el catálogo…",
+    "loadError": "No se pudo cargar el catálogo de jurisdicciones.",
+    "question": "Pregunta",
+    "persona": "Perfil",
+    "onlyLoaded": "Solo aparecen las jurisdicciones con leyes propias cargadas: un estado sin leyes propias se respondería solo con derecho federal.",
+    "country": {
+      "MX": "México",
+      "US": "Estados Unidos"
+    },
+    "count": "{n} de {max} seleccionadas",
+    "tooFew": "elija al menos 2",
+    "tooMany": "elija como máximo {max}",
+    "notice": "Cada jurisdicción se responde por separado y se verifica con sus fuentes. Tarda unos 40 segundos por jurisdicción.",
+    "submit": "Comparar",
+    "progress": "Avance de la comparación",
+    "working": "{name}: {stage}",
+    "status": {
+      "waiting": "En espera",
+      "retrieving": "Buscando",
+      "generating": "Redactando",
+      "answered": "Lista",
+      "refused": "Sin respaldo",
+      "not_run": "No se ejecutó",
+      "error": "No se ejecutó"
+    },
+    "resultTitle": "Resultado de la comparación",
+    "supported": "Con respaldo: {list}",
+    "federalOnly": "Solo con código federal: {list}",
+    "unsupported": "Sin respaldo: {list}",
+    "notRun": "No se ejecutó: {list}",
+    "reason": {
+      "budget_time": "No se ejecutó: se alcanzó el tiempo máximo de la comparación.",
+      "budget_steps": "No se ejecutó: se alcanzó el número máximo de pasos.",
+      "rate_limited": "No se ejecutó: se alcanzó el límite de consultas. Intente de nuevo en unos minutos.",
+      "llm_unavailable": "No se ejecutó: el modelo no está disponible en este momento.",
+      "model_unavailable": "No se ejecutó: el modelo elegido no está disponible.",
+      "other": "No se ejecutó por un error interno."
+    },
+    "footer": "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta la comparación: compare las columnas.",
+    "federalOnlyNote": "Esta columna se respondió solo con un código que rige en asuntos del orden federal; no cita el código propio de la jurisdicción. Búsquelo en Leyes antes de comparar."
   }
 }

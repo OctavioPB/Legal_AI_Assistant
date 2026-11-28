@@ -244,6 +244,46 @@ export async function sendMessage(
   throw new ApiError(502, "stream_ended");
 }
 
+// ---- comparison across jurisdictions (ADR-057) ------------------------------------------------
+export type CellStatus = "answered" | "refused" | "not_run" | "error";
+
+export interface CompareCell {
+  jurisdiction_id: number;
+  label: string; // the stacked scope as catalog names
+  status: CellStatus;
+  result: ChatResult | null;
+  reason: string | null; // not_run / error: budget_time, budget_steps, rate_limited, llm_unavailable, ...
+  only_federal_scope: boolean; // ADR-054: answered only with federal-matters-only codes (CCF/CPF)
+}
+
+export interface CompareResult {
+  comparison_id: string;
+  query: string;
+  cells: CompareCell[];
+}
+
+export type CompareProgress =
+  | { kind: "start"; index: number }
+  | { kind: "stage"; index: number; stage: string }
+  | { kind: "cell"; index: number; cell: CompareCell };
+
+/** One answer per jurisdiction, each validated alone; the result arrives once all cells ran. */
+export async function compareJurisdictions(
+  body: { query: string; jurisdiction_ids: number[]; persona: string; language: "es" | "en" },
+  onProgress: (p: CompareProgress) => void,
+): Promise<CompareResult> {
+  const res = await send("compare/stream", "POST", body);
+  for await (const ev of readSse(res)) {
+    const d = ev.data as { index?: number; stage?: string } & CompareCell;
+    if (ev.event === "cell_start") onProgress({ kind: "start", index: d.index ?? 0 });
+    else if (ev.event === "stage") onProgress({ kind: "stage", index: d.index ?? 0, stage: String(d.stage) });
+    else if (ev.event === "cell") onProgress({ kind: "cell", index: d.index ?? 0, cell: d });
+    else if (ev.event === "result") return ev.data as CompareResult;
+    else if (ev.event === "error") throw new ApiError(500, (ev.data as { code?: string }).code ?? "error");
+  }
+  throw new ApiError(502, "stream_ended");
+}
+
 // ---- 1. law navigator --------------------------------------------------------------------------
 export interface Law {
   official_id: string;

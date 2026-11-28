@@ -15,6 +15,7 @@
     "settings": "Settings",
     "leyes": "Laws",
     "verificar": "Verify",
+    "comparar": "Compare",
     "asuntos": "Matters",
     "home": "Home",
     "work": "Work",
@@ -760,5 +761,49 @@
     "disclaimer": "A support tool; it does not replace the lawyer's professional judgment.",
     "notFound": "This sheet does not exist or you have no access to it.",
     "loading": "Loading the sheet…"
+  },
+  "compare": {
+    "title": "Compare jurisdictions",
+    "intro": "The same question, answered separately in each jurisdiction you choose, only with its own sources.",
+    "loading": "Loading the catalog…",
+    "loadError": "The jurisdiction catalog could not be loaded.",
+    "question": "Question",
+    "persona": "Profile",
+    "onlyLoaded": "Only jurisdictions with laws of their own loaded are listed: a state without its own laws would be answered from federal law alone.",
+    "country": {
+      "MX": "Mexico",
+      "US": "United States"
+    },
+    "count": "{n} of {max} selected",
+    "tooFew": "choose at least 2",
+    "tooMany": "choose at most {max}",
+    "notice": "Each jurisdiction is answered separately and verified against its own sources. It takes about 40 seconds per jurisdiction.",
+    "submit": "Compare",
+    "progress": "Comparison progress",
+    "working": "{name}: {stage}",
+    "status": {
+      "waiting": "Waiting",
+      "retrieving": "Searching",
+      "generating": "Drafting",
+      "answered": "Ready",
+      "refused": "No support",
+      "not_run": "Not run",
+      "error": "Not run"
+    },
+    "resultTitle": "Comparison result",
+    "supported": "Supported: {list}",
+    "federalOnly": "Federal code only: {list}",
+    "unsupported": "No support: {list}",
+    "notRun": "Not run: {list}",
+    "reason": {
+      "budget_time": "Not run: the comparison reached its time limit.",
+      "budget_steps": "Not run: the maximum number of steps was reached.",
+      "rate_limited": "Not run: the request limit was reached. Try again in a few minutes.",
+      "llm_unavailable": "Not run: the model is not available right now.",
+      "model_unavailable": "Not run: the chosen model is not available.",
+      "other": "Not run because of an internal error."
+    },
+    "footer": "Each column was verified separately against its jurisdiction's sources. The system does not write the comparison: compare the columns.",
+    "federalOnlyNote": "This column was answered only with a code that governs federal matters; it cites none of the jurisdiction's own code. Look it up in Leyes before comparing."
   }
 }

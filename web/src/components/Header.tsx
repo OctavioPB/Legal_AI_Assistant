@@ -10,7 +10,7 @@ import type { Theme } from "@/lib/theme";
 import { ThemeToggle } from "./ThemeToggle";
 
 const WORK = ["conversar", "investigacion", "argumentar"] as const;
-const TOOLS = ["leyes", "documentos", "verificar", "asuntos", "reformas", "noticias"] as const;
+const TOOLS = ["leyes", "documentos", "verificar", "comparar", "asuntos", "reformas", "noticias"] as const;
 
 // Stroke icons (decorative: every link has its visible text). Brand.md 11.1.
 const ICON: Record<string, string> = {
@@ -21,6 +21,7 @@ const ICON: Record<string, string> = {
   leyes: "M5 4h11l3 3v13H5z M8 10h8 M8 14h8",
   documentos: "M7 3h7l5 5v13H7z M14 3v5h5 M12 18v-6 M9.5 14.5L12 12l2.5 2.5",
   verificar: "M5 12l5 5L20 7",
+  comparar: "M4 5h7v14H4z M13 5h7v14h-7z",
   asuntos: "M3 7h18v12H3z M8 7V4h8v3",
   reformas: "M12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16z M12 8v4l3 2",
   noticias: "M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 13h7 M7 16h4",
