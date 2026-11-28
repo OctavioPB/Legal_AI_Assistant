@@ -196,7 +196,8 @@
       "regime": "Régimen especial de la LFT: {name}",
       "applicability": {
         "special_regime": "Este artículo pertenece al régimen especial «{name}», distinto del que indicó el asunto. Compruebe que aplica antes de usarlo.",
-        "collective_regime": "Este artículo es de derecho colectivo («{name}») y el asunto es de una relación individual. Compruebe que aplica antes de usarlo."
+        "collective_regime": "Este artículo es de derecho colectivo («{name}») y el asunto es de una relación individual. Compruebe que aplica antes de usarlo.",
+        "federal_scope": "Este código rige solo en asuntos del orden federal (su artículo 1). En un asunto del orden común de esta jurisdicción rige el código del estado. Compruebe que aplica antes de usarlo."
       }
     },
     "chat": {

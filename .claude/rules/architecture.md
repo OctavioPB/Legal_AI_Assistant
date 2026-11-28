@@ -1040,6 +1040,26 @@ below are the original one-liners and are Accepted.
   items typed as subsections) and re-ingested as version 2026.11; the faulty version is retired, not deleted
   (invariant 3), so a historical session can still see it. Pending: a person reviews each site's terms of use and
   the Guanajuato S3 route; lawyer review of the 25 cases; Nevada through the inbox; (a) and (b) as their own changes.
+- ADR-054 (Accepted 2026-11-28 in warning mode, decided by Claude under the owner's instruction to fix what the
+  evaluation found, in a new branch): A citation of a federal-matters-only code in a Mexican state or municipal
+  session carries a notice; nothing is refused or re-ranked. Context: ADR-053 (a): in gs1-001 to 005 of
+  `golden-20261128T184222Z-states-v1-full` the answer cited the Código Civil Federal (arts. 2398, 1916) next to the
+  state's own article, and ranked it first. A state session stacks federal law by design (jurisdictions.md), which
+  is right for the Constitution and the Ley Federal del Trabajo, but CCF art. 1o says it governs "en asuntos del
+  orden federal" and CPF art. 1o "los delitos del orden federal": in a civil or criminal question of the common order
+  the state's code governs. Options: (A) do nothing; (B) re-rank: state units ahead of CCF/CPF in state sessions (a
+  retrieval change: golden before/after and a τ check, and a federal-matter question asked in a state session would
+  lose its law); (C) drop CCF/CPF from state sessions in the predicate (wrong for federal matters, which a state
+  session can raise); (D) a deterministic notice next to the citation, like ADR-031 D. Decision: D. A closed list
+  in `app/corpus/regimes.py` (`FEDERAL_SCOPE_CODES`: CCF, CPF; the LFT and the CPEUM are not in it), checked in
+  `_citations` against the session's country and level; `applicability = "federal_scope"`, shown in Brand.md's
+  notice style with catalog keys es-MX/en-US. The answer, its citations and the validator are unchanged, so no
+  golden run is needed (invariant 2: no prompt, chunker, embedding, retrieval or router change). Evidence:
+  replaying the notice over stored answers flags exactly the 5 CCF citations of gs1-001..005 (30 citations in
+  `golden-20261128T184222Z-states-v1-full`) and none of the 50 citations of `golden-20261128T064911Z-production-
+  2026-11-28`; `tests/test_regimes.py`. Consequences: (+) the lawyer sees why the federal article may not apply; (−)
+  the federal article still ranks first in those questions; B stays open, to be measured with lawyer-reviewed
+  cases (a re-rank must not hide federal matters). Pending: lawyer review of the list and the wording.
 
 ## Data flow (query path)
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →

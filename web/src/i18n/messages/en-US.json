@@ -196,7 +196,8 @@
       "regime": "LFT special regime: {name}",
       "applicability": {
         "special_regime": "This article belongs to the special regime «{name}», not the one the matter declares. Check that it applies before relying on it.",
-        "collective_regime": "This article is collective labour law («{name}») and the matter is an individual relationship. Check that it applies before relying on it."
+        "collective_regime": "This article is collective labour law («{name}») and the matter is an individual relationship. Check that it applies before relying on it.",
+        "federal_scope": "This code governs federal matters only (its article 1). In a matter of the common order of this jurisdiction the state's own code governs. Check that it applies before relying on it."
       }
     },
     "chat": {
