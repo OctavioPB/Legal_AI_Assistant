@@ -85,7 +85,7 @@ def main() -> int:
     torch.manual_seed(SEED)
     device = "cuda"
     tok = AutoTokenizer.from_pretrained(a.base)
-    model = AutoModel.from_pretrained(a.base, torch_dtype=torch.bfloat16).to(device)
+    model = AutoModel.from_pretrained(a.base, dtype=torch.bfloat16).to(device)
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
     lora = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.05,
@@ -147,7 +147,11 @@ def main() -> int:
     (a.out / "train_log.json").write_text(json.dumps({"args": {k: str(v) for k, v in vars(a).items()},
                                                        "n_train": len(train), "n_dev": len(dev),
                                                        "log": log}, indent=1), encoding="utf-8")  # fmt: skip
-    print(f"saved {a.out} in {(time.time() - t0) / 60:.1f} min", flush=True)
+    peak = torch.cuda.max_memory_allocated() / 2**30
+    print(
+        f"saved {a.out} in {(time.time() - t0) / 60:.1f} min, peak GPU memory {peak:.2f} GiB",
+        flush=True,
+    )
     return 0
 
 
