@@ -691,6 +691,18 @@ below are the original one-liners and are Accepted.
   (gd2-024 aside, gd2-021 cross-lingual refused, answered 3/3 before), false refusal 1 -> 2, median answer 39.9 s ->
   43.7 s (longer context). Rejected for now: switched off, code kept and tested. A and B need model downloads
   (FlagEmbedding / Jina-ColBERT), outside the delegation.
+  A measured 2026-11-28 and REJECTED (decided by Claude under the owner's delegation, which by then included downloads):
+  `M3HybridReranker` (app/rag/rerank.py) scores (query, passage) with bge-m3's dense CLS cosine, its sparse lexical
+  weights and its ColBERT multi-vector late interaction, combined with the model card's weights 0.4 / 0.2 / 0.4, using
+  the official `sparse_linear.pt` / `colbert_linear.pt` heads of BAAI/bge-m3@5617a9f6 (no new package; transformers on
+  CPU). Probe sets of `tau-20261127T210329Z` (81 covered / 66 absent wordings), run `tau-20261129T060433Z`: AUC 0.939
+  vs 0.935 for dense cosine (m = 2: 0.915 vs 0.923); at its own operating point (tau 0.51) it refuses 95 % of absent
+  wordings and answers 74 % of covered, where dense cosine needs tau 0.61 for 95 % and answers 73 %: the same
+  separation. Cost: 147 wordings in 2 372 s, about 16 s per query against 0.36 s. A 0.004 AUC difference on these
+  probes is noise; at ~45x the latency it does not earn its place. No golden run was made (equal separation would
+  only move tau, ADR-005). The class stays, reachable only from `evals.calibrate_tau --reranker m3`, for a re-test
+  on a GPU build of torch. With ADR-047 (Qwen3-Reranker) and the cross-encoder of ADR-014, three rerankers have now
+  lost to the dense baseline on this corpus.
 - ADR-038 (Accepted 2026-11-26 for A and B, chosen by the product owner; D accepted 2026-11-28, decided by Claude under the owner's delegation; C stays Proposed): The claim "verification is code" is backed by mutation testing, a validator replay suite,
   measured latency work and a deterministic check of amounts in OCR text. Context: the validator's tests were written by
   the same team; latency is 35 s median against the blueprint's < 10 s p95; OCR can misread a figure on a page above the
