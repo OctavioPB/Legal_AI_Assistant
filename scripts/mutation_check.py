@@ -75,6 +75,8 @@ MUTANTS = (
            "a legal claim labelled 'framing' is delivered without a citation (ADR-033)"),
     Mutant("law-record-without-cite", R, 'if r.kind == "law" and not r.cites:',
            "if False:", "a 'law' record without a citation is delivered (ADR-033)"),
+    Mutant("bare-cites-any-bracket", V, "if tokens and all(parse_cite(t) for t in tokens):",
+           "if tokens:", "any bracket (tag, words, partial id) is read as a citation (ADR-075)"),
 )  # fmt: skip
 
 

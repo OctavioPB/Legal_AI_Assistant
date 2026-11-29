@@ -70,7 +70,7 @@ class TraceRecord(BaseModel):
     refusal_block: str | None = None
     refusal_reason: str | None = None
     versions: dict[str, str | int | float | None]  # embedding/chunker/prompt/alias ids in force
-    validator_config: dict[str, int] = {}  # thresholds the verdicts were computed with
+    validator_config: dict[str, int | bool] = {}  # thresholds the verdicts were computed with
     # ADR-033: citation strings the typed records were rendered with (None: free text)
     typed_citations: dict[str, str] | None = None
     # ADR-056: the planner's output and what each sub-question's search found (None: planner off)
@@ -160,7 +160,8 @@ def replay(trace: TraceRecord, composer: Composer | None = None) -> ReplayReport
         )
         prompt_ok = again.sha256 == trace.prompt_sha256 and again.system == trace.prompt_system
     retrieved = RetrievedSet(texts=trace.retrieved_texts)
-    cfg = ValidationConfig(**trace.validator_config)
+    # ADR-075: a trace recorded before `bare_cites` existed was validated without it
+    cfg = ValidationConfig.model_validate({"bare_cites": False, **trace.validator_config})
     workflow = str(trace.session["workflow"])
 
     def same(a: TracedAttempt) -> bool:

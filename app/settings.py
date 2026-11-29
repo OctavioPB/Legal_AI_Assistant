@@ -144,6 +144,8 @@ class Settings(BaseSettings):
     ocr_tesseract_cmd: str | None = None  # default: PATH, then C:/Program Files/Tesseract-OCR
     ocr_tessdata: str | None = None  # default: %LOCALAPPDATA%/legalai or tomd/tessdata
     validator_quote_min_words: int = 5  # a quoted run shorter than this is not checked
+    # ADR-075: a bracket of whole cite_ids written without `cite:` is a citation (replay-measured)
+    validator_bare_cites: bool = True
     validator_coverage_min_words: int = 6  # shorter units (headings, labels) need no citation
     # ADR-055/057: pipelines of model steps. A comparison answers once per jurisdiction (~36 s each
     # with the local drafting model), so the count and the wall time are bounded; a pipeline that

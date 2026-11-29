@@ -339,6 +339,39 @@ def _decree_mismatches(answer: str, retrieved: RetrievedSet) -> list[str]:
 GAP = _OPEN + _CLOSE
 
 
+# ADR-075: a bracket holding ONLY whole, well-formed cite_ids, the marker omitted
+# (`[MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13]`, the bare-id copy measured in
+# ADR-059/070), is the citation the model meant. Anything else in brackets (words, a tag, an example
+# id, a partial id) is left as text. The ids are then checked like any other: each must be in THIS
+# query's retrieved set.
+_BRACKET = re.compile(r"\[([^\[\]\n]{1,2000})\]")
+
+
+def normalize_bare_cites(answer: str) -> tuple[str, int]:
+    """`[ID; ID]` -> `[cite: ID; ID]` when every token is a whole cite_id; returns (text, count)."""
+    from app.ingestion.chunker import parse_cite
+
+    n = 0
+
+    def fix(m: re.Match[str]) -> str:
+        nonlocal n
+        inner = m.group(1)
+        tokens = [t for t in re.split(r"[;,\s]+", inner.strip()) if t]
+        if tokens and all(parse_cite(t) for t in tokens):
+            n += 1
+            return f"[cite: {'; '.join(tokens)}]"
+        return m.group(0)
+
+    return _BRACKET.sub(fix, answer), n
+
+
+def canonical_answer(answer: str, *, bare_cites: bool = True) -> tuple[str, int]:
+    """The text every check reads and the UI receives: bare citation brackets (ADR-075) and gap
+    blocks (ADR-007) in their canonical forms. Returns (text, gap count)."""
+    text = normalize_bare_cites(answer)[0] if bare_cites else answer
+    return normalize_gaps(text)
+
+
 def normalize_gaps(answer: str) -> tuple[str, int]:
     """Replace every well-formed <insuficiente>...</insuficiente> block with the canonical empty
     one and count them (linear, via str.find). Whatever the model wrote inside is DISCARDED: the
@@ -379,7 +412,7 @@ def validate(
             analysis_share=0.0,
             grounded=False,
         )
-    text, gaps = normalize_gaps(answer)
+    text, gaps = canonical_answer(answer, bare_cites=cfg.bare_cites)
     ids = parse_citations(text)
     placeholders = [i for i in ids if i.upper() in _PLACEHOLDERS]
     invalid = [i for i in ids if i not in placeholders and i not in retrieved.ids]
