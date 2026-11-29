@@ -123,6 +123,8 @@
   copy or must drop the quotation marks. The verbatim rule itself is unchanged.
 - Refusal text is produced by the system, from the fixed `<insuficiente>` structure; the validator
   never asks the model to write it.
+- Grouped ids (ADR-064): `A; B`, `A, B`, and `A B` when every space-separated token is a whole cite_id; a group
+  mixing ids and words stays one (invalid) token. The page's `splitIds` reads groups the same way.
 - The validator proves provenance, not faithfulness: right cite + inverted summary passes. The
   NLI/judge tier is a net, and its agreement with lawyer grading is measured and logged
   (`eval-runner` skill) before it is allowed to gate anything.

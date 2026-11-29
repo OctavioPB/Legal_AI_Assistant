@@ -19,6 +19,21 @@ const GAP = /<insuficiente>\s*<\/insuficiente>/i;
 const TOKEN = /\[\s*cite\s*:\s*([^\]\[]{0,2000})\]|\[(razonamiento estratégico|análisis propio)\]|\*\*([^*\n]{1,500})\*\*/gi;
 const TAG_LINE = /^[\s*_#>-]*\[(razonamiento estratégico|análisis propio)\][\s*_]*$/i;
 
+// A whole cite_id (chunker.CITE_RE / CF_CITE_RE): the validator splits `[cite: A B]` only when every
+// space-separated token is one; the page must read the same groups (ADR-058 finding).
+const CITE_ID = /^(?:[A-Z]{2}-[A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+(?:-[A-Z0-9]+)*-v[0-9][0-9A-Za-z.]*|CF-[A-Z0-9]+-[A-Z0-9]+(?:-[A-Z0-9]+)*)$/;
+
+/** The ids of one `[cite: ...]` group, as the validator reads them (`parse_citations`). */
+export function splitIds(group: string): string[] {
+  const out: string[] = [];
+  for (const part of group.split(/[;,]/)) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length > 1 && tokens.every((t) => CITE_ID.test(t))) out.push(...tokens);
+    else if (part.trim()) out.push(part.trim());
+  }
+  return [...new Set(out)];
+}
+
 const markFrom = (name: string): Mark => (name.toLowerCase().startsWith("razon") ? "strategic" : "own");
 
 export function parseInline(line: string): Inline[] {
@@ -27,7 +42,7 @@ export function parseInline(line: string): Inline[] {
   for (const m of line.matchAll(TOKEN)) {
     if (m.index > last) out.push({ kind: "text", text: line.slice(last, m.index) });
     if (m[1] !== undefined) {
-      const ids = [...new Set(m[1].split(/[;,]/).map((s) => s.trim()).filter(Boolean))];
+      const ids = splitIds(m[1]);
       out.push({ kind: "cite", ids });
     } else if (m[2] !== undefined) {
       out.push({ kind: "mark", mark: markFrom(m[2]) });
@@ -97,7 +112,7 @@ const CITE = /\[\s*cite\s*:\s*([^\]\[]{0,2000})\]/gi;
 export function plainWithNumbers(text: string, numberOf: (id: string) => number | undefined): string {
   return text
     .replace(CITE, (_m, ids: string) => {
-      const parts = [...new Set(ids.split(/[;,]/).map((s) => s.trim()).filter(Boolean))].map((id) => numberOf(id) ?? id);
+      const parts = splitIds(ids).map((id) => numberOf(id) ?? id);
       return `[${parts.join(", ")}]`;
     })
     .replace(/\*\*([^*\n]{1,500})\*\*/g, "$1");

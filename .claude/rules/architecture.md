@@ -1388,7 +1388,23 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   categories need lawyer time before any of these features is called better. Pending: lawyer authors and
   reviewers; the harness work (WS10.T01).
 
-## Data flow (query path)
+- ADR-064 (Accepted 2026-11-28, decided by Claude under the owner's delegation): A citation group written with
+  spaces only, `[cite: A B]`, is read as two ids when EVERY space-separated token is a whole, well-formed cite_id.
+  Context: ADR-058's measurement: a debate step was refused because both attempts wrote
+  `[cite: MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11]`; it was the attempts' only failure, and
+  both ids were citable in that step (fracc. XV was a hit and art. 47 was rendered whole). Options: (A) keep
+  rejecting it (one regeneration, then refusal); (B) split on whitespace when every token matches the chunker's own
+  cite_id grammar (`CITE_RE` / `CF_CITE_RE`); (C) split on any whitespace (rejected: "Fracción IV" would become two
+  tokens and the parser would read prose as ids). Decision: B, in `parse_citations` (`_ids_of`), mirrored in the
+  page's `splitIds` (web/src/lib/answer.ts) so the chips and "Copiar con citas" read the same groups. The contract
+  is unchanged: every id must still be in THIS query's retrieved set, and a group mixing ids and words ("A y B")
+  stays one invalid token. Evidence: replaying 623 stored attempts (every `replay.jsonl` and the CI fixture) with
+  the old and the new parser gives identical verdicts (0 changed; the 38 attempts that differ from their recorded
+  verdicts differ the same way under both parsers: validator fixes made after those runs); 2 occurrences of the
+  form in ~700 stored outputs, both the A2 debate step; mutation check 15/15 killed; tests in test_validator.py and
+  web/tests/lib.test.ts. Consequence: a rarely seen format no longer costs a regeneration or a refusal; nothing
+  becomes citable that was not.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

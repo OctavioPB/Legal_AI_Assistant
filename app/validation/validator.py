@@ -92,13 +92,26 @@ def fold(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _ids_of(part: str) -> list[str]:
+    """One group's ids. A group written with spaces only (`[cite: A B]`, measured in the ADR-058
+    debates) is split only when EVERY space-separated token is a complete, well-formed cite_id;
+    anything else stays one token (and fails as an invalid id, as before)."""
+    from app.ingestion.chunker import parse_cite
+
+    tokens = part.split()
+    if len(tokens) > 1 and all(parse_cite(t) for t in tokens):
+        return tokens
+    return [part.strip()]
+
+
 def parse_citations(text: str) -> list[str]:
-    """Every cited id in order of first appearance. Accepts grouped ids (`A; B`, `A, B`) and
-    tolerates case/whitespace variants of the marker."""
+    """Every cited id in order of first appearance. Accepts grouped ids (`A; B`, `A, B`, and
+    `A B` when each is a whole cite_id) and tolerates case/whitespace variants of the marker."""
     seen: dict[str, None] = {}
     for m in _CITE.finditer(text):
         for raw in re.split(r"[;,]", m.group(1)):
-            seen.setdefault(raw.strip(), None)
+            for cid in _ids_of(raw):
+                seen.setdefault(cid, None)
     return list(seen)
 
 
