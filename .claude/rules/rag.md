@@ -23,16 +23,6 @@
   la Federación el ...") is publication data, not law: it is its own navigation unit (ADR-052), and every
   transitorio unit after it carries the decree's date in its label ("..., decreto DOF 23-04-2021"). Measured: a
   fragment opening with a multi-law decree title made the drafting model decline a question it answers otherwise.
-- Docling clean-up (ADR-053): an upper-case article heading with its ".-" never starts mid-line (a line is broken
-  before it); Docling's list markers before a heading ("- Art. 1.", "8. Art. 25.") are dropped; a heading after a
-  sentence end starts its own line. A code's printed reform history ("ARTÍCULO 498.- Fue reformado por Decreto
-  ...") is one hidden unit, never articles. Each such rule is checked to leave every loaded text's parse identical.
-- Reading order (ADR-063): where Docling's article numbers go backwards AND an article's fracciones do not run I,
-  II, III... (text read under the wrong heading), the window is reordered by the PDF's own text layer; nothing is
-  added or removed, and a document in order is returned byte for byte.
-- US states other than California are converted to the California dump format by `scripts/extract_us_statutes.py`,
-  which puts on their own line only the subdivision levels the US grammar types correctly (Texas nests like
-  California; Florida's (1)/(a)/1. keeps only (1) as a unit; Arizona's sections are whole units).
 - Navigation chunks (índice, tabla de contenidos, lists of articles) get `is_navigation=true` and
   are excluded at query time. They list every heading of the code and out-rank the articles they
   point to.
