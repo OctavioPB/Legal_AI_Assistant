@@ -93,7 +93,8 @@
       "cites_matter_files": "Esta conversación cita documentos de otro asunto. Para no mostrarlos a quien no es miembro de ese asunto, solo puede quedar en su asunto original o fuera de todo asunto.",
       "session": "Su sesión terminó. Inicie sesión de nuevo.",
       "generic": "No fue posible completar la consulta. Intente de nuevo.",
-      "compare_queue_full": "Ya tiene varias comparaciones en curso. Espere a que termine una o cancélela."
+      "compare_queue_full": "Ya tiene varias comparaciones en curso. Espere a que termine una o cancélela.",
+      "debate_running": "Este caso tiene un debate en curso. Espere a que termine o deténgalo."
     }
   },
   "answer": {
@@ -273,6 +274,34 @@
         "title": "Despido sin aviso escrito",
         "facts": "La trabajadora laboró tres años como auxiliar administrativa. El 3 de marzo fue despedida verbalmente; el patrón no le entregó aviso escrito de rescisión. Ahora el patrón alega faltas de probidad que no documentó.",
         "claim": "Reinstalación y pago de salarios caídos."
+      },
+      "debate": {
+        "start": "Debatir",
+        "rounds": "Número de rondas",
+        "note": "«Debatir» corre rondas automáticas sobre el argumento escrito: en cada una, el ataque de la contraparte y después el argumento fortalecido que lo responde. Cada paso se verifica con sus propias fuentes; el debate se detiene si un paso no tiene respaldo o si el argumento fortalecido repite la ronda anterior. Tarda cerca de un minuto por ronda.",
+        "queued": "Debate en cola: comienza cuando termine la tarea anterior.",
+        "starting": "Debate iniciado…",
+        "working": "Debate: ronda {n} de {total} · {step}",
+        "background": "Puede salir de esta página o recargarla: el debate sigue en el servidor y sus rondas aparecen aquí.",
+        "stopping": "Deteniendo: el paso en curso termina y los demás no se ejecutan.",
+        "stop": "Detener debate",
+        "ended": "Debate terminado: {total, plural, one {# ronda} other {# rondas}}.",
+        "endedEarly": "El debate se detuvo tras {ran} de {total} rondas.",
+        "step": "Ronda {n} · {step}",
+        "attackOf": "Ronda {n} · Ataque al argumento fortalecido de la ronda {prev}",
+        "end": {
+          "refused_step": "La ronda {n} ({step}) no tuvo respaldo en las fuentes; el sistema no completa ese paso con otro texto.",
+          "repetition": "El argumento fortalecido repetía el de la ronda anterior (mismas fuentes, casi el mismo texto).",
+          "cancelled": "Usted lo detuvo.",
+          "budget_time": "Se alcanzó el tiempo máximo.",
+          "budget_steps": "Se alcanzó el número máximo de pasos.",
+          "rate_limited": "Se alcanzó el límite de consultas. Intente de nuevo en unos minutos.",
+          "llm_unavailable": "El modelo no está disponible en este momento.",
+          "model_unavailable": "El modelo elegido no está disponible.",
+          "interrupted": "El servidor se reinició; las rondas terminadas se conservan.",
+          "failed": "No pudo completarse.",
+          "other": "Ocurrió un error interno."
+        }
       }
     },
     "answerReady": "La respuesta está lista.",

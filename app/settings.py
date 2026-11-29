@@ -157,6 +157,11 @@ class Settings(BaseSettings):
     planner_max_words: int = 25
     planner_hits_per_subquery: int = 1
     planner_max_tokens: int = 256
+    # ADR-058: automatic sparring rounds (attack, then strengthen, per round). A strengthened
+    # argument whose cited units equal the previous round's and whose text is at least this
+    # similar (difflib ratio) ends the debate as a repetition.
+    debate_max_rounds: int = 3
+    debate_repeat_ratio: float = 0.9
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:
@@ -173,6 +178,8 @@ class Settings(BaseSettings):
             and 32 <= self.planner_max_tokens <= 512
         ):
             raise ValueError("planner bounds out of range (ADR-056)")
+        if not (1 <= self.debate_max_rounds <= 5 and 0.5 <= self.debate_repeat_ratio <= 1.0):
+            raise ValueError("need 1 <= debate_max_rounds <= 5 and 0.5 <= debate_repeat_ratio <= 1")
         if self.pipeline_max_active_per_user < 1 or not 1 <= self.pipeline_runs_listed <= 100:
             raise ValueError(
                 "need pipeline_max_active_per_user >= 1 and 1 <= pipeline_runs_listed <= 100"

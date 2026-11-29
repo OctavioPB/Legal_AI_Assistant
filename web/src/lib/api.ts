@@ -184,6 +184,7 @@ export interface Message {
   citations: Citation[];
   request_id: string | null;
   created_at: string;
+  debate_round?: number | null; // ADR-058: the round of an automatic debate it belongs to
 }
 
 export interface NewConversation {
@@ -296,6 +297,38 @@ export async function cancelCompareRun(id: string): Promise<CompareRun> {
 export const deleteCompareRun = async (id: string) => {
   await send(`compare/runs/${encodeURIComponent(id)}`, "DELETE");
 };
+
+// ---- automatic sparring rounds (ADR-058) -------------------------------------------------------
+export interface DebateStep {
+  round: number;
+  action: "attack" | "strengthen";
+  status: "pending" | "answered" | "refused" | "not_run" | "error";
+  seq?: number;
+  reason?: string | null;
+}
+
+export interface DebateRun {
+  id: string;
+  kind: "debate";
+  status: RunStatus;
+  query: string;
+  rounds: number;
+  stop_reason: string | null; // refused_step, repetition, cancelled, budget_time, rate_limited, ...
+  cells: DebateStep[];
+  progress: { round?: number; action?: "attack" | "strengthen" };
+  error_key: string | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export const isDebateActive = (r: DebateRun | null) => r !== null && (r.status === "queued" || r.status === "running");
+export async function startDebate(convId: string, text: string, rounds: number): Promise<DebateRun> {
+  return (await (await send(`conversations/${encodeURIComponent(convId)}/debate`, "POST", { text, rounds })).json()) as DebateRun;
+}
+export const getDebate = (convId: string) => json<DebateRun | null>(`conversations/${encodeURIComponent(convId)}/debate`);
+export async function cancelDebate(convId: string): Promise<void> {
+  await send(`conversations/${encodeURIComponent(convId)}/debate/cancel`, "POST");
+}
 
 // ---- 1. law navigator --------------------------------------------------------------------------
 export interface Law {

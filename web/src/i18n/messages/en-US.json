@@ -93,7 +93,8 @@
       "cites_matter_files": "This conversation cites documents of another matter. So that people outside that matter never see them, it can only stay in its original matter or outside every matter.",
       "session": "Your session ended. Please sign in again.",
       "generic": "The request could not be completed. Please try again.",
-      "compare_queue_full": "You already have several comparisons in progress. Wait for one to finish or cancel it."
+      "compare_queue_full": "You already have several comparisons in progress. Wait for one to finish or cancel it.",
+      "debate_running": "This case has a debate in progress. Wait for it to finish or stop it."
     }
   },
   "answer": {
@@ -273,6 +274,34 @@
         "title": "Dismissal without written notice",
         "facts": "The employee worked three years as an administrative assistant. On March 3 she was dismissed verbally; the employer gave her no written termination notice. The employer now alleges dishonesty that it never documented.",
         "claim": "Reinstatement and back pay."
+      },
+      "debate": {
+        "start": "Debate",
+        "rounds": "Number of rounds",
+        "note": "“Debate” runs automatic rounds on the written argument: in each, the opposing counsel's attack and then the strengthened argument that answers it. Every step is verified against its own sources; the debate stops if a step has no support or if the strengthened argument repeats the previous round. It takes about a minute per round.",
+        "queued": "Debate queued: it starts when the previous task ends.",
+        "starting": "Debate started…",
+        "working": "Debate: round {n} of {total} · {step}",
+        "background": "You can leave or reload this page: the debate keeps running on the server and its rounds appear here.",
+        "stopping": "Stopping: the step in progress finishes and the others are not run.",
+        "stop": "Stop debate",
+        "ended": "Debate finished: {total, plural, one {# round} other {# rounds}}.",
+        "endedEarly": "The debate stopped after {ran} of {total} rounds.",
+        "step": "Round {n} · {step}",
+        "attackOf": "Round {n} · Attack on round {prev}'s strengthened argument",
+        "end": {
+          "refused_step": "Round {n} ({step}) had no support in the sources; the system does not fill that step with other text.",
+          "repetition": "The strengthened argument repeated the previous round's (same sources, nearly the same text).",
+          "cancelled": "You stopped it.",
+          "budget_time": "The time limit was reached.",
+          "budget_steps": "The step limit was reached.",
+          "rate_limited": "The request limit was reached. Try again in a few minutes.",
+          "llm_unavailable": "The model is not available right now.",
+          "model_unavailable": "The chosen model is not available.",
+          "interrupted": "The server restarted; finished rounds are kept.",
+          "failed": "It could not be completed.",
+          "other": "An internal error occurred."
+        }
       }
     },
     "answerReady": "The answer is ready.",

@@ -10,6 +10,7 @@ cell; `DELETE` removes it (its cells' audit rows stay, ADR-013).
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from typing import Literal
@@ -22,6 +23,7 @@ from app.agents.runs import (
     RunOut,
     active_runs,
     cancel_run,
+    compare_steps,
     create_run,
     delete_run,
     execute_compare,
@@ -74,7 +76,8 @@ def start_run(body: CompareBody, p: PrincipalDep, st: StateDep) -> RunOut:
         raise CodedError(status.HTTP_429_TOO_MANY_REQUESTS, "compare_queue_full")
     st.limits.check(str(p.tenant_id), str(p.user_id))  # the first cell's turn: fail fast
     labels = [(ctx.jurisdiction_id, label) for ctx, label in cells]
-    run_id = create_run(st.engine, p.tenant_id, p.user_id, req, labels)
+    run_id = create_run(st.engine, p.tenant_id, p.user_id, "compare",
+                        json.loads(req.model_dump_json()), compare_steps(labels))  # fmt: skip
     first = [True]
 
     def before_cell() -> None:  # one rate-limit token per answered cell

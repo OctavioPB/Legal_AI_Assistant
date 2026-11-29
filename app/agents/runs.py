@@ -22,11 +22,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Engine, text
 
+from app.agents.budget import Budget
 from app.agents.compare import CompareRequest, compare
+from app.agents.debate import StepFn, run_debate
 from app.chat.service import ChatDeps
 from app.db.session import tenant_transaction
 
 RunStatus = Literal["queued", "running", "done", "cancelled", "failed", "interrupted"]
+RunKind = Literal["compare", "debate"]
 ACTIVE = ("queued", "running")
 
 # The cell and stage in flight, per run, in THIS process only. Writing them to the row would need a
@@ -56,37 +59,85 @@ class RunOut(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     id: uuid.UUID
-    kind: str
+    kind: RunKind
     status: RunStatus
-    query: str
-    jurisdiction_ids: list[int]
-    cells: list[dict[str, Any]]  # CompareCell dumps, or {jurisdiction_id, label, status: pending}
-    progress: dict[str, Any]  # {index, stage} of the cell in flight
+    query: str  # the question compared, or the argument debated
+    jurisdiction_ids: list[int]  # compare only
+    conversation_id: uuid.UUID | None = None  # debate only (ADR-058)
+    rounds: int | None = None  # debate only
+    stop_reason: str | None = None  # debate: why it ended before its last round
+    # compare: CompareCell dumps or {jurisdiction_id, label, status: pending};
+    # debate: {round, action, status, seq?, reason?}
+    cells: list[dict[str, Any]]
+    progress: dict[str, Any]  # compare {index, stage}; debate {round, action}
     error_key: str | None
     created_at: datetime
     finished_at: datetime | None
 
 
-_COLS = "id, kind, status, request, steps, error_key, created_at, finished_at"
+_COLS = "id, kind, status, request, steps, error_key, created_at, finished_at, conversation_id"
 
 
 def create_run(
     engine: Engine,
     tenant_id: uuid.UUID,
     user_id: uuid.UUID,
-    req: CompareRequest,
-    labels: list[tuple[int, str]],
+    kind: RunKind,
+    request: dict[str, Any],
+    steps: list[dict[str, Any]],
+    conversation_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
-    steps = [{"jurisdiction_id": j, "label": lab, "status": "pending"} for j, lab in labels]
     with tenant_transaction(engine, tenant_id, user_id=user_id) as conn:
         run_id: uuid.UUID = conn.execute(
             text(
-                "INSERT INTO pipeline_runs (tenant_id, user_id, kind, request, steps) "
-                "VALUES (:t, :u, 'compare', CAST(:r AS jsonb), CAST(:s AS jsonb)) RETURNING id"
+                "INSERT INTO pipeline_runs (tenant_id, user_id, kind, request, steps, "
+                "conversation_id) VALUES (:t, :u, :k, CAST(:r AS jsonb), CAST(:s AS jsonb), :c) "
+                "RETURNING id"
             ),
-            {"t": tenant_id, "u": user_id, "r": req.model_dump_json(), "s": json.dumps(steps)},
+            {
+                "t": tenant_id,
+                "u": user_id,
+                "k": kind,
+                "c": conversation_id,
+                "r": json.dumps(request, ensure_ascii=False),
+                "s": json.dumps(steps, ensure_ascii=False),
+            },
         ).scalar_one()
     return run_id
+
+
+def compare_steps(labels: list[tuple[int, str]]) -> list[dict[str, Any]]:
+    return [{"jurisdiction_id": j, "label": lab, "status": "pending"} for j, lab in labels]
+
+
+def active_debate(
+    engine: Engine, tenant_id: uuid.UUID, user_id: uuid.UUID, conv_id: uuid.UUID, since: datetime
+) -> uuid.UUID | None:
+    """The debate of this conversation still queued or running in THIS process, if any."""
+    with tenant_transaction(engine, tenant_id, user_id=user_id) as conn:
+        rid: uuid.UUID | None = conn.execute(
+            text(
+                "SELECT id FROM pipeline_runs WHERE conversation_id = :c AND kind = 'debate' "
+                "AND status IN ('queued','running') AND created_at >= :since "
+                "ORDER BY created_at DESC LIMIT 1"
+            ),
+            {"c": conv_id, "since": since},
+        ).scalar_one_or_none()
+    return rid
+
+
+def latest_debate(
+    engine: Engine, tenant_id: uuid.UUID, user_id: uuid.UUID, conv_id: uuid.UUID, since: datetime
+) -> RunOut | None:
+    with tenant_transaction(engine, tenant_id, user_id=user_id) as conn:
+        row = conn.execute(
+            text(
+                f"SELECT {_COLS} FROM pipeline_runs WHERE conversation_id = :c AND kind = 'debate' "
+                "ORDER BY created_at DESC, id LIMIT 1"
+            ),
+            {"c": conv_id},
+        ).one_or_none()
+    return None if row is None else _out(row, since)
 
 
 def active_runs(engine: Engine, tenant_id: uuid.UUID, user_id: uuid.UUID, since: datetime) -> int:
@@ -177,15 +228,75 @@ def execute_compare(
     _update(engine, tenant_id, user_id, run_id, "status = :st, finished_at = now()", st=final)
 
 
+def execute_debate(
+    engine: Engine,
+    tenant_id: uuid.UUID,
+    user_id: uuid.UUID,
+    run_id: uuid.UUID,
+    argument: str,
+    rounds: int,
+    step: StepFn,
+    *,
+    max_seconds: float,
+    repeat_ratio: float,
+    before_step: Callable[[], None] | None = None,
+    error_code: Callable[[Exception], str] = lambda _e: "internal",
+    clock: Callable[[], float] | None = None,
+) -> None:
+    """ADR-058, the background job. `step` runs and STORES one step in its own transaction (the
+    API builds it from the conversation); this function owns the run row. Never raises."""
+    started = _update(engine, tenant_id, user_id, run_id, "status = 'running', started_at = now()",
+                      where="status = 'queued'")  # fmt: skip
+    if not started:
+        return
+    budget = Budget(2 * rounds, max_seconds, clock) if clock else Budget(2 * rounds, max_seconds)
+
+    def guard() -> None:
+        if _cancelled(engine, tenant_id, user_id, run_id):
+            raise RunCancelledError
+        if before_step is not None:
+            before_step()
+
+    def code(exc: Exception) -> str:
+        return "cancelled" if isinstance(exc, RunCancelledError) else error_code(exc)
+
+    def on_start(rnd: int, action: str) -> None:
+        _set_progress(run_id, {"round": rnd, "action": action})
+
+    def on_step(steps: list[dict[str, object]]) -> None:
+        _update(engine, tenant_id, user_id, run_id, "steps = CAST(:s AS jsonb)",
+                s=json.dumps(steps, ensure_ascii=False))  # fmt: skip
+
+    try:
+        steps, stop = run_debate(argument, rounds, step, budget=budget, repeat_ratio=repeat_ratio,
+                                 before_step=guard, error_code=code, on_start=on_start,
+                                 on_step=on_step)  # fmt: skip
+    except Exception as exc:
+        _update(engine, tenant_id, user_id, run_id,
+                "status = 'failed', error_key = :e, finished_at = now()",
+                e=error_code(exc)[:80])  # fmt: skip
+        return
+    finally:
+        _set_progress(run_id, None)
+    final = "cancelled" if stop == "cancelled" else "done"
+    _update(engine, tenant_id, user_id, run_id,
+            "status = :st, error_key = :e, finished_at = now(), steps = CAST(:s AS jsonb)",
+            st=final, e=stop, s=json.dumps(steps, ensure_ascii=False))  # fmt: skip
+
+
 def _out(row: Any, since: datetime) -> RunOut:
     status: RunStatus = row.status
     if status in ACTIVE and row.created_at < since:
         status = "interrupted"  # queued or running when the process stopped: it can never finish
     req = row.request
+    debate = row.kind == "debate"
     return RunOut(
         id=row.id, kind=row.kind, status=status, query=req["query"],
-        jurisdiction_ids=list(req["jurisdiction_ids"]), cells=list(row.steps),
-        progress=_get_progress(row.id) if status in ACTIVE else {}, error_key=row.error_key,
+        jurisdiction_ids=list(req.get("jurisdiction_ids", [])), cells=list(row.steps),
+        conversation_id=row.conversation_id, rounds=req.get("rounds") if debate else None,
+        stop_reason=row.error_key if debate and status == "done" else None,
+        progress=_get_progress(row.id) if status in ACTIVE else {},
+        error_key=None if debate and status == "done" else row.error_key,
         created_at=row.created_at, finished_at=row.finished_at,
     )  # fmt: skip
 
@@ -201,16 +312,17 @@ def get_run(
 
 
 def list_runs(
-    engine: Engine, tenant_id: uuid.UUID, user_id: uuid.UUID, since: datetime, limit: int
-) -> list[RunOut]:
-    """The caller's own runs, newest first (a matter member does not see them in this list)."""
+    engine: Engine, tenant_id: uuid.UUID, user_id: uuid.UUID, since: datetime, limit: int,
+    kind: RunKind = "compare",
+) -> list[RunOut]:  # fmt: skip
+    """The caller's own runs of one kind, newest first (a matter member does not see them here)."""
     with tenant_transaction(engine, tenant_id, user_id=user_id) as conn:
         rows = conn.execute(
             text(
-                f"SELECT {_COLS} FROM pipeline_runs WHERE user_id = :u "
+                f"SELECT {_COLS} FROM pipeline_runs WHERE user_id = :u AND kind = :k "
                 "ORDER BY created_at DESC, id LIMIT :n"
             ),
-            {"u": user_id, "n": limit},
+            {"u": user_id, "n": limit, "k": kind},
         ).all()
     return [_out(r, since) for r in rows]
 

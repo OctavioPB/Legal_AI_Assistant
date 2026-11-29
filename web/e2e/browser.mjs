@@ -36,6 +36,24 @@ const RUN = { id: RUN_ID, kind: "compare", status: "cancelled", query: "¿Cuánd
         citations: [{ cite_id: "MX-NL-CCNL-ART2295-v2026.11", citation_string: "Código Civil para el Estado de Nuevo León, art. 2295" }] } },
     { jurisdiction_id: 5, label: "Federal (EE. UU.) + California", status: "pending" },
   ] };
+const CASE_ID = "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f";
+// ADR-058: a case whose automatic debate stopped at round 2's attack (no support in the sources)
+const CASE_CONV = { id: CASE_ID, kind: "case", title: "Despido sin aviso", language: "es", jurisdiction_id: 1, persona: "labor",
+  include_historical: false, case: { side: "actor", facts: "La trabajadora fue despedida sin aviso escrito.", claim: "Reinstalación" },
+  created_at: "2026-11-28T20:00:00Z", updated_at: "2026-11-28T20:03:00Z", message_count: 4, matter_id: null, mine: true, model_profile: "gemma", as_of: null };
+const msg = (seq, role, action, content, status, round, citations = []) => ({ seq, role, action, content, status, refusal_reason: status === "refused" ? "retrieval.below_threshold" : null,
+  citations, request_id: null, created_at: "2026-11-28T20:01:00Z", debate_round: round });
+const CASE_CITE = [{ cite_id: "MX-FED-LFT-ART47-FRACXV-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. XV" }];
+const CASE_DETAIL = { conversation: CASE_CONV, messages: [
+  msg(1, "user", "attack", "El despido fue injustificado: no hubo aviso por escrito.", null, null),
+  msg(2, "assistant", "attack", "La falta de aviso escrito no basta por sí sola [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
+  msg(3, "assistant", "strengthen", "La falta de aviso escrito presume injustificado el despido [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
+  msg(4, "assistant", "attack", "<insuficiente>retrieval.below_threshold</insuficiente>", "refused", 2),
+] };
+const CASE_DEBATE = { id: "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a", kind: "debate", status: "done", query: "El despido fue injustificado: no hubo aviso por escrito.",
+  rounds: 2, stop_reason: "refused_step", progress: {}, error_key: null, created_at: "2026-11-28T20:00:00Z", finished_at: "2026-11-28T20:03:00Z",
+  cells: [{ round: 1, action: "attack", status: "answered", seq: 2 }, { round: 1, action: "strengthen", status: "answered", seq: 3 },
+    { round: 2, action: "attack", status: "refused", seq: 4, reason: "retrieval.below_threshold" }, { round: 2, action: "strengthen", status: "not_run", reason: "refused_step" }] };
 const STUBS = {
   me: { email: "e2e@demo.local", display_name: "E2E", role: "member", preferred_language: "es-MX" },
   "catalog/jurisdictions": [
@@ -48,6 +66,8 @@ const STUBS = {
   "catalog/personas": [{ code: "general", label_es: "General", label_en: "General" }, { code: "labor", label_es: "Laboral", label_en: "Labor" }],
   conversations: [], // ADR-016: an empty history in every workspace
   "compare/runs": [RUN],
+  [`conversations/${CASE_ID}`]: CASE_DETAIL,
+  [`conversations/${CASE_ID}/debate`]: CASE_DEBATE,
   [`compare/runs/${RUN_ID}`]: RUN,
   // features 1, 2, 5, 6 (Brand.md 9): enough for every tool page to render its real states
   laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" },
@@ -351,6 +371,7 @@ await tabReachesEverything("/", "the start page");
 await tabReachesEverything("/conversar", "Conversar");
 await tabReachesEverything("/investigacion", "Investigación");
 await tabReachesEverything("/argumentar", "Argumentar");
+await tabReachesEverything(`/argumentar?c=${CASE_ID}`, "Argumentar (a debated case)");
 await tabReachesEverything("/leyes?ley=LFT&p=d.tsegundo.civ.art47", "Leyes");
 await tabReachesEverything("/verificar", "Verificar");
 await tabReachesEverything("/comparar", "Comparar");
@@ -401,7 +422,7 @@ for (const p of ["conversar", "investigacion", "argumentar"]) {
   await axe(`${p} (dark)`);
   await pick("Claro");
 }
-for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
+for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`argumentar?c=${CASE_ID}`, ".thread"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
   await page.goto(`${BASE}/${p}`);
   await page.locator(ready).waitFor();
   await axe(`${p.split("?")[0]} (light)`);
@@ -414,6 +435,17 @@ await axe("login (light)");
 await pick("Oscuro");
 await axe("login (dark)");
 await pick("Sistema");
+
+// ---- automatic debate rounds (ADR-058, Brand.md 9.12) ----------------------------------------------
+await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);
+await page.locator(".thread").waitFor();
+const thread = await page.locator(".thread").innerText();
+check("Argumentar: each debate step says its round", thread.includes("Ronda 1 · Ataque de la contraparte") && thread.includes("Ronda 1 · Argumento fortalecido"));
+check("Argumentar: round 2's attack says it attacks round 1's strengthened argument", thread.includes("Ronda 2 · Ataque al argumento fortalecido de la ronda 1"));
+check("Argumentar: the user's argument appears once, as theirs", (await page.locator(".turn-user").count()) === 1);
+const note = await page.locator(".tool-page, main").first().innerText();
+check("Argumentar: a debate that stopped says after how many rounds and which step had no support", note.includes("El debate se detuvo tras 1 de 2 rondas.") && note.includes("La ronda 2 (Ataque de la contraparte) no tuvo respaldo"));
+check("Argumentar: the debate starts from the same argument box, with its rounds", (await page.getByRole("button", { name: "Debatir", exact: true }).count()) === 1 && (await page.getByLabel("Número de rondas", { exact: true }).count()) === 1);
 
 // ---- comparison runs (ADR-061, Brand.md 9.11) ---------------------------------------------------
 await page.goto(`${BASE}/comparar?run=${RUN_ID}`);

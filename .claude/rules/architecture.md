@@ -18,7 +18,8 @@
   network-using component (official URLs of `corpus.py`).
 - `app/agents/` — multi-step pipelines (ADR-055): code-orchestrated steps, budgets from settings; `compare.py`
   answers one question per chosen jurisdiction through `answer_query` (ADR-057); `runs.py` runs it in the
-  background with its cells persisted in `pipeline_runs` (ADR-061, `/compare/runs`).
+  background with its cells persisted in `pipeline_runs` (ADR-061, `/compare/runs`); `debate.py` runs automatic
+  sparring rounds of a case (ADR-058, `/conversations/{id}/debate`).
 - `app/ingestion/rebuild.py` — index generations (ADR-006): builds the next generation of doc_nodes/chunks aside as
   the superuser, switches it in or back in one transaction, prunes a retired one. `doctor` checks that exactly one
   generation is active and that it was cut by the code's chunker.
@@ -1193,7 +1194,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   first in state sessions), which the comparison makes more visible; background runs (ADR-061) before more than 4
   jurisdictions.
 
-- ADR-058 (Proposed, 2026-11-28): Sparring may run N automatic rounds between an opposing-counsel role and a
+- ADR-058 (Accepted 2026-11-28 for v1, option B, chosen by the owner by asking to build it; built under the
+  owner's delegation): Sparring may run N automatic rounds between an opposing-counsel role and a
   strengthening role, each round validated; the user starts, sees and can stop every round.
   Context: Argumentar (ADR-016 d) is one round per user action: attack (`adversarial@v3`) or strengthen
   (`argumentar@v2`). A lawyer preparing a hearing wants several exchanges. Options: (A) keep one round per action;
@@ -1207,6 +1209,31 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   drift from the sources, so each round's citations must come from its own retrieval, and repetition must be
   detected by code (same cited ids and near-identical text -> stop). Pending: lawyer feedback on 3-round sessions;
   the drift and repetition rates measured on the e2e cases.
+  Built 2026-11-28 (v1): `app/agents/debate.py` (the loop, pure: round k = attack then strengthen, both the ordinary
+  validated answer path of the case; round 1 argues the user's text AS WRITTEN, round k > 1 attacks round k-1's
+  strengthened answer with the system's markers removed and clipped to the query limit; stops by code on a refused
+  step (`refused_step`, the run names the step; nothing fills the gap), on repetition (same cited units AND difflib
+  ratio >= `debate_repeat_ratio` 0.9), on cancel, time budget, rate limit or a failed call, always BEFORE a step);
+  run in the background as a `pipeline_runs` row of kind `debate` (ADR-061; migration 0020 adds the kind,
+  `conversation_id` with a cascading composite FK, and `messages.debate_round`). Choices made while building:
+  (1) no model text is ever stored as the user's: the user's argument is stored once, every step is an assistant
+  message labelled with its round, and the page says that round k attacks "el argumento fortalecido de la ronda
+  k-1"; (2) one writer per case: a normal turn and a second debate are refused (409 `debate_running`) while one
+  runs; (3) a debate counts toward the user's active runs with comparisons (3); (4) `debate_max_rounds` 3,
+  provisional; (5) no judge of who won (option C stays rejected). Endpoints: `POST /conversations/{id}/debate`,
+  `GET .../debate` (newest run, polled), `POST .../debate/cancel`. UI: the Composer of Argumentar gains "Debatir"
+  and a rounds selector on the same text (Brand.md 9.12). Evidence: 12 tests in tests/test_debate.py (the loop:
+  alternation, round 2's argument, refused step, repetition, failed call, time budget, settings; the routes: the
+  user's argument stored once and every step labelled, a round-2 attack refused by the gate before any model call
+  ends the run with `refused_step`, cases only, rounds bounded, a running debate blocks other turns, cancel runs no
+  model, a colleague can neither see nor stop it); full suite 2 266 passed; browser checks 137/137 (a debated case
+  in light and dark, keyboard). Live (gemma4:26b, federal LFT, a dismissal without written notice, 2 rounds):
+  270 s, 4/4 steps answered, 0 invalid citations; round 2's strengthened argument added LFT art. 784 (burden of
+  proof on the employer), absent from round 1. Read in the answers, for the lawyer: round 1's attack calls the
+  worker's position "una confesión de debilidad procesal" while quoting the art. 47 presumption that favours the
+  worker; citation and quotation are verbatim, the reasoning is the faithfulness risk the validator does not catch
+  (ADR-034/060). Pending: 3-round sessions on the e2e cases with drift and repetition rates (WS10.T05 DoD); lawyer
+  feedback; a marker in the PROMPT (not only the UI) that round k's argument was written by the assistant.
 
 - ADR-059 (Proposed, 2026-11-28): When the reform watcher records a change, an impact role drafts, per affected
   matter, a note of what changed in the units the matter cited, verified, and shown as a draft.

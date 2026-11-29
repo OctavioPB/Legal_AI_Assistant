@@ -440,6 +440,23 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - Footer, fixed: "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta
   la comparación: compare las columnas." Nothing in the page states a difference the code did not compute.
 
+### 9.12 Debate automático en Argumentar (ADR-058, 2026-11-28)
+- Same argument box as the rounds (§9.3's Composer): after "Atacar" and "Fortalecer", a quiet "Debatir" button with a
+  labelled rounds selector ("Número de rondas", 1 to the configured maximum). One sentence under the box says what it
+  does: per round, the opposing counsel's attack and then the strengthened argument that answers it; each step is
+  verified against its own sources; it stops when a step has no support or the argument repeats; about a minute per
+  round. Nothing else in the composer changes.
+- The user's argument appears ONCE as their turn. Every step is an assistant answer whose label says its round:
+  "Ronda 1 · Ataque de la contraparte", "Ronda 1 · Argumento fortalecido", and from round 2 "Ronda 2 · Ataque al
+  argumento fortalecido de la ronda 1", so the reader always knows whose text is being attacked.
+- While it runs (in the background: the page may be left or reloaded): the running note of §11.3 with "Debate: ronda
+  k de n · <paso>" announced (`role=status`), one sentence saying the page may be left, and "Detener debate" (quiet
+  button); once pressed: "Deteniendo: el paso en curso termina y los demás no se ejecutan." The composer is disabled
+  meanwhile, and a turn sent from elsewhere is refused with a plain message.
+- When it ends early, one quiet notice (§9.8 style) says after how many complete rounds and why, in the system's words:
+  which round and step had no support ("el sistema no completa ese paso con otro texto"), a repetition, a stop by the
+  user, a limit, or a restart. Nothing judges who "won".
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.
