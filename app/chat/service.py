@@ -42,6 +42,7 @@ WORKFLOW_ALIAS: dict[str, AliasName] = {
     "adversarial": "adversarial-primary",
     "argumentar": "adversarial-primary",
     "hoja_clave": "drafting-primary",  # ADR-028
+    "impacto": "drafting-primary",  # ADR-059
 }
 MAX_QUERY_CHARS = 4000
 CaseSide = Literal["actor", "demandado", "defensa", "acusacion", "tercero"]

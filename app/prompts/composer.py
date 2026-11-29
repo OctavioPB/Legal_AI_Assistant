@@ -32,7 +32,9 @@ from pydantic import BaseModel, ConfigDict, field_validator
 PROMPTS_DIR = Path(__file__).parent
 MANIFEST_PATH = PROMPTS_DIR / "manifest.yaml"
 
-Workflow = Literal["dossier_builder", "adversarial", "conversar", "argumentar", "hoja_clave"]
+Workflow = Literal[
+    "dossier_builder", "adversarial", "conversar", "argumentar", "hoja_clave", "impacto"
+]
 # ADR-033: alternative layer-2 files for a workflow (a closed list: never a free-text name)
 WorkflowTemplate = Literal["dossier_builder_typed"]
 TYPED_TEMPLATES: dict[str, WorkflowTemplate] = {"dossier_builder": "dossier_builder_typed"}

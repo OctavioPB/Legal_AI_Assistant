@@ -2704,3 +2704,13 @@ input[type="checkbox"] {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* ADR-059: reform-impact notes of a matter (Brand.md 9.13) */
+.impact-section {
+  margin-top: var(--space-6);
+}
+.impact-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

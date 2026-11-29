@@ -162,6 +162,10 @@ class Settings(BaseSettings):
     # similar (difflib ratio) ends the debate as a repetition.
     debate_max_rounds: int = 3
     debate_repeat_ratio: float = 0.9
+    # ADR-059: the matter's description and the code-computed word diff travel in the USER turn of
+    # an impact note, clipped to these sizes.
+    impact_material_chars: int = 2000
+    impact_diff_chars: int = 3000
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:

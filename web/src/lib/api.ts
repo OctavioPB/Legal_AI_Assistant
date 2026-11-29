@@ -722,6 +722,42 @@ const sheetsPath = (matter: string) => `${matterPath(matter)}/cheatsheets`;
 export const listCheatsheets = (matter: string) => json<Cheatsheet[]>(sheetsPath(matter));
 export const getCheatsheet = (matter: string, id: string) => json<Cheatsheet>(`${sheetsPath(matter)}/${encodeURIComponent(id)}`);
 
+// ---- reform-impact notes of a matter (ADR-059) ------------------------------------------------
+export interface ImpactNote {
+  id: string;
+  matter_id: string;
+  created_at: string;
+  created_by_name: string | null;
+  language: string;
+  model_profile: string;
+  cite_id: string; // the version the matter cited
+  current_cite_id: string | null; // where it leads today (null: removed)
+  change: "amended" | "derogated" | "removed";
+  published_on: string | null;
+  status: "answered" | "refused";
+  content: string | null;
+  refusal_reason: string | null;
+  citations: Citation[];
+}
+const impactPath = (matter: string) => `${matterPath(matter)}/impact`;
+export const listImpactNotes = (matter: string) => json<ImpactNote[]>(impactPath(matter));
+export const deleteImpactNote = async (matter: string, id: string) => {
+  await send(`${impactPath(matter)}/${encodeURIComponent(id)}`, "DELETE");
+};
+export async function generateImpactNote(
+  matter: string,
+  body: { cite_id: string; language: "es" | "en" },
+  onStage: (stage: string) => void,
+): Promise<ImpactNote> {
+  const res = await send(`${impactPath(matter)}/stream`, "POST", body);
+  for await (const ev of readSse(res)) {
+    if (ev.event === "stage") onStage(String(ev.data));
+    else if (ev.event === "result") return ev.data as ImpactNote;
+    else if (ev.event === "error") throw new ApiError(500, (ev.data as { code?: string }).code ?? "error");
+  }
+  throw new ApiError(502, "stream_ended");
+}
+
 export async function generateCheatsheet(
   matter: string,
   body: { language: "es" | "en"; model_profile?: string },

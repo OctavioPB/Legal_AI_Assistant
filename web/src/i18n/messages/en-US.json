@@ -133,7 +133,8 @@
       "retrieval": {
         "no_hits": "No source from this jurisdiction related to the question was retrieved.",
         "below_threshold": "The retrieved sources are not relevant enough to the question.",
-        "no_version_as_of": "The corpus holds no version of the law with known validity dates covering the date given."
+        "no_version_as_of": "The corpus holds no version of the law with known validity dates covering the date given.",
+        "impact_no_text": "The text of the version the matter cited cannot be shown, so no note is drafted."
       },
       "validation": {
         "model_declined": "The model could not support an answer with the retrieved sources.",
@@ -861,6 +862,26 @@
       "cancelled": "Cancelled",
       "failed": "Not completed",
       "interrupted": "Interrupted"
+    }
+  },
+  "impact": {
+    "section": "Reform impact notes",
+    "intro": "What changed in a provision the matter cited, drafted by the assistant from the previous and the current text, and checked against them.",
+    "meta": "Requested by {who} · {when}",
+    "draft": "Assistant's draft: every change cites the text that shows it, but what it means for the matter is the lawyer's call.",
+    "generate": "Draft impact note",
+    "running": "Drafting the impact note…",
+    "ready": "Impact note ready.",
+    "openMatter": "See it in the matter",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirmDelete": "Delete this impact note?",
+    "error": {
+      "impact_not_cited": "The matter no longer cites this provision.",
+      "impact_no_reform": "The reform did not change this provision.",
+      "rate_limited": "Too many requests in a row. Try again in a few minutes.",
+      "llm_unavailable": "The model is not available right now.",
+      "generic": "The note could not be drafted. Try again."
     }
   }
 }

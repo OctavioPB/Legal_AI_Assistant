@@ -27,6 +27,7 @@ import {
 import { useDateTime } from "@/lib/format";
 import { SourceViewer } from "../SourceViewer";
 import { CheatsheetSection } from "./Cheatsheet";
+import { ImpactSection } from "./ImpactNotes";
 
 const PAGE_OF: Record<Conversation["kind"], string> = { chat: "conversar", research: "investigacion", case: "argumentar" };
 
@@ -346,6 +347,7 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
       </section>
 
       <CheatsheetSection matterId={id} open={d.matter.status === "open"} />
+      <ImpactSection matterId={id} />
 
       <section aria-labelledby="matter-sources">
         <h3 id="matter-sources">{t("sources")}</h3>
