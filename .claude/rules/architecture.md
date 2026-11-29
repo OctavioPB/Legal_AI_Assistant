@@ -815,7 +815,7 @@ below are the original one-liners and are Accepted.
   session. Pending: owner's choice; retrieval-only golden runs before and after, per category. Research:
   docs/RESEARCH.md §16.
   Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by a GPU training session and model-written queries; it also needs lawyer-reviewed cases to evaluate. Run ADR-047's reranker comparison first.
-- ADR-047 (Proposed, 2026-11-26): Qwen3-Reranker-0.6B, and Qwen3-Embedding-0.6B as an embedder, are measured against the
+- ADR-047 (Rejected 2026-11-28 for B on measurement, decided by Claude under the owner's delegation, which included the download; C not built): Qwen3-Reranker-0.6B, and Qwen3-Embedding-0.6B as an embedder, are measured against the
   current dense cosine. Context: the cross-encoder bge-reranker-v2-m3 was discarded (AUC 0.892 vs 0.934, 16 s per query
   on CPU, near-zero scores for English over Spanish; tau-20261107T212422Z). Qwen3-Reranker-0.6B (Apache-2.0, June 2025)
   reports 66.36 on multilingual retrieval (MMTEB-R) against 58.36 for bge-reranker-v2-m3, but in the vendor's own runs on
@@ -826,6 +826,18 @@ below are the original one-liners and are Accepted.
   changes the score scale, so tau must be recalibrated (ADR-036); C is a new embedding generation. Pending: owner's choice;
   the calibration run with the new reranker. Research: docs/RESEARCH.md §17.
   Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by downloading Qwen3-Reranker-0.6B (~1.2 GB) and adding a dependency; outside the delegation. The harness is ready: `evals.calibrate_tau --reranker` plus a retrieval-only golden run measure it as the last reranker was measured; note ADR-048 found that fusion stops mattering behind a dense reranker, so a better reranker is where retrieval gains would come from.
+  Measured 2026-11-28 (`tau-20261128T203812Z`, generation 4, same 81 covered / 66 absent probe wordings as
+  `tau-20261127T210329Z`): `QwenReranker` in app/rag/rerank.py, pinned to Hugging Face commit e61197ed, scored as the model
+  card documents (P("yes") of a fixed yes/no instruction), CPU. AUC 0.910 vs 0.935 for dense cosine (m = 2: 0.910 vs
+  0.923). Its scores crowd near 1: absent wordings score 0.996 ("tratamiento para el dolor de cabeza" -> a CPF article),
+  0.989 (a building permit in San Pedro, a municipality not loaded), 0.982 ("Jalisco inheritance rules" in a Nuevo
+  León session); at τ 0.58 it answers 97.5 % of covered and refuses only 48.5 % of absent wordings; its best point,
+  τ 0.895, refuses 71 % and answers 90 %; per topic (ADR-036), 17 of 22 absent topics have a wording that passes, vs 10
+  of 22 with dense. Latency: 147 wordings in 44 621 s, about 303 s per query, against 0.36 s for the dense rerank
+  (ADR-041). Worse separation and ~800x slower: rejected without a golden run (a reranker that cannot separate
+  covered from absent topics would only move τ, ADR-005). The class stays, reachable only from
+  `evals.calibrate_tau --reranker qwen`, for a re-test on a GPU build of torch or a larger Qwen3 reranker. C (the
+  Qwen3 embedder) is not pursued: B gave no sign that a Qwen3 model separates this corpus better.
 - ADR-048 (Rejected 2026-11-28, decided by Claude under the owner's delegation of 2026-11-28; RRF stays): Lexical and semantic scores are fused by a tuned convex combination instead of fixed RRF.
   Context: fusion is RRF with k = 60, untuned (rag.md). Bruch, Gai and Ingber (ACM, 2023, arXiv 2210.11934) find that a
   convex combination of normalised scores beats RRF in and out of domain, needs only a small sample to tune its single
@@ -990,76 +1002,6 @@ below are the original one-liners and are Accepted.
   0 better; recall 0.95, leakage 0, refusal accuracy 5/5, false refusal 2/20, citation precision 1.00 on both;
   gd2-024 answered 4/4 (`...-rep-gen4-{1,2,3}`), now stating "reforma publicada en el DOF el 23-04-2021", and
   gd2-009 4/4. Generation 4 is live; 1 to 3 are kept retired for rollback.
-
-- ADR-053 (Accepted 2026-11-28, decided by Claude under the owner's instruction "download legislation and code for
-  Mexico (Baja California, Michoacán, Guanajuato, Jalisco) and USA (Arizona, Texas, Nevada, Florida), then run the
-  evaluations"): The corpus grows by one comparable code per new state, read from official sources only, into the
-  live generation; a source that refuses automation is recorded, not evaded.
-  Context: the corpus held one state per country (Nuevo León, California). Options considered: which law per state
-  (the whole state corpus / one code comparable across states / the most-asked topic); sources (official only / any
-  copy, e.g. Justia); where to write (the live generation 4 / a new generation built aside). Decision: (1) Mexico:
-  each state's Civil Code (same subject as Nuevo León's, so the same question has a same-subject distractor in
-  every other state); US: each state's core employment law next to California's Labor Code (Texas Labor Code Title
-  2, 328 sections; Florida Statutes ch. 448, 450, 760, 96 sections; Arizona Revised Statutes 23-350 to 23-381, 30
-  sections). (2) Official sources only (data/corpus/MANIFEST.md, sha256 in SHA256SUMS): Justia and other copies
-  were found first and not used. Nevada's legislature answers 403 to automated requests, robots.txt included: not
-  evaded, not loaded; the jurisdiction is in the catalog (migration 0018 adds AZ, TX, NV, FL) and a Nevada session is
-  refused for lack of sources. Arizona's robots.txt asks a 120 s crawl delay: honoured (30 pages, ~1 h).
-  Guanajuato's file is on an S3 host the congress page links to, while the congress host disallows `/uploads`: noted
-  for a person's review. (3) Written into the live generation: invariant 5 holds (same embedder, chunker version
-  and thresholds; ingestion's own guard checks it), and new documents change no existing chunk. 12 698 chunks, none
-  over the window. Code that the expansion needed, each verified not to change any live document: the US grammar
-  accepts hyphenated section numbers ("23-350"; California's parse is identical with and without it);
-  `scripts/extract_us_statutes.py` converts Texas/Florida/Arizona HTML to the California dump format, putting on
-  their own line only subdivision levels the grammar types correctly (Florida's (1)/(a)/1. and Arizona's A./1./(a)
-  are not California's (a)/(1)/(A)); the Docling clean-up splits article headings glued in one paragraph and drops
-  Docling's list markers before them (Baja California: 1 147 glued headings; Guanajuato: 2 020 list-marked
-  articles); the MX grammar keeps a code's printed reform history ("ARTÍCULO 498.- Fue reformado por Decreto ...",
-  ~590 lines in Baja California) as one hidden unit instead of ~600 duplicate articles; every other loaded text
-  parses identically before and after (compared node by node). The brief verifier and the explicit-reference
-  resolver know the new laws by name (a bare "Labor Code" stays California's), and a stem uses the parser's own
-  token rule. Sources without a fixed official file are declared `inbox_only` (Michoacán: http only; Texas: a zip;
-  Florida, Arizona: many pages); the canary lists them as such. BC, GTO and JAL keep their official URL, but its
-  file name carries the reform date: a reform published under a new name is NOT seen by the watcher.
-  Evidence: suite `evals/golden/golden_states_v1.jsonl` (25 ai-draft cases: one same-subject question per state
-  with the other states' articles as distractors, exact identifiers, cross-lingual, refusals incl. Nevada and
-  Texas workers' compensation, which is not loaded). Retrieval-only `golden-20261128T183115Z-states-v1-retrieval`;
-  full run (gemma4:26b, production configuration) `golden-20261128T184222Z-states-v1-full`: recall 21/21 [84-100 %],
-  leakage 0/25 [0-14 %], other states' distractors in the top 5 0/25, false refusal 0/21 [0-16 %], refusals 4/4,
-  citation precision 30/30, gold cited 21/21, regenerations 5/25, median 20 s. Existing suite after ingestion:
-  `golden-20261128T183153Z-after-states-retrieval` vs `golden-20261128T032627Z-adr042D-top5`: all 25 cases retrieve
-  the same units with the same gate decision (the predicate keeps other states out by construction; with identical
-  context and T = 0 the answers are identical, so no full re-run). Consequences: (+) the pre-filter, the gate and
-  the validator are now measured on four codes they were not built on, in both countries; (−) all 25 cases are
-  ai-draft (no release claim); found while measuring and NOT fixed here: (a) in state sessions the Federal Civil
-  Code is retrieved and cited next to the state's code (gs1-001 to 005: CCF 2398 or 1916 ranked first, the state
-  article second), though CCF art. 1 limits it to federal matters: an applicability problem like ADR-031's;
-  (b) the clean-up split exposes the same glued-heading defect in two live texts, Nuevo León (~130 articles read as
-  part of the previous one, e.g. arts. 636-639) and the Federal Civil Code (arts. 236, 2679, 2952), not re-cleaned
-  here because that changes live chunks (ADR-006); (c) Arizona was first ingested with a nesting error (its "(a)"
-  items typed as subsections) and re-ingested as version 2026.11; the faulty version is retired, not deleted
-  (invariant 3), so a historical session can still see it. Pending: a person reviews each site's terms of use and
-  the Guanajuato S3 route; lawyer review of the 25 cases; Nevada through the inbox; (a) and (b) as their own changes.
-- ADR-054 (Accepted 2026-11-28 in warning mode, decided by Claude under the owner's instruction to fix what the
-  evaluation found, in a new branch): A citation of a federal-matters-only code in a Mexican state or municipal
-  session carries a notice; nothing is refused or re-ranked. Context: ADR-053 (a): in gs1-001 to 005 of
-  `golden-20261128T184222Z-states-v1-full` the answer cited the Código Civil Federal (arts. 2398, 1916) next to the
-  state's own article, and ranked it first. A state session stacks federal law by design (jurisdictions.md), which
-  is right for the Constitution and the Ley Federal del Trabajo, but CCF art. 1o says it governs "en asuntos del
-  orden federal" and CPF art. 1o "los delitos del orden federal": in a civil or criminal question of the common order
-  the state's code governs. Options: (A) do nothing; (B) re-rank: state units ahead of CCF/CPF in state sessions (a
-  retrieval change: golden before/after and a τ check, and a federal-matter question asked in a state session would
-  lose its law); (C) drop CCF/CPF from state sessions in the predicate (wrong for federal matters, which a state
-  session can raise); (D) a deterministic notice next to the citation, like ADR-031 D. Decision: D. A closed list
-  in `app/corpus/regimes.py` (`FEDERAL_SCOPE_CODES`: CCF, CPF; the LFT and the CPEUM are not in it), checked in
-  `_citations` against the session's country and level; `applicability = "federal_scope"`, shown in Brand.md's
-  notice style with catalog keys es-MX/en-US. The answer, its citations and the validator are unchanged, so no
-  golden run is needed (invariant 2: no prompt, chunker, embedding, retrieval or router change). Evidence:
-  replaying the notice over stored answers flags exactly the 5 CCF citations of gs1-001..005 (30 citations in
-  `golden-20261128T184222Z-states-v1-full`) and none of the 50 citations of `golden-20261128T064911Z-production-
-  2026-11-28`; `tests/test_regimes.py`. Consequences: (+) the lawyer sees why the federal article may not apply; (−)
-  the federal article still ranks first in those questions; B stays open, to be measured with lawyer-reviewed
-  cases (a re-rank must not hide federal matters). Pending: lawyer review of the list and the wording.
 
 ## Data flow (query path)
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
