@@ -45,7 +45,7 @@ class CheatsheetOut(BaseModel):
     status: Literal["answered", "refused"]
     content: str | None
     refusal_reason: str | None
-    citations: list[dict[str, str | None]]
+    citations: list[dict[str, str]]
     material: dict[str, int]
 
 
