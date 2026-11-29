@@ -55,6 +55,7 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
+from app.ingestion.listing import newest_listed
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.ingestion.normalizer_mx import normalize_text as normalize_mx
@@ -222,8 +223,19 @@ class Watcher:
             return gate, None, d.source_url, ""
         if d.fetch == "leginfo":
             return self._obtain_leginfo(d, last)
+        url = d.source_url
+        if d.listing_url is not None:  # ADR-066: the newest file named on the official listing
+            found = self._from_listing(d)
+            if isinstance(found, Outcome):
+                return found, None, d.listing_url, ""
+            url = found
+            if url != d.source_url:  # a new file: its host's robots.txt too, no stale validators
+                gate = self._robots_gate(d.key, url)
+                if gate is not None:
+                    return gate, None, url, ""
+                last = None
         res = self.fetcher.get(
-            d.source_url,
+            url,
             etag=last.etag if last else None,
             last_modified=last.last_modified if last else None,
         )
@@ -239,22 +251,42 @@ class Watcher:
             base.etag, base.last_modified = (
                 (last.etag, last.last_modified) if last else (None, None)
             )
-            return base, None, d.source_url, ""
+            return base, None, url, ""
         if res.status in (401, 403, 429):
             base.outcome, base.detail = (
                 "blocked",
                 f"the server refused automated access ({res.error})",
             )
-            return base, None, d.source_url, ""
+            return base, None, url, ""
         if res.body is None or not (200 <= res.status < 300):
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
-            return base, None, d.source_url, ""
-        ext = "pdf" if d.source_url.lower().endswith(".pdf") else "txt"
+            return base, None, url, ""
+        ext = "pdf" if url.lower().endswith(".pdf") else "txt"
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
-            return base, None, d.source_url, ""
-        return base, res.body, d.source_url, ext
+            return base, None, url, ""
+        return base, res.body, url, ext
+
+    def _from_listing(self, d: CorpusDoc) -> str | Outcome:
+        """ADR-066: the newest matching link of `d.listing_url`, or the outcome that stops here."""
+        assert d.listing_url is not None and d.listing_pattern is not None
+        gate = self._robots_gate(d.key, d.listing_url)
+        if gate is not None:
+            return gate
+        res = self.fetcher.get(d.listing_url)
+        o = Outcome(d.key, "pending", http_status=res.status or None)
+        if self._refused(o, res) or res.body is None:
+            if o.outcome == "pending":
+                o.outcome, o.detail = "failed", "the listing page answered without a body"
+            return o
+        url = newest_listed(res.body, d.listing_url, d.listing_pattern)
+        if url is None:
+            o.outcome = "failed"
+            o.detail = ("layout: no link on the official listing matches this law's pattern; "
+                        "nothing was fetched instead (check the page, ADR-066)")  # fmt: skip
+            return o
+        return url
 
     def _robots_gate(self, key: str, url: str) -> Outcome | None:
         host = urllib.parse.urlsplit(url).netloc

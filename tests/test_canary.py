@@ -35,7 +35,9 @@ ROBOTS = {
     # corpus expansion 2026-11-28
     "https://www.congresobc.gob.mx/robots.txt", "https://congreso-gto.s3.amazonaws.com/robots.txt",
     "https://congresoweb.congresojal.gob.mx/robots.txt",
+    "https://www.congresogto.gob.mx/robots.txt",  # ADR-066: Guanajuato's listing page
 }  # fmt: skip
+GTO = BY_KEY["CC_GTO"]
 INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
 
 
@@ -45,6 +47,7 @@ def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
         if d.fetch == "file" and d.source_url:
             routes[d.source_url] = FetchResult(200, b"", size=1000)
     routes[LEGINFO] = ok(LISTING)
+    routes[GTO.listing_url or ""] = ok(f'<a href="{GTO.source_url}">vigente</a>'.encode())
     routes[DIP.url] = ok(PAGE)
     routes[BY_ID["scjn"].url or ""] = ok(SCJN)
     routes[BY_ID["juego_corte"].url or ""] = ok(NEXOS)
@@ -177,3 +180,15 @@ def test_the_workflow_reads_only_and_holds_no_secret() -> None:
         "--no-project --isolated" in run_step["run"] and "app.ingestion.canary" in run_step["run"]
     )
     assert not any("uv sync" in str(s.get("run", "")) for s in steps), "nothing is installed"
+
+
+def test_a_listed_law_is_found_on_its_page_and_a_newer_file_is_reported() -> None:
+    """ADR-066: Guanajuato publishes each reform as a new file; the canary reads its listing."""
+    assert "newest listed" in run(fetcher())["CC_GTO"].detail
+    newer = "https://congreso-gto.s3.amazonaws.com/uploads/reforma/pdf/3700/CCG_REF_01Marzo2026.pdf"
+    page = ok(f'<a href="{GTO.source_url}">a</a><a href="{newer}">b</a>'.encode())
+    f = fetcher(**{GTO.listing_url or "": page, newer: FetchResult(200, b"", size=1000)})
+    c = run(f)["CC_GTO"]
+    assert (c.outcome, c.url) == ("ok", newer) and "NEWER" in c.detail
+    gone = run(fetcher(**{GTO.listing_url or "": ok(b"<a href='/x'>x</a>")}))["CC_GTO"]
+    assert gone.outcome == "layout"

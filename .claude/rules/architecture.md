@@ -1452,6 +1452,28 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever
   the reranker or the lexical query changes.
 
+- ADR-066 (Accepted 2026-11-29, decided by Claude under the owner's delegation): A law whose official site publishes
+  each reform under a new file name is followed from its official listing page; built for Guanajuato only.
+  Context: ADR-053 noted that BC, GTO and JAL keep an official URL whose file name carries the reform date, so the
+  watcher, which checks one fixed URL, never sees a reform published under a new name (on S3 the old file stays
+  online, so not even a 404 tells). Options: (A) leave it (the canary sees a disappearing file, not a new one);
+  (B) read each state's official listing page and follow the newest link matching the law's pattern; (C) guess the
+  next file name (rejected: a guess is not a source). Decision: B, where a listing exists that code can read.
+  `CorpusDoc.listing_url` + `listing_pattern` (a numeric group `order`), `app/ingestion/listing.py` (standard
+  library: hrefs made absolute, https only, highest `order` wins, ties by URL); the watcher reads the page with the
+  same rules (robots.txt of the page's host and, for a new file, of the file's host; one request; a block recorded,
+  never evaded), and a page with no matching link is a `failed` layout outcome: the old file is NOT fetched instead.
+  The canary (ADR-029) reads the listing too and says "a NEWER file is listed" or `layout`. Guanajuato: the code's
+  page at congresogto.gob.mx (robots allows `/codigos`) links every consolidation as
+  `uploads/reforma/pdf/<id>/CCG_REF_*.pdf` on S3 (robots.txt 404 = allowed, RFC 9309); on the live page of
+  2026-11-28 the newest is id 3689, the file we hold (live canary check: ok, "newest listed file"). Not done:
+  Baja California's laws page does not list the codes (its codes page was not found) and Jalisco's listing is built
+  by a search script with no stable links; both stay as before, and a reform there is seen only if the old file
+  disappears or a person drops the new one in the inbox. Evidence: 4 pure tests (tests/ingestion/test_listing.py),
+  3 watcher tests (tests/test_listing_watch.py: newest file found and ingested, no match = layout failure with the
+  old file not fetched, a 403 listing = blocked), 1 canary test. Pending: listing routes for BC and JAL once a
+  person finds a readable official page; the terms-of-use review of each site (ADR-053).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

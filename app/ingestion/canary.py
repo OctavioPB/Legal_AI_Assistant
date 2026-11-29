@@ -33,6 +33,7 @@ from typing import Literal
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
 from app.ingestion.leginfo import latest_archive
+from app.ingestion.listing import newest_listed
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.news.sources import SOURCES, FeedError, NewsSource, parse_rss, parse_scjn
 
@@ -118,6 +119,27 @@ class Canary:
             name = archive.rsplit("/", 1)[-1]
             info = f"{name}, {head.size} bytes, ETag {head.etag}"
             return Check(d.key, "law", archive, "ok", head.status, detail=info)
+        if d.listing_url is not None and d.listing_pattern is not None:  # ADR-066
+            gate = self._robots_gate(d.key, "law", d.listing_url)
+            if gate:
+                return gate
+            page = self.fetcher.get(d.listing_url)
+            bad = self._refused(d.key, "law", d.listing_url, page)
+            if bad:
+                return bad
+            found = newest_listed(page.body or b"", d.listing_url, d.listing_pattern)
+            if found is None:
+                return Check(d.key, "law", d.listing_url, "layout", page.status,
+                             detail="no link on the listing matches the law's pattern")  # fmt: skip
+            if found != url:
+                gate = self._robots_gate(d.key, "law", found)
+                if gate:
+                    return gate
+            note = "newest listed file" if found == url else "a NEWER file is listed (a reform)"
+            head = self.fetcher.get(found, method="HEAD")
+            return self._refused(d.key, "law", found, head) or Check(
+                d.key, "law", found, "ok", head.status, detail=note
+            )
         head = self.fetcher.get(url, method="HEAD")
         return self._refused(d.key, "law", url, head) or Check(d.key, "law", url, "ok", head.status)
 

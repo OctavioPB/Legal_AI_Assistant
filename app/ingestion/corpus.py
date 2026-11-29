@@ -43,6 +43,12 @@ class CorpusDoc:
     # section): new versions come only through data/corpus/inbox/. Declared, so the canary reports
     # it as such instead of treating a missing URL as a problem (a lost URL still is one).
     inbox_only: bool = False
+    # ADR-066: a source that publishes every reform under a NEW file name. The watcher reads this
+    # official page (same rules: https, robots.txt, one request) and follows the https link that
+    # matches `listing_pattern` with the highest numeric group `order`; `source_url` is the file
+    # found last time (the seed) and is never fetched in its place when the page has no match.
+    listing_url: str | None = None
+    listing_pattern: str | None = None
 
     @property
     def filename(self) -> str:
@@ -100,7 +106,11 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Código Civil para el Estado de Guanajuato",
               ("MX", "state", "GTO", None), ("civil",), version_label="2025.12",
               source_url="https://congreso-gto.s3.amazonaws.com/uploads/reforma/pdf/3689/"
-                         "CCG_REF_18Diciembre2025_DL113.pdf"),
+                         "CCG_REF_18Diciembre2025_DL113.pdf",
+              listing_url="https://www.congresogto.gob.mx/codigos/"
+                          "codigo-civil-para-el-estado-de-guanajuato",
+              listing_pattern=r"^https://congreso-gto\.s3\.amazonaws\.com/uploads/reforma/pdf/"
+                              r"(?P<order>\d+)/CCG_REF[^/]*\.pdf$"),
     CorpusDoc("CC_JAL", "text", "MX", "JAL", "CCJAL", "es", "codigo",
               "Código Civil del Estado de Jalisco",
               ("MX", "state", "JAL", None), ("civil",), version_label="2024.06",
