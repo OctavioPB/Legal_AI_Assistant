@@ -162,6 +162,13 @@ class DoclingParser:
         raw = doc.export_to_text()
         text, noise = clean_docling_text_with_report(raw, pages=pages)
         warnings: list[str] = []
+        # ADR-063: where article numbers go backwards, Docling read the page out of order; put that
+        # window back in the order of the PDF's own text layer (a no-op for a document in order)
+        from app.ingestion.reading_order import breaks, repair
+
+        if breaks(text.split("\n")):
+            text, repairs = repair(text, _text_layer(path, page_range))
+            warnings.extend(repairs)
         if noise:
             warnings.append(f"removed {len(noise)} running header/footer line(s): {noise[:3]}")
         blank = [n for n, p in doc.pages.items() if not _page_has_text(doc, n)]
@@ -176,6 +183,20 @@ class DoclingParser:
             warnings=tuple(warnings),
             parser=self.name,
         )
+
+
+def _text_layer(path: Path, page_range: tuple[int, int] | None) -> str:
+    """The PDF's own text, in its content-stream order (pypdfium2, a Docling dependency)."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(str(path))
+    try:
+        first, last = page_range or (1, len(pdf))
+        return "\n".join(
+            pdf[i].get_textpage().get_text_range() for i in range(first - 1, min(last, len(pdf)))
+        )
+    finally:
+        pdf.close()
 
 
 def _page_has_text(doc: object, page_no: int) -> bool:
