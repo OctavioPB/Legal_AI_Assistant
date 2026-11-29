@@ -196,3 +196,22 @@ def test_a_colleague_cannot_see_or_stop_my_debate(world) -> None:  # type: ignor
         client.post(f"/conversations/{conv['id']}/debate/cancel", headers=other).status_code == 404
     )
     assert client.get("/compare/runs", headers=h).json() == []  # a debate is not a comparison
+
+
+def test_an_argument_naming_another_state_moves_no_step(world) -> None:  # type: ignore[no-untyped-def]
+    """ADR-055 (1) for the debate: the argument's text never widens or moves the case's scope."""
+    client, _, _, corpus, *_ = world
+    h = auth(client)
+    conv = create(client, h, corpus, kind="case", title="Posesión", case=CASE,
+                  jurisdiction_id=corpus["nl"])  # fmt: skip
+    text_ = "Artículo 1148 posesión en Jalisco, Código Civil del Estado de Jalisco"
+    r = client.post(f"/conversations/{conv['id']}/debate", json={"text": text_, "rounds": 1},
+                    headers=h)  # fmt: skip
+    assert r.status_code == 202, r.text
+    got = client.get(f"/conversations/{conv['id']}", headers=h).json()
+    assert conv["jurisdiction_id"] == corpus["nl"]
+    assert got.get("jurisdiction_id", corpus["nl"]) == corpus["nl"]
+    assert len(got["messages"]) >= 2  # the argument and at least the first step ran
+    for m in got["messages"]:
+        for c in m.get("citations") or []:
+            assert "-JAL-" not in c["cite_id"], c
