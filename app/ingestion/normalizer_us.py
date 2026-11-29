@@ -23,9 +23,7 @@ _HEADING = re.compile(
     r"^Division\s+(?P<d>\S+)\s+Title\s+(?P<t>\S+)\s+Part\s+(?P<p>\S+)\s+Chapter\s+(?P<c>\S+)"
     r"\s+Article\s+(?P<a>\S+)$"
 )
-# "§ 1102.5", "§ 61.0031" (Texas), "§ 448.110" (Florida), "§ 23-361.01" (Arizona: title-section).
-# The hyphen was added for Arizona; California's parse is identical with or without it (checked).
-_SECTION = re.compile(r"^§\s*(?P<num>\d+(?:[.-]\d+)*[A-Za-z]?)\.?\s*(?P<rest>.*)$")
+_SECTION = re.compile(r"^§\s*(?P<num>\d+(?:\.\d+)*[A-Za-z]?)\.?\s*(?P<rest>.*)$")
 _SUB = re.compile(r"^\((?P<tok>[A-Za-z]{1,4}|\d{1,3})\)")
 _ROMAN_LOWER = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
 _DEROGA = re.compile(r"\b(?:repealed|inoperative)\b", re.IGNORECASE)
