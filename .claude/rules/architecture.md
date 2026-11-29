@@ -1676,6 +1676,50 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   canonical. Mutation check 16/16 with a new mutant (`bare-cites-any-bracket`); tests in
   `tests/validation/test_bare_cites.py`. Not claimed: significance (the impact runs are not repeatable case by case).
 
+- ADR-076 (Accepted 2026-11-29, decided by Claude under the owner's delegation, at the owner's request "descarga ley y
+  código mercantil, penal y familiar para México"): Five federal laws are approved from the official index and
+  loaded into the live generation, with one more Docling clean-up rule and their names in the citation grammar.
+  Context: the corpus held the CPF (substantive criminal law) and the CCF (federal civil and family law), but no
+  commercial law and no procedural code. Options: (A) approve from the Cámara de Diputados index (ADR-026) the
+  core laws of each field: Código de Comercio (CCOM), Ley General de Sociedades Mercantiles (LGSM), Ley General de
+  Títulos y Operaciones de Crédito (LGTOC), Código Nacional de Procedimientos Penales (CNPP) and Código Nacional de
+  Procedimientos Civiles y Familiares (CNPCF); (B) also the many special laws (banks, insurance, bankruptcy,
+  amparo); (C) state family codes (each state has its own; one state's would answer only that state). Decision: A.
+  Family law is substantively in the CCF and the state civil codes already loaded; the CNPCF (2023) is the national
+  procedure every state is moving to. Approved with `app.ingestion.discover approve DIP_FED:<key>`; the watcher
+  ingested each first version into generation 4 (same embedder, chunker version and thresholds; no existing chunk
+  changes). Built with it: (1) `_GLUED_AFTER_DATE` in `app/ingestion/parser.py`: the CCOM's repealed articles come
+  out of Docling as one paragraph ("Artículo 340.- (Se deroga). Artículo derogado DOF 27-08-1932 Artículo 341.-
+  ..."), 109 times; a heading with ".-" right after a DOF date starts its own line; no other loaded text has that
+  form (checked). (2) The five names and abbreviations (CCom, LGSM, LGTOC, CNPP, CNPCF) in `app/corpus/verify.py`,
+  so explicit references resolve (ADR-022) and the brief verifier names them (ADR-019); tests in
+  `tests/test_verify_federal_codes.py`, including one that the file holds no backspace byte (a shell heredoc put
+  ten there while writing it; caught before commit). Parse, articles found / printed: LGSM 273/273, LGTOC
+  435/435, CNPP 490/490, CNPCF 1 191/1 191, CCOM 1 499/1 500. Chunks: CCOM 2 148, LGSM 369, LGTOC 601, CNPP 745,
+  CNPCF 1 390. Evidence (generation 4): retrieval-only, main `golden-20261129T232004Z-after-federal-codes-main-
+  retrieval` recall 0.95, leakage 0, distractor rate 0.12 (unchanged; two cases' contexts changed, gold and gate
+  the same); states `...232030Z-...` 1.00 and temporal `...232041Z-...` 1.00 (unchanged); multi-issue
+  `...232057Z-...` recall 11/12 -> 10/12, issue recall 16/24 -> 15/24: mi1-007's gold fell to rank 4 behind LGTOC
+  arts. 408/412 (arrendamiento financiero, the same subject: a legitimate competitor). Full main run
+  `golden-20261129T234013Z-after-federal-codes-main-full` vs `golden-20261129T045942Z-adr054B-main-full-on`: 0 worse,
+  0 better, every rate equal. τ re-checked (`tau-20261129T232521Z`): AUC 0.935, at 0.58 covered answered 87.6 %
+  (unchanged), absent refused 78.8 % (was 80.3 %: 1 of 66 wordings now passes); 0.58 kept. New suite
+  `evals/golden/golden_federal_codes_v1.jsonl` (10 ai-draft cases): retrieval `golden-20261129T234054Z-federal-codes-
+  v1-retrieval` recall 8/9, leakage 0; full `golden-20261129T234515Z-federal-codes-v1-full`: 8 of 9 answered,
+  citation precision 1.00, gold cited 7/8 (gf1-006 cites CNPCF art. 661 instead of 655), gf1-009 (English
+  "promissory note") refused, its gold not retrieved (vocabulary: "pagaré"). FOUND BY READING: gf1-010 (minimum
+  capital of a bank, meant as a refusal because the Ley de Instituciones de Crédito is not loaded) was answered,
+  grounded and verbatim, from LGTOC `TRANS5-CUARTO`, a 2006 multi-law decree's transitorio about that very capital
+  with a 2007 deadline. The case was written wrong (the corpus does hold text on it), and the answer, though
+  faithful, applies a spent transitional rule: an applicability risk like ADR-031/054 that the validator cannot see.
+  The case is left as written for a lawyer to decide. Consequences: (+) commercial law and both national procedure
+  codes are searchable and citable by name; (−) all cases are ai-draft; transitorios of multi-law decrees inside
+  the LGTOC rank for unrelated banking questions; the LGSM and CCOM version dates come from their PDF headers
+  (2023-10-20, 2025-11-14), not the index dates (2025-12-26, 2026-02-18), and a person must confirm them (ADR-050);
+  CCOM art. 1193 stays glued to 1192 ("Se deroga" twice on one line); LGTOC art. 237 appears after 240 under its
+  own heading (harmless). Pending: lawyer review of the cases (gf1-010 above); the dates; whether spent
+  transitorios should carry a notice; the terms of use (ADR-053).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

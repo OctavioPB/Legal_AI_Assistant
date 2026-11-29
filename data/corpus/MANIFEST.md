@@ -42,3 +42,20 @@ Nevada se rechaza por falta de fuentes. Una persona puede traer el NRS 608/613 a
 lleva la fecha de la reforma: una reforma publicada con otro nombre no la ve el vigilante (el canario sí ve
 que el archivo desaparece). Michoacán (solo http), Texas (zip), Florida y Arizona (varias páginas) se declaran
 `inbox_only`: una nueva versión se deja en `data/corpus/inbox/`.
+
+## Ampliación 2026-11-29: leyes federales mercantiles y procesales (ADR-076)
+
+Aprobadas del índice oficial «Leyes Federales Vigentes» de la Cámara de Diputados
+(`python -m app.ingestion.discover approve DIP_FED:<clave>`) y descargadas por el vigilante desde
+`www.diputados.gob.mx/LeyesBiblio/pdf/<clave>.pdf`, una petición por archivo, robots.txt respetado.
+
+| Clave | Ley | Versión (encabezado del PDF) | Fragmentos |
+|---|---|---|---|
+| CCOM | Código de Comercio | 2025.11.14 (el índice dice 18/02/2026: confirmar) | 2 148 |
+| LGSM | Ley General de Sociedades Mercantiles | 2023.10.20 (el índice dice 26/12/2025: confirmar) | 369 |
+| LGTOC | Ley General de Títulos y Operaciones de Crédito | 2024.03.26 | 601 |
+| CNPP | Código Nacional de Procedimientos Penales | 2025.11.28 | 745 |
+| CNPCF | Código Nacional de Procedimientos Civiles y Familiares | 2026.01.15 | 1 390 |
+
+El derecho familiar sustantivo ya estaba en el Código Civil Federal y en los códigos civiles estatales; el CNPCF
+es el procedimiento nacional. Revisión pendiente por una persona: las fechas de versión y los términos de uso.
