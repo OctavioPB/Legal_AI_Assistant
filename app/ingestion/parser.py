@@ -62,6 +62,11 @@ _LIST_BEFORE_ARTICLE = re.compile(
 _GLUED_ART = re.compile(
     rf"(?<=[.;:])[ \t]+(?=(?:{_NOTE})?{_ART_HEAD}[ \t]*\.[ \t]*-?[ \t]*[A-ZÁÉÍÓÚÑ(])"
 )
+# ADR-076: the Código de Comercio's repealed articles come out of Docling as one paragraph, each
+# heading right after the previous article's reform note: "Artículo 340.- (Se deroga). Artículo
+# derogado DOF 27-08-1932 Artículo 341.- (Se deroga). ..." (109 times). A heading with its ".-"
+# right after a DOF date starts its own line. Measured: no other loaded text has this form.
+_GLUED_AFTER_DATE = re.compile(rf"(?<=\d{{2}}-\d{{2}}-\d{{4}})[ \t]+(?={_ART_HEAD}[ \t]*\.[ \t]*-)")
 
 
 _SEPARATOR_ROW = re.compile(r"^\|?[\s:|-]+\|?$")
@@ -131,6 +136,7 @@ def clean_docling_text_with_report(raw: str, *, pages: int | None = None) -> tup
     text = _GLUED_HEADING.sub("\n", text)
     text = _LIST_BEFORE_ARTICLE.sub("", text)
     text = _GLUED_ART.sub("\n", text)
+    text = _GLUED_AFTER_DATE.sub("\n", text)
     return strip_running_headers(text, pages=pages)
 
 

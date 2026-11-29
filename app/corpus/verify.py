@@ -40,6 +40,28 @@ LAW_WINDOW = 160  # how far after (then before) a reference its law name may app
 
 
 @dataclass(frozen=True)
+class ApprovedLaw:
+    """A law loaded through the operator's approval of an official index (ADR-026): not in the
+    static registry, so its cite_id prefix is stated here, once, by whoever names it."""
+
+    country: str
+    scope: str
+    code: str
+    grammar: str = "mx"
+
+
+# ADR-076: the five federal laws approved from the Cámara de Diputados index on 2026-11-29.
+APPROVED: dict[str, ApprovedLaw] = {
+    k: ApprovedLaw("MX", "FED", k) for k in ("CCOM", "LGSM", "LGTOC", "CNPP", "CNPCF")
+}
+
+
+def _grammar(official_id: str) -> str:
+    d = BY_KEY.get(official_id)
+    return d.grammar if d else APPROVED[official_id].grammar
+
+
+@dataclass(frozen=True)
 class LawName:
     official_id: str | None  # None: a law we know by name but did not load
     pattern: str
@@ -101,10 +123,26 @@ _LAWS: tuple[LawName, ...] = (
     # Known by name, not loaded: reported as outside the corpus, never guessed.
     LawName(None, r"ley\s+del\s+seguro\s+social|\blss\b", "Ley del Seguro Social"),
     LawName(None, r"ley\s+de\s+amparo", "Ley de Amparo"),
+    # Approved from the official federal index on 2026-11-29 (ADR-026, ADR-076): loaded laws now.
     LawName(
-        None,
-        r"codigo\s+nacional\s+de\s+procedimientos\s+(?:penales|civiles\s+y\s+familiares)",
-        "Código Nacional de Procedimientos",
+        "CNPP",
+        r"codigo\s+nacional\s+de\s+procedimientos\s+penales|\bcnpp\b",
+        "Código Nacional de Procedimientos Penales",
+    ),
+    LawName(
+        "CNPCF",
+        r"codigo\s+nacional\s+de\s+procedimientos\s+civiles\s+y\s+familiares|\bcnpcf\b",
+        "Código Nacional de Procedimientos Civiles y Familiares",
+    ),
+    LawName(
+        "LGSM",
+        r"ley\s+general\s+de\s+sociedades\s+mercantiles|\blgsm\b",
+        "Ley General de Sociedades Mercantiles",
+    ),
+    LawName(
+        "LGTOC",
+        r"ley\s+general\s+de\s+titulos\s+y\s+operaciones\s+de\s+credito|\blgtoc\b",
+        "Ley General de Títulos y Operaciones de Crédito",
     ),
     LawName(
         None,
@@ -121,7 +159,7 @@ _LAWS: tuple[LawName, ...] = (
         r"ley\s+del\s+infonavit|ley\s+del\s+instituto\s+del\s+fondo\s+nacional\s+de\s+la\s+vivienda[a-z\s]*",
         "Ley del INFONAVIT",
     ),
-    LawName(None, r"codigo\s+de\s+comercio", "Código de Comercio"),
+    LawName("CCOM", r"codigo\s+de\s+comercio|\bccom\b", "Código de Comercio"),
     LawName(
         None, r"codigo\s+fiscal\s+de\s+la\s+federacion|\bcff\b", "Código Fiscal de la Federación"
     ),
@@ -401,7 +439,7 @@ def stem(ref: Ref) -> str | None:
     """The `cite_id` stem (no version suffix) of the unit the reference names."""
     if ref.official_id is None or ref.article is None:
         return None
-    d = BY_KEY[ref.official_id]
+    d = BY_KEY.get(ref.official_id) or APPROVED[ref.official_id]
     base = f"{d.country}-{d.scope}-{d.code}"
     if d.grammar == "us":
         # the parser's own token rule (normalizer_us): "1102.5" -> 1102P5, "23-363" -> 23363
@@ -437,7 +475,7 @@ def human_ref(ref: Ref) -> str:
     parts: list[str] = []
     if ref.article:
         parts.append(
-            ("§ " if ref.official_id and BY_KEY[ref.official_id].grammar == "us" else "art. ")
+            ("§ " if ref.official_id and _grammar(ref.official_id) == "us" else "art. ")
             + ref.article
             + "".join(f"({s})" for s in ref.us_subs)
         )
