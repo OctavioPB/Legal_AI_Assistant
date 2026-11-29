@@ -34,7 +34,7 @@ Each numbered citation opens the source with the cited passage highlighted.*
 
 **Academic review.** The second edition (27 pages, 28 Nov 2026) covers the 64 decisions with their evidence, the corpus
 grown to 15 laws, five evaluation suites with exact intervals, the multi-step agent features and what none of it proves:
-[Thesis-v2.pdf](docs/Thesis-v2.pdf) (English; source in [docs/thesis/](docs/thesis/Thesis-v2.html)). The first edition (22 pages,
+[Thesis-v2.pdf](docs/Thesis-v2.pdf) (English) · [Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf) (español); sources in [docs/thesis/](docs/thesis/). The first edition (22 pages,
 18 Nov 2026, 29 decisions): [Thesis.pdf](docs/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/Thesis-esp.pdf) (español).
 
 ## Contents
@@ -366,8 +366,9 @@ browser checks on every pull request. A daily read-only canary
 | Document | What it is |
 |---|---|
 | [docs/Thesis-v2.pdf](docs/Thesis-v2.pdf) | Academic review, second edition (27 pages): 64 decisions, 15 laws, five suites with exact intervals, agent features, a live data defect traced and fixed, threats to validity |
+| [docs/Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf) | The second edition in Spanish |
 | [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review, first edition (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
-| [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The same review in Spanish |
+| [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The first edition in Spanish |
 | [docs/PITCH.md](docs/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
 | [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
 | [.claude/rules/architecture.md](.claude/rules/architecture.md) | Component map and the append-only log of the 29 architecture decisions (ADR) |
