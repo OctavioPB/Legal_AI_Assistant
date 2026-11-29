@@ -1504,6 +1504,48 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   Pending: read the Nuevo León header date; the "CAPITULO XVI ... Art. 635" line, where a chapter heading and an
   article share a line, still parses the article inside the chapter heading.
 
+- ADR-068 (Accepted 2026-11-29, decided by Claude under the owner's delegation): An index rebuild reproduces law
+  versions whose source can no longer be re-read as it was, and still refuses anything it cannot verify.
+  Context: building generation 5 for ADR-046 stopped twice ("the source no longer hashes to the stored checksum").
+  (1) The CPF version 2026.11.13 was stored from the official PDF as Docling read it BEFORE the reading-order repair
+  of ADR-063; today's parse repairs it, so it no longer hashes to what was stored. (2) AZ_LABOR's faulty first version
+  (ADR-053 c) points to the same file as its corrected version, which now holds the fix. So no generation could be
+  built any more: a silent loss of ADR-006's rollback path. Decision: (1) `DoclingParser.parse(...,
+  repair_reading_order=False)`; the rebuild tries it when today's parse does not hash, and accepts it ONLY if it hashes
+  to the stored checksum (verified on the real PDF: with repair no, without repair yes); (2) a RETIRED law version
+  whose source does not hash is rebuilt from its own tree, under the firm-document rule (every unit keeps its id and
+  text, otherwise stop). A live law is always rebuilt from its source. Evidence: 3 tests
+  (tests/ingestion/test_rebuild_source.py), the existing 9 rebuild tests; generations 5 and 6 built with 0 removed /
+  added / changed units in every document and the same 41 445 (cite_id, text) pairs as generation 4.
+
+- ADR-046 measured 2026-11-29 and REJECTED for both variants tried (decided by Claude under the owner's delegation,
+  which included GPU sessions): bge-m3 adapted with LoRA on this corpus's hard negatives does not earn its place.
+  Built as B: `scripts/embed_adapt/` (export: 3 225 units, one per article, from all 15 laws, holding out every article
+  any golden or probe case names (57); questions: one per unit by the local drafting model gemma4:26b, 25 % in the
+  other language, no article numbers; hard negatives: the current embedder's top hits and same-numbered articles of
+  other laws, only inside the positive's own session stack, dropping candidates >= 0.95 x the positive's score;
+  2 903 train / 322 dev). Training in a separate CUDA environment (torch 2.14.1+cu130, transformers 5.22.2, peft 0.22.0,
+  RTX 5060, peak 4 GiB), LoRA on BAAI/bge-m3@5617a9f6, merged, converted with llama.cpp b12375 to F16 GGUF and served by
+  Ollama exactly as bge-m3 (conversion of the untrained model reproduces Ollama's bge-m3 at cosine 1.0; the trained
+  one matches its PyTorch output at 0.99999). Each variant built as its own index generation (same units and text as
+  generation 4), tau calibrated for it on the same probe sets and set at the operating point that answers about as
+  many covered wordings as today, then retrieval-only suites compared per case with generation 4.
+  Variant 1 (`bge-m3-legal`, 2 epochs, lr 1e-4, rank 16, temperature 0.02, GGUF sha256 beb5475f..., generation 5,
+  `tau-20261129T143229Z`): dev recall@5 0.972 -> 0.997; probe AUC 0.926 vs 0.935; main recall 0.95 = 0.95, gold rank
+  better in 4 cases and worse in 2, distractor cases 3 -> 4, char recall 0.850 -> 0.821, gd2-002 refused by the gate;
+  states 1.00 = 1.00, gs1-011 (must refuse) passes the gate; multi-issue issue recall 16 -> 17/24 (mi1-012 cross-lingual
+  found). Variant 2 (`bge-m3-legal-v2`, 1 epoch, lr 3e-5, rank 8, temperature 0.05, sha256 55a90b85..., generation 6,
+  `tau-20261129T152109Z`): dev 0.972 -> 0.988; probe AUC 0.939 vs 0.935, and at tau 0.48 it refuses 82 % of absent
+  wordings while answering 91 % of covered (today 80.3 % / 87.6 %): a better gate; but main recall 0.95 -> 0.90
+  (gd2-001 loses its gold), gd2-002 gate-refused, gs1-011 passes the gate, two multi-issue cases rank lower.
+  Runs `golden-20261129T1434..-adr046-gen5-*`, `golden-20261129T1527..-adr046v2-gen6-*`. Decision: keep bge-m3; both
+  generations rolled back and kept retired, both models kept in Ollama for a re-test; live stack re-checked identical
+  to the baseline (`golden-20261129T152944Z-after-adr046-rollback-main-retrieval`). Reading: the adapted models learn
+  the synthetic questions (dev saturates) and shift mass, gaining cross-lingual and some ranks, losing others; on 66
+  AI-drafted cases no variant is better without a case worse. The gate gain of variant 2 is the one signal worth
+  re-testing. Pending: lawyer-written questions as training and evaluation data (the AI-drafted questions share the
+  corpus's vocabulary on both sides); a re-test of variant 2 with those.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
