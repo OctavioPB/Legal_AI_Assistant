@@ -153,7 +153,13 @@ class DoclingParser:
             )
         return self._converter
 
-    def parse(self, path: Path, *, page_range: tuple[int, int] | None = None) -> ParsedDocument:
+    def parse(
+        self,
+        path: Path,
+        *,
+        page_range: tuple[int, int] | None = None,
+        repair_reading_order: bool = True,
+    ) -> ParsedDocument:
         conv = self._get()
         kwargs = {"page_range": page_range} if page_range else {}
         result = conv.convert(path, **kwargs)  # type: ignore[attr-defined]
@@ -166,7 +172,8 @@ class DoclingParser:
         # window back in the order of the PDF's own text layer (a no-op for a document in order)
         from app.ingestion.reading_order import breaks, repair
 
-        if breaks(text.split("\n")):
+        # `repair_reading_order=False` only reproduces a version stored before ADR-063 (ADR-068)
+        if repair_reading_order and breaks(text.split("\n")):
             text, repairs = repair(text, _text_layer(path, page_range))
             warnings.extend(repairs)
         if noise:

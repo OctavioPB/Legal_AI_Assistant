@@ -130,8 +130,22 @@ def _public_source(row: Any) -> tuple[CorpusDoc, str]:
     if path.suffix.lower() == ".pdf":
         from app.ingestion.parser import DoclingParser  # the watcher's own path (ADR-017)
 
-        return d, DoclingParser().parse(path).text
+        parser = DoclingParser()
+        doc = parser.parse(path)
+        # ADR-068: a version loaded before the reading-order repair (ADR-063) was stored as Docling
+        # read it then; if today's parse does not hash to it, the parse without the repair is tried.
+        # Either text is accepted ONLY if it hashes to the stored checksum (checked by the caller).
+        if not _hashes(doc.text, d.grammar, row.checksum_sha256):
+            old = parser.parse(path, repair_reading_order=False)
+            if _hashes(old.text, d.grammar, row.checksum_sha256):
+                return d, old.text
+        return d, doc.text
     return d, path.read_text(encoding="utf-8")
+
+
+def _hashes(raw: str, grammar: str, checksum: str) -> bool:
+    normalize, _ = _GRAMMARS[grammar]
+    return hashlib.sha256(normalize(raw).encode("utf-8")).hexdigest() == checksum
 
 
 def _firm_text(conn: Connection, document_id: uuid.UUID, generation: int) -> str:
