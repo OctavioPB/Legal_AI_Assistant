@@ -27,8 +27,7 @@ function writeParams(law: string | null, path: string | null) {
   if (law) q.set("ley", law);
   if (path) q.set("p", path);
   const s = q.toString();
-  const next = s ? `${window.location.pathname}?${s}` : window.location.pathname;
-  if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", next);
+  window.history.replaceState(null, "", s ? `${window.location.pathname}?${s}` : window.location.pathname);
 }
 
 /** Feature 1 (Brand.md 9.1): browse a loaded law by its structure, jump to an article by number,
