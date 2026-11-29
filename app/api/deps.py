@@ -79,7 +79,7 @@ def principal(st: StateDep, authorization: Annotated[str | None, Header()] = Non
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "missing bearer token")
     try:
-        user_id, tenant_id, _role = decode_token(authorization[7:].strip(), st.settings)
+        user_id, tenant_id, _role, version = decode_token(authorization[7:].strip(), st.settings)
     except TokenError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token") from exc
     with tenant_transaction(st.engine, tenant_id) as conn:
@@ -91,16 +91,20 @@ def principal(st: StateDep, authorization: Annotated[str | None, Header()] = Non
     # token was issued: a still-unexpired token must not outlive the suspension.
     if row is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "unknown user")
+    # ADR-074: a disabled user (status, in the query) or a token older than a password reset
+    if row.token_version != version:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "session revoked")
     return Principal(
         user_id=row.id, tenant_id=tenant_id, role=row.role, email=row.email,
         display_name=row.display_name, preferred_language=row.preferred_language,
+        token_version=row.token_version,
     )  # fmt: skip
 
 
 _USER_SQL = text(
-    "SELECT u.id, u.role, u.email, u.display_name, u.preferred_language "
+    "SELECT u.id, u.role, u.email, u.display_name, u.preferred_language, u.token_version "
     "FROM users u JOIN tenants t ON t.id = u.tenant_id "
-    "WHERE u.id = :id AND t.status = 'active'"
+    "WHERE u.id = :id AND t.status = 'active' AND u.status = 'active'"
 )
 
 PrincipalDep = Annotated[Principal, Depends(principal)]

@@ -114,3 +114,18 @@ CREATE POLICY {table}_active_generation ON {table} AS RESTRICTIVE FOR ALL
   USING (generation = (SELECT app_generation()))
   WITH CHECK (generation = (SELECT app_generation()));
 -- @end
+
+-- @template provisioned
+-- ADR-071: rows the PLATFORM decides for a firm (its subscription: plan and seats). The firm reads
+-- its own row under its anchor; only `legalai_provisioner` (the operator's role) writes, for any
+-- firm but never PUBLIC_CORPUS. `legalai_app` holds SELECT only (privileges), so a firm can never
+-- raise its own seats.
+ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;
+ALTER TABLE {table} FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY {table}_read ON {table} FOR SELECT
+  USING (app_tenant_id() IS NOT NULL AND tenant_id = app_tenant_id());
+CREATE POLICY {table}_provision ON {table} FOR ALL TO legalai_provisioner
+  USING (tenant_id <> public_corpus_id())
+  WITH CHECK (tenant_id <> public_corpus_id());
+-- @end

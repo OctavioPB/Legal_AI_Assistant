@@ -18,6 +18,7 @@ TemplateKind = Literal[
     "message",
     "matter_scoped",
     "generation_scoped",
+    "provisioned",
 ]
 
 _TEMPLATES_FILE = Path(__file__).with_name("rls_templates.sql")

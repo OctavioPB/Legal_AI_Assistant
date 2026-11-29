@@ -1597,6 +1597,52 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   copy of ADR-059); accepting that form would change the citation format for every workflow (validator, replay,
   mutation check, the page's `splitIds`), a decision of its own.
 
+### Commercial accounts (ADR-071 to ADR-074, 2026-11-29, decided by Claude under the owner's delegation)
+The owner's plan: the company provisions each client firm, its single administrator and the seats of the package
+it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and git-ignored). Built as one change
+(migration 0022, `app/tenancy/accounts.py`, `app/accounts.py`, `app/api/firm_users.py`), 14 tests in
+`tests/test_accounts.py`.
+
+- ADR-071 (Accepted 2026-11-29 for v1): The operator manages firms through a command that writes firms and
+  subscriptions as `legalai_provisioner` and users as `legalai_app` under the firm's anchor; it never reads a firm's
+  content. Options: (A) keep `app.demo`; (B) an operator command now, the separate control-plane service of the
+  deployment plan later; (C) a platform "superadmin" inside the app (rejected: the operator would sit inside every
+  firm's perimeter; ADR-026 already said such a role needs a separate privileged service). Decision: B.
+  `python -m app.accounts plans|create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|
+  reset-password|suspend|activate|offboard`. `list` prints plan, seats, status and COUNTS of users only. New:
+  `plans` (global catalog: esencial 3, despacho 10, corporativo 25, dedicado 25 seats, feature flags; no prices in
+  the database: prices are the business plan's hypotheses) and `tenant_subscriptions` (one row per firm: plan,
+  seats, status), RLS template `provisioned` (the firm reads its row; only the provisioner writes; `legalai_app`
+  holds SELECT only, tested: a firm cannot raise its own seats). `offboard` is the command `StoreRegistry.offboard`
+  lacked: it needs the slug twice, retains the audit log unless `--erase-audit` (ADR-013), and registers every
+  declared store, the ones this installation does not run as `NotDeployedStore` with the reason in the report
+  (object storage, cache, traces in API memory, LLM gateway, job queue), never as a silent "clean". Not built: the
+  control-plane service and console, billing, usage metering, plan features enforced per route (the flags are
+  stored, not yet checked).
+- ADR-072 (Accepted 2026-11-29): Exactly one active administrator per firm, enforced by a partial unique index over
+  the active users whose role is 'admin' or the legacy 'owner'. 'owner' stays as an alias of admin because the
+  migration runs under FORCE RLS and cannot rewrite user rows (multi-tenancy.md); new administrators are 'admin'.
+  The firm administrator adds MEMBERS only; the operator replaces the administrator (`replace-admin`: the old one
+  becomes a member, both sessions end, one transaction). `app.demo` makes the first user of a firm its admin and
+  later ones members. Existing firms (one owner each) satisfy the index.
+- ADR-073 (Accepted 2026-11-29): Seats are enforced by a trigger on `users`: making a user active fails
+  (`seats_exhausted`) when the firm's active users fill its subscription; serialized per firm by a transaction
+  advisory lock; disabling frees a seat; re-enabling needs one. A firm with no subscription row (a local or internal
+  installation, e.g. the demo firms) has no limit. The operator cannot lower seats below the active users.
+- ADR-074 (Accepted 2026-11-29): Users can be disabled, and sessions are revocable. Correction of what the business
+  and deployment plans first said: `principal()` already re-read the user and the firm's status on EVERY request, so
+  suspending a firm or deleting a user already ended open sessions at once. What was missing: disabling a user
+  without deleting their work, and revoking sessions on a password reset. `users.status`, `disabled_at`,
+  `token_version`; every token carries `tv`; disabling or resetting a password bumps it, and `principal()` refuses a
+  token of another version or of a disabled user (401 "session revoked"); a disabled user cannot log in. A token
+  issued before this change has no `tv` and reads as version 0 (tested), so open sessions survived the upgrade.
+  Firm administrator's API: `GET /firm/users` (seats and users), `POST /firm/users` (a member, password returned
+  once), `POST /firm/users/{email}/disable|enable|reset-password`, admin only, under the firm's RLS (a firm admin
+  never sees another firm's users, tested). Not built: the web page for it (Brand.md first), email invitations
+  (no mail provider yet: passwords are handed over by the admin), second factor.
+- `docker-compose.yml`: `restart: unless-stopped` on postgres and redis, so they come back after a reboot
+  (docs/DESPLIEGUE.md, section 5.2).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

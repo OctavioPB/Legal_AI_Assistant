@@ -51,6 +51,7 @@ TENANT_TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
     "verification_reports": ("tenant_id", ("private", "personal")),
     "pipeline_runs": ("tenant_id", ("private", "personal")),
     "tenant_model_policy": ("tenant_id", ("private",)),
+    "tenant_subscriptions": ("tenant_id", ("provisioned",)),
     "audit_log": ("tenant_id", ("append_only",)),
     "tenants": ("id", ("tenants",)),
 }
@@ -60,7 +61,8 @@ USER_SCOPED = [
     t for t, (_, kinds) in TENANT_TABLES.items() if len(kinds) > 1 and "matter_scoped" not in kinds
 ]
 # Global, non-tenant data: read-only catalogs and alembic bookkeeping.
-GLOBAL_TABLES = {"jurisdictions", "personas", "alembic_version", "index_generations"}
+# `plans` (ADR-071): the catalog of commercial plans, no firm data
+GLOBAL_TABLES = {"jurisdictions", "personas", "alembic_version", "index_generations", "plans"}
 CORPUS_TABLES = [t for t, (_, kinds) in TENANT_TABLES.items() if "corpus" in kinds]
 
 
