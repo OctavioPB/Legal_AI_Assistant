@@ -153,6 +153,9 @@ class Settings(BaseSettings):
     # the tau gate; each sub-question may add its best hit(s) that clear tau. Off by default
     # (empty), switched on per workflow only with a golden run that says so.
     planner_workflows: tuple[str, ...] = ()
+    # ADR-054 B: in MX state/municipal sessions, the state's own units that clear tau rank ahead of
+    # the federal-matters-only codes (CCF, CPF). Off until measured.
+    retrieval_local_first: bool = False
     planner_max_subqueries: int = 3
     planner_max_words: int = 25
     planner_hits_per_subquery: int = 1

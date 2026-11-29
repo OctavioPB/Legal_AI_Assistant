@@ -111,11 +111,43 @@ def _rank(
         zip(cands, scores, strict=True),
         key=lambda p: (first.get(p[0].cite_id, len(first)), -p[1], p[0].cite_id),
     )
+    if (
+        settings.retrieval_local_first
+        and ctx.country == "MX"
+        and ctx.level in ("state", "municipal")
+    ):
+        k = len([p for p in order if p[0].cite_id in first])
+        order = [*order[:k], *local_first(order[k:], settings.refusal_tau)]
     top = [
         h.model_copy(update={"score": float(s), "rank": i})
         for i, (h, s) in enumerate(order[: settings.retrieval_rerank_top], 1)
     ]
     return top, pinned, sem, lex
+
+
+def local_first(order: list[tuple[Hit, float]], tau: float | None) -> list[tuple[Hit, float]]:
+    """ADR-054 B: in a Mexican state or municipal session, the session's own law that clears tau
+    goes just ahead of the first federal-matters-only unit (CCF, CPF); nothing else moves and no
+    federal unit is dropped. CCF art. 1o limits that code to federal matters: in a civil or
+    criminal question of the common order the state's own code governs."""
+    from app.corpus.regimes import FEDERAL_SCOPE_CODES
+
+    def local(h: Hit) -> bool:
+        return h.cite_id.startswith("MX-") and not h.cite_id.startswith("MX-FED-")
+
+    lifted = [p for p in order if local(p[0]) and tau is not None and p[1] >= tau]
+    out: list[tuple[Hit, float]] = []
+    done: set[str] = set()
+    for h, sc in order:
+        if h.cite_id.startswith(FEDERAL_SCOPE_CODES):
+            for q in lifted:
+                if q[0].cite_id not in done:
+                    out.append(q)
+                    done.add(q[0].cite_id)
+        if h.cite_id not in done:
+            out.append((h, sc))
+            done.add(h.cite_id)
+    return out
 
 
 def _sub_searches(
