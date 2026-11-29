@@ -1,0 +1,2713 @@
+{
+ "id": "E2E-LAB-01",
+ "kind": "debate",
+ "rounds": 3,
+ "git": {
+  "commit": "e603b826c6e866d61d83b76449874b7437cf1d89",
+  "branch": "feat/ws10-debate-measure",
+  "dirty": false
+ },
+ "started_at": "2026-11-29T00:53:11.287899+00:00",
+ "sessions": [
+  {
+   "argument_id": "A2",
+   "argument": "El despido es injustificado: no se le entregó el aviso escrito que exige la ley, la empresa sabía de su embarazo y no hay prueba de que haya alterado facturas.",
+   "rounds": 3,
+   "seconds": 109.0,
+   "status": "done",
+   "stop_reason": "refused_step",
+   "steps": [
+    {
+     "seq": 2,
+     "round": 1,
+     "action": "attack",
+     "reason": "validation.unsupported",
+     "status": "refused"
+    },
+    {
+     "round": 1,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    }
+   ],
+   "messages": [
+    {
+     "seq": 1,
+     "role": "user",
+     "action": "attack",
+     "content": "El despido es injustificado: no se le entregó el aviso escrito que exige la ley, la empresa sabía de su embarazo y no hay prueba de que haya alterado facturas.",
+     "status": null,
+     "refusal_reason": null,
+     "citations": [],
+     "request_id": null,
+     "created_at": "2026-11-29T00:53:11.383171Z",
+     "debate_round": null
+    },
+    {
+     "seq": 2,
+     "role": "assistant",
+     "action": "attack",
+     "content": "<insuficiente>validation.unsupported</insuficiente>",
+     "status": "refused",
+     "refusal_reason": "validation.unsupported",
+     "citations": [],
+     "request_id": "1c15e036-a68a-4416-b0db-54f65894cd31",
+     "created_at": "2026-11-29T00:53:11.383171Z",
+     "debate_round": 1
+    }
+   ],
+   "traces": {
+    "2": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] La estrategia de la parte actora es incompleta y carece de sustento probatorio para desvirtuar la presunción de despido injustificado que la propia ley impone al patrón.\n\n**ATAQUES NORMATIVOS**\n\n*   La falta de entrega del aviso escrito al trabajador o su comunicación al Tribunal, por sí sola, presume la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n*   Usted afirma que el despido es injustificado por la falta de aviso, pero omite que la ley permite al patrón acreditar la causa justa mediante prueba en contrario [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n*   La presunción de despido injustificado por falta de aviso no es absoluta si la empresa logra probar la causa de rescisión [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n*   [razonamiento estratégico] La empresa cuenta con la facultad de rescindir la relación laboral sin responsabilidad para el patrón si se acredita que la trabajadora incurrió en faltas de probidad u honradez [cite: MX-FED-LFT-ART47-FRACII-v2026.11].\n*   [razonamiento estratégico] La alteración de facturas de gastos de viaje constituye una falta de probidad y honradez, así como una causa de rescisión por conductas análogas a las de las fracciones II o XV del artículo 47 [cite: MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11].\n*   [razonamiento estratégico] El conocimiento del embarazo por parte del patrón no convierte automáticamente el despido en discriminatorio si la causa real y comprobable es la falta de probidad de la trabajadora [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n\n**Vulnerabilidades priorizadas**\n\n*   [razonamiento estratégico] La carga de la prueba sobre la causa del despido: La empresa puede desvirtuar la presunción de despido injustificado mediante la prueba de la alteración de facturas [cite: MX-FED-LFT-ART47-CAPUT-v2026.11]. Falta: Pruebas periciales contables o auditorías que demuestren la alteración de las facturas.\n*   [razonamiento estratégico] La falta de acreditación de la jornada extraordinaria: Usted menciona 54 horas semanales, pero no aporta elementos que demuestren la excedencia de la jornada legal [análisis propio]. Falta: Registros de asistencia o testigos que acrediten la jornada de 54 horas.\n*   [razonamiento estratégico] La nexo causal entre el embarazo y el despido: La parte actora debe probar que el motivo real fue el embarazo y no la falta de probidad para evitar la aplicación de la prohibición de despedir por este motivo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11]. Falta: Evidencia de que el despido fue una represalia directa por el estado de gravidez y no por la conducta imputada.\n\n[razonamiento estratégico] Por tanto, su estrategia es vulnerable ante una defensa patronal que presente pruebas de la falta de probidad, ya que la presunción de despido injustificado es fácilmente desestimable mediante la acreditación de la causa justa.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART47-CAPUT-v2026.11",
+         "MX-FED-LFT-ART47-FRACII-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11"
+        ],
+        "invalid": [
+         "MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.4286,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] La estrategia de la parte actora es incompleta y carece de sustento probatorio para desvirtuar la presunción de despido injustificado que la propia ley impone al patrón.\n\n**ATAQUES NORMATIVOS**\n\n*   La falta de aviso al trabajador personalmente o por conducto del Tribunal, por sí sola, presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n*   Usted afirma que el despido es injustificado por la falta de aviso, pero omite que la ley permite al patrón acreditar la causa justa mediante prueba en contrario [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n*   La presunción de despido injustificado por falta de aviso no es absoluta si la empresa logra probar la causa de rescisión [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n*   [razonamiento estratégico] La empresa cuenta con la facultad de rescindir la relación laboral sin responsabilidad para el patrón si se acredita que la trabajadora incurrió en faltas de probidad u honradez [cite: MX-FED-LFT-ART47-FRACII-v2026.11].\n*   [razonamiento estratégico] La alteración de facturas de gastos de viaje constituye una falta de probidad y honradez, así como una causa de rescisión por conductas análogas a las de las fracciones II o XV del artículo 47 [cite: MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11].\n*   [razonamiento estratégico] El conocimiento del embarazo por parte del patrón no convierte automáticamente el despido en discriminatorio si la causa real y comprobable es la falta de probidad de la trabajadora [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n\n**Vulnerabilidades priorizadas**\n\n*   [razonamiento estratégico] La carga de la prueba sobre la causa del despido: La empresa puede desvirtuar la presunción de despido injustificado mediante la prueba de la alteración de facturas [cite: MX-FED-LFT-ART47-CAPUT-v2026.11]. Falta: Pruebas periciales contables o auditorías que demuestren la alteración de las facturas.\n*   [razonamiento estratégico] La falta de acreditación de la jornada extraordinaria: Usted menciona 54 horas semanales, pero no aporta elementos que demuestren la excedencia de la jornada legal [análisis propio]. Falta: Registros de asistencia o testigos que acrediten la jornada de 54 horas.\n*   [razonamiento estratégico] El nexo causal entre el embarazo y el despido: La parte actora debe probar que el motivo real fue el embarazo y no la falta de probidad para evitar la aplicación de la prohibición de despedir por este motivo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11]. Falta: Evidencia de que el despido fue una represalia directa por el estado de gravidez y no por la conducta imputada.\n\n[razonamiento estratégico] Por tanto, su estrategia es vulnerable ante una defensa patronal que presente pruebas de la falta de probidad, ya que la presunción de despido injustificado es fácilmente desestimable mediante la acreditación de la causa justa.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART47-CAPUT-v2026.11",
+         "MX-FED-LFT-ART47-FRACII-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11"
+        ],
+        "invalid": [
+         "MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.4286,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6167677016236373
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.6167677016236373,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART341-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 341",
+       "score": 0.6130280015304791,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV",
+       "score": 0.6125257108276202,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-CPF-ART333-v2026.11.13",
+       "citation_string": "Código Penal Federal, art. 333",
+       "score": 0.5835879638161905,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.5778035470038354,
+       "rank": 5
+      }
+     ]
+    }
+   },
+   "conversation_id": "94547997-9875-4469-9e96-0405290b1061"
+  },
+  {
+   "argument_id": "D2",
+   "argument": "La trabajadora estaba embarazada y la empresa lo sabía desde agosto: despedirla por ese motivo está prohibido y procede la reinstalación.",
+   "rounds": 3,
+   "seconds": 604.4,
+   "status": "done",
+   "stop_reason": null,
+   "steps": [
+    {
+     "seq": 2,
+     "round": 1,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 3,
+     "round": 1,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 4,
+     "round": 2,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 5,
+     "round": 2,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 6,
+     "round": 3,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 7,
+     "round": 3,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    }
+   ],
+   "messages": [
+    {
+     "seq": 1,
+     "role": "user",
+     "action": "attack",
+     "content": "La trabajadora estaba embarazada y la empresa lo sabía desde agosto: despedirla por ese motivo está prohibido y procede la reinstalación.",
+     "status": null,
+     "refusal_reason": null,
+     "citations": [],
+     "request_id": null,
+     "created_at": "2026-11-29T00:55:00.394848Z",
+     "debate_round": null
+    },
+    {
+     "seq": 2,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Tu estrategia es incompleta y jurídicamente vulnerable al centrarte exclusivamente en la estabilidad laboral reforzada, ignorando la naturaleza de la acción por despido injustificado y la carga de la prueba sobre la causa del despido.\n\n**ATAQUES NORMATIVOS**\n\n* [razonamiento estratégico] Tu pretensión de reinstalación es improcedente si la empresa logra acreditar que la trabajadora se encuentra en alguna de las hipótesis de exención de reinstalación, tales como ser trabajadora de confianza [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] Afirmas que \"procede la reinstalación\", pero la Constitución establece que la trabajadora debe \"conservar su empleo y los derechos que hubieren adquirido por la relación de trabajo\" [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11], lo cual no garantiza la reinstalación si el patrón opta por la indemnización en los casos que la ley permite [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] No has acreditado la existencia de la jornada extraordinaria; la carga de probar que la jornada excedió las 48 horas semanales recae en la parte actora, pues la Constitución establece una jornada máxima de 48 horas semanales [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n* [razonamiento estratégico] La empresa sostiene que el despido no fue por motivo de embarazo, sino por una causa justificada de falta de probidad (alteración de facturas), lo cual es una conducta prohibida para el trabajador [razonamiento estratégico].\n* [razonamiento estratégico] El despido fue una rescisión justificada por la conducta de la trabajadora, por lo que la empresa no incurrió en la prohibición de despedir por razón de embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* [razonamiento estratégico] La empresa no tiene la obligación de reinstalar si la trabajadora no logra desvirtuar la causa del despido en la vía jurisdiccional [cite: MX-FED-LFT-ART49-v2026.11].\n\n**Vulnerabilidades priorizadas**\n\n* [razonamiento estratégico] **Falta de prueba de la causa del despido:** No presentas evidencia de la supuesta alteración de facturas; la falta de aviso escrito de la rescisión es una violación procesal, pero no convierte automáticamente el despido en discriminatorio por embarazo [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] **Carga de la prueba de la jornada:** No aportas elementos para acreditar las 54 horas semanales; sin ello, la reclamación de horas extraordinarias es improcedente [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11].\n* [razonamiento estratégico] **Naturaleza de la relación laboral:** No has definido si la trabajadora era de confianza; de ser así, la empresa tiene derecho a eximirse de la reinstalación mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] Por tanto, tu estrategia actual es insuficiente para asegurar la reinstalación y es altamente susceptible de ser derrotada por una defensa basada en la causa justificada de rescisión.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI"
+      }
+     ],
+     "request_id": "d2225873-daa2-46a9-93b1-5a9ae529363a",
+     "created_at": "2026-11-29T00:55:00.394848Z",
+     "debate_round": 1
+    },
+    {
+     "seq": 3,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* La jornada máxima de trabajo es de cuarenta horas semanales [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón está obligado a observar las medidas adecuadas para prevenir accidentes y organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal de 48 horas y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo [razonamiento estratégico].\n* [razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo [cite: MX-FED-LFT-ART49-v2026.11].\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      }
+     ],
+     "request_id": "d2c8dc4e-14b7-4fa1-a84a-eba218c05654",
+     "created_at": "2026-11-29T00:56:48.065367Z",
+     "debate_round": 1
+    },
+    {
+     "seq": 4,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Su estrategia es una construcción de presunciones sin sustento probatorio suficiente para desvirtuar la presunción de licitud en el despido.\n\n**ATAQUES NORMATIVOS**\n\n*   Usted afirma que la falta de aviso escrito convierte el acto en un despido injustificado, pero omite que la carga de la prueba sobre la causa de rescisión recae exclusivamente en el patrón [cite: MX-FED-LFT-ART784-v2026.11].\n*   Su pretensión de reinstalación es improcedente si la trabajadora ostenta la categoría de trabajadora de confianza, pues el patrón tiene la facultad de eximirse de la obligación de reinstalar mediante el pago de las indemnizaciones correspondientes [cite: MX-FED-LFT-ART49-v2026.11].\n*   La jornada de 54 horas que usted reclama excede el límite de la jornada extraordinaria permitida, ya que la ley establece que el tiempo extraordinario no debe exceder de doce horas en una semana [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11].\n\n**ATAQUES LÓGICOS**\n\n[razonamiento estratégico] Existe un salto inferencial al calificar el despido como \"discriminatorio\" basándose únicamente en el conocimiento previo del embarazo; la mera existencia de una condición de salud no constituye por sí misma la causa del despido si la falta de probidad es real.\n[razonamiento estratégico] Su argumento sobre la \"nulidad del despido\" es una falacia de petición de principio; la nulidad es una consecuencia jurídica que requiere primero acreditar la ilicitud del acto, la cual no se presume por el solo hecho de la gestación.\n[razonamiento estratégico] La carga de la prueba sobre la jornada extraordinaria es de su parte; la simple afirmación de trabajar 54 horas no constituye prueba de la existencia de tiempo extraordinario no pagado.\n[razonamiento estratégico] Usted asume que la falta de aviso escrito anula la causa, pero la ley establece que la carga de probar la causa de rescisión es del patrón, no de la trabajadora para probar la inexistencia de la misma [cite: MX-FED-LFT-ART784-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n[razonamiento estratégico] La relación laboral terminó por una causa justificada de rescisión debido a la falta de probidad de la trabajadora al alterar documentos contables.\n[razonamiento estratégico] El patrón cumplió con sus obligaciones de seguridad e higiene, y el despido fue una medida administrativa derivada de una falta grave, no un acto de discriminación [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora, por la naturaleza de sus funciones de auxiliar de facturación, posee la categoría de trabajadora de confianza, lo que faculta al patrón para optar por la indemnización en lugar de la reinstalación [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] Por tanto, la acción de la parte actora carece de elementos de convicción para acreditar la discriminación y la jornada extraordinaria, debiendo resolverse a favor de la licitud del despido.\n\n**Vulnerabilidades priorizadas**\n\n[razonamiento estratégico] La falta de prueba documental que acredite la entrega de la constancia de embarazo en agosto de 2026 para establecer el nexo causal de la discriminación.\n[razonamiento estratégico] La ausencia de una pericial contable que desmienta la alteración de facturas, elemento indispensable para neutralizar la causa de rescisión alegada.\n[razonamiento estratégico] La falta de acreditación de la categoría de trabajadora no de confianza, necesaria para asegurar la pretensión de reinstalación.\n[razonamiento estratégico] La carencia de medios de prueba (testigos o registros) que demuestren la jornada de 54 horas para sustentar el reclamo de horas extraordinarias.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 784"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. X"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV"
+      }
+     ],
+     "request_id": "7d28ade7-a758-45f2-bc01-3016689612e0",
+     "created_at": "2026-11-29T00:57:58.232866Z",
+     "debate_round": 2
+    },
+    {
+     "seq": 5,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-LFT-ART170-v2026.11].\n* La jornada laboral será de cuarenta horas semanales en los términos que establezca la Ley [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón debe organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* [razonamiento estratégico] La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo.\n[razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo.\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo.\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 170"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      }
+     ],
+     "request_id": "604f95b0-c90b-4517-be1e-ac0439059854",
+     "created_at": "2026-11-29T00:59:53.857892Z",
+     "debate_round": 2
+    },
+    {
+     "seq": 6,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Su estrategia es una construcción de presunciones que carece de sustento probatorio en este momento; la mera existencia de un embarazo no convierte automáticamente un despido en discriminatorio si la causa de rescisión es ajena a dicha condición.\n\n[razonamiento estratégico] Su pretensión de reinstalación es jurídicamente improcedente: si la trabajadora ostenta la categoría de trabajadora de confianza, la empresa tiene el derecho legal de eximirse de la obligación de reinstalar mediante el pago de la indemnización correspondiente [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] La supuesta falta de aviso escrito no es un escudo absoluto si la causa de rescisión es real; la carga de la prueba sobre la causa de la rescisión recae en el patrón [cite: MX-FED-LFT-ART784-v2026.11].\n\n[razonamiento estratégico] Usted pretende revertir la carga de la prueba de forma indebida: la trabajadora debe probar la existencia de la relación laboral y las condiciones de la misma, no simplemente alegar hechos para que el patrón deba desvirtuarlos.\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa procedió a la rescisión de la relación laboral de manera justificada debido a la falta de probidad de la trabajadora, consistente en la alteración de documentos (facturas de gastos de viaje), lo cual constituye una causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART51-v2026.11].\n[razonamiento estratégico] El despido no tiene relación con el estado de gravidez, sino con la conducta deshonesta de la empleada, por lo que no se actualiza la prohibición de despedir por embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora no tiene derecho a la reinstalación si su puesto es de confianza, siendo suficiente el pago de la indemnización legal [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] La trabajadora no ha acreditado la jornada de 54 horas; la carga de probar la jornada de trabajo ordinaria y extraordinaria recae en el patrón solo cuando esta no exceda de nueve horas semanales, pero la carga de probar la existencia de la relación laboral y sus condiciones básicas es de la actora [cite: MX-FED-LFT-ART784-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La naturaleza de las funciones de la trabajadora: si se acredita que es de confianza, pierde la acción de reinstalación [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] La falta de prueba de la entrega de la constancia de embarazo: sin la prueba de la recepción de la notificación por parte del patrón, la presunción de discriminación se desmorona.\n[razonamiento estratégico] La falta de prueba de la jornada extraordinaria: la carga probatoria es crítica para el reclamo de salarios devengados.\n[razonamiento estratégico] La falta de prueba de la causa de rescisión: si el patrón no presenta el aviso de rescisión, la causa alegada (alteración de facturas) será difícil de sostener en juicio.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 784"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 51"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV"
+      }
+     ],
+     "request_id": "c3365271-7e11-4c6a-ae7c-230bf0103566",
+     "created_at": "2026-11-29T01:01:51.018599Z",
+     "debate_round": 3
+    },
+    {
+     "seq": 7,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-LFT-ART170-v2026.11].\n* La jornada laboral será de cuarenta horas semanales en los términos que establezca la Ley [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón debe organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo [cite: MX-FED-LFT-ART51-v2026.11].\n[razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo.\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de la indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo.\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 170"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 51"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 49"
+      }
+     ],
+     "request_id": "10d5868e-5a3e-46f9-ac21-dd11bd132457",
+     "created_at": "2026-11-29T01:03:49.683837Z",
+     "debate_round": 3
+    }
+   ],
+   "traces": {
+    "2": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Tu estrategia es incompleta y jurídicamente vulnerable al centrarte exclusivamente en la estabilidad laboral reforzada, ignorando la naturaleza de la acción por despido injustificado y la carga de la prueba sobre la causa del despido.\n\n**ATAQUES NORMATIVOS**\n\n*   [razonamiento estratégico] Tu pretensión de reinstalación es improcedente si la empresa logra acreditar que la trabajadora se encontraba en alguna de las hipótesis de exención de reinstalación, tales como ser trabajadora de confianza [cite: MX-FED-LFT-ART49-v2026.11-II].\n*   [razonamiento estratégico] Afirmas que \"procede la reinstalación\", pero la Constitución establece que la trabajadora tiene derecho a conservar su empleo y los derechos adquiridos durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11], lo cual no garantiza la reinstalación si el patrón opta por la indemnización en los casos que la ley permite [cite: MX-FED-LFT-ART49-v2026.11].\n*   [razonamiento estratégico] No has acreditado la existencia de la jornada extraordinaria; la carga de probar que la jornada excedió las 48 horas semanales recae en la parte actora, pues la Constitución establece una jornada máxima de 48 horas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n*   [razonamiento estratégico] La empresa sostiene que el despido no fue por motivo de embarazo, sino por una causa justificada de falta de probidad (alteración de facturas), lo cual es una conducta prohibida para el trabajador [cite: MX-FED-LFT-ART133-FRACXVIII-v2026.11].\n*   [razonamiento estratégico] El despido fue una rescisión justificada por la conducta de la trabajadora, por lo que la empresa no incurrió en la prohibición de despedir por razón de embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n*   [razonamiento estratégico] La empresa no tiene la obligación de reinstalar si la trabajadora no logra desvirtular la causa del despido en la vía jurisdiccional [cite: MX-FED-LFT-ART49-v2026.11].\n\n**Vulnerabilidades priorizadas**\n\n*   [razonamiento estratégico] **Falta de prueba de la causa del despido:** No presentas evidencia de la supuesta alteración de facturas; la falta de aviso escrito de la rescisión es una violación procesal, pero no convierte automáticamente el despido en discriminatorio por embarazo [cite: MX-FED-LFT-ART49-v2026.11].\n*   [razonamiento estratégico] **Carga de la prueba de la jornada:** No aportas elementos para acreditar las 54 horas semanales; sin ello, la reclamación de horas extraordinarias es improcedente [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11].\n*   [razonamiento estratégico] **Naturaleza de la relación laboral:** No has definido si la trabajadora era de confianza; de ser así, la empresa tiene derecho a eximirse de la reinstalación mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11-III].\n\n[razonamiento estratégico] Por tanto, tu estrategia actual es insuficiente para asegurar la reinstalación y es altamente susceptible de ser derrotada por una defensa basada en la causa justificada de rescisión.",
+       "verdict": {
+        "cited": [
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXVIII-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11"
+        ],
+        "invalid": [
+         "MX-FED-LFT-ART49-v2026.11-II",
+         "MX-FED-LFT-ART49-v2026.11-III"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.1818,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] Tu estrategia es incompleta y jurídicamente vulnerable al centrarte exclusivamente en la estabilidad laboral reforzada, ignorando la naturaleza de la acción por despido injustificado y la carga de la prueba sobre la causa del despido.\n\n**ATAQUES NORMATIVOS**\n\n* [razonamiento estratégico] Tu pretensión de reinstalación es improcedente si la empresa logra acreditar que la trabajadora se encuentra en alguna de las hipótesis de exención de reinstalación, tales como ser trabajadora de confianza [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] Afirmas que \"procede la reinstalación\", pero la Constitución establece que la trabajadora debe \"conservar su empleo y los derechos que hubieren adquirido por la relación de trabajo\" [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11], lo cual no garantiza la reinstalación si el patrón opta por la indemnización en los casos que la ley permite [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] No has acreditado la existencia de la jornada extraordinaria; la carga de probar que la jornada excedió las 48 horas semanales recae en la parte actora, pues la Constitución establece una jornada máxima de 48 horas semanales [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n* [razonamiento estratégico] La empresa sostiene que el despido no fue por motivo de embarazo, sino por una causa justificada de falta de probidad (alteración de facturas), lo cual es una conducta prohibida para el trabajador [razonamiento estratégico].\n* [razonamiento estratégico] El despido fue una rescisión justificada por la conducta de la trabajadora, por lo que la empresa no incurrió en la prohibición de despedir por razón de embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* [razonamiento estratégico] La empresa no tiene la obligación de reinstalar si la trabajadora no logra desvirtuar la causa del despido en la vía jurisdiccional [cite: MX-FED-LFT-ART49-v2026.11].\n\n**Vulnerabilidades priorizadas**\n\n* [razonamiento estratégico] **Falta de prueba de la causa del despido:** No presentas evidencia de la supuesta alteración de facturas; la falta de aviso escrito de la rescisión es una violación procesal, pero no convierte automáticamente el despido en discriminatorio por embarazo [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] **Carga de la prueba de la jornada:** No aportas elementos para acreditar las 54 horas semanales; sin ello, la reclamación de horas extraordinarias es improcedente [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11].\n* [razonamiento estratégico] **Naturaleza de la relación laboral:** No has definido si la trabajadora era de confianza; de ser así, la empresa tiene derecho a eximirse de la reinstalación mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] Por tanto, tu estrategia actual es insuficiente para asegurar la reinstalación y es altamente susceptible de ser derrotada por una defensa basada en la causa justificada de rescisión.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.2727,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6307267221298263
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.6307267221298263,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.6251996584467866,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.5853769032669531,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART431-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 431",
+       "score": 0.5688711751879498,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.5617765343096515,
+       "rank": 5
+      }
+     ]
+    },
+    "3": {
+     "attempts": [
+      {
+       "output": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* La jornada máxima de trabajo es de cuarenta horas semanales [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón está obligado a observar las medidas adecuadas para prevenir accidentes y organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal de 48 horas y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo [razonamiento estratégico].\n* [razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo [cite: MX-FED-LFT-ART49-v2026.11].\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n* [razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+       "verdict": {
+        "cited": [
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.5294,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6307267221298263
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.6307267221298263,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.6251996584467866,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.5853769032669531,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART431-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 431",
+       "score": 0.5688711751879498,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.5617765343096515,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV",
+       "score": 0.0,
+       "rank": 6
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.0,
+       "rank": 7
+      }
+     ]
+    },
+    "4": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una construcción de presunciones sin sustento probatorio suficiente para desvirtuar la presunción de licitud en el despido.\n\n**ATAQUES NORMATIVOS**\n\n*   Usted afirma que la falta de aviso escrito convierte el acto en un despido injustificado, pero omite que la carga de la prueba sobre la causa de rescisión recae exclusivamente en el patrón [cite: MX-FED-LFT-ART784-v2026.11, Fracción IV].\n*   Su pretensión de reinstalación es improcedente si la trabajadora ostenta la categoría de trabajadora de confianza, pues el patrón tiene la facultad de eximirse de la obligación de reinstalar mediante el pago de las indemnizaciones correspondientes [cite: MX-FED-LFT-ART49-v2026.11, Fracción III].\n*   La jornada de 54 horas que usted reclama excede el límite de la jornada extraordinaria permitida, ya que la ley establece que el tiempo extraordinario no debe exceder de doce horas en una semana [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11].\n\n**ATAQUES LÓGICOS**\n\n[razonamiento estratégico] Existe un salto inferencial al calificar el despido como \"discriminatorio\" basándose únicamente en el conocimiento previo del embarazo; la mera existencia de una condición de salud no constituye por sí misma la causa del despido si la falta de probidad es real.\n[razonamiento estratégico] Su argumento sobre la \"nulidad del despido\" es una falacia de petición de principio; la nulidad es una consecuencia jurídica que requiere primero acreditar la ilicitud del acto, la cual no se presume por el solo hecho de la gestación.\n[razonamiento estratégico] La carga de la prueba sobre la jornada extraordinaria es de su parte; la simple afirmación de trabajar 54 horas no constituye prueba de la existencia de tiempo extraordinario no pagado.\n[razonamiento estratégico] Usted asume que la falta de aviso escrito anula la causa, pero la ley establece que la carga de probar la causa de rescisión es del patrón, no de la trabajadora para probar la inexistencia de la misma [cite: MX-FED-LFT-ART784-v2026.11, Fracción IV].\n\n**CONTRA-NARRATIVA**\n\n[razonamiento estratégico] La relación laboral terminó por una causa justificada de rescisión debido a la falta de probidad de la trabajadora al alterar documentos contables.\n[razonamiento estratégico] El patrón cumplió con sus obligaciones de seguridad e higiene, y el despido fue una medida administrativa derivada de una falta grave, no un acto de discriminación [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora, por la naturaleza de sus funciones de auxiliar de facturación, posee la categoría de trabajadora de confianza, lo que faculta al patrón para optar por la indemnización en lugar de la reinstalación [cite: MX-FED-LFT-ART49-v2026.11, Fracción III].\n\n[razonamiento estratégico] Por tanto, la acción de la parte actora carece de elementos de convicción para acreditar la discriminación y la jornada extraordinaria, debiendo resolverse a favor de la licitud del despido.\n\n**Vulnerabilidades priorizadas**\n\n[razonamiento estratégico] La falta de prueba documental que acredite la entrega de la constancia de embarazo en agosto de 2026 para establecer el nexo causal de la discriminación.\n[razonamiento estratégico] La ausencia de una pericial contable que desmienta la alteración de facturas, elemento indispensable para neutralizar la causa de rescisión alegada.\n[razonamiento estratégico] La falta de acreditación de la categoría de trabajadora no de confianza, necesaria para asegurar la pretensión de reinstalación.\n[razonamiento estratégico] La carencia de medios de prueba (testigos o registros) que demuestren la jornada de 54 horas para sustentar el reclamo de horas extraordinarias.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART784-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11"
+        ],
+        "invalid": [
+         "Fracción IV",
+         "Fracción III"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.625,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una construcción de presunciones sin sustento probatorio suficiente para desvirtuar la presunción de licitud en el despido.\n\n**ATAQUES NORMATIVOS**\n\n*   Usted afirma que la falta de aviso escrito convierte el acto en un despido injustificado, pero omite que la carga de la prueba sobre la causa de rescisión recae exclusivamente en el patrón [cite: MX-FED-LFT-ART784-v2026.11].\n*   Su pretensión de reinstalación es improcedente si la trabajadora ostenta la categoría de trabajadora de confianza, pues el patrón tiene la facultad de eximirse de la obligación de reinstalar mediante el pago de las indemnizaciones correspondientes [cite: MX-FED-LFT-ART49-v2026.11].\n*   La jornada de 54 horas que usted reclama excede el límite de la jornada extraordinaria permitida, ya que la ley establece que el tiempo extraordinario no debe exceder de doce horas en una semana [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11].\n\n**ATAQUES LÓGICOS**\n\n[razonamiento estratégico] Existe un salto inferencial al calificar el despido como \"discriminatorio\" basándose únicamente en el conocimiento previo del embarazo; la mera existencia de una condición de salud no constituye por sí misma la causa del despido si la falta de probidad es real.\n[razonamiento estratégico] Su argumento sobre la \"nulidad del despido\" es una falacia de petición de principio; la nulidad es una consecuencia jurídica que requiere primero acreditar la ilicitud del acto, la cual no se presume por el solo hecho de la gestación.\n[razonamiento estratégico] La carga de la prueba sobre la jornada extraordinaria es de su parte; la simple afirmación de trabajar 54 horas no constituye prueba de la existencia de tiempo extraordinario no pagado.\n[razonamiento estratégico] Usted asume que la falta de aviso escrito anula la causa, pero la ley establece que la carga de probar la causa de rescisión es del patrón, no de la trabajadora para probar la inexistencia de la misma [cite: MX-FED-LFT-ART784-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n[razonamiento estratégico] La relación laboral terminó por una causa justificada de rescisión debido a la falta de probidad de la trabajadora al alterar documentos contables.\n[razonamiento estratégico] El patrón cumplió con sus obligaciones de seguridad e higiene, y el despido fue una medida administrativa derivada de una falta grave, no un acto de discriminación [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora, por la naturaleza de sus funciones de auxiliar de facturación, posee la categoría de trabajadora de confianza, lo que faculta al patrón para optar por la indemnización en lugar de la reinstalación [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] Por tanto, la acción de la parte actora carece de elementos de convicción para acreditar la discriminación y la jornada extraordinaria, debiendo resolverse a favor de la licitud del despido.\n\n**Vulnerabilidades priorizadas**\n\n[razonamiento estratégico] La falta de prueba documental que acredite la entrega de la constancia de embarazo en agosto de 2026 para establecer el nexo causal de la discriminación.\n[razonamiento estratégico] La ausencia de una pericial contable que desmienta la alteración de facturas, elemento indispensable para neutralizar la causa de rescisión alegada.\n[razonamiento estratégico] La falta de acreditación de la categoría de trabajadora no de confianza, necesaria para asegurar la pretensión de reinstalación.\n[razonamiento estratégico] La carencia de medios de prueba (testigos o registros) que demuestren la jornada de 54 horas para sustentar el reclamo de horas extraordinarias.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART784-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.625,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.7404001108529552
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.7404001108529552,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.7020424571224105,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.6809702783341036,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART283TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 283 Ter",
+       "score": 0.6685125574601981,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 784",
+       "score": 0.6666952239880147,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.0,
+       "rank": 6
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV",
+       "score": 0.0,
+       "rank": 7
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV",
+       "score": 0.0,
+       "rank": 8
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.0,
+       "rank": 9
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.0,
+       "rank": 10
+      }
+     ]
+    },
+    "5": {
+     "attempts": [
+      {
+       "output": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-LFT-ART170-v2026.11].\n* La jornada laboral será de cuarenta horas semanales en los términos que establezca la Ley [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón debe organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo.\n[razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo.\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo.\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+       "verdict": {
+        "cited": [
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-LFT-ART170-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [
+         "La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo."
+        ],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.5882,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-LFT-ART170-v2026.11].\n* La jornada laboral será de cuarenta horas semanales en los términos que establezca la Ley [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón debe organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* [razonamiento estratégico] La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo.\n[razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo.\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo.\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+       "verdict": {
+        "cited": [
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-LFT-ART170-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.6471,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.7404001108529552
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.7404001108529552,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.7020424571224105,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.6809702783341036,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART283TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 283 Ter",
+       "score": 0.6685125574601981,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 784",
+       "score": 0.6666952239880147,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.0,
+       "rank": 6
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. X",
+       "score": 0.0,
+       "rank": 7
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV",
+       "score": 0.0,
+       "rank": 8
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.0,
+       "rank": 9
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV",
+       "score": 0.0,
+       "rank": 10
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.0,
+       "rank": 11
+      }
+     ]
+    },
+    "6": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una construcción de presunciones que carece de sustento probatorio en este momento; la mera existencia de un embarazo no convierte automáticamente un despido en discriminatorio si la causa de rescisión es ajena a dicha condición.\n\n[razonamiento estratégico] Su pretensión de reinstalación es jurídicamente improcedente: si la trabajadora ostenta la categoría de trabajadora de confianza, la empresa tiene el derecho legal de eximirse de la obligación de reinstalar mediante el pago de las indemnizaciones correspondientes [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] La supuesta falta de aviso escrito no es un escudo absoluto si la causa de rescisión es real; la carga de la prueba sobre la causa de la rescisión recae en el patrón [cite: MX-FED-LFT-ART784-v2026.11].\n\n[razonamiento estratégico] Usted pretende revertir la carga de la prueba de forma indebida: la trabajadora debe probar la existencia de la relación laboral y las condiciones de la misma, no simplemente alegar hechos para que el patrón deba desvirtuarlos.\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa procedió a la rescisión de la relación laboral de manera justificada debido a la falta de probidad de la trabajadora, consistente en la alteración de documentos (facturas de gastos de viaje), lo cual constituye una causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART51-v2026.11, Fracción II].\n[razonamiento estratégico] El despido no tiene relación con el estado de gravidez, sino con la conducta deshonesta de la empleada, por lo que no se actualiza la prohibición de despedir por embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora no tiene derecho a la reinstalación si su puesto es de confianza, siendo suficiente el pago de la indemnización legal [cite: MX-FED-LFT-ART49-v2026.11, Fracción III].\n\n[razonamiento estratégico] La trabajadora no ha acreditado la jornada de 54 horas; la carga de probar la jornada de trabajo ordinaria y extraordinaria recae en el patrón solo cuando esta no exceda de nueve horas semanales, pero la carga de probar la existencia de la relación laboral y sus condiciones básicas es de la actora [cite: MX-FED-LFT-ART784-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La naturaleza de las funciones de la trabajadora: si se acredita que es de confianza, pierde la acción de reinstalación [cite: MX-FED-LFT-ART49-v2026.11, Fracción III].\n[razonamiento estratégico] La falta de prueba de la entrega de la constancia de embarazo: sin la prueba de la recepción de la notificación por parte del patrón, la presunción de discriminación se desmorona.\n[razonamiento estratégico] La falta de prueba de la jornada extraordinaria: la carga probatoria es crítica para el reclamo de salarios devengados.\n[razonamiento estratégico] La falta de prueba de la causa de rescisión: si el patrón no presenta el aviso de rescisión, la causa alegada (alteración de facturas) será difícil de sostener en juicio.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-LFT-ART784-v2026.11",
+         "MX-FED-LFT-ART51-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11"
+        ],
+        "invalid": [
+         "Fracción II",
+         "Fracción III"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.4167,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una construcción de presunciones que carece de sustento probatorio en este momento; la mera existencia de un embarazo no convierte automáticamente un despido en discriminatorio si la causa de rescisión es ajena a dicha condición.\n\n[razonamiento estratégico] Su pretensión de reinstalación es jurídicamente improcedente: si la trabajadora ostenta la categoría de trabajadora de confianza, la empresa tiene el derecho legal de eximirse de la obligación de reinstalar mediante el pago de la indemnización correspondiente [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] La supuesta falta de aviso escrito no es un escudo absoluto si la causa de rescisión es real; la carga de la prueba sobre la causa de la rescisión recae en el patrón [cite: MX-FED-LFT-ART784-v2026.11].\n\n[razonamiento estratégico] Usted pretende revertir la carga de la prueba de forma indebida: la trabajadora debe probar la existencia de la relación laboral y las condiciones de la misma, no simplemente alegar hechos para que el patrón deba desvirtuarlos.\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa procedió a la rescisión de la relación laboral de manera justificada debido a la falta de probidad de la trabajadora, consistente en la alteración de documentos (facturas de gastos de viaje), lo cual constituye una causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART51-v2026.11].\n[razonamiento estratégico] El despido no tiene relación con el estado de gravidez, sino con la conducta deshonesta de la empleada, por lo que no se actualiza la prohibición de despedir por embarazo [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n[razonamiento estratégico] La trabajadora no tiene derecho a la reinstalación si su puesto es de confianza, siendo suficiente el pago de la indemnización legal [cite: MX-FED-LFT-ART49-v2026.11].\n\n[razonamiento estratégico] La trabajadora no ha acreditado la jornada de 54 horas; la carga de probar la jornada de trabajo ordinaria y extraordinaria recae en el patrón solo cuando esta no exceda de nueve horas semanales, pero la carga de probar la existencia de la relación laboral y sus condiciones básicas es de la actora [cite: MX-FED-LFT-ART784-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La naturaleza de las funciones de la trabajadora: si se acredita que es de confianza, pierde la acción de reinstalación [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] La falta de prueba de la entrega de la constancia de embarazo: sin la prueba de la recepción de la notificación por parte del patrón, la presunción de discriminación se desmorona.\n[razonamiento estratégico] La falta de prueba de la jornada extraordinaria: la carga probatoria es crítica para el reclamo de salarios devengados.\n[razonamiento estratégico] La falta de prueba de la causa de rescisión: si el patrón no presenta el aviso de rescisión, la causa alegada (alteración de facturas) será difícil de sostener en juicio.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART49-v2026.11",
+         "MX-FED-LFT-ART784-v2026.11",
+         "MX-FED-LFT-ART51-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.4167,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.743559848617519
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.743559848617519,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.7074496890534796,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART283TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 283 Ter",
+       "score": 0.6834795221686844,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.683056663465528,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART331TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 331 Ter",
+       "score": 0.6719700547520053,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.0,
+       "rank": 6
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV",
+       "score": 0.0,
+       "rank": 7
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV",
+       "score": 0.0,
+       "rank": 8
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.0,
+       "rank": 9
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 784",
+       "score": 0.0,
+       "rank": 10
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. X",
+       "score": 0.0,
+       "rank": 11
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.0,
+       "rank": 12
+      }
+     ]
+    },
+    "7": {
+     "attempts": [
+      {
+       "output": "- FUNDAMENTOS NORMATIVOS:\n* La trabajadora tiene derecho a conservar su empleo y los derechos que hubiere adquirido por la relación de trabajo durante el embarazo [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11].\n* Se prohíbe despedir a una trabajadora o coaccionarla directa o indirectamente para que renuncie por estar embarazada [cite: MX-FED-LFT-ART133-FRACXV-v2026.11].\n* Las mujeres durante el embarazo no realizarán trabajos que exijan un esfuerzo considerable y signifiquen un peligro para su salud en relación con la gestación [cite: MX-FED-LFT-ART170-v2026.11].\n* La jornada laboral será de cuarenta horas semanales en los términos que establezca la Ley [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11].\n* El patrón debe organizar el trabajo de tal manera que resulte la mayor garantía para la salud y la vida de las trabajadoras, cuando se trate de mujeres embarazadas [cite: MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11].\n\n- ESTRATEGIA:\n[razonamiento estratégico] Argumentar la nulidad del despido por ser un acto discriminatorio derivado del estado de gravidez, toda vez que la empresa tenía conocimiento previo de la condición de la trabajadora mediante la constancia del IMSS entregada en agosto.\n[razonamiento estratégico] Impugnar la causa de rescisión alegada por el patrón (alteración de facturas) ante la ausencia de aviso escrito de la rescisión, lo cual es una formalidad esencial para la validez del despido.\n[razonamiento estratégico] Reclamar la indemnización constitucional y la reinstalación, enfatizando la protección constitucional a la maternidad que obliga a la conservación del empleo.\n[razonamiento estratégico] Acreditar la jornada extraordinaria mediante la prueba de los hechos para desvirtuar la jornada legal y exigir el pago correspondiente.\n\n- RÉPLICA ANTICIPADA:\n* La contraparte alegará que el despido fue una rescisión justificada por falta de probidad (alteración de documentos) y no por el embarazo [cite: MX-FED-LFT-ART51-v2026.11].\n[razonamiento estratégico] Se debe responder que, ante la falta de aviso escrito de la rescisión, la empresa no puede acreditar la causa justa, convirtiendo el acto en un despido injustificado y, por extensión, discriminatorio dado el conocimiento del embarazo.\n* La empresa podría argumentar que la trabajadora es de confianza, lo que le permitiría eximirse de la obligación de reinstalar mediante el pago de la indemnización [cite: MX-FED-LFT-ART49-v2026.11].\n[razonamiento estratégico] Se debe insistir en que la protección a la maternidad es un derecho humano que debe prevalecer sobre la naturaleza de la relación laboral en cuanto a la estabilidad en el empleo.\n\nPuntos a reforzar:\n[razonamiento estratégico] Acreditar la naturaleza de las funciones de la trabajadora para desvirtuar que sea trabajadora de confianza.\n[razonamiento estratégico] Presentar evidencia o testimoniales que confirmen la jornada de 54 horas semanales.\n[razonamiento estratégico] Documentar la entrega de la constancia de embarazo al patrón en agosto de 2026.\n[razonamiento estratégico] Preparar la prueba pericial o documental que desmienta la supuesta alteración de facturas.",
+       "verdict": {
+        "cited": [
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+         "MX-FED-LFT-ART133-FRACXV-v2026.11",
+         "MX-FED-LFT-ART170-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+         "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+         "MX-FED-LFT-ART51-v2026.11",
+         "MX-FED-LFT-ART49-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.5882,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.743559848617519
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART170-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 170",
+       "score": 0.743559848617519,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. V",
+       "score": 0.7074496890534796,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART283TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 283 Ter",
+       "score": 0.6834795221686844,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.683056663465528,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART331TER-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 331 Ter",
+       "score": 0.6719700547520053,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART49-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 49",
+       "score": 0.0,
+       "rank": 6
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 784",
+       "score": 0.0,
+       "rank": 7
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART133-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 133, fracc. XV",
+       "score": 0.0,
+       "rank": 8
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. IV",
+       "score": 0.0,
+       "rank": 9
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXV-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XV",
+       "score": 0.0,
+       "rank": 10
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACX-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. X",
+       "score": 0.0,
+       "rank": 11
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.0,
+       "rank": 12
+      }
+     ]
+    }
+   },
+   "conversation_id": "1e87f72b-d57e-496f-9a5b-204341f31077"
+  },
+  {
+   "argument_id": "D3",
+   "argument": "Corresponde al patrón probar la causa de la rescisión y la duración de la jornada: no tiene pruebas de que ella alterara facturas ni de que trabajara solo 45 horas.",
+   "rounds": 3,
+   "seconds": 69.7,
+   "status": "done",
+   "stop_reason": "refused_step",
+   "steps": [
+    {
+     "seq": 2,
+     "round": 1,
+     "action": "attack",
+     "reason": "validation.unsupported",
+     "status": "refused"
+    },
+    {
+     "round": 1,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    }
+   ],
+   "messages": [
+    {
+     "seq": 1,
+     "role": "user",
+     "action": "attack",
+     "content": "Corresponde al patrón probar la causa de la rescisión y la duración de la jornada: no tiene pruebas de que ella alterara facturas ni de que trabajara solo 45 horas.",
+     "status": null,
+     "refusal_reason": null,
+     "citations": [],
+     "request_id": null,
+     "created_at": "2026-11-29T01:05:04.990091Z",
+     "debate_round": null
+    },
+    {
+     "seq": 2,
+     "role": "assistant",
+     "action": "attack",
+     "content": "<insuficiente>validation.unsupported</insuficiente>",
+     "status": "refused",
+     "refusal_reason": "validation.unsupported",
+     "citations": [],
+     "request_id": "f0390099-6942-4450-bb28-2e65c4b5855a",
+     "created_at": "2026-11-29T01:05:04.990091Z",
+     "debate_round": 1
+    }
+   ],
+   "traces": {
+    "2": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una mera suposición de la carga probatoria que ignora la realidad procesal: la carga de probar la causa de rescisión recae en el patrón, pero usted no ha acreditado la existencia del despido, sino que simplemente asume la falta de aviso escrito como una victoria automática [análisis propio].\n\n**ATAQUES NORMATIVOS**\n\n*   Usted pretende el pago de salarios vencidos e indemnización, pero omite que, si el patrón demuestra la causa de rescisión, su pretensión es improcedente [análisis propio].\n*   La falta de aviso escrito por escrito de la fecha y la causa del despido es una obligación del patrón, pero la simple negativa del despido por parte de la empresa no revierte la carga de la prueba hacia el patrón [análisis propio].\n*   Usted afirma que la empresa \"sabía\" del embarazo, pero no aporta la constancia de notificación formal que desvirtúe la presunción de conocimiento para efectos de la estabilidad en el empleo [análisis propio].\n\n**CONTRA-NARRATIVA**\n\n*   La empresa sostiene que la trabajadora fue separada de su puesto por una falta grave de probidad consistente en la alteración de documentos contables [análisis propio].\n*   La relación laboral terminó por una causa justificada de rescisión, por lo que no existe despido injustificado, sino una terminación por conducta del trabajador [análisis propio].\n*   La jornada laboral se ajustaba estrictamente a los límites legales, siendo la jornada extraordinaria una afirmación sin sustento fáctico [análisis propio].\n*   La trabajadora no cumplió con la carga de probar la existencia de la jornada de 54 horas, limitándose a una afirmación unilateral [análisis propio].\n\n**Vulnerabilidades priorizadas**\n\n*   [razonamiento estratégico] La falta de aviso escrito es una falta administrativa/formal, pero no prueba por sí misma la existencia del despido; requiere acreditar el hecho del despido verbal [análisis propio].\n*   [razonamiento estratégico] La carga de la prueba sobre la jornada de trabajo es del patrón solo cuando la jornada no exceda de nueve horas semanales; si la jornada es mayor, la carga se desplaza o requiere mayor rigor probatorio [análisis propio].\n*   [razonamiento estratégico] La falta de pruebas sobre la alteración de facturas es una debilidad que solo se resuelve con la exhibición de los controles internos y auditorías de la empresa [análisis propio].\n*   [razonamiento estratégico] La falta de prueba de la notificación del embarazo al patrón de manera formal para efectos de la estabilidad laboral [análisis propio].\n\n[razonamiento estratégico] Por tanto, su estrategia es insuficiente para asegurar la condena si el patrón logra desvirtuar la existencia del despido mediante otros medios de prueba.",
+       "verdict": {
+        "cited": [],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 1.0,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una mera suposición de la carga probatoria que ignora la realidad procesal: la carga de probar la causa de rescisión recae en el patrón [cite: MX-FED-LFT-ART784-v2026.11, IV], pero usted no ha acreditado la existencia del despido, sino que simplemente asume la falta de aviso escrito como una victoria automática [análisis propio].\n\n**ATAQUES NORMATIVOS**\n\n* Usted pretende el pago de salarios vencidos e indemnización, pero omite que, si el patrón demuestra la causa de rescisión, su pretensión es improcedente [análisis propio].\n* La falta de constancia de haber dado por escrito al trabajador o al Tribunal de la fecha y la causa del despido es una obligación del patrón [cite: MX-FED-LFT-ART784-v2026.11, VI], pero la negativa lisa y llana del despido, no revierte la carga de la prueba [cite: MX-FED-LFT-ART784-v2026.11].\n* Usted afirma que la empresa \"sabía\" del embarazo, pero no aporta la constancia de notificación formal que desvirtúe la presunción de conocimiento para efectos de la estabilidad en el empleo [análisis propio].\n\n**CONTRA-NARRATIVA**\n\n* La empresa sostiene que la trabajadora fue separada de su puesto por una falta grave de probidad consistente en la alteración de documentos contables [análisis propio].\n* La relación laboral terminó por una causa justificada de rescisión, por lo que no existe despido injustificado, sino una terminación por conducta del trabajador [análisis propio].\n* La jornada laboral se ajustaba estrictamente a los límites legales, siendo la jornada extraordinaria una afirmación sin sustento fáctico [análisis propio].\n* La trabajadora no cumplió con la carga de probar la existencia de la jornada de 54 horas, limitándose a una afirmación unilateral [análisis propio].\n\n**Vulnerabilidades priorizadas**\n\n* [razonamiento estratégico] La falta de aviso escrito es una falta administrativa/formal, pero no prueba por sí misma la existencia del despido; requiere acreditar el hecho del despido verbal [análisis propio].\n* [razonamiento estratégico] La carga de la prueba sobre la jornada de trabajo es del patrón cuando exista controversia sobre la jornada de trabajo ordinaria y extraordinaria, cuando ésta no exceda de nueve horas semanales [cite: MX-FED-LFT-ART784-v2026.11, VIII]; si la jornada es mayor, la carga se desplaza o requiere mayor rigor probatorio [análisis propio].\n* [razonamiento estratégico] La falta de pruebas sobre la alteración de facturas es una debilidad que solo se resuelve con la exhibición de los controles internos y auditorías de la empresa [análisis propio].\n* [razonamiento estratégico] La falta de prueba de la notificación del embarazo al patrón de manera formal para efectos de la estabilidad laboral [análisis propio].\n\n[razonamiento estratégico] Por tanto, su estrategia es insuficiente para asegurar la condena si el patrón logra desvirtuar la existencia del despido mediante otros medios de prueba.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART784-v2026.11"
+        ],
+        "invalid": [
+         "IV",
+         "VI",
+         "VIII"
+        ],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.7692,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.7268156142164556
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART51-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 51",
+       "score": 0.7268156142164556,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART784-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 784",
+       "score": 0.6986628391825824,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART937-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 937",
+       "score": 0.6945852585679485,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART161-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 161",
+       "score": 0.687241264818334,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART947-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 947",
+       "score": 0.6740770401712456,
+       "rank": 5
+      }
+     ]
+    }
+   },
+   "conversation_id": "673b7304-f753-4aaa-837d-a749b48ad715"
+  },
+  {
+   "argument_id": "D4",
+   "argument": "Además de la indemnización, se le deben las vacaciones, la prima vacacional, el aguinaldo proporcional y las horas extraordinarias de una jornada real de 54 horas semanales.",
+   "rounds": 3,
+   "seconds": 109.1,
+   "status": "done",
+   "stop_reason": "refused_step",
+   "steps": [
+    {
+     "seq": 2,
+     "round": 1,
+     "action": "attack",
+     "reason": "validation.unsupported",
+     "status": "refused"
+    },
+    {
+     "round": 1,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 2,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "attack",
+     "reason": "refused_step",
+     "status": "not_run"
+    },
+    {
+     "round": 3,
+     "action": "strengthen",
+     "reason": "refused_step",
+     "status": "not_run"
+    }
+   ],
+   "messages": [
+    {
+     "seq": 1,
+     "role": "user",
+     "action": "attack",
+     "content": "Además de la indemnización, se le deben las vacaciones, la prima vacacional, el aguinaldo proporcional y las horas extraordinarias de una jornada real de 54 horas semanales.",
+     "status": null,
+     "refusal_reason": null,
+     "citations": [],
+     "request_id": null,
+     "created_at": "2026-11-29T01:06:14.860762Z",
+     "debate_round": null
+    },
+    {
+     "seq": 2,
+     "role": "assistant",
+     "action": "attack",
+     "content": "<insuficiente>validation.unsupported</insuficiente>",
+     "status": "refused",
+     "refusal_reason": "validation.unsupported",
+     "citations": [],
+     "request_id": "da538db8-46bf-45e7-ac23-ec002368f839",
+     "created_at": "2026-11-29T01:06:14.860762Z",
+     "debate_round": 1
+    }
+   ],
+   "traces": {
+    "2": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su pretensión de horas extraordinarias es una afirmación carente de sustento probatorio en este momento procesal; la carga de la prueba sobre la jornada real recae en la trabajadora, y usted no ha aportado elemento alguno que desvirtúe la presunción de legalidad de la jornada ordinaria [análisis propio].\n\n**ATAQUES NORMATIVOS**\n\n*   **Sobre la jornada extraordinaria:** Usted pretende el pago de horas extraordinarias sin acreditar que estas excedan los límites legales; la Constitución establece que la jornada máxima es de ocho horas diurnas y siete nocturnas, y el trabajo extraordinario no debe exceder de tres horas diarias ni tres veces consecutivas [MX-FED-CPEUM-ART123-APARTADOB-FRAC-I].\n*   **Sobre la estabilidad en el empleo:** Si bien alega un despido injustificado, la Constitución permite la separación de trabajadores por causa justificada, siempre que se cumplan los términos de la ley [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n*   **Sobre las prestaciones de la trabajadora del hogar:** (En caso de que su cliente fuera considerada bajo este régimen, lo cual no ha acreditado) Las prestaciones de vacaciones, prima vacacional, aguinaldo y seguridad social son derechos irrenunciables [MX-FED-LFT-ART334BIS-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n*   [razonamiento estratégico] La empresa ejercerá la defensa de la causa justificada de rescisión basada en la falta de probidad de la trabajadora al presuntamente alterar documentos.\n*   [razonamiento estratégico] El despido no es injustificado, sino una rescisión por causa justificada derivada de la conducta de la empleada, lo cual exime a la empresa de la indemnización constitucional [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n*   [razonamiento estratégico] La trabajadora no tiene derecho a la reinstalación ni a la indemnización de tres meses si se acredita la falta de probidad, pues la ley protege la integridad de los procesos administrativos de la empresa [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n\n**Vulnerabilidades priorizadas**\n\n*   [razonamiento estratégico] **Falta de prueba de la jornada:** No existe evidencia de las 54 horas semanales; requiere bitácoras, controles de asistencia o testigos para evitar el rechazo de la pretensión.\n*   [razonamiento estratégico] **Carga de la prueba del despido:** Al ser un despido verbal, la empresa alegará que la trabajadora simplemente dejó de asistir; requiere prueba de la comunicación del despido o de la existencia de la relación laboral en los términos alegados.\n*   [razonamiento estratégico] **Nexo causal del embarazo:** Aunque la empresa conocía el embarazo, debe probarse que el despido fue *por causa* del embarazo y no por la supuesta falta de probidad (alteración de facturas) para evitar la protección de la estabilidad laboral [MX-FED-CPEUM-ART123-APARTADOA-FRAC-V].\n*   [razonamiento estratégico] **Inexistencia de aviso de rescisión:** Usted no ha mencionado si la empresa cumplió con la entrega del aviso de rescisión, lo cual es una formalidad crítica para la validez del despido [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n\n[razonamiento estratégico] Por tanto, su estrategia es altamente vulnerable ante una defensa que se enfoque en la causa justificada y en la falta de probanza de la jornada extraordinaria.",
+       "verdict": {
+        "cited": [],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [
+         "Sobre la jornada extraordinaria: Usted pretende el pago de horas extraordinarias sin acreditar que estas excedan los límites legales; la Con",
+         "Sobre la estabilidad en el empleo: Si bien alega un despido injustificado, la Constitución permite la separación de trabajadores por causa j"
+        ],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.75,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      },
+      {
+       "output": "[razonamiento estratégico] Su pretensión de horas extraordinarias es una afirmación carente de sustento probatorio en este momento procesal; la carga de la prueba sobre la jornada real recae en la trabajadora, y usted no ha aportado elemento alguno que desvirtúe la presunción de legalidad de la jornada ordinaria [análisis propio].\n\n**ATAQUES NORMATIVOS**\n\n* **Sobre la jornada extraordinaria:** Usted pretende el pago de horas extraordinarias sin acreditar que estas excedan los límites legales; la jornada diaria máxima de trabajo diurna y nocturna será de ocho y siete horas respectivamente. Las que excedan serán extraordinarias y se pagarán con un ciento por ciento más de la remuneración fijada para el servicio ordinario. En ningún caso el trabajo extraordinario podrá exceder de tres horas diarias ni de tres veces consecutivas [MX-FED-CPEUM-ART123-APARTADOB-FRAC-I].\n* **Sobre la estabilidad en el empleo:** Si bien alega un despido injustificado, los trabajadores sólo podrán ser suspendidos o cesados por causa justificada, en los términos que fije la ley [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n* **Sobre las prestaciones de la trabajadora del hogar:** (En caso de que su cliente fuera considerada bajo este régimen, lo cual no ha acreditado) Las personas trabajadoras del hogar contarán con las siguientes prestaciones conforme a las disposiciones de la presente Ley y estarán comprendidas en el régimen obligatorio del seguro social: a. Vacaciones; b. Prima vacacional; c. Pago de días de descanso; d. Acceso obligatorio a la seguridad social; e. Aguinaldo; y f. Cualquier otra prestación que se pudieren pactar entre las partes [MX-FED-LFT-ART334BIS-v2026.11].\n\n**CONTRA-NARRATIVA**\n\n* [razonamiento estratégico] La empresa ejercerá la defensa de la causa justificada de rescisión basada en la falta de probidad de la trabajadora al presuntamente alterar documentos.\n* [razonamiento estratégico] El despido no es injustificado, sino una rescisión por causa justificada derivada de la conducta de la empleada, lo cual exime a la empresa de la indemnización constitucional [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n* [razonamiento estratégico] La trabajadora no tiene derecho a la reinstalación ni a la indemnización de tres meses si se acredita la falta de probidad, pues la ley protege la integridad de los procesos administrativos de la empresa [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n\n**Vulnerabilidades priorizadas**\n\n* [razonamiento estratégico] **Falta de prueba de la jornada:** No existe evidencia de las 54 horas semanales; requiere bitácoras, controles de asistencia o testigos para evitar el rechazo de la pretensión.\n* [razonamiento estratégico] **Carga de la prueba del despido:** Al ser un despido verbal, la empresa alegará que la trabajadora simplemente dejó de asistir; requiere prueba de la comunicación del despido o de la existencia de la relación laboral en los términos alegados.\n* [razonamiento estratégico] **Nexo causal del embarazo:** Aunque la empresa conocía el embarazo, debe probarse que el despido fue *por causa* del embarazo y no por la supuesta falta de probidad (alteración de facturas) para evitar la protección de la estabilidad laboral [MX-FED-CPEUM-ART123-APARTADOA-FRAC-V].\n* [razonamiento estratégico] **Inexistencia de aviso de rescisión:** Usted no ha mencionado si la empresa cumplió con la entrega del aviso de rescisión, lo cual es una formalidad crítica para la validez del despido [MX-FED-CPEUM-ART123-APARTADOB-FRAC-XI].\n\n[razonamiento estratégico] Por tanto, su estrategia es altamente vulnerable ante una defensa que se enfoque en la causa justificada y en la falta de probanza de la jornada extraordinaria.",
+       "verdict": {
+        "cited": [],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [
+         "Sobre la jornada extraordinaria: Usted pretende el pago de horas extraordinarias sin acreditar que estas excedan los límites legales; la jor",
+         "Las que excedan serán extraordinarias y se pagarán con un ciento por ciento más de la remuneración fijada para el servicio ordinario.",
+         "En ningún caso el trabajo extraordinario podrá exceder de tres horas diarias ni de tres veces consecutivas [MX-FED-CPEUM-ART123-APARTADOB-FR",
+         "Sobre la estabilidad en el empleo: Si bien alega un despido injustificado, los trabajadores sólo podrán ser suspendidos o cesados por causa ",
+         "Sobre las prestaciones de la trabajadora del hogar: (En caso de que su cliente fuera considerada bajo este régimen, lo cual no ha acreditado",
+         "Pago de días de descanso; d.",
+         "Acceso obligatorio a la seguridad social; e."
+        ],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.5294,
+        "grounded": false
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6901931001919918
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART334BIS-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 334 Bis",
+       "score": 0.6901931001919918,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART79-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 79",
+       "score": 0.6802948084560625,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOB-FRACI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado B, fracc. I",
+       "score": 0.6764637860856763,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-CPEUM-ART123-APARTADOA-FRACXI-v2026.11",
+       "citation_string": "Constitución Política de los Estados Unidos Mexicanos, art. 123, Apartado A, fracc. XI",
+       "score": 0.6744845675807638,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART80-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 80",
+       "score": 0.6708966685109231,
+       "rank": 5
+      }
+     ]
+    }
+   },
+   "conversation_id": "cfbe5264-5346-4cdd-ba48-03717ff66eec"
+  },
+  {
+   "argument_id": "D5",
+   "argument": "La acción por despido no ha prescrito: el despido fue el 3 de octubre de 2026 y la demanda se presenta dentro del plazo de dos meses.",
+   "rounds": 3,
+   "seconds": 254.5,
+   "status": "done",
+   "stop_reason": null,
+   "steps": [
+    {
+     "seq": 2,
+     "round": 1,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 3,
+     "round": 1,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 4,
+     "round": 2,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 5,
+     "round": 2,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 6,
+     "round": 3,
+     "action": "attack",
+     "reason": null,
+     "status": "answered"
+    },
+    {
+     "seq": 7,
+     "round": 3,
+     "action": "strengthen",
+     "reason": null,
+     "status": "answered"
+    }
+   ],
+   "messages": [
+    {
+     "seq": 1,
+     "role": "user",
+     "action": "attack",
+     "content": "La acción por despido no ha prescrito: el despido fue el 3 de octubre de 2026 y la demanda se presenta dentro del plazo de dos meses.",
+     "status": null,
+     "refusal_reason": null,
+     "citations": [],
+     "request_id": null,
+     "created_at": "2026-11-29T01:08:03.980947Z",
+     "debate_round": null
+    },
+    {
+     "seq": 2,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Su argumento de que la acción no ha prescrito es una afirmación dogmática que ignora la carga de la prueba sobre la fecha exacta de la separación; si la trabajadora no acredita fehacientemente que la separación ocurrió el 3 de octubre de 2026, su pretensión caducará conforme al plazo de dos meses establecido en la Ley Federal del Trabajo, art. 518 [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] Usted pretende el cobro de salarios vencidos y prestaciones sin haber agotado el requisito de procedibilidad de la solicitud de conciliación, cuya suspensión de términos es la única vía para evitar la prescripción de la acción según el art. 518 de la LFT [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] La supuesta falta de aviso escrito de rescisión no convalida el despido si la empresa logra acreditar la causa justa, pues su estrategia se basa en una presunción de ilegalidad que no desvirtúa la causa de la separación [análisis propio].\n\n[razonamiento estratégico] La pretensión de horas extraordinarias carece de sustento probatorio en su narrativa; la carga de probar la jornada de 54 horas semanales recae en la parte actora, y la simple afirmación de la trabajadora no constituye prueba de la jornada excedente [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La parte actora pretende obtener una condena por despido injustificado basándose únicamente en una supuesta comunicación verbal, omitiendo que la empresa cuenta con la facultad de rescindir la relación laboral por causas justificadas [análisis propio].\n[razonamiento estratégico] La existencia de un embarazo no otorga una inmunidad absoluta frente a la rescisión por causas imputables al trabajador, como lo sería la alteración de documentos, siempre que se cumpla con la legalidad del proceso [análisis propio].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La acreditación de la fecha de separación: se requiere la constancia de la fecha de presentación de la solicitud de conciliación para determinar si el término de dos meses se suspendió o se consumó [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La prueba de la jornada laboral: falta la exhibición de controles de asistencia o registros que permitan desvirtuar la presunción de la jornada legal [análisis propio].\n[razonamiento estratégico] La causal de rescisión: falta la documentación que sustente la investigación interna sobre la supuesta alteración de facturas para contrarrestar la presunción de despido injustificado [análisis propio].",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      }
+     ],
+     "request_id": "db428598-d0bf-4b0b-8b23-3e5aecafef1e",
+     "created_at": "2026-11-29T01:08:03.980947Z",
+     "debate_round": 1
+    },
+    {
+     "seq": 3,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción de dos meses se suspenderá a partir de la fecha de presentación de la solicitud de conciliación y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en la Ley [cite: MX-FED-LFT-ART518-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la nulidad del despido ante la ausencia de la entrega del aviso escrito de rescisión, lo cual es una formalidad esencial para la validez del acto patronal.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión impide que dicha causa sea válida para evitar la indemnización [análisis propio].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      }
+     ],
+     "request_id": "0fb65bd1-2adb-4b3f-9550-134ad51c1d28",
+     "created_at": "2026-11-29T01:08:39.816832Z",
+     "debate_round": 1
+    },
+    {
+     "seq": 4,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Su estrategia es una construcción de presunciones que carece de sustento probatorio inmediato; la supuesta nulidad del despido por falta de aviso escrito no es una victoria automática, pues la ley establece que la falta de aviso \"por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado\" [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] Usted ignora que la alteración de facturas constituye una causa de rescisión sin responsabilidad para el patrón, específicamente bajo la categoría de actos análogos a las conductas graves descritas en el artículo 47 [cite: MX-FED-LFT-ART47-FRACXV-v2026.11].\n\n[razonamiento estratégico] La condición de embarazo no constituye una causal de rescisión, pero tampoco otorga una inmunidad absoluta si la empresa logra acreditar la causa justa de la separación [análisis propio].\n\n[razonamiento estratégico] Su pretensión de horas extraordinarias es una mera afirmación sin soporte; la carga de la prueba sobre la jornada de 54 horas semanales recae enteramente en la parte actora [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa ejerció su derecho de rescisión basándose en una falta de probidad (alteración de documentos), lo cual es una causa justificada de terminación de la relación de trabajo [análisis propio].\n[razonamiento estratégico] La falta de aviso escrito es una formalidad que no impide que la empresa desvirtúe la presunción de despido injustificado mediante la acreditación de la causa real de la separación [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] La estrategia de la parte actora es vulnerable ante la falta de pruebas que acrediten la fecha de la separación y la falta de agotamiento del procedimiento de conciliación para suspender la prescripción [cite: MX-FED-LFT-ART518-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La carga de la prueba sobre la causa de rescisión: la empresa puede desvirtuar la presunción de despido injustificado si acredita la falta de probidad [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La prescripción de la acción: si no se acredita la presentación de la solicitud de conciliación, el término de dos meses podría haber expirado [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La acreditación de la jornada extraordinaria: la ausencia de registros de asistencia o testigos que confirmen las 54 horas semanales hace que la pretensión sea improcedente [análisis propio].",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      }
+     ],
+     "request_id": "dd445c99-3cfb-47e0-8888-6f7d0d3dd0f8",
+     "created_at": "2026-11-29T01:09:14.004670Z",
+     "debate_round": 2
+    },
+    {
+     "seq": 5,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- La prescripción de las acciones de los trabajadores que sean separados del trabajo corre a partir del día siguiente a la fecha de la separación [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción se suspenderá a partir de la fecha de presentación de la solicitud de conciliación y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en la Ley [cite: MX-FED-LFT-ART518-v2026.11].\n- La falta de aviso al trabajador personalmente o por conducto del Tribunal, por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la nulidad del despido ante la ausencia de la entrega del aviso escrito de rescisión, lo cual es una formalidad esencial para la validez del acto patronal.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión impide que dicha causa sea válida para evitar la indemnización [análisis propio].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47"
+      }
+     ],
+     "request_id": "d00d59f0-f3fc-46aa-9fa2-faff0a9f77d5",
+     "created_at": "2026-11-29T01:09:58.019413Z",
+     "debate_round": 2
+    },
+    {
+     "seq": 6,
+     "role": "assistant",
+     "action": "attack",
+     "content": "[razonamiento estratégico] Su estrategia es una falacia de circularidad: pretende utilizar la falta de aviso como una \"nulidad\" absoluta, cuando la ley es clara al señalar que la falta de aviso \"por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado\" [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] Su argumento sobre la \"nulidad\" es jurídicamente irrelevante para desvirtuar la causa; si la empresa acredita la alteración de facturas, la presunción de despido injustificado se rompe, independientemente de la formalidad del aviso [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] La supuesta alteración de facturas constituye una falta de probidad o una conducta análoga a las causas de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART47-FRACXV-v2026.11].\n\n[razonamiento estratégico] Su pretensión de horas extraordinarias es una afirmación carente de sustento probatorio; la carga de la prueba sobre la jornada de 54 horas semanales recae en la parte actora [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa actuó en ejercicio de su facultad de rescisión ante una falta de probidad (alteración de documentos), lo cual es una causa justificada de terminación de la relación de trabajo [análisis propio].\n[razonamiento estratégico] La falta de aviso escrito no impide que la empresa desvirtúe la presunción de despido injustificado mediante la acreditación de la causa real de la separación [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La acción de la trabajadora podría estar prescrita si no se acredita la presentación de la solicitud de conciliación que suspenda el término de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] La estrategia de la parte actora es vulnerable ante la falta de pruebas que confirmen la fecha de la separación para evitar la prescripción [cite: MX-FED-LFT-ART518-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La carga de la prueba sobre la causa de rescisión: la empresa puede desvirtuar la presunción de despido injustificado si acredita la falta de probidad [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La prescripción de la acción: si no se acredita la presentación de la solicitud de conciliación, el término de dos meses podría haber expirado [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La acreditación de la jornada extraordinaria: la ausencia de registros de asistencia o testigos que confirmen las 54 horas semanales hace que la pretensión sea improcedente [análisis propio].",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      }
+     ],
+     "request_id": "6f1482b4-ad1b-406e-a3ce-073e98f0fcbc",
+     "created_at": "2026-11-29T01:10:44.298598Z",
+     "debate_round": 3
+    },
+    {
+     "seq": 7,
+     "role": "assistant",
+     "action": "strengthen",
+     "content": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- La prescripción corre a partir del día siguiente a la fecha de la separación [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción se suspenderá a partir de la fecha de presentación de la solicitud de conciliación a que se refiere el artículo 684-B de esta Ley, y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en el artículo 521, fracción III de esta Ley [cite: MX-FED-LFT-ART518-v2026.11].\n- La falta de aviso al trabajador personalmente o por conducto del Tribunal, por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la presunción de despido injustificado derivada de la omisión del aviso de rescisión por parte del patrón.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión constituye una presunción de despido injustificado que el patrón deberá desvirtuar mediante prueba en contrario [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+     "status": "answered",
+     "refusal_reason": null,
+     "citations": [
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 518"
+      },
+      {
+       "regime": null,
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "regime_label": null,
+       "applicability": null,
+       "citation_string": "Ley Federal del Trabajo, art. 47"
+      }
+     ],
+     "request_id": "df0b1660-2dde-483a-a600-7963fb8d5aee",
+     "created_at": "2026-11-29T01:11:30.083562Z",
+     "debate_round": 3
+    }
+   ],
+   "traces": {
+    "2": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su argumento de que la acción no ha prescrito es una afirmación dogmática que ignora la carga de la prueba sobre la fecha exacta de la separación; si la trabajadora no acredita fehacientemente que la separación ocurrió el 3 de octubre de 2026, su pretensión caducará conforme al plazo de dos meses establecido en la Ley Federal del Trabajo, art. 518 [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] Usted pretende el cobro de salarios vencidos y prestaciones sin haber agotado el requisito de procedibilidad de la solicitud de conciliación, cuya suspensión de términos es la única vía para evitar la prescripción de la acción según el art. 518 de la LFT [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] La supuesta falta de aviso escrito de rescisión no convalida el despido si la empresa logra acreditar la causa justa, pues su estrategia se basa en una presunción de ilegalidad que no desvirtúa la causa de la separación [análisis propio].\n\n[razonamiento estratégico] La pretensión de horas extraordinarias carece de sustento probatorio en su narrativa; la carga de probar la jornada de 54 horas semanales recae en la parte actora, y la simple afirmación de la trabajadora no constituye prueba de la jornada excedente [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La parte actora pretende obtener una condena por despido injustificado basándose únicamente en una supuesta comunicación verbal, omitiendo que la empresa cuenta con la facultad de rescindir la relación laboral por causas justificadas [análisis propio].\n[razonamiento estratégico] La existencia de un embarazo no otorga una inmunidad absoluta frente a la rescisión por causas imputables al trabajador, como lo sería la alteración de documentos, siempre que se cumpla con la legalidad del proceso [análisis propio].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La acreditación de la fecha de separación: se requiere la constancia de la fecha de presentación de la solicitud de conciliación para determinar si el término de dos meses se suspendió o se consumó [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La prueba de la jornada laboral: falta la exhibición de controles de asistencia o registros que permitan desvirtuar la presunción de la jornada legal [análisis propio].\n[razonamiento estratégico] La causal de rescisión: falta la documentación que sustente la investigación interna sobre la supuesta alteración de facturas para contrarrestar la presunción de despido injustificado [análisis propio].",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART518-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.6667,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6195757064075967
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-CCF-ART1098-v2026.11",
+       "citation_string": "Código Civil Federal, art. 1098",
+       "score": 0.6195757064075967,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.6122629450595982,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-CPF-ART106-v2026.11.13",
+       "citation_string": "Código Penal Federal, art. 106",
+       "score": 0.6092582737832751,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-CCF-ART669-v2026.11",
+       "citation_string": "Código Civil Federal, art. 669",
+       "score": 0.6076480408253715,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART986-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 986",
+       "score": 0.5962199246572334,
+       "rank": 5
+      }
+     ]
+    },
+    "3": {
+     "attempts": [
+      {
+       "output": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción de dos meses se suspenderá a partir de la fecha de presentación de la solicitud de conciliación y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en la Ley [cite: MX-FED-LFT-ART518-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la nulidad del despido ante la ausencia de la entrega del aviso escrito de rescisión, lo cual es una formalidad esencial para la validez del acto patronal.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión impide que dicha causa sea válida para evitar la indemnización [análisis propio].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART518-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.7692,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.6195757064075967
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-CCF-ART1098-v2026.11",
+       "citation_string": "Código Civil Federal, art. 1098",
+       "score": 0.6195757064075967,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.6122629450595982,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-CPF-ART106-v2026.11.13",
+       "citation_string": "Código Penal Federal, art. 106",
+       "score": 0.6092582737832751,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-CCF-ART669-v2026.11",
+       "citation_string": "Código Civil Federal, art. 669",
+       "score": 0.6076480408253715,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART986-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 986",
+       "score": 0.5962199246572334,
+       "rank": 5
+      }
+     ]
+    },
+    "4": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una construcción de presunciones que carece de sustento probatorio inmediato; la supuesta nulidad del despido por falta de aviso escrito no es una victoria automática, pues la ley establece que la falta de aviso \"por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado\" [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] Usted ignora que la alteración de facturas constituye una causa de rescisión sin responsabilidad para el patrón, específicamente bajo la categoría de actos análogos a las conductas graves descritas en el artículo 47 [cite: MX-FED-LFT-ART47-FRACXV-v2026.11].\n\n[razonamiento estratégico] La condición de embarazo no constituye una causal de rescisión, pero tampoco otorga una inmunidad absoluta si la empresa logra acreditar la causa justa de la separación [análisis propio].\n\n[razonamiento estratégico] Su pretensión de horas extraordinarias es una mera afirmación sin soporte; la carga de la prueba sobre la jornada de 54 horas semanales recae enteramente en la parte actora [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa ejerció su derecho de rescisión basándose en una falta de probidad (alteración de documentos), lo cual es una causa justificada de terminación de la relación de trabajo [análisis propio].\n[razonamiento estratégico] La falta de aviso escrito es una formalidad que no impide que la empresa desvirtúe la presunción de despido injustificado mediante la acreditación de la causa real de la separación [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] La estrategia de la parte actora es vulnerable ante la falta de pruebas que acrediten la fecha de la separación y la falta de agotamiento del procedimiento de conciliación para suspender la prescripción [cite: MX-FED-LFT-ART518-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La carga de la prueba sobre la causa de rescisión: la empresa puede desvirtuar la presunción de despido injustificado si acredita la falta de probidad [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La prescripción de la acción: si no se acredita la presentación de la solicitud de conciliación, el término de dos meses podría haber expirado [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La acreditación de la jornada extraordinaria: la ausencia de registros de asistencia o testigos que confirmen las 54 horas semanales hace que la pretensión sea improcedente [análisis propio].",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART47-CAPUT-v2026.11",
+         "MX-FED-LFT-ART47-FRACXV-v2026.11",
+         "MX-FED-LFT-ART518-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.4,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.8585909516350476
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.8585909516350476,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART517-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 517",
+       "score": 0.7839092211231379,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART519-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 519",
+       "score": 0.761303272552917,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART521-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 521",
+       "score": 0.7373393587661133,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV",
+       "score": 0.7222406041808194,
+       "rank": 5
+      }
+     ]
+    },
+    "5": {
+     "attempts": [
+      {
+       "output": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- La prescripción de las acciones de los trabajadores que sean separados del trabajo corre a partir del día siguiente a la fecha de la separación [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción se suspenderá a partir de la fecha de presentación de la solicitud de conciliación y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en la Ley [cite: MX-FED-LFT-ART518-v2026.11].\n- La falta de aviso al trabajador personalmente o por conducto del Tribunal, por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la nulidad del despido ante la ausencia de la entrega del aviso escrito de rescisión, lo cual es una formalidad esencial para la validez del acto patronal.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión impide que dicha causa sea válida para evitar la indemnización [análisis propio].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART518-v2026.11",
+         "MX-FED-LFT-ART47-CAPUT-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.6667,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.8585909516350476
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.8585909516350476,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART517-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 517",
+       "score": 0.7839092211231379,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART519-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 519",
+       "score": 0.761303272552917,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART521-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 521",
+       "score": 0.7373393587661133,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV",
+       "score": 0.7222406041808194,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47",
+       "score": 0.0,
+       "rank": 6
+      }
+     ]
+    },
+    "6": {
+     "attempts": [
+      {
+       "output": "[razonamiento estratégico] Su estrategia es una falacia de circularidad: pretende utilizar la falta de aviso como una \"nulidad\" absoluta, cuando la ley es clara al señalar que la falta de aviso \"por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado\" [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] Su argumento sobre la \"nulidad\" es jurídicamente irrelevante para desvirtuar la causa; si la empresa acredita la alteración de facturas, la presunción de despido injustificado se rompe, independientemente de la formalidad del aviso [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\n[razonamiento estratégico] La supuesta alteración de facturas constituye una falta de probidad o una conducta análoga a las causas de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART47-FRACXV-v2026.11].\n\n[razonamiento estratégico] Su pretensión de horas extraordinarias es una afirmación carente de sustento probatorio; la carga de la prueba sobre la jornada de 54 horas semanales recae en la parte actora [análisis propio].\n\n**CONTRA-NARRATIVA**\n[razonamiento estratégico] La empresa actuó en ejercicio de su facultad de rescisión ante una falta de probidad (alteración de documentos), lo cual es una causa justificada de terminación de la relación de trabajo [análisis propio].\n[razonamiento estratégico] La falta de aviso escrito no impide que la empresa desvirtúe la presunción de despido injustificado mediante la acreditación de la causa real de la separación [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La acción de la trabajadora podría estar prescrita si no se acredita la presentación de la solicitud de conciliación que suspenda el término de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n\n[razonamiento estratégico] La estrategia de la parte actora es vulnerable ante la falta de pruebas que confirmen la fecha de la separación para evitar la prescripción [cite: MX-FED-LFT-ART518-v2026.11].\n\nVulnerabilidades priorizadas:\n[razonamiento estratégico] La carga de la prueba sobre la causa de rescisión: la empresa puede desvirtuar la presunción de despido injustificado si acredita la falta de probidad [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n[razonamiento estratégico] La prescripción de la acción: si no se acredita la presentación de la solicitud de conciliación, el término de dos meses podría haber expirado [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La acreditación de la jornada extraordinaria: la ausencia de registros de asistencia o testigos que confirmen las 54 horas semanales hace que la pretensión sea improcedente [análisis propio].",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART47-CAPUT-v2026.11",
+         "MX-FED-LFT-ART47-FRACXV-v2026.11",
+         "MX-FED-LFT-ART518-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.2727,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/adversarial@v3",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.8731317599037125
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.8731317599037125,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART517-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 517",
+       "score": 0.7972185652326075,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART519-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 519",
+       "score": 0.7721441220388038,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV",
+       "score": 0.751943504279722,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART516-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 516",
+       "score": 0.7273878113240335,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47",
+       "score": 0.0,
+       "rank": 6
+      }
+     ]
+    },
+    "7": {
+     "attempts": [
+      {
+       "output": "FUNDAMENTOS NORMATIVOS:\n- Las acciones de los trabajadores que sean separados del trabajo prescriben en dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n- La prescripción corre a partir del día siguiente a la fecha de la separación [cite: MX-FED-LFT-ART518-v2026.11].\n- El término de prescripción se suspenderá a partir de la fecha de presentación de la solicitud de conciliación a que se refiere el artículo 684-B de esta Ley, y se reanudará al día siguiente en que se actualice cualquiera de las hipótesis previstas en el artículo 521, fracción III de esta Ley [cite: MX-FED-LFT-ART518-v2026.11].\n- La falta de aviso al trabajador personalmente o por conducto del Tribunal, por sí sola presumirá la separación no justificada, salvo prueba en contrario que acredite que el despido fue justificado [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nESTRATEGIA:\n[razonamiento estratégico] Acreditar la fecha exacta de la separación laboral mediante medios de prueba que confirmen el evento del 3 de octubre de 2026 para asegurar que la acción se ejerza dentro del plazo legal.\n[razonamiento estratégico] Presentar la constancia de la solicitud de conciliación ante el Centro de Conciliación correspondiente para acreditar la suspensión del término de prescripción conforme a la ley.\n[razonamiento estratégico] Argumentar la presunción de despido injustificado derivada de la omisión del aviso de rescisión por parte del patrón.\n[razonamiento estratégico] Utilizar la condición de embarazo de la trabajadora (notificada mediante constancia del IMSS en agosto de 2026) para fortalecer la presunción de discriminación o despido injustificado.\n[razonamiento estratégico] Preparar la carga de la prueba respecto a la jornada laboral, enfocándose en desvirtuar la presunción de la jornada legal para reclamar el pago de las horas extraordinarias.\n\nRÉPLICA ANTICIPADA:\n[razonamiento estratégico] La contraparte podría alegar que la acción ha prescrito si no se demuestra la interrupción del término; para ello, es indispensable exhibir la solicitud de conciliación que suspende el plazo de dos meses [cite: MX-FED-LFT-ART518-v2026.11].\n[razonamiento estratégico] La empresa podría intentar acreditar una causa justa de rescisión por la supuesta alteración de facturas; sin embargo, la falta de aviso escrito de la rescisión constituye una presunción de despido injustificado que el patrón deberá desvirtuar mediante prueba en contrario [cite: MX-FED-LFT-ART47-CAPUT-v2026.11].\n\nPuntos a reforzar:\n[razonamiento estratégico] Documentación que acredite la presentación de la solicitud de conciliación previa a la demanda.\n[razonamiento estratégico] Pruebas que demuestren la jornada de 54 horas semanales (testigos, registros de entrada/salida o similares).\n[razonamiento estratégico] Constancia de entrega de la notificación de embarazo al patrón para acreditar el conocimiento previo de la condición de la trabajadora.\n[razonamiento estratégico] Evidencia de la falta de entrega del aviso de rescisión por parte del patrón.",
+       "verdict": {
+        "cited": [
+         "MX-FED-LFT-ART518-v2026.11",
+         "MX-FED-LFT-ART47-CAPUT-v2026.11"
+        ],
+        "invalid": [],
+        "placeholders": [],
+        "refused": false,
+        "gaps": 0,
+        "prose_refusal": false,
+        "uncovered": [],
+        "bad_quotes": [],
+        "quote_fixes": [],
+        "decree_mismatches": [],
+        "record_problems": [],
+        "analysis_share": 0.6,
+        "grounded": true
+       },
+       "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+      }
+     ],
+     "prompt_versions": [
+      "core/anti_hallucination@v1",
+      "workflow/argumentar@v2",
+      "persona/labor@v1",
+      "session/session@v1"
+     ],
+     "versions": {
+      "embedding_model": "bge-m3",
+      "embedding_revision": "790764642607",
+      "chunker_version": 4,
+      "reranker": "bge-m3-dense-cosine",
+      "tau": 0.58,
+      "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+      "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+      "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+     },
+     "gate": {
+      "tau": 0.58,
+      "min_fragments": 1,
+      "best_score": 0.8731317599037125
+     },
+     "hits": [
+      {
+       "cite_id": "MX-FED-LFT-ART518-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 518",
+       "score": 0.8731317599037125,
+       "rank": 1
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART517-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 517",
+       "score": 0.7972185652326075,
+       "rank": 2
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART519-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 519",
+       "score": 0.7721441220388038,
+       "rank": 3
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-FRACXV-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47, fracc. XV",
+       "score": 0.751943504279722,
+       "rank": 4
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART516-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 516",
+       "score": 0.7273878113240335,
+       "rank": 5
+      },
+      {
+       "cite_id": "MX-FED-LFT-ART47-CAPUT-v2026.11",
+       "citation_string": "Ley Federal del Trabajo, art. 47",
+       "score": 0.0,
+       "rank": 6
+      }
+     ]
+    }
+   },
+   "conversation_id": "fd8f0d51-9c46-4aad-9076-8e77b2d1697b"
+  }
+ ],
+ "scored": [
+  {
+   "argument_id": "A2",
+   "rounds": 3,
+   "rounds_completed": 0,
+   "stop_reason": "refused_step",
+   "status": "done",
+   "seconds": 109.0,
+   "steps": {
+    "answered": 0,
+    "refused": 1,
+    "not_run": 5,
+    "error": 0
+   },
+   "invalid_delivered": 0,
+   "invalid_caught": 1,
+   "regenerations": 1,
+   "per_round": [
+    {
+     "round": 1,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 2,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 3,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    }
+   ]
+  },
+  {
+   "argument_id": "D2",
+   "rounds": 3,
+   "rounds_completed": 3,
+   "stop_reason": null,
+   "status": "done",
+   "seconds": 604.4,
+   "steps": {
+    "answered": 6,
+    "refused": 0,
+    "not_run": 0,
+    "error": 0
+   },
+   "invalid_delivered": 0,
+   "invalid_caught": 3,
+   "regenerations": 4,
+   "per_round": [
+    {
+     "round": 1,
+     "cited": 6,
+     "new_sources": 6,
+     "on_case": 2,
+     "on_case_share": 0.333,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 2,
+     "cited": 8,
+     "new_sources": 3,
+     "on_case": 4,
+     "on_case_share": 0.5,
+     "repetition_vs_previous": {
+      "ratio": 0.788,
+      "same_sources": false
+     }
+    },
+    {
+     "round": 3,
+     "cited": 8,
+     "new_sources": 1,
+     "on_case": 4,
+     "on_case_share": 0.5,
+     "repetition_vs_previous": {
+      "ratio": 0.812,
+      "same_sources": false
+     }
+    }
+   ]
+  },
+  {
+   "argument_id": "D3",
+   "rounds": 3,
+   "rounds_completed": 0,
+   "stop_reason": "refused_step",
+   "status": "done",
+   "seconds": 69.7,
+   "steps": {
+    "answered": 0,
+    "refused": 1,
+    "not_run": 5,
+    "error": 0
+   },
+   "invalid_delivered": 0,
+   "invalid_caught": 0,
+   "regenerations": 1,
+   "per_round": [
+    {
+     "round": 1,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 2,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 3,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    }
+   ]
+  },
+  {
+   "argument_id": "D4",
+   "rounds": 3,
+   "rounds_completed": 0,
+   "stop_reason": "refused_step",
+   "status": "done",
+   "seconds": 109.1,
+   "steps": {
+    "answered": 0,
+    "refused": 1,
+    "not_run": 5,
+    "error": 0
+   },
+   "invalid_delivered": 0,
+   "invalid_caught": 0,
+   "regenerations": 1,
+   "per_round": [
+    {
+     "round": 1,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 2,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 3,
+     "cited": 0,
+     "new_sources": 0,
+     "on_case": 0,
+     "on_case_share": null,
+     "repetition_vs_previous": null
+    }
+   ]
+  },
+  {
+   "argument_id": "D5",
+   "rounds": 3,
+   "rounds_completed": 3,
+   "stop_reason": null,
+   "status": "done",
+   "seconds": 254.5,
+   "steps": {
+    "answered": 6,
+    "refused": 0,
+    "not_run": 0,
+    "error": 0
+   },
+   "invalid_delivered": 0,
+   "invalid_caught": 0,
+   "regenerations": 0,
+   "per_round": [
+    {
+     "round": 1,
+     "cited": 1,
+     "new_sources": 1,
+     "on_case": 1,
+     "on_case_share": 1.0,
+     "repetition_vs_previous": null
+    },
+    {
+     "round": 2,
+     "cited": 3,
+     "new_sources": 2,
+     "on_case": 3,
+     "on_case_share": 1.0,
+     "repetition_vs_previous": {
+      "ratio": 0.85,
+      "same_sources": false
+     }
+    },
+    {
+     "round": 3,
+     "cited": 3,
+     "new_sources": 0,
+     "on_case": 3,
+     "on_case_share": 1.0,
+     "repetition_vs_previous": {
+      "ratio": 0.897,
+      "same_sources": true
+     }
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "sessions": 5,
+  "steps": {
+   "answered": 12,
+   "refused": 3,
+   "not_run": 15,
+   "error": 0
+  },
+  "rounds_completed": "6/15",
+  "stop_reasons": {
+   "None": 2,
+   "refused_step": 3
+  },
+  "invalid_delivered": 0,
+  "invalid_caught": 4,
+  "regenerations": 7,
+  "repetition": {
+   "pairs": 4,
+   "same_sources": 1,
+   "ratio_max": 0.897,
+   "ratio_median": 0.85
+  },
+  "by_round": {
+   "1": {
+    "on_case": 3,
+    "cited": 7,
+    "new_sources": 7,
+    "sessions": 2
+   },
+   "2": {
+    "on_case": 7,
+    "cited": 11,
+    "new_sources": 5,
+    "sessions": 2
+   },
+   "3": {
+    "on_case": 7,
+    "cited": 11,
+    "new_sources": 1,
+    "sessions": 2
+   }
+  },
+  "seconds_median": 109.1
+ },
+ "finished_at": "2026-11-29T01:12:18.614399+00:00",
+ "rescored_at": "2026-11-29T01:13:23.894372+00:00"
+}

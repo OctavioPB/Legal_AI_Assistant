@@ -69,6 +69,15 @@ def test_a_delivered_invalid_citation_is_counted() -> None:
     assert score_session(s, STEMS)["invalid_delivered"] == 1
 
 
+def test_a_refused_step_delivered_nothing_even_if_its_attempts_had_invalid_ids() -> None:
+    """Found in the first run (2026-11-28): steps the validator rejected twice and the system refused
+    were counted as delivering their attempts' invalid ids."""
+    s = session([msg(2, 1, "attack", [], "", "refused")],
+                {"2": trace({"invalid": ["A B"]}, {"invalid": ["A B"]})}, rounds=1)  # fmt: skip
+    got = score_session(s, STEMS)
+    assert (got["invalid_delivered"], got["invalid_caught"], got["regenerations"]) == (0, 1, 1)
+
+
 def test_the_summary_keeps_denominators() -> None:
     a = score_session(session([msg(2, 1, "attack", [A47]), msg(3, 1, "strengthen", [A784])], {},
                               rounds=1), STEMS)  # fmt: skip

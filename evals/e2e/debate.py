@@ -81,6 +81,8 @@ def score_session(session: dict[str, Any], stems: tuple[str, ...]) -> dict[str, 
             if not m:
                 continue
             d, c, g = _invalid(session["traces"].get(str(m["seq"])))
+            # a step the system refused delivered nothing: its attempts' ids never reached the user
+            d = d if m["status"] == "answered" else 0
             invalid_delivered, caught, regens = invalid_delivered + d, caught + c, regens + g
             if m["status"] == "answered":
                 cited_r.extend(x["cite_id"] for x in m["citations"])
@@ -259,15 +261,33 @@ def run(case: str, api: Api, rounds: int, only: list[str] | None, keep: bool, lo
     return out
 
 
+def rescore(path: Path, case: str) -> dict[str, Any]:
+    """Re-scores a stored run with the current scorer (the sessions are kept whole)."""
+    record = json.loads(path.read_text("utf-8"))
+    stems = ON_CASE.get(case, ())
+    record["scored"] = [score_session(s, stems) for s in record["sessions"]]
+    record["summary"] = summarize(record["scored"])
+    record["rescored_at"] = datetime.now(UTC).isoformat()
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=1), "utf-8")
+    return record["summary"]  # type: ignore[no-any-return]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evals.e2e.debate")
     ap.add_argument("case")
-    ap.add_argument("--credentials", required=True)
+    ap.add_argument("--rescore", type=Path, help="re-score a stored run file, no API call")
+    ap.add_argument("--credentials")
     ap.add_argument("--api", default="http://127.0.0.1:8000")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--only", action="append", help="argument id (repeatable)")
     ap.add_argument("--keep", action="store_true", help="leave the conversations in the app")
     a = ap.parse_args(argv)
+    if a.rescore:
+        summary = rescore(a.rescore, a.case)
+        sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+        return 0
+    if not a.credentials:
+        ap.error("--credentials is required to run sessions")
     lines = Path(a.credentials).read_text("utf-8").splitlines()
     creds = {k.strip(): v.strip() for k, v in (ln.split(":", 1) for ln in lines if ":" in ln)}
     api = Api(a.api)
