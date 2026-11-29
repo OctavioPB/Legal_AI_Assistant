@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     # ADR-048: "rrf" (ranks only) or "convex" (alpha * semantic + (1 - alpha) * lexical, each arm's
     # scores min-max normalised per query). Stays "rrf" unless the measurements say otherwise.
     retrieval_fusion: Literal["rrf", "convex"] = "rrf"
+    # rag.md "baselines before optimization": per-arm runs. "both" is the product; "semantic" or
+    # "lexical" empties the other arm. Measurement switch only (eval runs), never a product option.
+    retrieval_arms: Literal["both", "semantic", "lexical"] = "both"
+    # False keeps the fused order (no rerank ordering); the tau gate still reads the rerank scores,
+    # so the gate is the same and only the order of the context changes. Measurement switch only.
+    retrieval_rerank_order: bool = True
     retrieval_convex_alpha: float = 0.5
     # ADR-037 (C): add the units the hits refer to ("en los términos del artículo 48") to the
     # context, after everything else. Off until the golden suite says otherwise.

@@ -198,6 +198,7 @@ def _config(
             "retrieval_fusion", "retrieval_convex_alpha", "retrieval_crossref",
             "retrieval_crossref_max", "retrieval_crossref_max_units", "retrieval_explicit_reference",
             "context_unit_apartado", "typed_records_workflows", "lexical_match", "rerank_breadcrumb",
+            "retrieval_arms", "retrieval_rerank_order", "retrieval_local_first",
         ) if hasattr(settings, k)},
         "resolved_models": registry.pinned_ids(),
         "embedder": {"model": embedder.model, "revision": embedder.revision},

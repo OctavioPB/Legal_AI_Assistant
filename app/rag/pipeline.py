@@ -77,6 +77,10 @@ def _rank(
     lex = lexical_arm(
         conn, ctx, query, top=settings.retrieval_arm_top, match=settings.lexical_match
     )
+    if settings.retrieval_arms == "semantic":  # per-arm baseline runs (rag.md)
+        lex = []
+    elif settings.retrieval_arms == "lexical":
+        sem = []
     by_cite = {h.cite_id: h for h in (*lex, *sem)}
     if settings.retrieval_fusion == "convex":  # ADR-048, measured against RRF
         a = settings.retrieval_convex_alpha
@@ -107,10 +111,13 @@ def _rank(
     if len(scores) != len(cands):
         raise RuntimeError("reranker returned a different number of scores than candidates")
     first = {c: i for i, c in enumerate(pinned_ids)}
-    order = sorted(
-        zip(cands, scores, strict=True),
-        key=lambda p: (first.get(p[0].cite_id, len(first)), -p[1], p[0].cite_id),
-    )
+    if settings.retrieval_rerank_order:
+        order = sorted(
+            zip(cands, scores, strict=True),
+            key=lambda p: (first.get(p[0].cite_id, len(first)), -p[1], p[0].cite_id),
+        )
+    else:  # baseline: pins first, then the fused order as it came (already deterministic)
+        order = list(zip(cands, scores, strict=True))
     if (
         settings.retrieval_local_first
         and ctx.country == "MX"
