@@ -55,7 +55,7 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
-from app.ingestion.listing import newest_listed
+from app.ingestion.listing import newest_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.ingestion.normalizer_mx import normalize_text as normalize_mx
@@ -298,7 +298,8 @@ class Watcher:
         gate = self._robots_gate(d.key, d.listing_url)
         if gate is not None:
             return gate
-        res = self.fetcher.get(d.listing_url)
+        form = dict(d.listing_form) if d.listing_form else None
+        res = read_listing(self.fetcher, d.listing_url, form)
         o = Outcome(d.key, "pending", http_status=res.status or None)
         if self._refused(o, res) or res.body is None:
             if o.outcome == "pending":

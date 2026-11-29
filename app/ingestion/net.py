@@ -32,6 +32,7 @@ class Fetcher(Protocol):
         last_modified: str | None = None,
         method: str = "GET",
         byte_range: tuple[int, int] | None = None,
+        form: dict[str, str] | None = None,
     ) -> FetchResult: ...
 
 
@@ -49,7 +50,10 @@ class UrllibFetcher:
         last_modified: str | None = None,
         method: str = "GET",
         byte_range: tuple[int, int] | None = None,
+        form: dict[str, str] | None = None,
     ) -> FetchResult:
+        """`form`: POST these fields URL-encoded (a listing behind its page's own selector,
+        ADR-069); everything else about the request is the same."""
         if urllib.parse.urlsplit(url).scheme != "https":
             return FetchResult(0, error="only https URLs are fetched")
         headers = {"User-Agent": self.ua, "Accept": "application/pdf, text/plain;q=0.9, */*;q=0.1"}
@@ -59,12 +63,17 @@ class UrllibFetcher:
             headers["If-Modified-Since"] = last_modified
         if byte_range:
             headers["Range"] = f"bytes={byte_range[0]}-{byte_range[1]}"
-        req = urllib.request.Request(url, headers=headers, method=method)
+        data = None
+        if form is not None:
+            data = urllib.parse.urlencode(form).encode("ascii")
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            method = "POST"
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 if byte_range and resp.status != 206:  # the range was ignored: do not download all
                     return FetchResult(resp.status, error="the server ignored the byte range")
-                body = resp.read(self.max_bytes + 1) if method == "GET" else b""
+                body = resp.read(self.max_bytes + 1) if method in ("GET", "POST") else b""
                 if len(body) > self.max_bytes:
                     return FetchResult(resp.status, error="file larger than the configured maximum")
                 length = resp.headers.get("Content-Length")

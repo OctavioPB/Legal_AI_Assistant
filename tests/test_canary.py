@@ -48,6 +48,13 @@ def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
             routes[d.source_url] = FetchResult(200, b"", size=1000)
     routes[LEGINFO] = ok(LISTING)
     routes[GTO.listing_url or ""] = ok(f'<a href="{GTO.source_url}">vigente</a>'.encode())
+    # ADR-069: Jalisco's codes list and Baja California's laws page with its codes postback
+    from tests.ingestion.test_listing import BC_CODES, BC_FORM_PAGE, JAL_PAGE
+
+    routes[BY_KEY["CC_JAL"].listing_url or ""] = ok(JAL_PAGE)
+    bc = BY_KEY["CC_BC"].listing_url or ""
+    routes[bc] = ok(BC_FORM_PAGE)
+    routes[f"POST {bc}"] = ok(BC_CODES)
     routes[DIP.url] = ok(PAGE)
     routes[BY_ID["scjn"].url or ""] = ok(SCJN)
     routes[BY_ID["juego_corte"].url or ""] = ok(NEXOS)
@@ -91,8 +98,10 @@ def test_every_source_read_with_the_real_readers_and_nothing_else() -> None:
     laws = [c for c in f.calls if c[1] in {d.source_url for d in CORPUS if d.fetch == "file"}]
     assert all(c[0] == "HEAD" for c in laws), "a law is never downloaded by the canary"
     assert not any(c[0] == "GET" and c[1] == ZIP_URL for c in f.calls), "never the 1.2 GB archive"
-    per_url = [c[1] for c in f.calls if not c[1].endswith("/robots.txt")]
+    # one request per source and method: Baja California's list is a GET plus its form's POST
+    per_url = [(c[0], c[1]) for c in f.calls if not c[1].endswith("/robots.txt")]
     assert len(per_url) == len(set(per_url)), "one request per source"
+    assert [c[0] for c in f.calls if c[1] == BY_KEY["CC_BC"].listing_url] == ["GET", "POST"]
     hosts = [c[1] for c in f.calls if c[1].endswith("/robots.txt")]
     assert len(hosts) == len(set(hosts)), "robots.txt once per host"
 

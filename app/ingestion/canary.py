@@ -33,7 +33,7 @@ from typing import Literal
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
 from app.ingestion.leginfo import latest_archive
-from app.ingestion.listing import newest_listed
+from app.ingestion.listing import newest_listed, read_listing
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.news.sources import SOURCES, FeedError, NewsSource, parse_rss, parse_scjn
 
@@ -123,7 +123,8 @@ class Canary:
             gate = self._robots_gate(d.key, "law", d.listing_url)
             if gate:
                 return gate
-            page = self.fetcher.get(d.listing_url)
+            form = dict(d.listing_form) if d.listing_form else None
+            page = read_listing(self.fetcher, d.listing_url, form)
             bad = self._refused(d.key, "law", d.listing_url, page)
             if bad:
                 return bad

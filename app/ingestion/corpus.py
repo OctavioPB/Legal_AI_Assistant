@@ -49,6 +49,9 @@ class CorpusDoc:
     # found last time (the seed) and is never fetched in its place when the page has no match.
     listing_url: str | None = None
     listing_pattern: str | None = None
+    # ADR-069: fields a browser posts back to `listing_url` to show the list (an ASP.NET selector);
+    # the page's own hidden fields are added by `listing.read_listing`. None: a plain GET.
+    listing_form: tuple[tuple[str, str], ...] | None = None
 
     @property
     def filename(self) -> str:
@@ -90,15 +93,22 @@ CORPUS: tuple[CorpusDoc, ...] = (
               ("US", "state", "CA", None), ("labor",), grammar="us", version_label="2025",
               source_url=LEGINFO, fetch="leginfo"),
     # Corpus expansion 2026-11-28 (MANIFEST.md). BC, GTO and JAL: the official file that was read;
-    # its name carries the reform date, so a reform published under a new name is NOT seen by the
-    # watcher (the canary does see the file disappear). The other four are inbox-only: Michoacán is
+    # its name carries the reform date, so each is followed from its official listing (ADR-066,
+    # ADR-069): a reform published under a new name is found there. The other four are inbox-only:
+    # Michoacán is
     # served over plain http only, Texas publishes a zip of HTML, Florida and Arizona one page per
     # chapter or section. A new version of any of them is brought to data/corpus/inbox/ (ADR-017 f).
     CorpusDoc("CC_BC", "text", "MX", "BC", "CCBC", "es", "codigo",
               "Código Civil para el Estado de Baja California",
               ("MX", "state", "BC", None), ("civil",),
               source_url="https://www.congresobc.gob.mx/Documentos/ProcesoParlamentario/Leyes/"
-                         "TOMO_III/20261113_CODCIVIL.PDF"),
+                         "TOMO_III/20261113_CODCIVIL.PDF",
+              # ADR-069: the laws page lists the codes after its selector picks "CÓDIGOS VIGENTES"
+              listing_url="https://www.congresobc.gob.mx/TrabajoLegislativo/Leyes",
+              listing_form=(("__EVENTTARGET", "ctl00$MainContent$ddl_legislatura"),
+                            ("ctl00$MainContent$ddl_legislatura", "2")),
+              listing_pattern=r"^https://www\.congresobc\.gob\.mx/Documentos/ProcesoParlamentario/"
+                              r"Leyes/TOMO_[IVX]+/(?P<order>\d{8})_CODCIVIL\.PDF$"),
     CorpusDoc("CC_MICH", "text", "MX", "MICH", "CCMICH", "es", "codigo",
               "Código Civil para el Estado de Michoacán de Ocampo",
               ("MX", "state", "MICH", None), ("civil",), version_label="2022.09", inbox_only=True),
@@ -116,7 +126,13 @@ CORPUS: tuple[CorpusDoc, ...] = (
               ("MX", "state", "JAL", None), ("civil",), version_label="2024.06",
               source_url="https://congresoweb.congresojal.gob.mx/BibliotecaVirtual/legislacion/"
                          "C%C3%B3digos/Documentos_PDF-C%C3%B3digos/"
-                         "C%C3%B3digo%20Civil%20del%20Estado%20de%20Jalisco-240626.pdf"),
+                         "C%C3%B3digo%20Civil%20del%20Estado%20de%20Jalisco-240626.pdf",
+              # ADR-069: the codes section of the Biblioteca Virtual (ISO-8859-1, raw accents);
+              # the suffix is the reform date as yymmdd; "(anterior)" never matches
+              listing_url="https://congresoweb.congresojal.gob.mx/BibliotecaVirtual/busquedasleyes/"
+                          "Listado'2.cfm",
+              listing_pattern=r"/Documentos_PDF-C%C3%B3digos/C%C3%B3digo%20Civil%20del%20Estado"
+                              r"%20de%20Jalisco-(?P<order>\d{6})\.pdf$"),
     CorpusDoc("TX_LABOR_CODE", "raw", "US", "TX", "LAB", "en", "statute",
               "Texas Labor Code, Title 2 (Protection of Laborers)",
               ("US", "state", "TX", None), ("labor",), grammar="us", version_label="2025",

@@ -1546,6 +1546,31 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   re-testing. Pending: lawyer-written questions as training and evaluation data (the AI-drafted questions share the
   corpus's vocabulary on both sides); a re-test of variant 2 with those.
 
+- ADR-069 (Accepted 2026-11-29, decided by Claude under the owner's delegation): Baja California and Jalisco are
+  followed from their official listings too, and the watcher reads state reform dates written with the month in
+  words. Closes the two items ADR-066 and ADR-067 left pending.
+  (1) Listings. Jalisco: the codes section of the congress's Biblioteca Virtual (`busquedasleyes/Listado'2.cfm`,
+  linked from `LeyesEstatales.cfm` as "#Codigos") links the code as `.../Documentos_PDF-Códigos/Código Civil del
+  Estado de Jalisco-240626.pdf` (yymmdd); the page is ISO-8859-1 and its hrefs carry raw accents and spaces, so
+  `listing.decode` reads the page by its charset and `listing.canonical` percent-encodes each link as UTF-8, the
+  form the registry's URL has; "(anterior)" never matches. Baja California: its laws page lists the codes only after
+  the page's own selector picks "CÓDIGOS VIGENTES" (an ASP.NET postback, `ddl_legislatura` = 2); `CorpusDoc.
+  listing_form` names the two fields a browser sends and `listing.read_listing` does one GET and posts the page's
+  own hidden fields back once (`UrllibFetcher.get(..., form=)`). That is two requests to the listing per run, both
+  reads (the form filters a list; nothing is written); the canary's "one request per source" became one per
+  source and method. Patterns: `TOMO_[IVX]+/(?P<order>\d{8})_CODCIVIL.PDF` (BC), `Jalisco-(?P<order>\d{6}).pdf`
+  (JAL). Live (2026-11-29): the canary finds, for BC, JAL and GTO, that the newest listed file is the one held, and
+  the watcher's dry run reports all three unchanged. robots.txt of both hosts answers no rules (allowed, RFC 9309).
+  (2) Dates. `watch.published_on` also reads "ÚLTIMA REFORMA PUBLICADA ... DEL 16 DE ENERO DE 2026" (Nuevo León) and
+  "... EL 26 DE SEPTIEMBRE DE 2022" (Michoacán), the date on the SAME header line, and Guanajuato's "Reforma: P.O.
+  ...; 18-12-2025" (never its 1967 publication date); an impossible date or one on a later line gives None. On the
+  stored texts it reads CC_NL 2026-01-16, CC_MICH 2022-09-26, CC_GTO 2025-12-18; the federal laws read as before;
+  BC, JAL and the Monterrey regulations print no reform date and stay unknown. Applied to the stored Nuevo León
+  version as an explicit superuser data step (dates only, invariant 3): `CC_NL 2026.11.28` valid_from 2026-01-16,
+  then `app.ingestion.validity --apply` ended `2026.11` there (was the detection day). Temporal and states suites
+  unchanged (1.00). Evidence: 5 listing tests, 1 date test, canary routes for both states. Pending: a person confirms
+  each date against the Periódico Oficial (ADR-050); the terms of use of both sites (ADR-053).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
