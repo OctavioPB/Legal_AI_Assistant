@@ -1,12 +1,12 @@
-tau: 0.58
-calibration_run: tau-20261129T065540Z
+tau: 0.45
+calibration_run: tau-20261129T143412Z
 calibrated_on: '20261129'
 embedder:
-  model: bge-m3
-  revision: '790764642607'
+  model: bge-m3-legal
+  revision: 8be70584aa10
 reranker: bge-m3-dense-cosine
-absent_refused: 0.803
-covered_answered: 0.876
+absent_refused: 0.773
+covered_answered: 0.877
 n_covered: 81
 n_absent: 66
-caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-29 after the CCF / CC_NL re-parse (ADR-067)
+caveat: AI-drafted probe sets; lawyer review pending
