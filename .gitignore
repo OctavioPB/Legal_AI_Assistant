@@ -25,3 +25,6 @@ data/corpus/text/
 
 # the reform watcher's drop folder (ADR-017): the bytes it ingests are kept under raw/history/
 data/corpus/inbox/
+
+# ADR-046: derived training data and adapters (rebuilt by scripts/embed_adapt)
+data/embed_adapt/
