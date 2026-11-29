@@ -1289,7 +1289,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   before the version was released. Evidence: 7 tests in tests/test_impact.py, isolation registry, browser checks.
   Pending: lawyer review of the notes; the quotation refusals on arts. 424-425 (prompt-lab, measured).
 
-- ADR-063 (Proposed, 2026-11-28): The Código Penal Federal of 2026-11-13 is re-parsed into a new index generation,
+- ADR-063 (Accepted 2026-11-28, option B without a generation flip, decided by Claude under the owner's
+  delegation): The Código Penal Federal of 2026-11-13 is re-parsed into a new index generation,
   because some of its text sits under the wrong article.
   Context: found while building ADR-059: in the live version 2026.11.13 the text of art. 13, fracciones VI-VIII
   ("Los que dolosamente presten ayuda ...") is stored inside the unit `MX-FED-CPF-ART12-v2026.11.13`; the source text
@@ -1300,6 +1301,32 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   a fixture, re-parse the CPF, build a new generation aside (ADR-006) and run the golden suites before/after;
   (C) re-ingest the CPF from the clean text file only. Recommendation: B. Pending: the defect's cause; the golden
   runs; a person's check of the 22 moved units against the DOF.
+  Done 2026-11-28. Cause: Docling's reading order on page 7 of the 2026-11-13 PDF (art. 12, then art. 13's fracciones
+  VI-VIII, then art. 14, then "CAPITULO III ... Artículo 13 ... I-V"); the PDF's own text layer (pypdfium2) has the
+  right order, and Docling had read the previous PDF correctly. Fix, `app/ingestion/reading_order.py`, called by
+  `DoclingParser.parse`: a break is an article number lower than one already seen (body only, before the
+  transitorios; a CAPITAL "Artículo" heading) whose window (<= 120 lines) holds an article with ORPHAN fracciones
+  (not I, II, III...). A heading merely out of order (repealed one-liners, a late article) or a quoted article in
+  a note leaves every line under its own heading and is not a break. Inside a break's window Docling's paragraphs
+  are reordered by their position in the text layer (long lines by text, short headings when they occur once in
+  the window's span, other short lines with the line before them); the window is kept only if it is then in order,
+  otherwise left and reported. Measured: 0 breaks in every loaded text file (so no loaded law's parse changes), 1
+  in the whole 2026-11-13 PDF (art. 13), repaired; same lines, only reordered. Applied without a generation flip:
+  the parse change does not touch the chunker, embedder or thresholds, and invariant 3 forbids changing the text
+  behind an existing cite_id, so the corrected text went in as a NEW version through the reform watcher's inbox
+  (`2026.11.13r200136`; the watcher refuses identical bytes before parsing, so the fixed parser's output of the same
+  official PDF was dropped as CPF.txt). Lineage: 2 units amended (arts. 12 and 13), 1 487 unchanged, 0 added or
+  removed: the citations of the misattributed art. 12 now raise reform alerts, as they should. The previous version
+  keeps its rows (valid_to = valid_from = 2026-11-13). Evidence: `golden-20261129T035326Z-before-adr063-cpf-retrieval`
+  vs `golden-20261129T040407Z-after-adr063-cpf-retrieval`: no gold or gate flip, the 5 cases whose hits changed
+  retrieve the same units under the new suffix; temporal suite 1.00 before and after re-pointing gt-001/gt-004's
+  gold to the unchanged ART15-CAPUT of the new version (`...040449Z-after-adr063-cpf-temporal-repointed`); full run
+  `golden-20261129T041844Z-after-adr063-cpf-full` vs `golden-20261128T064911Z-production-2026-11-28`: 0 worse,
+  0 better, every rate equal. 6 tests in tests/ingestion/test_reading_order.py (the CPF page as a fixture).
+  Found on the way: (1) golden gd2-006's gold is `MX-FED-CPF-ART367-v2026.11`, a version retired on 2026-11-13, so its
+  "gold never retrieved" (ADR-033) is a stale eval, not a system miss: a lawyer re-points it (a gold answer is
+  theirs); (2) running the watcher backfilled the lineage of AZ_LABOR's re-ingestion of 2026-11-28 (ADR-053), which
+  had none. Pending: a person's check, against the DOF, of the units ADR-059's code classifies as "text moved".
 
 - ADR-060 (Proposed, 2026-11-28): Advisory checker roles (fidelity, applicability) may annotate another role's
   output but never pass or fail it until their agreement with lawyers is measured.
