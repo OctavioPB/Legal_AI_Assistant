@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
+  ApiError,
+  generateImpactNote,
   getDiscovery,
   getReformDetail,
   getReforms,
@@ -23,6 +25,44 @@ export function alertHref(a: Alert): string {
   if (a.where === "conversation" && a.kind) return `/${PAGE_OF[a.kind]}?c=${a.target_id}`;
   if (a.where === "matter_source") return `/asuntos?m=${a.target_id}`;
   return a.matter_id ? `/asuntos?m=${a.matter_id}` : "/verificar";
+}
+
+/** ADR-059: ask for a reform-impact note of the matter this alert belongs to (on demand only). */
+function ImpactButton({ alert }: { alert: Alert }) {
+  const t = useTranslations("impact");
+  const locale = useLocale();
+  const [state, setState] = useState<"idle" | "running" | "done" | string>("idle");
+  if (!alert.matter_id || alert.change === "unchanged") return null;
+  const matter = alert.matter_id;
+  if (state === "done")
+    return (
+      <span className="small" role="status">
+        {t("ready")} <Link href={`/asuntos?m=${matter}`}>{t("openMatter")}</Link>
+      </span>
+    );
+  return (
+    <>
+      <button
+        type="button"
+        className="button button-quiet"
+        disabled={state === "running"}
+        onClick={async () => {
+          setState("running");
+          try {
+            await generateImpactNote(matter, { cite_id: alert.cite_id, language: locale.startsWith("en") ? "en" : "es" }, () => undefined);
+            setState("done");
+          } catch (e) {
+            setState(e instanceof ApiError ? e.code : "generic");
+          }
+        }}
+      >
+        {t("generate")}
+      </button>
+      <span className="small" role="status">
+        {state === "running" ? t("running") : state !== "idle" ? t(`error.${["impact_not_cited", "impact_no_reform", "rate_limited", "llm_unavailable"].includes(state) ? state : "generic"}`) : ""}
+      </span>
+    </>
+  );
 }
 
 /** Feature 6 (ADR-017, Brand.md 9.4): what the reform watcher found, and what of the user's work
@@ -82,6 +122,7 @@ export function ReformasView() {
                       {t("openCurrent")}
                     </button>
                   )}
+                  <ImpactButton alert={a} />
                 </p>
               </li>
             ))}

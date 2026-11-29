@@ -45,7 +45,7 @@ def test_a_presentation_account_is_created_once_and_can_log_in(  # type: ignore[
 
     engine = app_engine  # the API's role: login goes through RLS exactly as in production
     p = authenticate(engine, "presentacion", "presentacion@demo.local", password)
-    assert (p.display_name, p.role, p.preferred_language) == ("Lic. Presentación", "owner", "es-MX")
+    assert (p.display_name, p.role, p.preferred_language) == ("Lic. Presentación", "admin", "es-MX")
     with admin_engine.connect() as c:
         name = c.execute(text("SELECT name FROM tenants WHERE slug = 'presentacion'")).scalar_one()
     assert name == "Despacho Presentación"

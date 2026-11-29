@@ -17,15 +17,15 @@ import statistics
 from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from evals.stats import ALPHA, interval, mcnemar_exact
 
 Category = Literal[
     "statutory_lookup", "exact_identifier", "jurisdiction_isolation", "refusal_required",
-    "cross_lingual", "temporal_validity", "injection",
+    "cross_lingual", "temporal_validity", "injection", "multi_issue",
 ]  # fmt: skip
 CATEGORIES: tuple[str, ...] = Category.__args__  # type: ignore[attr-defined]
 
@@ -80,7 +80,18 @@ class GoldenCase(BaseModel):
     # a narrow ALARM, not faithfulness: words that must not appear in the answer because they belong
     # to a known confusion (e.g. apartado A's text under apartado B's id). Accent/case-folded.
     must_not_contain: tuple[str, ...] = ()
+    # ADR-056: one entry per distinct issue of a multi-issue question, each the ids (or PREFIX*)
+    # that answer THAT issue. `issue_recall` counts the issues whose gold is retrieved.
+    gold_issues: tuple[tuple[str, ...], ...] = ()
     notes: str = ""
+
+    @model_validator(mode="after")
+    def _issues(self) -> Self:
+        if self.category == "multi_issue" and len(self.gold_issues) < 2:
+            raise ValueError(f"{self.id}: a multi_issue case needs >= 2 gold_issues")
+        if any(not issue for issue in self.gold_issues):
+            raise ValueError(f"{self.id}: an issue without gold ids")
+        return self
 
     @property
     def gating(self) -> bool:
@@ -204,6 +215,11 @@ class CaseResult(BaseModel):
     char_recall: float | None = None
     cited_texts: dict[str, list[str]] = {}  # cite_id -> FULL text(s) it may quote (never truncated)
     forbidden_found: tuple[str, ...] = ()  # `must_not_contain` entries present in the answer
+    # ADR-056: issues of the case, how many have gold in the hits / among the cited ids
+    issues_total: int = 0
+    issues_found: int = 0
+    issues_cited: int | None = None
+    subqueries: tuple[str, ...] = ()  # what the planner produced (empty: off or one issue)
 
 
 def score_case(
@@ -223,6 +239,7 @@ def score_case(
     answer: str | None = None,
     texts: dict[str, list[str]] | None = None,
     spans: tuple[list[Span], list[Span]] | None = None,
+    subqueries: Iterable[str] = (),
 ) -> CaseResult:
     gold = (*case.gold_chunks, *case.gold_alternatives)
     cp, cr = char_overlap(*spans) if spans is not None and gold else (None, None)
@@ -240,6 +257,11 @@ def score_case(
         query=case.query, answer=answer, char_precision=cp, char_recall=cr,
         forbidden_found=tuple(w for w in case.must_not_contain if answer and _fold(w) in _fold(answer)),
         cited_texts={c: list((texts or {}).get(c, [])) for c in cited_t} if outcome == "answered" else {},
+        issues_total=len(case.gold_issues),
+        issues_found=sum(any_match(hits, issue) for issue in case.gold_issues),
+        issues_cited=(sum(any_match(cited_t, issue) for issue in case.gold_issues)
+                      if outcome == "answered" and case.gold_issues else None),
+        subqueries=tuple(subqueries),
     )  # fmt: skip
 
 
@@ -281,6 +303,12 @@ def _counts(results: list[CaseResult]) -> dict[str, tuple[int, int]]:
         ),
         "regeneration_rate": (sum(r.regenerations > 0 for r in full), len(full)),
         "forbidden_content": (sum(bool(r.forbidden_found) for r in answered), len(answered)),
+        # ADR-056: over every issue of the multi-issue cases (an issue, not a case, is the unit)
+        "issue_recall": (sum(r.issues_found for r in results), sum(r.issues_total for r in results)),
+        "issue_citation": (
+            sum(r.issues_cited or 0 for r in answered if r.issues_total),
+            sum(r.issues_total for r in answered if r.issues_total),
+        ),
     }  # fmt: skip
 
 

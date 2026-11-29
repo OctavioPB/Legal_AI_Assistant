@@ -23,6 +23,9 @@ layers:
     adversarial:
       version: v3
       sha256: b7c10570f23fc65072ee4c53780f5c31e522c439a80c80d968b3a8adbc74cbdb
+    impacto:
+      version: v2
+      sha256: de4be116cc37f7246d3e2e041767f87595a894346cad1dc7048d2df534536ca2
     hoja_clave:
       version: v1
       sha256: 6078b7d9e35a72d44b8027eb2ca8a8ba51cd6f5e237d7e794b8f4e13dbb76b70
@@ -46,3 +49,7 @@ layers:
     session:
       version: v1
       sha256: 1c790e9ccabf3a130fc20261464bbaf66dd7e5ddb7a2d324c24be234c461f3c0
+  utility:
+    planner:
+      version: v1
+      sha256: d6b965a4299901bb9159970173a4b283a3d4faec430e32bf6875a6ca3578a6a8

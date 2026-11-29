@@ -45,6 +45,9 @@ class Principal(BaseModel):
     email: str
     display_name: str
     preferred_language: str
+    # ADR-074: the user's session version when the token was issued; a disabled user or a password
+    # reset bumps the stored one, and the token stops working on its next request
+    token_version: int = 0
 
 
 def hash_password(password: str, salt: bytes | None = None) -> str:
@@ -76,18 +79,20 @@ def issue_token(p: Principal, settings: Settings, now: datetime | None = None) -
         "sub": str(p.user_id),
         "tenant_id": str(p.tenant_id),
         "role": p.role,
+        "tv": p.token_version,
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=settings.jwt_ttl_minutes)).timestamp()),
     }
     return jwt.encode(claims, settings.jwt_secret, algorithm="HS256")
 
 
-def decode_token(token: str, settings: Settings) -> tuple[uuid.UUID, uuid.UUID, str]:
+def decode_token(token: str, settings: Settings) -> tuple[uuid.UUID, uuid.UUID, str, int]:
     try:
         c = jwt.decode(
             token, settings.jwt_secret, algorithms=["HS256"], options={"require": ["exp", "sub"]}
         )
-        return uuid.UUID(c["sub"]), uuid.UUID(c["tenant_id"]), str(c["role"])
+        # a token issued before ADR-074 carries no "tv": it is version 0, the column's default
+        return uuid.UUID(c["sub"]), uuid.UUID(c["tenant_id"]), str(c["role"]), int(c.get("tv", 0))
     except (jwt.PyJWTError, KeyError, ValueError) as exc:
         raise TokenError(str(exc)) from exc
 
@@ -112,8 +117,8 @@ def authenticate(engine: Engine, slug: str, email: str, password: str) -> Princi
         conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant_id)})
         row = conn.execute(
             text(
-                "SELECT id, role, email, display_name, preferred_language, password_hash "
-                "FROM users WHERE email = :e"
+                "SELECT id, role, email, display_name, preferred_language, password_hash, "
+                "token_version FROM users WHERE email = :e AND status = 'active'"
             ),
             {"e": email},
         ).one_or_none()
@@ -124,4 +129,5 @@ def authenticate(engine: Engine, slug: str, email: str, password: str) -> Princi
     return Principal(
         user_id=row.id, tenant_id=tenant_id, role=row.role, email=row.email,
         display_name=row.display_name, preferred_language=row.preferred_language,
+        token_version=row.token_version,
     )  # fmt: skip

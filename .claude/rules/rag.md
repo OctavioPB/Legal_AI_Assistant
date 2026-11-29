@@ -23,6 +23,16 @@
   la Federación el ...") is publication data, not law: it is its own navigation unit (ADR-052), and every
   transitorio unit after it carries the decree's date in its label ("..., decreto DOF 23-04-2021"). Measured: a
   fragment opening with a multi-law decree title made the drafting model decline a question it answers otherwise.
+- Docling clean-up (ADR-053): an upper-case article heading with its ".-" never starts mid-line (a line is broken
+  before it); Docling's list markers before a heading ("- Art. 1.", "8. Art. 25.") are dropped; a heading after a
+  sentence end starts its own line. A code's printed reform history ("ARTÍCULO 498.- Fue reformado por Decreto
+  ...") is one hidden unit, never articles. Each such rule is checked to leave every loaded text's parse identical.
+- Reading order (ADR-063): where Docling's article numbers go backwards AND an article's fracciones do not run I,
+  II, III... (text read under the wrong heading), the window is reordered by the PDF's own text layer; nothing is
+  added or removed, and a document in order is returned byte for byte.
+- US states other than California are converted to the California dump format by `scripts/extract_us_statutes.py`,
+  which puts on their own line only the subdivision levels the US grammar types correctly (Texas nests like
+  California; Florida's (1)/(a)/1. keeps only (1) as a unit; Arizona's sections are whole units).
 - Navigation chunks (índice, tabla de contenidos, lists of articles) get `is_navigation=true` and
   are excluded at query time. They list every heading of the code and out-rank the articles they
   point to.
@@ -71,11 +81,14 @@
   Fewer good fragments beat many mediocre ones (more context degrades weaker models): measure
   top-8 vs top-5 expansion on faithfulness before raising any budget.
 - Hard filters: tenant (RLS), country/level/state/municipality, is_current. Soft boost: legal_domain.
+- State law first (ADR-054 B, `retrieval_local_first`): in an MX state/municipal session the session's own units
+  that clear tau rank ahead of the federal-matters-only codes (CCF, CPF); nothing is dropped.
 - Lexical breadcrumb weight (`setweight` A/B on the title/hierarchy vs body) is a tunable, not a
   constant of nature: sweep it (e.g. 0.1…4) and keep the value that improves without sinking any
   category. Library-RAG chose 0.5; heavy title weight favors large codes.
 - Baselines before optimization: record semantic-only, lexical-only, RRF and RRF+rerank as
-  separate runs. A piece that does not improve the metrics is removed (Library-RAG: reranker +0.12
+  separate runs. Recorded 2026-11-29 (ADR-065, `retrieval_arms`, `retrieval_rerank_order`): on the AI-drafted
+  suites the semantic arm alone equals hybrid and the rerank only lowers distractors; re-run on lawyer cases. A piece that does not improve the metrics is removed (Library-RAG: reranker +0.12
   recall@8, but a CPU-reranker fallback was 20× slower for no recall gain).
 - Query translation / follow-up rewrite (ADR-009): the original query keeps its top-N ranks;
   translated/rewritten searches only fill remaining slots. No equal-weight fusion. Translation
@@ -113,6 +126,8 @@
   copy or must drop the quotation marks. The verbatim rule itself is unchanged.
 - Refusal text is produced by the system, from the fixed `<insuficiente>` structure; the validator
   never asks the model to write it.
+- Grouped ids (ADR-064): `A; B`, `A, B`, and `A B` when every space-separated token is a whole cite_id; a group
+  mixing ids and words stays one (invalid) token. The page's `splitIds` reads groups the same way.
 - The validator proves provenance, not faithfulness: right cite + inverted summary passes. The
   NLI/judge tier is a net, and its agreement with lawyer grading is measured and logged
   (`eval-runner` skill) before it is allowed to gate anything.

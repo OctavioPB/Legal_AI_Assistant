@@ -9,7 +9,7 @@ catalog values and the retrieved fragments.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Literal
@@ -17,7 +17,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import Connection, text
 
-from app.corpus.regimes import CASE_REGIMES, mismatch, regime_of
+from app.agents.planner import planned
+from app.corpus.regimes import CASE_REGIMES, federal_scope, mismatch, regime_of
 from app.ingestion.chunker import CHUNKER_VERSION
 from app.ingestion.tokens import TokenCounter
 from app.observability.trace import TracedAttempt, TracedHit, Tracer, TraceRecord
@@ -41,6 +42,7 @@ WORKFLOW_ALIAS: dict[str, AliasName] = {
     "adversarial": "adversarial-primary",
     "argumentar": "adversarial-primary",
     "hoja_clave": "drafting-primary",  # ADR-028
+    "impacto": "drafting-primary",  # ADR-059
 }
 MAX_QUERY_CHARS = 4000
 CaseSide = Literal["actor", "demandado", "defensa", "acusacion", "tercero"]
@@ -110,7 +112,19 @@ class Citation(BaseModel):
     # warning key when it contradicts the regime the matter declares. Shown, never used to refuse.
     regime: str | None = None
     regime_label: str | None = None
-    applicability: Literal["special_regime", "collective_regime"] | None = None
+    # ADR-054: `federal_scope` = a federal-matters-only code (CCF, CPF) cited in a state session.
+    applicability: Literal["special_regime", "collective_regime", "federal_scope"] | None = None
+
+
+class Issue(BaseModel):
+    """ADR-056: one issue the planner found in the question, and whether the answer cites a unit
+    that issue's own search found. Written by code; the model never says an issue is covered."""
+
+    model_config = ConfigDict(frozen=True)
+
+    query: str
+    supported: bool
+    cite_ids: tuple[str, ...]  # what that issue's search found above tau
 
 
 class ChatResult(BaseModel):
@@ -122,6 +136,15 @@ class ChatResult(BaseModel):
     refusal_block: str | None  # always written by the system
     refusal_reason: str | None  # a catalog key the UI translates
     citations: tuple[Citation, ...]
+    issues: tuple[Issue, ...] = ()  # ADR-056: empty unless the planner split the question
+
+
+def _issues(retrieval: Retrieval, cited: Iterable[str]) -> tuple[Issue, ...]:
+    done = set(cited)
+    return tuple(
+        Issue(query=x.query, supported=any(c in done for c in x.ids), cite_ids=x.ids)
+        for x in retrieval.extra
+    )
 
 
 @dataclass(frozen=True)
@@ -202,7 +225,10 @@ def _citation_strings(r: Retrieval) -> dict[str, str]:
 
 
 def _citations(
-    r: Retrieval, cited: tuple[str, ...], labor_regime: str | None = None
+    r: Retrieval,
+    cited: tuple[str, ...],
+    labor_regime: str | None = None,
+    ctx: SessionContext | None = None,
 ) -> tuple[Citation, ...]:
     names = {cid: name for f in r.fragments for cid, name in f.unit_names}  # ADR-020
     names.update({h.cite_id: h.citation_string for h in r.hits})
@@ -218,13 +244,14 @@ def _citations(
         if c not in names:
             continue
         reg = regime_of(c, crumbs.get(c, ""))
+        scope = ctx is not None and federal_scope(c, ctx.country, ctx.level)
         out.append(
             Citation(
                 cite_id=c,
                 citation_string=names[c],
                 regime=reg.code if reg else None,
                 regime_label=reg.label if reg else None,
-                applicability=mismatch(reg, case),
+                applicability=mismatch(reg, case) or ("federal_scope" if scope else None),
             )
         )
     return tuple(out)
@@ -288,9 +315,11 @@ def answer_query(
     stage = on_stage or (lambda _name: None)
     stage("retrieving")
     s = deps.settings
+    plan = planned(deps, req.query, req.workflow, str(ctx.tenant_id))  # ADR-056; None when off
     retrieval = retrieve(
         conn, ctx, req.query, embedder=deps.embedder, reranker=deps.reranker,
         counter=deps.counter, settings=s, carry=req.carry,
+        extra_queries=plan.subqueries if plan else (),
     )  # fmt: skip
     pred = build_jurisdiction_predicate(ctx)
     hit_ids = [h.cite_id for h in retrieval.hits]
@@ -307,6 +336,7 @@ def answer_query(
         "embedding_model": deps.embedder.model, "embedding_revision": deps.embedder.revision,
         "chunker_version": CHUNKER_VERSION, "reranker": deps.reranker.name,
         "tau": s.refusal_tau, **{f"alias:{a}": m for a, m in deps.aliases.pinned_ids().items()},
+        **({"planner_prompt": plan.prompt_version} if plan else {}),
     }  # fmt: skip
     base = {
         "tenant_id": ctx.tenant_id, "occurred_at": datetime.now(UTC), "query": req.query,
@@ -326,6 +356,9 @@ def answer_query(
                  "best_score": max((h.score for h in retrieval.hits), default=None)},
         "jurisdiction_display": display, "versions": versions,
         "validator_config": ValidationConfig.from_settings(s).model_dump(),
+        "planner": None if plan is None else {
+            **plan.model_dump(), "searches": [x.model_dump() for x in retrieval.extra],
+        },
     }  # fmt: skip
     filters: dict[str, object] = {"sql": pred.sql, "params": dict(pred.params)}
 
@@ -412,6 +445,9 @@ def answer_query(
         refusal_block=result.refusal.block if result.refusal else None,
         refusal_reason=result.refusal.reason_key if result.refusal else None,
         citations=(
-            _citations(retrieval, result.verdicts[-1].cited, req.labor_regime) if answered else ()
+            _citations(retrieval, result.verdicts[-1].cited, req.labor_regime, ctx)
+            if answered
+            else ()
         ),
+        issues=_issues(retrieval, result.verdicts[-1].cited if answered else ()),
     )  # fmt: skip

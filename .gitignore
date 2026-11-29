@@ -22,3 +22,15 @@ data/corpus/text/
 .demo-credentials
 .presentation-credentials
 .run/
+
+# the reform watcher's drop folder (ADR-017): the bytes it ingests are kept under raw/history/
+data/corpus/inbox/
+
+# ADR-046: derived training data and adapters (rebuilt by scripts/embed_adapt)
+data/embed_adapt/
+
+# Local deployment and operations guide (paths, servers and decisions of one installation; never secrets)
+docs/DESPLIEGUE.md
+# Business and deployment plans of the commercial platform (internal, confidential)
+docs/BUSINESS-PLAN.md
+docs/DEPLOYMENT-PLAN.md

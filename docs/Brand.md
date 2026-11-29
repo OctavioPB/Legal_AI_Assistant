@@ -409,6 +409,65 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - The date is per conversation and is not remembered between conversations (the date of the facts belongs to
   each case).
 
+### 9.11 Comparar (ADR-057, 2026-11-28)
+- A tool in the side rail ("Comparar", two-column icon), page `/comparar`. A form in a card: the question (the
+  `.field` textarea of §4), the profile (persona select), and the jurisdictions as checkboxes grouped by country
+  (`fieldset` + `legend` per country; only catalog rows that have laws of their own loaded, with one sentence saying
+  so: a state without its own laws would be answered from federal law alone, which misleads a comparison; never
+  free text). Between 2 and the
+  configured maximum may be chosen (the federal row compares federal law itself); a line under the group counts them ("2 de 4 seleccionadas") and says why
+  "Comparar" is disabled when the count is outside the range. A fixed sentence before the button: each jurisdiction
+  is answered separately, only with its own sources, and it takes about 40 s per jurisdiction.
+- While it runs (ADR-061: in the background; the page polls and keeps `?run=<id>` in the address, so a reload or a
+  closed tab loses nothing): the question as asked, then one row per jurisdiction with its state as text and icon,
+  never colour alone: "En cola", "En espera", "Buscando", "Redactando", "Lista ✓", "Sin respaldo ⌕", "No se
+  ejecutó"; the row being worked on is announced (`role=status`) and the elapsed time is shown, not announced
+  (§11.3's running note). A fixed sentence says the page may be left or reloaded. Columns already verified appear
+  below as they finish. "Cancelar comparación" (quiet button) stops it before the next jurisdiction; the line
+  then says the one in progress finishes and the others are not run.
+- A run that ended early opens its result with a quiet notice: cancelled, or interrupted by a server restart
+  (finished columns kept, "compare again for the others"); a column never run says why in its own notice.
+- "Comparaciones recientes" under the page: the user's own runs, newest first, each with its question, date,
+  jurisdictions and state as text; "Abrir" and "Eliminar" (inline confirmation, §9.7's pattern: "¿Eliminar esta
+  comparación?" · Eliminar · Conservar); the open run is marked with `aria-current` and the primary left rule.
+- Result: an `h2` that receives focus, then ONE summary line written by code from the cells: "Con respaldo: A, B ·
+  Sin respaldo: C · No se ejecutó: D". Then the columns (side by side from 64 rem, up to 4; one column below), each an
+  `h3` with the jurisdiction's stacked scope and either the answer of §11.3 with its own numbered sources, or the
+  Refusal of §3.2, or a quiet notice saying why it did not run (time limit, request limit, service down). The
+  citation notices of §9.8 and ADR-054 apply per column. A column answered ONLY with a federal-matters-only code
+  (ADR-054) opens with the same notice style saying it cites none of the jurisdiction's own code, and the summary
+  lists it apart ("Solo con código federal: …"), never under "Con respaldo".
+- Footer, fixed: "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta
+  la comparación: compare las columnas." Nothing in the page states a difference the code did not compute.
+
+### 9.12 Debate automático en Argumentar (ADR-058, 2026-11-28)
+- Same argument box as the rounds (§9.3's Composer): after "Atacar" and "Fortalecer", a quiet "Debatir" button with a
+  labelled rounds selector ("Número de rondas", 1 to the configured maximum). One sentence under the box says what it
+  does: per round, the opposing counsel's attack and then the strengthened argument that answers it; each step is
+  verified against its own sources; it stops when a step has no support or the argument repeats; about a minute per
+  round. Nothing else in the composer changes.
+- The user's argument appears ONCE as their turn. Every step is an assistant answer whose label says its round:
+  "Ronda 1 · Ataque de la contraparte", "Ronda 1 · Argumento fortalecido", and from round 2 "Ronda 2 · Ataque al
+  argumento fortalecido de la ronda 1", so the reader always knows whose text is being attacked.
+- While it runs (in the background: the page may be left or reloaded): the running note of §11.3 with "Debate: ronda
+  k de n · <paso>" announced (`role=status`), one sentence saying the page may be left, and "Detener debate" (quiet
+  button); once pressed: "Deteniendo: el paso en curso termina y los demás no se ejecutan." The composer is disabled
+  meanwhile, and a turn sent from elsewhere is refused with a plain message.
+- When it ends early, one quiet notice (§9.8 style) says after how many complete rounds and why, in the system's words:
+  which round and step had no support ("el sistema no completa ese paso con otro texto"), a repetition, a stop by the
+  user, a limit, or a restart. Nothing judges who "won".
+
+### 9.13 Notas de impacto de reformas (ADR-059, 2026-11-28)
+- On the Reformas page, an alert that belongs to a matter gets a quiet "Redactar nota de impacto" button next to
+  "abrir lo citado / lo vigente". While it runs, one status line ("Redactando la nota de impacto…"); when it ends,
+  "Nota de impacto lista. Verla en el asunto" (a link), or the reason it could not be drafted, in plain words.
+- On the matter page, under the key-points sheet, the section "Notas de impacto de reformas" appears only when the
+  matter has notes. Each note: the change badge of §9.4 with its date, who asked and when, then a notice in §9.8
+  style: "Borrador del asistente: cada cambio cita el texto que lo muestra, pero la valoración para el asunto es
+  del abogado." Then the note as an answer (§11.3, its headings and numbered sources) or the Refusal of §3.2 with
+  the system's reason: only editorial notes changed, the text moved to another provision, or the cited text cannot
+  be shown. Delete asks inline (§9.7).
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.

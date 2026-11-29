@@ -33,6 +33,7 @@ from typing import Literal
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
 from app.ingestion.leginfo import latest_archive
+from app.ingestion.listing import newest_listed, read_listing
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.news.sources import SOURCES, FeedError, NewsSource, parse_rss, parse_scjn
 
@@ -43,7 +44,10 @@ TIMEOUT_S = 60.0
 MAX_BYTES = 20 * 1024 * 1024  # an index page or a feed; laws are only HEAD-requested
 MIN_ARCHIVE_BYTES = 100 * 1024 * 1024  # California's yearly archive is ~1.2 GB
 
-Outcome = Literal["ok", "blocked", "robots", "unreachable", "layout"]
+Outcome = Literal["ok", "inbox", "blocked", "robots", "unreachable", "layout"]
+# "inbox": a source declared without a fixed official file (corpus.CorpusDoc.inbox_only); listed,
+# not a problem. Every other outcome but "ok" is one.
+_FINE = ("ok", "inbox")
 Kind = Literal["law", "index", "news"]
 NETWORK_NEWS: tuple[NewsSource, ...] = tuple(s for s in SOURCES if s.reader != "internal")
 
@@ -87,6 +91,9 @@ class Canary:
 
     def law(self, d: CorpusDoc) -> Check:
         url = d.source_url or ""
+        if not url and d.inbox_only:
+            return Check(d.key, "law", url, "inbox", detail="no fixed official file: new versions "
+                         "come through data/corpus/inbox/")  # fmt: skip
         if not url:
             return Check(d.key, "law", url, "unreachable", detail="no official URL in the registry")
         gate = self._robots_gate(d.key, "law", url)
@@ -112,6 +119,28 @@ class Canary:
             name = archive.rsplit("/", 1)[-1]
             info = f"{name}, {head.size} bytes, ETag {head.etag}"
             return Check(d.key, "law", archive, "ok", head.status, detail=info)
+        if d.listing_url is not None and d.listing_pattern is not None:  # ADR-066
+            gate = self._robots_gate(d.key, "law", d.listing_url)
+            if gate:
+                return gate
+            form = dict(d.listing_form) if d.listing_form else None
+            page = read_listing(self.fetcher, d.listing_url, form)
+            bad = self._refused(d.key, "law", d.listing_url, page)
+            if bad:
+                return bad
+            found = newest_listed(page.body or b"", d.listing_url, d.listing_pattern)
+            if found is None:
+                return Check(d.key, "law", d.listing_url, "layout", page.status,
+                             detail="no link on the listing matches the law's pattern")  # fmt: skip
+            if found != url:
+                gate = self._robots_gate(d.key, "law", found)
+                if gate:
+                    return gate
+            note = "newest listed file" if found == url else "a NEWER file is listed (a reform)"
+            head = self.fetcher.get(found, method="HEAD")
+            return self._refused(d.key, "law", found, head) or Check(
+                d.key, "law", found, "ok", head.status, detail=note
+            )
         head = self.fetcher.get(url, method="HEAD")
         return self._refused(d.key, "law", url, head) or Check(d.key, "law", url, "ok", head.status)
 
@@ -175,6 +204,7 @@ class Canary:
 
 _LABEL = {
     "ok": "✅ ok",
+    "inbox": "📥 solo bandeja",
     "blocked": "⛔ bloqueada",
     "robots": "🚫 robots.txt",
     "unreachable": "⚠️ sin respuesta",
@@ -183,7 +213,7 @@ _LABEL = {
 
 
 def report(checks: list[Check], when: datetime) -> str:
-    bad = [c for c in checks if c.outcome != "ok"]
+    bad = [c for c in checks if c.outcome not in _FINE]
     head = (f"**{len(bad)} de {len(checks)} fuentes con problemas.**" if bad
             else f"**Las {len(checks)} fuentes responden y se leen bien.**")  # fmt: skip
     lines = [
@@ -198,7 +228,7 @@ def report(checks: list[Check], when: datetime) -> str:
         "| Fuente | Tipo | Resultado | HTTP | Elementos | Detalle |",
         "|---|---|---|---|---|---|",
     ]
-    for c in sorted(checks, key=lambda c: (c.outcome == "ok", c.kind, c.key)):
+    for c in sorted(checks, key=lambda c: (c.outcome in _FINE, c.kind, c.key)):
         detail = c.detail.replace("|", "/")[:160]
         lines.append(f"| `{c.key}` | {c.kind} | {_LABEL[c.outcome]} | {c.http_status or '—'} | "
                      f"{c.items if c.items is not None else '—'} | {detail} |")  # fmt: skip
@@ -219,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump([asdict(c) for c in checks], f, ensure_ascii=False, indent=1)
-    return 1 if any(c.outcome != "ok" for c in checks) else 0
+    return 1 if any(c.outcome not in _FINE for c in checks) else 0
 
 
 if __name__ == "__main__":

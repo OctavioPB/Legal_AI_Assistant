@@ -109,6 +109,24 @@ def mismatch(cited: Regime | None, case_regime: str | None) -> Reason | None:
     return None
 
 
+# ADR-054: codes whose own article 1 limits them to federal matters. CCF art. 1o: "Las disposiciones
+# de este Código regirán en toda la República en asuntos del orden federal"; CPF art. 1o: "Este
+# Código se aplicará en toda la República para los delitos del orden federal". In a state or
+# municipal session (which stacks federal law by design) a civil or criminal question of the common
+# order is governed by the state's own code, so a citation of these two is flagged, never refused.
+# The Ley Federal del Trabajo and the Constitution are NOT here: they govern every state.
+FEDERAL_SCOPE_CODES: tuple[str, ...] = ("MX-FED-CCF-", "MX-FED-CPF-")
+
+
+def federal_scope(cite_id: str, country: str, level: str) -> bool:
+    """A federal-matters-only code cited in a Mexican state or municipal session."""
+    return (
+        country == "MX"
+        and level in ("state", "municipal")
+        and cite_id.startswith(FEDERAL_SCOPE_CODES)
+    )
+
+
 def case_regime_label(code: str) -> str | None:
     """The law's name for a matter's declared regime (None for ordinary or collective)."""
     if code.startswith("lft:especial:"):

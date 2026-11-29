@@ -3,7 +3,7 @@
 [![CI](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml)
 [![ETL canary](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml)
 [![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
-[![Academic review](https://img.shields.io/badge/review-EN%20%C2%B7%20ES%20PDF-C8982A)](docs/Thesis.pdf)
+[![Academic review](https://img.shields.io/badge/review-2nd%20edition%20PDF-C8982A)](docs/Thesis-v2.pdf)
 [![Architecture decisions](https://img.shields.io/badge/ADRs-29-003366)](.claude/rules/architecture.md)
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -32,9 +32,10 @@ case E2E-LAB-01 ([docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md)) under the Mex
 Trabajo. The interface is shown in Spanish (es-MX); English (en-US) is one click away in "Ajustes".
 Each numbered citation opens the source with the cited passage highlighted.*
 
-**Academic review.** A 22-page critical review of the project covers the business case, the engineering,
-each of the 29 decisions with its evidence, the measured results and what they do not prove:
-[Thesis.pdf](docs/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/Thesis-esp.pdf) (español).
+**Academic review.** The second edition (27 pages, 28 Nov 2026) covers the 64 decisions with their evidence, the corpus
+grown to 15 laws, five evaluation suites with exact intervals, the multi-step agent features and what none of it proves:
+[Thesis-v2.pdf](docs/Thesis-v2.pdf) (English) · [Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf) (español); sources in [docs/thesis/](docs/thesis/). The first edition (22 pages,
+18 Nov 2026, 29 decisions): [Thesis.pdf](docs/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/Thesis-esp.pdf) (español).
 
 ## Contents
 
@@ -194,8 +195,11 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, about 18,400 current retrieval units in eight laws, each loaded with its
-legal structure and an official route for updates:
+The demo corpus is statutes, each loaded with its legal structure: eight laws with an official route for
+updates (about 18,400 current retrieval units), and seven more added from official sources on 2026-11-28
+(12,698 chunks, [ADR-053](.claude/rules/architecture.md)). Four of those seven have no fixed official
+file to watch, so a new version of them is brought through the inbox
+([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
 |---|---|
@@ -203,6 +207,11 @@ legal structure and an official route for updates:
 | Mexico, Nuevo León (state) | Código Civil para el Estado de Nuevo León |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |
 | United States, California | Labor Code |
+| Mexico, Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
+| United States, Texas | Labor Code, Title 2 (Protection of Laborers) |
+| United States, Florida | Florida Statutes ch. 448, 450 and 760 (labor regulations, child labor, civil rights) |
+| United States, Arizona | Arizona Revised Statutes 23-350 to 23-381 (wages, minimum wage, earned paid sick time) |
+| United States, Nevada | nothing: the official site refuses automated downloads (403); a Nevada session is refused |
 
 Selecting Monterrey searches Monterrey, Nuevo León and the federation, and nothing from any other
 state ([.claude/rules/jurisdictions.md](.claude/rules/jurisdictions.md)). Case law is not loaded.
@@ -356,8 +365,10 @@ browser checks on every pull request. A daily read-only canary
 
 | Document | What it is |
 |---|---|
-| [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
-| [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The same review in Spanish |
+| [docs/Thesis-v2.pdf](docs/Thesis-v2.pdf) | Academic review, second edition (27 pages): 64 decisions, 15 laws, five suites with exact intervals, agent features, a live data defect traced and fixed, threats to validity |
+| [docs/Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf) | The second edition in Spanish |
+| [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review, first edition (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
+| [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The first edition in Spanish |
 | [docs/PITCH.md](docs/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
 | [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
 | [.claude/rules/architecture.md](.claude/rules/architecture.md) | Component map and the append-only log of the 29 architecture decisions (ADR) |

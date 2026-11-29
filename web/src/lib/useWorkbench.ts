@@ -73,7 +73,7 @@ function writeParam(id: string | null) {
   if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", next);
 }
 
-const ERROR_KEYS = ["rate_limited", "llm_unavailable", "model_not_allowed", "model_unavailable", "model_declined", "cites_matter_files"] as const;
+const ERROR_KEYS = ["rate_limited", "llm_unavailable", "model_not_allowed", "model_unavailable", "model_declined", "cites_matter_files", "compare_queue_full", "debate_running"] as const;
 export type ErrorKey = (typeof ERROR_KEYS)[number] | "generic";
 
 export function errorKey(code: string): ErrorKey {
@@ -131,6 +131,18 @@ export function useConversation(kind: Kind) {
   useEffect(() => {
     void open(readParam());
   }, [open]);
+
+  /** ADR-058: reloads the messages of the open conversation (a debate adds them in the background). */
+  const refresh = useCallback(async () => {
+    const id = activeRef.current;
+    if (!id) return;
+    try {
+      const detail = await getConversation(id);
+      if (activeRef.current === id) setMessages(detail.messages);
+    } catch {
+      /* the next poll tries again */
+    }
+  }, []);
 
   /** Runs one turn. Creates the conversation first when `create` is given (first message). */
   const send = useCallback(
@@ -231,5 +243,5 @@ export function useConversation(kind: Kind) {
   // (the local model answers one request at a time) and says so.
   const runningHere = running && running.convId === activeId ? running : null;
   const busyElsewhere = Boolean(running) && !runningHere;
-  return { activeId, conversation, messages, running, runningHere, busyElsewhere, error, listVersion, announce, open, send, create, rename, move, remove };
+  return { activeId, conversation, messages, running, runningHere, busyElsewhere, error, listVersion, announce, open, send, create, rename, move, remove, refresh };
 }

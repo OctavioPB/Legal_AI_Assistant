@@ -55,6 +55,40 @@ def test_us_sections() -> None:
     assert refs("Under section 139.2 of the Labor Code") == [("named", "US-CA-LAB-SEC139P2")]
 
 
+def test_state_civil_codes_of_the_expansion_are_named_by_their_state() -> None:
+    assert refs("artículo 1916 del Código Civil del Estado de Jalisco") == [
+        ("named", "MX-JAL-CCJAL-ART1916")
+    ]
+    assert refs("art. 1803 del Código Civil para el Estado de Guanajuato") == [
+        ("named", "MX-GTO-CCGTO-ART1803")
+    ]
+    assert refs("artículo 10 del Código Civil de Michoacán de Ocampo") == [
+        ("named", "MX-MICH-CCMICH-ART10")
+    ]
+    assert refs("artículo 7 del Código Civil para el Estado de Baja California") == [
+        ("named", "MX-BC-CCBC-ART7")
+    ]
+    # Baja California Sur is another state, not loaded: never read as Baja California
+    assert refs("artículo 7 del Código Civil para el Estado de Baja California Sur") != [
+        ("named", "MX-BC-CCBC-ART7")
+    ]
+    # a state constitution is not the federal one
+    assert refs("artículo 5 de la Constitución de Guanajuato") != [("named", "MX-FED-CPEUM-ART5")]
+
+
+def test_us_sections_of_other_states_are_not_read_as_california() -> None:
+    assert refs("Tex. Lab. Code § 61.014(a)") == [("named", "US-TX-LAB-SEC61P014-SUBA")]
+    assert refs("section 21.051 of the Texas Labor Code") == [("named", "US-TX-LAB-SEC21P051")]
+    # Florida keeps only its subsections "(1)" as units; deeper levels resolve to the subsection
+    assert refs("Fla. Stat. § 448.110(3)(a)") == [("named", "US-FL-FS-SEC448P110-SUB3")]
+    assert refs("section 448.102, Florida Statutes") == [("named", "US-FL-FS-SEC448P102")]
+    # Arizona: the hyphenated number is the parser's token; a section is a whole unit
+    assert refs("A.R.S. § 23-363(A)") == [("named", "US-AZ-ARS-SEC23363")]
+    assert refs("A.R.S. § 23-361.01") == [("named", "US-AZ-ARS-SEC23361P01")]
+    # a bare "Labor Code" stays California's, as before the expansion
+    assert refs("Labor Code § 203") == [("named", "US-CA-LAB-SEC203")]
+
+
 def test_quotations_belong_to_their_own_sentence() -> None:
     text_ = ('El artículo 47 de la LFT dispone: "Son causas de rescisión de la relación". '
              'El artículo 48 de la LFT no se cita textualmente.')  # fmt: skip

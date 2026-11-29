@@ -851,6 +851,19 @@ main {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* ADR-058: the automatic debate's rounds next to its button (Brand.md 9.12) */
+.composer-extra,
+.composer-rounds {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.composer-rounds select {
+  min-width: 3.5rem;
+}
+.debate-note {
+  margin: var(--space-3) 0;
+}
 .dossier {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2621,4 +2634,83 @@ input[type="checkbox"] {
   text-align: left;
   min-height: 0;
   padding: var(--space-2) 0;
+}
+
+/* Comparar (ADR-057, Brand.md 9.11): one column per jurisdiction from 64 rem, one column below */
+.compare-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.compare-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+.compare-group legend {
+  font-weight: 600;
+  padding: 0 var(--space-2);
+}
+.compare-progress {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-6);
+}
+.compare-summary {
+  font-weight: 600;
+}
+.compare-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.compare-column {
+  border-top: 3px solid var(--primary);
+  padding-top: var(--space-3);
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .compare-columns {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}
+/* ADR-061: the user's earlier comparisons (Brand.md 9.11) */
+.compare-recent {
+  margin-top: var(--space-8);
+}
+.compare-recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.compare-recent li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.compare-recent li[aria-current="true"] {
+  border-left: 3px solid var(--primary);
+  padding-left: var(--space-3);
+}
+.compare-recent-query {
+  overflow-wrap: anywhere;
+}
+.compare-recent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ADR-059: reform-impact notes of a matter (Brand.md 9.13) */
+.impact-section {
+  margin-top: var(--space-6);
+}
+.impact-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

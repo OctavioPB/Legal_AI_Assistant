@@ -32,7 +32,9 @@ from pydantic import BaseModel, ConfigDict, field_validator
 PROMPTS_DIR = Path(__file__).parent
 MANIFEST_PATH = PROMPTS_DIR / "manifest.yaml"
 
-Workflow = Literal["dossier_builder", "adversarial", "conversar", "argumentar", "hoja_clave"]
+Workflow = Literal[
+    "dossier_builder", "adversarial", "conversar", "argumentar", "hoja_clave", "impacto"
+]
 # ADR-033: alternative layer-2 files for a workflow (a closed list: never a free-text name)
 WorkflowTemplate = Literal["dossier_builder_typed"]
 TYPED_TEMPLATES: dict[str, WorkflowTemplate] = {"dossier_builder": "dossier_builder_typed"}
@@ -133,6 +135,13 @@ class Composer:
         return self._env.from_string(source).render(**variables).rstrip("\n"), (
             f"{layer}/{name}@{version}"
         )
+
+    def utility(self, name: Literal["planner"]) -> tuple[str, str]:
+        """A pinned `utility/` prompt (ADR-056): the whole system prompt of a bounded helper call.
+        It takes no variables at all; the user's text goes in the USER turn."""
+        if name not in ("planner",):
+            raise ValueError(f"no utility prompt {name!r}")
+        return self._layer("utility", name)
 
     def compose(
         self,

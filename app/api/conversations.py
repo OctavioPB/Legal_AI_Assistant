@@ -25,6 +25,17 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, text
 
+from app.agents.debate import DebateAction, StepOutcome, pending_steps
+from app.agents.runs import (
+    RunOut,
+    active_debate,
+    active_runs,
+    cancel_run,
+    create_run,
+    execute_debate,
+    get_run,
+    latest_debate,
+)
 from app.api.deps import CodedError, PrincipalDep, StateDep
 from app.api.models import check_profile
 from app.api.routes import log, stream_error_code
@@ -136,6 +147,7 @@ class MessageOut(BaseModel):
     citations: list[dict[str, str | None]]
     request_id: uuid.UUID | None
     created_at: datetime
+    debate_round: int | None = None  # ADR-058: the round of an automatic debate it belongs to
 
 
 class ConversationDetail(BaseModel):
@@ -210,7 +222,7 @@ def _messages(conn: Connection, conv_id: uuid.UUID) -> list[MessageOut]:
     rows = conn.execute(
         text(
             "SELECT seq, role, action, content, status, refusal_reason, citations, request_id, "
-            "created_at FROM messages WHERE conversation_id = :c ORDER BY seq"
+            "created_at, debate_round FROM messages WHERE conversation_id = :c ORDER BY seq"
         ),
         {"c": conv_id},
     ).all()
@@ -225,6 +237,7 @@ def _messages(conn: Connection, conv_id: uuid.UUID) -> list[MessageOut]:
             citations=list(r.citations),
             request_id=r.request_id,
             created_at=r.created_at,
+            debate_round=r.debate_round,
         )
         for r in rows
     ]
@@ -387,9 +400,7 @@ def _request_for(row: Any, msgs: list[MessageOut], body: MessageIn) -> ChatReque
     )  # fmt: skip
 
 
-def _store_turn(
-    conn: Connection, p: Any, conv_id: uuid.UUID, body: MessageIn, result: ChatResult, seq: int
-) -> None:
+def _store_user(conn: Connection, p: Any, conv_id: uuid.UUID, body: MessageIn, seq: int) -> None:
     conn.execute(
         text(
             "INSERT INTO messages (tenant_id, conversation_id, seq, role, action, content) "
@@ -397,25 +408,54 @@ def _store_turn(
         ),
         {"t": p.tenant_id, "c": conv_id, "s": seq, "a": body.action, "content": body.text},
     )
+
+
+def _store_answer(
+    conn: Connection, p: Any, conv_id: uuid.UUID, action: Action, result: ChatResult, seq: int,
+    debate_round: int | None = None,
+) -> None:  # fmt: skip
     conn.execute(
         text(
             "INSERT INTO messages (tenant_id, conversation_id, seq, role, action, content, status, "
-            "refusal_reason, citations, request_id) VALUES (:t, :c, :s, 'assistant', :a, :content, "
-            ":status, :reason, CAST(:cites AS jsonb), :rid)"
+            "refusal_reason, citations, request_id, debate_round) VALUES (:t, :c, :s, 'assistant', "
+            ":a, :content, :status, :reason, CAST(:cites AS jsonb), :rid, :round)"
         ),
         {
             "t": p.tenant_id,
             "c": conv_id,
-            "s": seq + 1,
-            "a": body.action,
+            "s": seq,
+            "a": action,
             "content": result.answer if result.status == "answered" else result.refusal_block,
             "status": result.status,
             "reason": result.refusal_reason,
             "cites": json.dumps([c.model_dump() for c in result.citations], ensure_ascii=False),
             "rid": result.request_id,
+            "round": debate_round,
         },
     )
     conn.execute(text("UPDATE conversations SET updated_at = now() WHERE id = :c"), {"c": conv_id})
+
+
+def _store_turn(
+    conn: Connection, p: Any, conv_id: uuid.UUID, body: MessageIn, result: ChatResult, seq: int
+) -> None:
+    _store_user(conn, p, conv_id, body, seq)
+    _store_answer(conn, p, conv_id, body.action, result, seq + 1)
+
+
+def _answer(conn: Connection, p: Any, row: Any, conv_id: uuid.UUID, body: MessageIn, deps: Any,
+            on_stage: Any) -> tuple[ChatResult, list[MessageOut]]:  # fmt: skip
+    """One validated answer in the conversation's own scope, history and carried sources."""
+    msgs = _messages(conn, conv_id)
+    req = _request_for(row, msgs, body)
+    # ADR-017: after a reform, carry only what the lineage says is unchanged
+    req = req.model_copy(update={"carry": carry_forward(conn, req.carry)})
+    ctx = load_session_context(
+        conn, p.tenant_id, row.jurisdiction_id, language=row.language,
+        include_historical=row.include_historical, matter_id=row.matter_id,
+        as_of=row.as_of_date,
+    )  # fmt: skip
+    return answer_query(conn, ctx, req, deps, on_stage), msgs
 
 
 @router.post("/{conv_id}/messages/stream")
@@ -435,6 +475,9 @@ def post_message(
             )
         # ADR-024: the conversation's model, still servable and still allowed by the firm
         check_profile(conn, st.chat.profiles, row.model_profile)
+    # ADR-058: one writer at a time in a case; a running debate owns its next messages
+    if active_debate(st.engine, p.tenant_id, p.user_id, conv_id, st.started_at) is not None:
+        raise CodedError(status.HTTP_409_CONFLICT, "debate_running")
     deps = st.chat.for_profile(row.model_profile)
     events: queue.Queue[tuple[str, Any] | None] = queue.Queue()
 
@@ -442,16 +485,8 @@ def post_message(
         try:
             with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
                 row = _own(conn, conv_id)
-                msgs = _messages(conn, conv_id)
-                req = _request_for(row, msgs, body)
-                # ADR-017: after a reform, carry only what the lineage says is unchanged
-                req = req.model_copy(update={"carry": carry_forward(conn, req.carry)})
-                ctx = load_session_context(
-                    conn, p.tenant_id, row.jurisdiction_id, language=row.language,
-                    include_historical=row.include_historical, matter_id=row.matter_id,
-                    as_of=row.as_of_date,
-                )  # fmt: skip
-                result = answer_query(conn, ctx, req, deps, lambda s: events.put(("stage", s)))
+                result, msgs = _answer(conn, p, row, conv_id, body, deps,
+                                       lambda s: events.put(("stage", s)))  # fmt: skip
                 seq = (msgs[-1].seq if msgs else 0) + 1
                 _store_turn(conn, p, conv_id, body, result, seq)
                 stored = _messages(conn, conv_id)[-2:]
@@ -481,3 +516,94 @@ def post_message(
     return StreamingResponse(
         gen(), media_type="text/event-stream", headers={"Cache-Control": "no-store"}
     )
+
+
+# ---- ADR-058: automatic sparring rounds --------------------------------------------------------
+class DebateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)  # the user's argument, as written
+    rounds: int = Field(ge=1, le=10)
+
+
+@router.post("/{conv_id}/debate", status_code=status.HTTP_202_ACCEPTED)
+def start_debate(conv_id: uuid.UUID, body: DebateIn, p: PrincipalDep, st: StateDep) -> RunOut:
+    """Starts N rounds (attack, then strengthen) in the background. The user's argument is stored
+    once as their turn; every step adds one validated assistant message labelled with its round."""
+    s = st.settings
+    if body.rounds > s.debate_max_rounds:
+        raise CodedError(status.HTTP_422_UNPROCESSABLE_CONTENT, "debate_rounds")
+    with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
+        row = _own(conn, conv_id)
+        if row.kind != "case":
+            raise CodedError(status.HTTP_422_UNPROCESSABLE_CONTENT, "debate_needs_case")
+        check_profile(conn, st.chat.profiles, row.model_profile)
+    if active_debate(st.engine, p.tenant_id, p.user_id, conv_id, st.started_at) is not None:
+        raise CodedError(status.HTTP_409_CONFLICT, "debate_running")
+    active = active_runs(st.engine, p.tenant_id, p.user_id, st.started_at)
+    if active >= s.pipeline_max_active_per_user:
+        raise CodedError(status.HTTP_429_TOO_MANY_REQUESTS, "compare_queue_full")
+    st.limits.check(str(p.tenant_id), str(p.user_id))  # the first step's turn: fail fast
+    argument = body.text.strip()
+    run_id = create_run(
+        st.engine, p.tenant_id, p.user_id, "debate", {"query": argument, "rounds": body.rounds},
+        pending_steps(body.rounds), conversation_id=conv_id,
+    )  # fmt: skip
+    deps = st.chat.for_profile(row.model_profile)
+    first = [True]
+
+    def before_step() -> None:  # one rate-limit token per step
+        if first[0]:
+            first[0] = False
+            return
+        st.limits.check(str(p.tenant_id), str(p.user_id))
+
+    def step(action: DebateAction, query: str, rnd: int) -> StepOutcome:
+        with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
+            row = _own(conn, conv_id)
+            msg = MessageIn(text=query, action=action)
+            result, msgs = _answer(conn, p, row, conv_id, msg, deps, None)
+            seq = (msgs[-1].seq if msgs else 0) + 1
+            if rnd == 1 and action == "attack":  # the user's own argument, stored once
+                _store_user(conn, p, conv_id, MessageIn(text=argument, action=action), seq)
+                seq += 1
+            _store_answer(conn, p, conv_id, action, result, seq, debate_round=rnd)
+        return StepOutcome(
+            status=result.status, seq=seq,
+            content=(result.answer or "") if result.status == "answered" else "",
+            cited=tuple(c.cite_id for c in result.citations), refusal_reason=result.refusal_reason,
+        )  # fmt: skip
+
+    def job() -> None:
+        try:
+            execute_debate(
+                st.engine, p.tenant_id, p.user_id, run_id, argument, body.rounds, step,
+                max_seconds=s.pipeline_max_seconds, repeat_ratio=s.debate_repeat_ratio,
+                before_step=before_step, error_code=stream_error_code,
+            )  # fmt: skip
+        except Exception:  # execute_debate records every outcome; this is a bug, never silent
+            log.exception("debate run %s failed outside the pipeline", run_id)
+
+    st.pipelines.submit(job)
+    out = get_run(st.engine, p.tenant_id, p.user_id, run_id, st.started_at)
+    assert out is not None
+    return out
+
+
+@router.get("/{conv_id}/debate")
+def get_debate(conv_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> RunOut | None:
+    """The newest debate of the conversation (None: never debated). Polled while it runs."""
+    with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
+        _own(conn, conv_id)
+    return latest_debate(st.engine, p.tenant_id, p.user_id, conv_id, st.started_at)
+
+
+@router.post("/{conv_id}/debate/cancel", status_code=status.HTTP_202_ACCEPTED)
+def cancel_debate(conv_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> RunOut:
+    """Stops the running debate before its next step (the step in flight ends validated)."""
+    rid = active_debate(st.engine, p.tenant_id, p.user_id, conv_id, st.started_at)
+    if rid is None or not cancel_run(st.engine, p.tenant_id, p.user_id, rid):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no running debate")
+    out = get_run(st.engine, p.tenant_id, p.user_id, rid, st.started_at)
+    assert out is not None
+    return out

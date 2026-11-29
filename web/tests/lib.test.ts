@@ -122,3 +122,15 @@ describe("CSRF guard on state-changing route handlers", () => {
     expect(isSameOriginJson(h({ "content-type": "application/json", origin: "null" }))).toBe(false);
   });
 });
+
+describe("splitIds (ADR-058)", () => {
+  it("reads a space-separated group as the validator does", async () => {
+    const { splitIds } = await import("../src/lib/answer");
+    const a = "MX-FED-LFT-ART47-FRACII-v2026.11";
+    const b = "MX-FED-LFT-ART47-FRACXV-v2026.11";
+    expect(splitIds(`${a} ${b}`)).toEqual([a, b]);
+    expect(splitIds(`${a}; ${b}`)).toEqual([a, b]);
+    expect(splitIds(`${a} y ${b}`)).toEqual([`${a} y ${b}`]);
+    expect(splitIds("Fracción IV")).toEqual(["Fracción IV"]);
+  });
+});

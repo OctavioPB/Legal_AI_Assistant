@@ -5,6 +5,7 @@
     uv run python -m app.demo --slug presentacion --name "Despacho Presentación"
         --email presentacion@demo.local --display-name "Lic. Presentación" --memorable
 
+A local demo helper; commercial firms are created with `app.accounts create-firm` (ADR-071).
 The tenant row is written by `legalai_provisioner` (the only role that may), the user by the
 application role under that tenant's RLS context. The password is random, shown ONCE and stored
 only as a scrypt hash.
@@ -130,12 +131,25 @@ def ensure_demo(
                     {"h": digest, "e": email, "d": display_name, "l": language},
                 )
             else:
+                # ADR-072: one active administrator per firm; later users of the firm are members
+                has_admin = c.execute(
+                    text(
+                        "SELECT 1 FROM users WHERE role IN ('owner','admin') AND status = 'active'"
+                    )
+                ).first()
                 c.execute(
                     text(
                         "INSERT INTO users (tenant_id, email, display_name, role, password_hash, "
-                        "preferred_language) VALUES (:t, :e, :d, 'owner', :h, :l)"
+                        "preferred_language) VALUES (:t, :e, :d, :r, :h, :l)"
                     ),
-                    {"t": tenant_id, "e": email, "h": digest, "d": display_name, "l": language},
+                    {
+                        "t": tenant_id,
+                        "e": email,
+                        "h": digest,
+                        "d": display_name,
+                        "l": language,
+                        "r": "member" if has_admin else "admin",
+                    },
                 )
             return password
     finally:

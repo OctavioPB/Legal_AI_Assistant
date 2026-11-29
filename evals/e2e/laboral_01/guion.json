@@ -139,7 +139,26 @@
     "expected_points": [
       "Fortalecer: la falta de aviso presume el despido injustificado (art. 47); el despido por embarazo está prohibido (art. 133-XV); la carga de probar la causa de rescisión es del patrón (art. 784).",
       "Atacar (contraparte): la falta de probidad es causa de rescisión (art. 47-II) y la presunción admite prueba en contrario; podría ofrecer pruebas de la alteración o reinstalar."
-    ]
+    ],
+    "debate_arguments": [
+      {
+        "id": "D2",
+        "text": "La trabajadora estaba embarazada y la empresa lo sabía desde agosto: despedirla por ese motivo está prohibido y procede la reinstalación."
+      },
+      {
+        "id": "D3",
+        "text": "Corresponde al patrón probar la causa de la rescisión y la duración de la jornada: no tiene pruebas de que ella alterara facturas ni de que trabajara solo 45 horas."
+      },
+      {
+        "id": "D4",
+        "text": "Además de la indemnización, se le deben las vacaciones, la prima vacacional, el aguinaldo proporcional y las horas extraordinarias de una jornada real de 54 horas semanales."
+      },
+      {
+        "id": "D5",
+        "text": "La acción por despido no ha prescrito: el despido fue el 3 de octubre de 2026 y la demanda se presenta dentro del plazo de dos meses."
+      }
+    ],
+    "debate_note": "debate_arguments (ADR-058): ai-draft, written by the technical team with AI on 2026-11-28 to measure automatic debates; not reviewed by a lawyer."
   },
   "verify": {
     "title": "Escrito inicial de demanda (extracto, ficticio)",

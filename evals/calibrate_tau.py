@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--tau", type=float, help="operating point chosen by a person (recorded as such)"
     )
-    ap.add_argument("--reranker", choices=["dense", "cross", "qwen"], default="dense")
+    ap.add_argument("--reranker", choices=["dense", "cross", "qwen", "m3"], default="dense")
     a = ap.parse_args(argv)
 
     current_tau = load_tau(get_settings()).refusal_tau  # the tau in force (config record)
@@ -175,6 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         from app.rag.rerank import QwenReranker
 
         reranker = QwenReranker()
+    elif a.reranker == "m3":  # ADR-037 (A)
+        from app.rag.rerank import M3HybridReranker
+
+        reranker = M3HybridReranker()
     else:
         reranker = DenseReranker(emb)
     app = create_engine(s.app_url())

@@ -153,6 +153,38 @@ def test_citations_of_an_answer_carry_their_regime_and_the_matters_warning() -> 
     assert all(c.applicability is None for c in _citations(r, cited, "lft:inventado"))
 
 
+def test_federal_matters_only_codes_are_flagged_in_state_sessions() -> None:
+    """ADR-054: golden_states_v1 gs1-001..005 cited CCF arts. 2398 / 1916 in state civil questions."""
+    import uuid
+
+    from app.chat.service import _citations
+    from app.corpus.regimes import federal_scope
+    from app.rag.context import SessionContext
+    from app.rag.pipeline import Retrieval
+
+    ccf, cpf = "MX-FED-CCF-ART2398-v2026.11", "MX-FED-CPF-ART367-v2026.11.13"
+    state, lft = "MX-BC-CCBC-ART2272-v2026.11", "MX-FED-LFT-ART48-v2026.11"
+    assert federal_scope(ccf, "MX", "state") and federal_scope(cpf, "MX", "municipal")
+    assert not federal_scope(ccf, "MX", "federal")  # a federal session: CCF is the law to cite
+    assert not federal_scope(lft, "MX", "state")  # federal labor law governs every state
+    assert not federal_scope(state, "MX", "state")
+    assert not federal_scope(ccf, "US", "state")
+
+    r = Retrieval(
+        refusal=None, semantic_ids=(), lexical_ids=(), fragments=(),
+        hits=(_hit(ccf, ""), _hit(state, ""), _hit(lft, E2E_CITED[lft])),
+    )  # fmt: skip
+    t = uuid.uuid4()
+    bc = SessionContext(
+        tenant_id=t, jurisdiction_id=1, country="MX", level="state", state_code="BC"
+    )
+    fed = SessionContext(tenant_id=t, jurisdiction_id=1, country="MX", level="federal")
+    got = {c.cite_id: c.applicability for c in _citations(r, (ccf, state, lft), None, bc)}
+    assert got == {ccf: "federal_scope", state: None, lft: None}
+    assert all(c.applicability is None for c in _citations(r, (ccf, state, lft), None, fed))
+    assert all(c.applicability is None for c in _citations(r, (ccf, state, lft)))  # no session
+
+
 # ── the matter declares its regime from the closed list ─────────────────────────────────────────
 def test_a_matter_declares_its_regime_from_the_closed_list(firm) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
     from tests.test_api import auth

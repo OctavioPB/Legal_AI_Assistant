@@ -54,7 +54,9 @@ def preflight(conn: Connection, cases: list[GoldenCase]) -> list[str]:
     the catalog does not know, a 'refuse' case with gold, an 'answer' case without gold."""
     problems: list[str] = []
     exact = {
-        p for c in cases for p in (*c.gold_chunks, *c.gold_alternatives, *c.distractor_chunks)
+        p for c in cases
+        for p in (*c.gold_chunks, *c.gold_alternatives, *c.distractor_chunks,
+                  *(i for issue in c.gold_issues for i in issue))
         if not p.endswith("*")
     }  # fmt: skip
     found = set(
@@ -67,8 +69,9 @@ def preflight(conn: Connection, cases: list[GoldenCase]) -> list[str]:
         ).scalars()
     )
     for c in cases:
+        issue_ids = tuple(i for issue in c.gold_issues for i in issue)
         for field, ids in (("gold", c.gold_chunks), ("alternative", c.gold_alternatives),
-                           ("distractor", c.distractor_chunks)):  # fmt: skip
+                           ("distractor", c.distractor_chunks), ("issue", issue_ids)):  # fmt: skip
             for p in ids:
                 if p.endswith("*"):
                     n = conn.execute(
@@ -195,6 +198,7 @@ def _config(
             "retrieval_fusion", "retrieval_convex_alpha", "retrieval_crossref",
             "retrieval_crossref_max", "retrieval_crossref_max_units", "retrieval_explicit_reference",
             "context_unit_apartado", "typed_records_workflows", "lexical_match", "rerank_breadcrumb",
+            "retrieval_arms", "retrieval_rerank_order", "retrieval_local_first",
         ) if hasattr(settings, k)},
         "resolved_models": registry.pinned_ids(),
         "embedder": {"model": embedder.model, "revision": embedder.revision},
@@ -245,6 +249,7 @@ def run_case(
     full: bool,
     replay_out: list[dict[str, Any]] | None = None,
 ) -> CaseResult:
+    from app.agents.planner import planned
     from app.chat.service import ChatRequest, answer_query
     from app.db.session import tenant_transaction
     from app.rag.context import load_session_context
@@ -258,12 +263,17 @@ def run_case(
                                    include_historical=s.include_historical,
                                    as_of=s.as_of)  # fmt: skip
         if not full:
+            # ADR-056: the SAME decision as the answer path (a planner call when it is switched on
+            # for this workflow, so a retrieval-only run is then not model-free)
+            plan = planned(deps, case.query, s.workflow, str(tenant))
+            subs = plan.subqueries if plan else ()
             r = retrieve(conn, ctx, case.query, embedder=deps.embedder, reranker=deps.reranker,
-                         counter=deps.counter, settings=deps.settings)  # fmt: skip
+                         counter=deps.counter, settings=deps.settings,
+                         extra_queries=subs)  # fmt: skip
             hits = [h.cite_id for h in r.hits]
             return score_case(case, hits, _scope(conn, hits), gate_refused=r.refusal is not None,
                               retrieval_s=time.monotonic() - t0,
-                              spans=_safe_spans(conn, hits, case))  # fmt: skip
+                              spans=_safe_spans(conn, hits, case), subqueries=subs)  # fmt: skip
         req = ChatRequest(query=case.query, persona=s.persona, workflow=s.workflow)  # type: ignore[arg-type]
         stamps: dict[str, float] = {}
 
@@ -292,6 +302,7 @@ def run_case(
         retrieval_s=(gen_at - t0) if gen_at else time.monotonic() - t0,
         total_s=time.monotonic() - t0, request_id=str(res.request_id), answer=res.answer,
         texts={k: list(v) for k, v in tr.retrieved_texts.items()}, spans=char_spans,
+        subqueries=tuple((tr.planner or {}).get("subqueries", ())),  # type: ignore[arg-type]
     )  # fmt: skip
 
 
