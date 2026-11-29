@@ -65,6 +65,7 @@ uv run pytest tests/test_jurisdiction_predicate.py # property tests for the hard
 
 uv run python -m evals.run --suite golden [--tag x] [--retrieval-only] [--preflight-only]   # golden suite (required for prompt PRs); --compare A B; evals.review_sheet --run <id>
 uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retrieval-only]   # ADR-053: the four MX and three US states added 2026-11-28
+PLANNER_WORKFLOWS='["conversar","dossier_builder"]' uv run python -m evals.run --file evals/golden/golden_multi_issue_v1.jsonl   # ADR-056: planner (off by default, not adopted)
 uv run python -I scripts/extract_us_statutes.py tx|fl|az <src> <out.txt>   # official Texas/Florida/Arizona HTML -> the US grammar's dump format (ADR-053)
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes

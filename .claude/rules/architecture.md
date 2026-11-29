@@ -1108,7 +1108,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   for every future pipeline, `evals.run --pipeline` (ADR-062), parallel steps for the Claude profile, background
   runs (ADR-061). The budget values are provisional until measured on real comparisons.
 
-- ADR-056 (Proposed, 2026-11-28): A planner role splits a multi-issue question into sub-questions that only ADD
+- ADR-056 (Built and measured 2026-11-28, NOT adopted as a default, decided by Claude under the owner's delegation;
+  code kept, off): A planner role splits a multi-issue question into sub-questions that only ADD
   searches; the user's question keeps its ranks and the answer stays one direct generation.
   Context: a question such as "despido de una trabajadora embarazada sin aviso escrito: ¿qué reclama y en qué
   plazo?" mixes three issues (cause, aviso, prescription); one search ranks the best of one issue and the context
@@ -1123,6 +1124,37 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   ADR-009's bilingual measurement (still pending) is done with it. Pending: a golden category `multi_issue`
   (lawyer-reviewed, >= 10 cases); retrieval-only and full runs before/after per category; false refusal and
   distractor rate must not get worse.
+  Built 2026-11-28 as B: `app/agents/planner.py` (pinned `utility/planner@v1`, a new `utility` prompt layer that
+  takes NO variables; the question goes in the user turn only; the `cheap-utility` alias, qwen3:4b; JSON schema;
+  `clean` keeps 2-`planner_max_subqueries` distinct sub-questions of <= `planner_max_words` words, otherwise none;
+  any failure = no sub-questions), `retrieve(..., extra_queries=)` (each sub-question searched under the SAME
+  predicate, never with explicit pins, only once the question itself passed the gate; it adds its best
+  `planner_hits_per_subquery` hits that clear tau, after the question's own hits and before carried ones; the
+  question alone decides the gate), `ChatResult.issues` (per issue: supported iff a unit its own search found is
+  cited; written by code), the planner's output and searches in the trace. Switch: `planner_workflows` (default
+  empty). Harness: category `multi_issue`, `gold_issues`, metrics `issue_recall` and `issue_citation`, the
+  retrieval-only runner calls the same `planned()` as the answer path; suite `golden_multi_issue_v1.jsonl` (12
+  ai-draft cases: MX labor, civil and constitutional; CA, TX, AZ; one cross-lingual). Tests: 12 in
+  tests/test_planner.py (a sub-question never rescues a refused question, never reaches another state, never
+  displaces the question's hits; the question never enters the system prompt).
+  Measured (gemma4:26b drafting, qwen3:4b planning, generation 4). Retrieval-only, multi-issue suite:
+  `golden-20261128T235522Z-adr056-mi-retrieval-off` issue recall 16/24; `...235604Z-...-on` (1 hit per
+  sub-question) 17/24; `...235658Z-...-on-2hits` 19/24 (3 issues gained, 0 lost, McNemar p = 0.25), any-gold
+  recall 11/12 on all three, distractor cases 3/12 -> 4/12, leakage 0. Main suite: planner off identical to
+  `golden-20261128T183153Z-after-states-retrieval` in all 25 cases (`...235731Z-adr056-main-retrieval-off`: the
+  refactor changes nothing); planner on split only gd2-004 (single-issue questions are left alone) and changed no
+  metric (`...235813Z-adr056-main-retrieval-on-2hits`). Full, multi-issue suite, `golden-20261129T000420Z-adr056-
+  mi-full-off` vs `golden-20261129T001710Z-adr056-mi-full-on-2hits`: false refusal 2/12 -> 1/12 (1 better, 0
+  worse, p = 1.0, within noise), issues cited 12/20 -> 14/22, citation precision 1.00 both, leakage 0 both; median
+  answer 26 s -> 67 s, p90 42 s -> 78 s (the planner call plus up to 6 more fragments to prefill). Read in the
+  misses: the planner's sub-questions were right in all 12 cases; what fails is their search (e.g. "días de
+  descanso por semana" finds CPEUM 123-A-IV, which states the same rule as LFT art. 69, the only gold; only a
+  lawyer may credit it as an alternative). Decision: not adopted as a default. The gain is within noise on 12
+  ai-draft cases and the answer takes 2.5 times as long; ADR-062's rule (a pipeline must earn its latency) is not
+  met. Kept, off, because the retrieval gain points the right way and cost nothing when off. Reopen with
+  lawyer-reviewed `multi_issue` cases (alternatives credited) and a planner that does not add ~40 s (the issues
+  could be shown without extra fragments). The UI does not show `issues` yet: it would be built with adoption.
+  ADR-009's bilingual measurement is still pending (the cross-lingual case mi1-012 found neither issue either way).
 
 - ADR-057 (Accepted 2026-11-28 for v1, option B, chosen by the owner; gate pending): A comparison across jurisdictions runs one scoped answer per jurisdiction the
   user picked and assembles the table in code; no cell may cite another jurisdiction.
