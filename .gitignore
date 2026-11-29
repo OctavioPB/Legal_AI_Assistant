@@ -22,3 +22,6 @@ data/corpus/text/
 .demo-credentials
 .presentation-credentials
 .run/
+
+# the reform watcher's drop folder (ADR-017): the bytes it ingests are kept under raw/history/
+data/corpus/inbox/
