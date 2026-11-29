@@ -1557,6 +1557,8 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   AI-drafted cases no variant is better without a case worse. The gate gain of variant 2 is the one signal worth
   re-testing. Pending: lawyer-written questions as training and evaluation data (the AI-drafted questions share the
   corpus's vocabulary on both sides); a re-test of variant 2 with those.
+  2026-11-29: generations 5 and 6 pruned (83k chunks, database 2 659 -> 1 983 MB after VACUUM; retrieval re-checked
+  unchanged); a re-test rebuilds them in ~30 min from `bge-m3-legal`/`-v2`, which stay in Ollama.
 
 - ADR-069 (Accepted 2026-11-29, decided by Claude under the owner's delegation): Baja California and Jalisco are
   followed from their official listings too, and the watcher reads state reform dates written with the month in
@@ -1654,6 +1656,25 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   (no mail provider yet: passwords are handed over by the admin), second factor.
 - `docker-compose.yml`: `restart: unless-stopped` on postgres and redis, so they come back after a reboot
   (docs/DESPLIEGUE.md, section 5.2).
+
+- ADR-075 (Accepted 2026-11-29, decided by Claude under the owner's delegation): A bracket holding only whole,
+  well-formed cite_ids with the `cite:` marker omitted (`[MX-...; MX-...]`) is read as that citation, normalized to
+  the canonical `[cite: ...]` before every check and in the delivered text. Closes the pending item of ADR-070.
+  Context: the remaining impact-note refusals (art. 427 Ter, 3 of 3 in some runs) and two golden attempts wrote
+  their citations without the marker; the validator saw no citation at all. Options: (A) keep refusing; (B) accept
+  the bare form only when EVERY token in the bracket parses as a whole cite_id (the chunker's own grammar,
+  `parse_cite`, as ADR-064 did for `[cite: A B]`); (C) accept any bracket (rejected: tags, words, partial or example
+  ids would become citations). Decision: B, behind `validator_bare_cites` (default on), in
+  `app/validation/validator.py::normalize_bare_cites` via `canonical_answer`, used by `validate()` and by the loop's
+  delivered answer, so the page keeps reading only `[cite: ...]` (no web change). The contract is unchanged: every id
+  must be in THIS query's retrieved set (a well-formed stranger is `invalid`, tested). Replay stays faithful: a trace
+  recorded before this setting existed is replayed with it off (`app/observability/trace.py`). Evidence: replaying
+  185 unique stored attempts (every `replay.jsonl`) with the setting off and on: 2 contain the bare form and exactly
+  those 2 change, both grounded False -> True (`mi1-001`, golden-20261129T000420Z-adr056-mi-full-off: ids retrieved,
+  text matches LFT arts. 47-48); 0 other verdicts change. Live impact notes (5 CPF units x 3, gemma4:26b,
+  `evals/e2e/runs/impact-*-adr075-bare-cites.json`): 15/15 delivered (13/15 before), art. 427 Ter 3/3, stored text
+  canonical. Mutation check 16/16 with a new mutant (`bare-cites-any-bracket`); tests in
+  `tests/validation/test_bare_cites.py`. Not claimed: significance (the impact runs are not repeatable case by case).
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

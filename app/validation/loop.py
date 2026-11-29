@@ -21,7 +21,7 @@ from app.validation.types import (
     ValidationRefusal,
     Verdict,
 )
-from app.validation.validator import GAP, normalize_gaps, validate
+from app.validation.validator import GAP, canonical_answer, validate
 
 
 class Attempt(BaseModel):
@@ -200,7 +200,7 @@ def generate_validated(
             )
         if v.grounded:
             return ValidatedAnswer(
-                answer=normalize_gaps(text)[0],
+                answer=canonical_answer(text, bare_cites=cfg.bare_cites)[0],
                 refusal=None,
                 verdicts=tuple(verdicts),
                 attempts=tuple(attempts),

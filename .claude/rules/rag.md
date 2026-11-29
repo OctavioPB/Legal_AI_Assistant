@@ -128,6 +128,8 @@
   never asks the model to write it.
 - Grouped ids (ADR-064): `A; B`, `A, B`, and `A B` when every space-separated token is a whole cite_id; a group
   mixing ids and words stays one (invalid) token. The page's `splitIds` reads groups the same way.
+- Bare brackets (ADR-075): `[A; B]` with the `cite:` marker omitted is read as `[cite: A; B]` only when every token
+  is a whole cite_id; normalized before every check and in the delivered text (`validator_bare_cites`).
 - The validator proves provenance, not faithfulness: right cite + inverted summary passes. The
   NLI/judge tier is a net, and its agreement with lawyer grading is measured and logged
   (`eval-runner` skill) before it is allowed to gate anything.

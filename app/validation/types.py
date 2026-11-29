@@ -17,6 +17,8 @@ class ValidationConfig(BaseModel):
     coverage_min_words: int = 6
     max_retries: int = 1
     max_answer_chars: int = 200_000  # a runaway output is refused before the heavier checks
+    # ADR-075: `[ID; ID]` (whole cite_ids only, marker omitted) is read as `[cite: ID; ID]`
+    bare_cites: bool = True
 
     @classmethod
     def from_settings(cls, s: Settings) -> ValidationConfig:
@@ -24,6 +26,7 @@ class ValidationConfig(BaseModel):
             quote_min_words=s.validator_quote_min_words,
             coverage_min_words=s.validator_coverage_min_words,
             max_retries=s.validator_max_retries,
+            bare_cites=s.validator_bare_cites,
         )
 
 
