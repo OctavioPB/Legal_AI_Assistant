@@ -1429,6 +1429,29 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   web/tests/lib.test.ts. Consequence: a rarely seen format no longer costs a regeneration or a refusal; nothing
   becomes citable that was not.
 
+- ADR-065 (Accepted 2026-11-29 for the record, decided by Claude under the owner's delegation; nothing removed): The
+  per-arm retrieval baselines rag.md requires are recorded; on both suites the lexical arm adds no recall and the
+  rerank adds no recall over the fused order, and both stay.
+  Context: rag.md ("baselines before optimization") asks for semantic-only, lexical-only, RRF and RRF + rerank as
+  separate runs; none was ever recorded. Two measurement switches were added (`retrieval_arms` both | semantic |
+  lexical; `retrieval_rerank_order` False keeps the fused order while the tau gate still reads the rerank scores),
+  defaults unchanged, both recorded in every run. Retrieval-only, generation 4, deterministic, one run each
+  (`golden-20261129T0638..-0641..-base-{main,states}-{hybrid,semantic,lexical,rrf-norerank}`):
+  main suite recall@5 hybrid 0.95, semantic only 0.95, lexical only 0.30, fused order without rerank 0.95; distractor
+  rate 0.12 / 0.12 / 0.00 / 0.16; char precision 0.201 / 0.200 / 0.610 / 0.222, char recall 0.850 / 0.850 / 0.300 /
+  0.890; leakage 0 in every arm. States suite recall 1.00 / 1.00 / 0.38 / 1.00, distractors 0 in every arm. Per
+  category the semantic arm alone equals hybrid in every category; lexical alone keeps exact identifiers (0.75 main,
+  1.00 states, mostly through the explicit-reference pins of ADR-022, which run in every arm) and loses statutory
+  lookup (0.00 main) and cross-lingual (0.00). Reading: `websearch_to_tsquery` ANDs every word, so a natural question
+  rarely matches (ADR-022 measured the OR variant and rejected it); on these AI-drafted cases fusion inherits the
+  semantic ranking and the rerank re-sorts the same pool (as ADR-048 found for convex fusion). Options weighed:
+  (A) drop the lexical arm; (B) drop the rerank ordering; (C) keep both and record. Decision: C. The lexical arm costs
+  < 0.1 s, the hybrid search is an architectural choice of CLAUDE.md for legal identifiers that embeddings blur, and
+  25 + 25 AI-drafted cases cannot show what it is for: lawyer-written queries with exact terms ("art. 123 apartado
+  B", "§ 1983") are where it should matter. The rerank stays because it lowers the distractor rate (0.16 -> 0.12)
+  and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever
+  the reranker or the lexical query changes.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

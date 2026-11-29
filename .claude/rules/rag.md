@@ -87,7 +87,8 @@
   constant of nature: sweep it (e.g. 0.1…4) and keep the value that improves without sinking any
   category. Library-RAG chose 0.5; heavy title weight favors large codes.
 - Baselines before optimization: record semantic-only, lexical-only, RRF and RRF+rerank as
-  separate runs. A piece that does not improve the metrics is removed (Library-RAG: reranker +0.12
+  separate runs. Recorded 2026-11-29 (ADR-065, `retrieval_arms`, `retrieval_rerank_order`): on the AI-drafted
+  suites the semantic arm alone equals hybrid and the rerank only lowers distractors; re-run on lawyer cases. A piece that does not improve the metrics is removed (Library-RAG: reranker +0.12
   recall@8, but a CPU-reranker fallback was 20× slower for no recall gain).
 - Query translation / follow-up rewrite (ADR-009): the original query keeps its top-N ranks;
   translated/rewritten searches only fill remaining slots. No equal-weight fusion. Translation
