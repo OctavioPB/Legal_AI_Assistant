@@ -55,36 +55,13 @@ _LAWS: tuple[LawName, ...] = (
         r"constitucion\s+politica\s+de\s+los\s+estados\s+unidos\s+mexicanos|\bcpeum\b"
         r"|constitucion\s+(?:politica\s+)?federal|carta\s+magna"
         r"|\bconstitucion\b(?!\s+(?:politica\s+)?(?:del|de\s+la|para|de)\s+(?:estado|ciudad|nuevo|baja|"
-        r"jalisco|california|guanajuato|michoacan))",
+        r"jalisco|california))",
         "Constitución Política de los Estados Unidos Mexicanos",
     ),
     LawName(
         "CC_NL",
         r"codigo\s+civil\s+(?:para\s+el\s+estado\s+de|del\s+estado\s+de|de)\s+nuevo\s+leon",
         "Código Civil para el Estado de Nuevo León",
-    ),
-    # Corpus expansion 2026-11-28: the civil codes of four more states, named with their state.
-    LawName(
-        "CC_BC",
-        r"codigo\s+civil\s+(?:para\s+el\s+estado\s+de|del\s+estado\s+de|de)\s+baja\s+california"
-        r"(?!\s+sur)",
-        "Código Civil para el Estado de Baja California",
-    ),
-    LawName(
-        "CC_MICH",
-        r"codigo\s+civil\s+(?:para\s+el\s+estado\s+de|del\s+estado\s+de|de)\s+michoacan"
-        r"(?:\s+de\s+ocampo)?",
-        "Código Civil para el Estado de Michoacán de Ocampo",
-    ),
-    LawName(
-        "CC_GTO",
-        r"codigo\s+civil\s+(?:para\s+el\s+estado\s+de|del\s+estado\s+de|de)\s+guanajuato",
-        "Código Civil para el Estado de Guanajuato",
-    ),
-    LawName(
-        "CC_JAL",
-        r"codigo\s+civil\s+(?:para\s+el\s+estado\s+de|del\s+estado\s+de|de)\s+jalisco",
-        "Código Civil del Estado de Jalisco",
     ),
     LawName("CCF", r"codigo\s+civil\s+federal|\bccf\b", "Código Civil Federal"),
     LawName("CPF", r"codigo\s+penal\s+federal|\bcpf\b", "Código Penal Federal"),
@@ -144,57 +121,11 @@ _ART = re.compile(
     rf"(?:\s*,?\s*(?:fracc?(?:ion(?:es)?|\.)|fr\.)\s*(?P<fracs>{_ROMAN}(?:\s*(?:,|y|e)\s*{_ROMAN})*)\b)?"
     rf"(?:\s*,?\s*inciso\s+(?P<inc>[a-z])\)?)?"
 )
-_SEC = r"(?:§§?|sec(?:tion|s?\.)?|s\.)\s*"
-_SUBS = r"(?P<subs>(?:\([a-z0-9]{1,4}\))*)"
-_SUBS2 = r"(?P<subs2>(?:\([a-z0-9]{1,4}\))*)"
-
-
-# How many "(x)" levels of a reference exist as units (scripts/extract_us_statutes.py): Arizona's
-# sections are whole units (A./1. are not markers), Florida keeps only its subsections "(1)" (its
-# "(a)" and "1." are joined to them). A deeper reference resolves to the unit that holds it.
-_US_SUB_DEPTH = {"AZ_LABOR": 0, "FL_LABOR": 1}
-
-
-def _us(official_id: str, label: str, *forms: str) -> tuple[str, str, re.Pattern[str]]:
-    return official_id, label, re.compile("|".join(f"(?:{f})" for f in forms))
-
-
-# US statute references, each tied to its state (corpus expansion 2026-11-28). Checked in order, and
-# a span read by one state is not read again: a reference that names Texas, Florida or Arizona is
-# theirs; a bare "Labor Code" stays California's, as before (the corpus held no other labor code).
-# Section numbers: "1102.5", "61.0031", "448.110", "23-363" (Arizona: title-section).
-_US_LAWS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
-    _us(
-        "TX_LABOR_CODE",
-        "Texas Labor Code",
-        rf"tex(?:as)?\.?\s*lab(?:or)?\.?\s*code(?:\s+ann\.?)?\s*,?\s*{_SEC}"
-        rf"(?P<sec>\d{{1,3}}\.\d{{1,4}}[a-z]?){_SUBS}",
-        rf"{_SEC}(?P<sec2>\d{{1,3}}\.\d{{1,4}}[a-z]?){_SUBS2}\s*,?\s*(?:of\s+the\s+)?"
-        rf"tex(?:as)?\.?\s*lab(?:or)?\.?\s*code",
-    ),
-    _us(
-        "FL_LABOR",
-        "Florida Statutes",
-        rf"(?:fla\.?\s*stat\.?(?:\s+ann\.?)?|florida\s+statutes)\s*,?\s*{_SEC}"
-        rf"(?P<sec>\d{{3}}\.\d{{2,4}}){_SUBS}",
-        rf"{_SEC}(?P<sec2>\d{{3}}\.\d{{2,4}}){_SUBS2}\s*,\s*"
-        rf"(?:fla\.\s*stat\.?|f\.\s*s\.|florida\s+statutes)",
-    ),
-    _us(
-        "AZ_LABOR",
-        "Arizona Revised Statutes",
-        rf"(?:a\.?\s*r\.?\s*s\.?|ariz\.?\s*rev\.?\s*stat\.?(?:\s+ann\.?)?"
-        rf"|arizona\s+revised\s+statutes)\s*,?\s*(?:{_SEC})?"
-        rf"(?P<sec>\d{{1,2}}-\d{{1,4}}(?:\.\d{{1,2}})?){_SUBS}",
-    ),
-    _us(
-        "CA_LABOR_CODE",
-        "California Labor Code",
-        r"(?:cal(?:ifornia)?\.?\s*lab(?:or)?\.?\s*code|labor\s+code)\s*,?\s*(?:§|sec(?:tion|\.)?)\s*"
-        r"(?P<sec>\d{1,5}(?:\.\d{1,3})?)(?P<subs>(?:\([a-z0-9]{1,4}\))*)",
-        r"(?:§|section)\s*(?P<sec2>\d{1,5}(?:\.\d{1,3})?)(?P<subs2>(?:\([a-z0-9]{1,4}\))*)\s+of\s+"
-        r"the\s+(?:california\s+)?labor\s+code",
-    ),
+_US = re.compile(
+    r"(?:cal(?:ifornia)?\.?\s*lab(?:or)?\.?\s*code|labor\s+code)\s*,?\s*(?:§|sec(?:tion|\.)?)\s*"
+    r"(?P<sec>\d{1,5}(?:\.\d{1,3})?)(?P<subs>(?:\([a-z0-9]{1,4}\))*)"
+    r"|(?:§|section)\s*(?P<sec2>\d{1,5}(?:\.\d{1,3})?)(?P<subs2>(?:\([a-z0-9]{1,4}\))*)\s+of\s+the\s+"
+    r"(?:california\s+)?labor\s+code"
 )
 _QUOTES = re.compile(r"[\"“«]([^\"”»]{8,3000})[\"”»]")
 
@@ -372,27 +303,20 @@ def extract(brief: str) -> list[Ref]:
                 )
                 if len(refs) >= MAX_REFS:
                     return refs
-    taken: list[tuple[int, int]] = []
-    for official_id, label, rx in _US_LAWS:
-        for m in rx.finditer(folded):
-            if any(a < m.end() and m.start() < b for a, b in taken):
-                continue  # already read as another state's reference
-            taken.append((m.start(), m.end()))
-            groups = m.groupdict()
-            sec = groups.get("sec") or groups.get("sec2")
-            marks = groups.get("subs") or groups.get("subs2") or ""
-            subs = re.findall(r"\(([a-z0-9]{1,4})\)", marks)
-            refs.append(
-                Ref(
-                    official_id=official_id,
-                    law_label=label,
-                    resolution="named",
-                    article=sec,
-                    us_subs=tuple(subs),
-                    span=(m.start(), m.end()),
-                    quotes=quotes_for(sentence_of(m.start())),
-                )
+    for m in _US.finditer(folded):
+        sec = m.group("sec") or m.group("sec2")
+        subs = re.findall(r"\(([a-z0-9]{1,4})\)", m.group("subs") or m.group("subs2") or "")
+        refs.append(
+            Ref(
+                official_id="CA_LABOR_CODE",
+                law_label="California Labor Code",
+                resolution="named",
+                article=sec,
+                us_subs=tuple(subs),
+                span=(m.start(), m.end()),
+                quotes=quotes_for(sentence_of(m.start())),
             )
+        )
     refs.sort(key=lambda r: r.span)
     return refs[:MAX_REFS]
 
@@ -404,9 +328,8 @@ def stem(ref: Ref) -> str | None:
     d = BY_KEY[ref.official_id]
     base = f"{d.country}-{d.scope}-{d.code}"
     if d.grammar == "us":
-        # the parser's own token rule (normalizer_us): "1102.5" -> 1102P5, "23-363" -> 23363
-        s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', ref.article.replace('.', 'P')).upper()}"
-        for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, len(ref.us_subs))]:
+        s = f"{base}-SEC{ref.article.replace('.', 'P')}"
+        for sub in ref.us_subs:
             s += f"-SUB{sub.upper()}"
         return s
     s = f"{base}-ART{ref.article}"
@@ -437,7 +360,7 @@ def human_ref(ref: Ref) -> str:
     parts: list[str] = []
     if ref.article:
         parts.append(
-            ("§ " if ref.official_id and BY_KEY[ref.official_id].grammar == "us" else "art. ")
+            ("§ " if ref.official_id == "CA_LABOR_CODE" else "art. ")
             + ref.article
             + "".join(f"({s})" for s in ref.us_subs)
         )
