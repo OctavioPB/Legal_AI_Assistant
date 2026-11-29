@@ -52,7 +52,7 @@ docker compose up -d --wait postgres redis        # infrastructure
 uv sync && uv run alembic upgrade head            # schema, roles and RLS
 uv run python -m app.doctor                       # 31 invariant checks
 uv run python -m app.orchestration.pins           # pins the local models (digest, window, date)
-uv run python -m app.ingestion.seed               # corpus: 15 documents, ~9 min for the first 8, ~9 more for the 7 of ADR-053
+uv run python -m app.ingestion.seed               # corpus: 8 documents, ~19 thousand chunks, ~9 min
 uv run python -m app.demo                         # "demo" firm + user; password shown ONCE
 cd web && npm install && npm run build && cd ..
 ```
@@ -117,10 +117,7 @@ is per user and is stored in the local Postgres; it can be renamed and deleted.
 - **Reformas** (`/reformas`): the watcher checks the official sources of the 8 loaded laws
   (diputados.gob.mx for LFT, CPEUM, CCF and CPF; hcnl.gob.mx for the Código Civil de NL; monterrey.gob.mx for the
   two regulations; the official leginfo archive for California's Labor Code, read in parts without
-  downloading it whole; the civil codes of Baja California, Guanajuato and Jalisco at their congress's file, whose
-  name carries the reform date, so a reform published under a new name is not seen). Michoacán's civil code and
-  the Texas, Florida and Arizona texts have no fixed official file: a new version only arrives through the inbox
-  (ADR-053). Nevada is in the catalog but nothing is loaded: its site refuses automated downloads. If a law changed, it loads the new version without deleting the previous one and says which
+  downloading it whole). If a law changed, it loads the new version without deleting the previous one and says which
   conversations, saved sources or verifications cite reformed provisions. A version can also
   be dropped in by hand at `data/corpus/inbox/{CODE}.pdf` (or `.txt`). It is the only piece with a network, and only toward those URLs;
   if a source rejects the download, it is noted and not insisted on.
