@@ -815,7 +815,7 @@ below are the original one-liners and are Accepted.
   session. Pending: owner's choice; retrieval-only golden runs before and after, per category. Research:
   docs/RESEARCH.md §16.
   Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by a GPU training session and model-written queries; it also needs lawyer-reviewed cases to evaluate. Run ADR-047's reranker comparison first.
-- ADR-047 (Proposed, 2026-11-26): Qwen3-Reranker-0.6B, and Qwen3-Embedding-0.6B as an embedder, are measured against the
+- ADR-047 (Rejected 2026-11-28 for B on measurement, decided by Claude under the owner's delegation, which included the download; C not built): Qwen3-Reranker-0.6B, and Qwen3-Embedding-0.6B as an embedder, are measured against the
   current dense cosine. Context: the cross-encoder bge-reranker-v2-m3 was discarded (AUC 0.892 vs 0.934, 16 s per query
   on CPU, near-zero scores for English over Spanish; tau-20261107T212422Z). Qwen3-Reranker-0.6B (Apache-2.0, June 2025)
   reports 66.36 on multilingual retrieval (MMTEB-R) against 58.36 for bge-reranker-v2-m3, but in the vendor's own runs on
@@ -826,6 +826,18 @@ below are the original one-liners and are Accepted.
   changes the score scale, so tau must be recalibrated (ADR-036); C is a new embedding generation. Pending: owner's choice;
   the calibration run with the new reranker. Research: docs/RESEARCH.md §17.
   Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by downloading Qwen3-Reranker-0.6B (~1.2 GB) and adding a dependency; outside the delegation. The harness is ready: `evals.calibrate_tau --reranker` plus a retrieval-only golden run measure it as the last reranker was measured; note ADR-048 found that fusion stops mattering behind a dense reranker, so a better reranker is where retrieval gains would come from.
+  Measured 2026-11-28 (`tau-20261128T203812Z`, generation 4, same 81 covered / 66 absent probe wordings as
+  `tau-20261127T210329Z`): `QwenReranker` in app/rag/rerank.py, pinned to Hugging Face commit e61197ed, scored as the model
+  card documents (P("yes") of a fixed yes/no instruction), CPU. AUC 0.910 vs 0.935 for dense cosine (m = 2: 0.910 vs
+  0.923). Its scores crowd near 1: absent wordings score 0.996 ("tratamiento para el dolor de cabeza" -> a CPF article),
+  0.989 (a building permit in San Pedro, a municipality not loaded), 0.982 ("Jalisco inheritance rules" in a Nuevo
+  León session); at τ 0.58 it answers 97.5 % of covered and refuses only 48.5 % of absent wordings; its best point,
+  τ 0.895, refuses 71 % and answers 90 %; per topic (ADR-036), 17 of 22 absent topics have a wording that passes, vs 10
+  of 22 with dense. Latency: 147 wordings in 44 621 s, about 303 s per query, against 0.36 s for the dense rerank
+  (ADR-041). Worse separation and ~800x slower: rejected without a golden run (a reranker that cannot separate
+  covered from absent topics would only move τ, ADR-005). The class stays, reachable only from
+  `evals.calibrate_tau --reranker qwen`, for a re-test on a GPU build of torch or a larger Qwen3 reranker. C (the
+  Qwen3 embedder) is not pursued: B gave no sign that a Qwen3 model separates this corpus better.
 - ADR-048 (Rejected 2026-11-28, decided by Claude under the owner's delegation of 2026-11-28; RRF stays): Lexical and semantic scores are fused by a tuned convex combination instead of fixed RRF.
   Context: fusion is RRF with k = 60, untuned (rag.md). Bruch, Gai and Ingber (ACM, 2023, arXiv 2210.11934) find that a
   convex combination of normalised scores beats RRF in and out of domain, needs only a small sample to tune its single
