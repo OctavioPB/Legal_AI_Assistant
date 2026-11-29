@@ -42,5 +42,5 @@ def test_federal_law_that_is_not_federal_matters_only_does_not_move() -> None:
     assert ids(local_first(order, 0.58)) == [LFT, JAL]
 
 
-def test_it_is_off_by_default() -> None:
-    assert Settings().retrieval_local_first is False
+def test_it_is_on_by_default_since_its_measurement() -> None:
+    assert Settings().retrieval_local_first is True

@@ -81,6 +81,8 @@
   Fewer good fragments beat many mediocre ones (more context degrades weaker models): measure
   top-8 vs top-5 expansion on faithfulness before raising any budget.
 - Hard filters: tenant (RLS), country/level/state/municipality, is_current. Soft boost: legal_domain.
+- State law first (ADR-054 B, `retrieval_local_first`): in an MX state/municipal session the session's own units
+  that clear tau rank ahead of the federal-matters-only codes (CCF, CPF); nothing is dropped.
 - Lexical breadcrumb weight (`setweight` A/B on the title/hierarchy vs body) is a tunable, not a
   constant of nature: sweep it (e.g. 0.1…4) and keep the value that improves without sinking any
   category. Library-RAG chose 0.5; heavy title weight favors large codes.

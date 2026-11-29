@@ -1064,6 +1064,18 @@ below are the original one-liners and are Accepted.
   2026-11-28`; `tests/test_regimes.py`. Consequences: (+) the lawyer sees why the federal article may not apply; (−)
   the federal article still ranks first in those questions; B stays open, to be measured with lawyer-reviewed
   cases (a re-rank must not hide federal matters). Pending: lawyer review of the list and the wording.
+  B built and adopted 2026-11-28 (decided by Claude under the owner's delegation; the notice of D stays):
+  `local_first` in `app/rag/pipeline.py`, behind `retrieval_local_first` (default on): in a Mexican state or
+  municipal session, the session's own units that clear tau move just ahead of the FIRST federal-matters-only unit
+  (CCF, CPF); nothing else moves, explicitly named units keep going first, and no federal unit is dropped, so a
+  federal-matter question asked in a state session still has its law in the context (the concern above). Measured:
+  states suite retrieval-only (`golden-20261129T043740Z-adr054B-states-retrieval-off` vs `...043803Z-...-on`):
+  gs1-001 to 005 gold rank 2 -> 1, nothing else changed; main suite (`...043828Z-adr054B-main-retrieval-on`): only
+  gd2-012 (Nuevo León) changed, gold 2 -> 1; full runs (`golden-20261129T044646Z-adr054B-states-full-on` vs
+  `golden-20261128T184222Z-states-v1-full`, `golden-20261129T045942Z-adr054B-main-full-on` vs
+  `golden-20261129T041844Z-after-adr063-cpf-full`): 0 worse, 0 better, every rate equal; in gs1-001 to 005 CCF
+  citations 5 -> 2 (3 answers cite only the state's own code, 1 puts it first). Pending: lawyer-reviewed cases of
+  federal matters asked in state sessions (the risk B was held back for).
 
 ### Multi-agent features (ADR-055 to ADR-062, Proposed 2026-11-28, planned by Claude at the owner's request)
 ADR-055 is the foundation every other one obeys; 056-062 are features, each measured before it stays (rag.md:
