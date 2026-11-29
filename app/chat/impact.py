@@ -41,6 +41,7 @@ from app.rag.expansion import build_context, render_context
 from app.rag.gate import refusal_block
 from app.rag.search import hits_by_cite
 from app.rag.types import Fragment, Hit
+from app.settings import Settings
 from app.validation.audit import write_audit
 from app.validation.loop import generate_validated
 from app.validation.types import RetrievedSet, ValidationConfig
@@ -90,6 +91,16 @@ def label_versions(
             f.model_copy(update={"citation_string": f"{f.citation_string} ({role})"}) if role else f
         )
     return out
+
+
+# The note is stored in `matter_impact_notes.content`, CHECK (length(content) <= 12000) (migration
+# 0021). A longer note is a runaway for this workflow: the validator refuses it (one regeneration,
+# then the system's refusal) instead of the insert failing as an internal error (ADR-070).
+NOTE_MAX_CHARS = 12_000
+
+
+def _impact_config(s: Settings) -> ValidationConfig:
+    return ValidationConfig.from_settings(s).model_copy(update={"max_answer_chars": NOTE_MAX_CHARS})
 
 
 EDITORIAL = "retrieval.impact_editorial_only"  # refusal reason key: only DOF notes/format changed
@@ -442,7 +453,7 @@ def build_impact_note(
         tenant_id=str(tenant_id),
         max_tokens=spec.max_answer_tokens,
         regen_max_tokens=s.validator_regen_max_tokens,
-        config=ValidationConfig.from_settings(s),
+        config=_impact_config(s),
     )
     answered = result.answer is not None
     reason = None if answered else (result.refusal.reason_key if result.refusal else "refused")
@@ -505,7 +516,7 @@ def build_impact_note(
                 "chunker_version": CHUNKER_VERSION,
                 **{f"alias:{a}": m for a, m in deps.aliases.pinned_ids().items()},
             },
-            validator_config=ValidationConfig.from_settings(s).model_dump(),
+            validator_config=_impact_config(s).model_dump(),
         )
     )
     citations: tuple[Citation, ...] = ()

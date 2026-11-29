@@ -223,3 +223,23 @@ def test_removed_text_that_sits_in_another_unit_today_moved_it_was_not_repealed(
              ("MX-FED-CPF-ART13-v2", new)]  # fmt: skip
     assert moved_elsewhere(runs, units, "MX-FED-CPF-ART13", 8) == ["MX-FED-CPF-ART12-v2"]
     assert moved_elsewhere(runs, units[1:], "MX-FED-CPF-ART13", 8) == []  # truly removed
+
+
+def test_a_note_longer_than_its_table_allows_is_refused_not_an_internal_error(app) -> None:  # type: ignore[no-untyped-def]
+    """ADR-070: found live 2026-11-29 (art. 426, 3 of 3): a grounded note over 12 000 characters
+    passed the validator (limit 200 000) and broke the table's CHECK; now the workflow's limit is
+    the table's, so it is refused like any runaway output."""
+    client, llm, _ = app
+    h = auth(client)
+    mid = matter_citing(client, h, AMENDED)
+    real = llm.complete
+    pad = "\n- [razonamiento estratégico] Revise los argumentos del asunto." * 400  # > 12 000 chars
+
+    def long_note(alias: Any, **kw: Any) -> LLMResult:
+        r = real(alias, **kw)
+        return LLMResult(text=r.text + pad, alias=r.alias, resolved_model_id=r.resolved_model_id)
+
+    llm.complete = long_note  # type: ignore[method-assign]
+    note = generate(client, h, mid, AMENDED)  # a result, not an internal error
+    assert note["status"] == "refused" and note["content"] is None
+    assert len(llm.calls) == 2  # the first attempt and its one regeneration, then the refusal
