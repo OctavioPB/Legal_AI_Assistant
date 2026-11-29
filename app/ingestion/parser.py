@@ -34,34 +34,6 @@ class PdfParser(Protocol):
 # are fracciones/incisos, not bullets: drop the marker so the grammar sees the legal numbering.
 _BULLET = re.compile(r"^[ \t]*[-*•][ \t]+(?=(?:[IVXLC]+[.)\-–—]|[a-zA-Z][.)]))", re.MULTILINE)
 _PAGE_NUMBER = re.compile(r"^\s*(?:P[aá]gina\s+)?\d{1,4}\s*(?:de\s+\d{1,4})?\s*$", re.I | re.M)
-# Some state PDFs (Baja California's Civil Code: 1 143 times) come out of Docling with several
-# articles in one paragraph ("... orden común. ARTICULO 2.- La capacidad ..."), and the grammar
-# opens an article only at the start of a line. An upper-case article heading with its ".-" never
-# starts in mid-line in statute text (a cross-reference is "artículo 2", without ".-"), so the line
-# is broken before it. Measured on the loaded texts: none but Nuevo León's (one line, art. 461 after
-# its reform note) has such a heading in mid-line; the stored Nuevo León text is NOT re-cleaned
-# (that would change live chunks: ADR-006), so the fix reaches it with its next version.
-_GLUED_HEADING = re.compile(
-    r"(?<=\S)[ \t]+(?=ART[IÍ]CULO[ \t]+\d+[ \t]*(?:[oº°][ \t]*)?"
-    r"(?:(?:BIS|Bis|TER|Ter|QUATER|Quater|[A-Z])[ \t]*)?\.[ \t]*-)"
-)
-# Guanajuato's Civil Code ("Art. 24. Son personas ..."): Docling renders most articles as list items
-# ("- Art. 1. ...", "8. Art. 25. ...", the 8 being Docling's own counter), sometimes after a reform
-# note ("- (REFORMADO, P.O. ...) Art. 457. ..."), and glues others after the previous sentence. The
-# list marker is dropped and a heading that follows a sentence end starts its own line; the grammar
-# already strips a leading reform note. Mixed-case "Art. 5." mid-sentence ("en el Art. 5.") is a
-# cross-reference and is left alone: a break needs ".", ";" or ":" before it. Measured on the
-# loaded texts: only the Federal Civil Code has such list markers (3: arts. 236, 2679 and 2952 are
-# glued to the previous article in the stored text); it is not re-cleaned (live chunks, ADR-006).
-_NOTE = r"\((?:REFORMAD|ADICIONAD|DEROGAD|F\.\s*DE\s*E)[^)]*\)[ \t]*"
-_ART_HEAD = r"Art(?:[ií]culo|\.)[ \t]*\d+(?:[ \t]*[oº°])?(?:[ \t-]*(?:Bis|Ter|Qu[aá]ter|[A-Z]))?\b"
-_LIST_BEFORE_ARTICLE = re.compile(
-    rf"^[ \t]*(?:[-*•]|\d{{1,4}}\.)[ \t]+(?=(?:{_NOTE})?{_ART_HEAD})", re.M
-)
-# not after ")": "(REFORMADO, P.O. ...) Art. 2o.-" is a note on its own heading line (the grammar's)
-_GLUED_ART = re.compile(
-    rf"(?<=[.;:])[ \t]+(?=(?:{_NOTE})?{_ART_HEAD}[ \t]*\.[ \t]*-?[ \t]*[A-ZÁÉÍÓÚÑ(])"
-)
 
 
 _SEPARATOR_ROW = re.compile(r"^\|?[\s:|-]+\|?$")
@@ -128,9 +100,6 @@ def clean_docling_text_with_report(raw: str, *, pages: int | None = None) -> tup
             out.append(line)
     text = _BULLET.sub("", "\n".join(out))
     text = _PAGE_NUMBER.sub("", text)  # isolated page numbers would become loose "párrafos"
-    text = _GLUED_HEADING.sub("\n", text)
-    text = _LIST_BEFORE_ARTICLE.sub("", text)
-    text = _GLUED_ART.sub("\n", text)
     return strip_running_headers(text, pages=pages)
 
 
