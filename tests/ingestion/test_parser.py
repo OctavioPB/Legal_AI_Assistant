@@ -88,39 +88,3 @@ def test_repeated_annotations_and_list_items_are_content_not_headers() -> None:
     raw = "\n".join(f"Artículo {i}.- Texto.\n{note}\n{item}" for i in range(1, 15))
     cleaned, removed = clean_docling_text_with_report(raw)
     assert removed == [] and cleaned.count(note) == 14 and cleaned.count(item) == 14
-
-
-def test_articles_glued_in_one_paragraph_are_split_before_each_heading() -> None:
-    """Baja California's Civil Code: Docling joins several articles into one paragraph."""
-    raw = (
-        "ARTICULO 1.- Las disposiciones de este Codigo regiran en el Estado. ARTICULO 2.- La "
-        "capacidad juridica es igual. ARTICULO 3.- Derogado; Articulo Derogado ARTICULO 36 Bis.- "
-        "Los Oficiales deberan implementar el sistema que prevé el artículo 2 de este Codigo.\n"
-        "(REFORMADO, P.O. 05 DE DICIEMBRE DE 2014) ARTICULO 461.- La Tutela es testamentaria.\n"
-    )
-    text = clean_docling_text(raw)
-    assert [ln.split(".-")[0] for ln in text.splitlines() if ln.startswith("ARTICULO")] == [
-        "ARTICULO 1", "ARTICULO 2", "ARTICULO 3", "ARTICULO 36 Bis", "ARTICULO 461",
-    ]  # fmt: skip
-    # a cross-reference ("el artículo 2 de este Codigo") is never a heading
-    assert "prevé el artículo 2 de este Codigo." in text
-    arts = [n.label for n in parse(normalize_text(text)) if n.node_type == "articulo"]
-    assert len(arts) == 5
-
-
-def test_a_printed_reform_history_is_one_hidden_unit_not_duplicate_articles() -> None:
-    """Baja California's Civil Code ends with one line per touched article, after the code."""
-    text = (
-        "ARTICULO 2911.- El registro es público.\n\n"
-        "EL GOBERNADOR CONSTITUCIONAL DEL ESTADO. (RÚBRICA)\n\n"
-        "ARTÍCULO 3.- Fue derogado por Decreto No. 91, publicado en el Periódico Oficial No. 47,\n"
-        "de fecha 1º. de noviembre de 2002;\n"
-        "ARTÍCULO 134 TER.- Fue adicionado por Decreto No. 442, publicado en el Periódico Oficial.\n"
-        "ARTICULO 2879.- Fue reformado mediante Decreto No. 205, publicado en el Periódico Oficial.\n"
-    )
-    nodes = parse(normalize_text(text))
-    arts = [n.label for n in nodes if n.node_type == "articulo"]
-    assert len(arts) == 1  # only art. 2911: a history line never opens an article
-    [hist] = [n for n in nodes if n.label == "Historial de reformas"]
-    assert hist.is_navigation  # stored, never searched
-    assert "2879.- Fue reformado" in text[hist.start : hist.end]

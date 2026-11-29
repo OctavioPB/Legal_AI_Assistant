@@ -64,11 +64,9 @@ uv run pytest tests/test_tenant_isolation.py       # cross-tenant leak test (mus
 uv run pytest tests/test_jurisdiction_predicate.py # property tests for the hard pre-filter
 
 uv run python -m evals.run --suite golden [--tag x] [--retrieval-only] [--preflight-only]   # golden suite (required for prompt PRs); --compare A B; evals.review_sheet --run <id>
-uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retrieval-only]   # ADR-053: the four MX and three US states added 2026-11-28
-uv run python -I scripts/extract_us_statutes.py tx|fl|az <src> <out.txt>   # official Texas/Florida/Arizona HTML -> the US grammar's dump format (ADR-053)
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
-uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)
+uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~9 min for all)
 uv run python -m app.orchestration.pins [--check]  # (re)pin the local models from the Ollama runtime / detect drift
 uv run python -m app.ingestion.rebuild status|build [--note T]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
 uv run python -m app.demo                          # demo firm + user (random password shown once -> .demo-credentials)
