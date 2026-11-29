@@ -1571,6 +1571,32 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   unchanged (1.00). Evidence: 5 listing tests, 1 date test, canary routes for both states. Pending: a person confirms
   each date against the Periódico Oficial (ADR-050); the terms of use of both sites (ADR-053).
 
+- ADR-070 (Accepted 2026-11-29, decided by Claude under the owner's delegation, GPU session): Reform-impact notes
+  label each fragment as the previous or the current text, and a line comparing them cites both (`impacto@v2`); a
+  note longer than its table allows is refused, not an internal error. Closes ADR-059's pending refusals of
+  arts. 424-425.
+  Context: ADR-059's live notes refused some substantive units because the model quoted the OLD wording while
+  citing only the NEW text. Reading the prompt found why: both versions of a law carry the same citation
+  ("Código Penal Federal, art. 424"), so a fragment's `cita` never said which text it was, and v1 asked each line for
+  "la cita del fragmento que lo sostiene" (one) although a line that compares two texts rests on both. Measured with
+  a new harness, `evals/e2e/impact.py` (the real API, a measurement matter created and deleted, 5 substantive CPF
+  units x 3 repetitions, each attempt's verdict from its trace; gemma4:26b): v1 9/15 (424 and 427 Ter refused 3/3,
+  every failed attempt `bad_quotes`); v1 + labels 9/15 with the units swapped (424, 427 Ter answered; 425, 426 now
+  quoting both wordings under one id); v2 without labels 6/15 plus 3 internal errors; v2 + labels 12/15 and 13/15 in
+  two runs (25/30). Runs `evals/e2e/runs/impact-20261129T16*`. Decision: v2 + labels (`impact_version_labels`,
+  default on; `impacto@v2` pinned). Nothing was relaxed: the verbatim check is unchanged (a quotation must be in a
+  fragment cited in its own sentence; citing both versions is what lets a line quote both). Found by the ablation and
+  fixed: art. 426 without labels wrote a grounded note over 12 000 characters, which passed the validator (limit
+  200 000) and broke `matter_impact_notes.content`'s CHECK (an internal error, 3 of 3); the workflow's validator
+  limit is now the table's (`NOTE_MAX_CHARS`), so such a note is regenerated once and then refused by the system
+  (regression test, failing without the fix). Read in the delivered notes: art. 424's lines match both texts (prison
+  6 months-6 years -> 3-7 years, fine 300-3 000 -> 1 000-10 000 days, "con fin de lucro" -> "a escala comercial"),
+  each line citing both versions. Not claimed: significance or determinism (the impact runs are not repeatable case by
+  case the way the golden suite is: the first repetition after a restart differed); legal completeness of a note,
+  which is a lawyer's review. Pending: the remaining refusals write `[MX-...; MX-...]` without `cite:` (the bare-id
+  copy of ADR-059); accepting that form would change the citation format for every workflow (validator, replay,
+  mutation check, the page's `splitIds`), a decision of its own.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
