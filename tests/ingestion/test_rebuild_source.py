@@ -42,6 +42,8 @@ def test_a_version_stored_with_the_repair_keeps_todays_parse(tmp_path: Path) -> 
     assert rebuild._public_source(row(tmp_path, NEW))[1] == NEW
 
 
-def test_a_text_that_matches_neither_is_returned_as_is_for_the_checksum_guard(tmp_path: Path) -> None:
+def test_a_text_that_matches_neither_is_returned_as_is_for_the_checksum_guard(
+    tmp_path: Path,
+) -> None:
     """Neither parse hashes: today's text goes back and the caller's checksum guard refuses it."""
     assert rebuild._public_source(row(tmp_path, "otro texto"))[1] == NEW
