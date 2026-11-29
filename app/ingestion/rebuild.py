@@ -219,11 +219,15 @@ def _rebuild_one(
     th: ChunkThresholds,
 ) -> DocResult:
     public = row.tenant_id == PUBLIC_CORPUS_TENANT_ID
+    from_tree = False  # ADR-068: a retired law version whose source file no longer holds its text
     with engine.connect() as conn:
         old = _live_units(conn, row.id, live)
         if public:
             d, raw = _public_source(row)
             grammar: str = d.grammar
+            digest = hashlib.sha256(_GRAMMARS[grammar][0](raw).encode("utf-8")).hexdigest()
+            if digest != row.checksum_sha256 and row.valid_to is not None:
+                raw, from_tree = _firm_text(conn, row.id, live), True
             meta = DocMeta(
                 country=d.country,
                 scope=d.scope,
@@ -250,7 +254,11 @@ def _rebuild_one(
     normalize, parse = _GRAMMARS[grammar]
     src = normalize(raw)
     name = row.official_id or f"firm document {row.file_token}"
-    if public and hashlib.sha256(src.encode("utf-8")).hexdigest() != row.checksum_sha256:
+    if (
+        public
+        and not from_tree
+        and hashlib.sha256(src.encode("utf-8")).hexdigest() != row.checksum_sha256
+    ):
         raise RebuildError(
             f"{name}: the source no longer hashes to the stored checksum; it is "
             "not the text that was loaded, so it is not rebuilt"
@@ -266,11 +274,11 @@ def _rebuild_one(
         added=sorted(set(new) - set(old)),
         text_changed=sorted(k for k in set(old) & set(new) if old[k] != new[k]),
     )
-    if not public and (result.removed or result.added or result.text_changed):
+    if (not public or from_tree) and (result.removed or result.added or result.text_changed):
         raise RebuildError(
             f"{name}: the rebuild would change {len(result.removed)} removed, "
             f"{len(result.added)} added and {len(result.text_changed)} changed "
-            "units of a firm document; stopping (its original is not stored)"
+            "units of a document rebuilt from its own tree; stopping (its source is not stored)"
         )
     vectors: list[list[float]] = []
     texts = [c.embedded_text for c in chunks]
