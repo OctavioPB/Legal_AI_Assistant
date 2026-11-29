@@ -214,3 +214,23 @@ def test_the_reform_date_comes_from_the_official_header() -> None:
     )
     assert published_on("Ultima Reforma Publicada en el P.O. 3/2/2025") == date(2025, 2, 3)
     assert published_on("sin fecha") is None
+
+
+def test_state_headers_with_the_month_in_words_and_guanajuatos_form() -> None:
+    """ADR-069: the real first lines of the stored state codes (data/corpus/text/)."""
+    nl = ("CÓDIGO CIVIL PARA EL ESTADO DE NUEVO LEÓN.\n\nÚLTIMA REFORMA PUBLICADA EN EL PERIÓDICO "
+          "OFICIAL NÚM. #9-III DEL 16 DE ENERO DE 2026.\n\nLey publicada en el Periódico Oficial, el "
+          "sábado 6 de Julio de 1935.")  # fmt: skip
+    assert published_on(nl) == date(2026, 1, 16)
+    mich = ("ÚLTIMA REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL DEL ESTADO, EL 26 DE SEPTIEMBRE DE "
+            "2022, TOMO: CLXXXI, NÚMERO: 28, OCTAVA SECCIÓN")  # fmt: skip
+    assert published_on(mich) == date(2022, 9, 26)
+    gto = ("Expidió: XLVI Legislatura Publicada: P.O. Núm. 39, 14-05-1967 Reforma: P.O. Núm. 252; "
+           "Tercera Parte; DL 113; 18-12-2025")  # fmt: skip
+    assert published_on(gto) == date(2025, 12, 18)  # the reform, never the 1967 publication
+    # the date must be on the header line: a later line's date is not the reform's
+    assert (
+        published_on("ÚLTIMA REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL\n16 DE ENERO DE 2026")
+        is None
+    )
+    assert published_on("ÚLTIMA REFORMA PUBLICADA EL 31 DE FEBRERO DE 2026") is None  # no such day

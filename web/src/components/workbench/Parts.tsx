@@ -174,6 +174,13 @@ function SourceCard({ source, n, onOpen }: { source: Citation; n: number; onOpen
         </span>
         <span className="source-card-title">{source.citation_string}</span>
       </p>
+      {source.regime_label && !source.applicability && <p className="small muted">{t("regime", { name: source.regime_label })}</p>}
+      {source.applicability && (
+        <p className="reform-notice small" role="note">
+          <span aria-hidden="true">⚠ </span>
+          {t(`applicability.${source.applicability}`, { name: source.regime_label ?? "" })}
+        </p>
+      )}
       {text === null ? (
         <p className="small muted">{t("loading")}</p>
       ) : (
@@ -273,6 +280,7 @@ export function Composer({
   max = 4000,
   rows = 3,
   seed,
+  extra,
 }: {
   label: string;
   placeholder: string;
@@ -282,6 +290,8 @@ export function Composer({
   max?: number;
   rows?: number;
   seed?: Seed;
+  // ADR-058: one more action on the same text (Argumentar's automatic debate) with its own control
+  extra?: { label: string; control: ReactNode; onSubmit: (text: string) => Promise<boolean> };
 }) {
   const t = useTranslations("workspace.query");
   const tw = useTranslations("workbench");
@@ -294,11 +304,11 @@ export function Composer({
     setText(seed.text);
     area.current?.focus();
   }, [seed]);
-  const submit = async (action: Action) => {
+  const submit = async (action: Action | "extra") => {
     const value = text.trim();
     if (!value || disabled) return;
     setText("");
-    const ok = await onSubmit(value, action);
+    const ok = action === "extra" ? await (extra?.onSubmit(value) ?? false) : await onSubmit(value, action);
     if (!ok) setText(value);
   };
   return (
@@ -344,6 +354,14 @@ export function Composer({
               {b.label}
             </button>
           ))}
+          {extra && (
+            <span className="composer-extra">
+              {extra.control}
+              <button type="button" className="button button-quiet" disabled={disabled || !text.trim()} onClick={() => void submit("extra")}>
+                {extra.label}
+              </button>
+            </span>
+          )}
         </span>
       </div>
     </form>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
-import { SIDES, type Conversation, type Message, type ModelKey, type Side } from "@/lib/api";
+import { useEffect, useId, useRef, useState } from "react";
+import { ApiError, cancelDebate, getDebate, isDebateActive, SIDES, startDebate, type Conversation, type DebateRun, type Message, type ModelKey, type Side } from "@/lib/api";
 import { closingKind, conversationSources, sourceNumbers, splitClosingList, TITLE_MAX } from "@/lib/conversation";
 import { resolve } from "@/lib/jurisdiction";
 import { takeDraft } from "@/lib/draft";
@@ -17,6 +17,10 @@ import { MatterPicker, useInitialMatter, useMatters } from "./MatterPicker";
 import { isRemote, ModelPicker, useModels } from "./ModelPicker";
 
 const CASE_MAX = 8000;
+// The server's bound (settings.debate_max_rounds, ADR-058); the server enforces it.
+const MAX_ROUNDS = 3;
+const POLL_MS = 2000;
+const STOPS = ["refused_step", "repetition", "cancelled", "budget_time", "budget_steps", "rate_limited", "llm_unavailable", "model_unavailable"] as const;
 
 /** The facts the rounds are about. Collapsible: long facts must not push the rounds away. */
 function CaseCard({ conversation }: { conversation: Conversation }) {
@@ -46,7 +50,14 @@ function CaseCard({ conversation }: { conversation: Conversation }) {
 function RoundAnswer({ message, onOpen, numbers }: { message: Message; onOpen: (id: string) => void; numbers: Map<string, number> }) {
   const t = useTranslations("workbench.case");
   const titleId = useId();
-  const heading = message.action === "attack" ? t("attackTitle") : t("strengthenTitle");
+  const base = message.action === "attack" ? t("attackTitle") : t("strengthenTitle");
+  // ADR-058: a debate's steps say their round; round k > 1 attacks round k-1's strengthened argument
+  const r = message.debate_round;
+  const heading = !r
+    ? base
+    : message.action === "attack" && r > 1
+      ? t("debate.attackOf", { n: r, prev: r - 1 })
+      : t("debate.step", { n: r, step: base });
   if (message.status !== "answered") {
     return (
       <div className="round-answer" data-action={message.action}>
@@ -68,6 +79,42 @@ function RoundAnswer({ message, onOpen, numbers }: { message: Message; onOpen: (
         </section>
       )}
     </div>
+  );
+}
+
+/** ADR-058: the automatic debate's state, from the run the server keeps (polled while it runs). */
+function DebateNote({ run, onStop, stopping }: { run: DebateRun; onStop: () => void; stopping: boolean }) {
+  const t = useTranslations("workbench.case.debate");
+  const tc = useTranslations("workbench.case");
+  if (isDebateActive(run)) {
+    const r = run.progress.round;
+    const step = run.progress.action === "strengthen" ? tc("strengthenTitle") : tc("attackTitle");
+    return (
+      <div className="running debate-note">
+        <p role="status">{run.status === "queued" ? t("queued") : r ? t("working", { n: r, total: run.rounds, step }) : t("starting")}</p>
+        <p className="small muted">{stopping ? t("stopping") : t("background")}</p>
+        <button type="button" className="button button-quiet" onClick={onStop} disabled={stopping}>
+          {t("stop")}
+        </button>
+      </div>
+    );
+  }
+  const refused = run.cells.find((c) => c.status === "refused");
+  let reason: string | null = null;
+  if (run.status === "interrupted") reason = t("end.interrupted");
+  else if (run.status === "failed") reason = t("end.failed");
+  else if (run.stop_reason === "refused_step" && refused)
+    reason = t("end.refused_step", { n: refused.round, step: refused.action === "attack" ? tc("attackTitle") : tc("strengthenTitle") });
+  else if (run.stop_reason) reason = t(`end.${(STOPS as readonly string[]).includes(run.stop_reason) ? run.stop_reason : "other"}`);
+  // rounds completed: both steps answered (a round refused at one step did not complete)
+  const ran = Array.from({ length: run.rounds }, (_, i) => i + 1).filter((n) =>
+    run.cells.filter((c) => c.round === n).every((c) => c.status === "answered"),
+  ).length;
+  return (
+    <p className="reform-notice small" role="note">
+      <span aria-hidden="true">○ </span>
+      {reason ? `${t("endedEarly", { ran, total: run.rounds })} ${reason}` : t("ended", { total: run.rounds })}
+    </p>
   );
 }
 
@@ -181,6 +228,41 @@ export function ArgumentarView() {
   }, []);
   const [viewing, setViewing] = useState<string | null>(null);
   const [seed, setSeed] = useState<Seed>();
+  const [debate, setDebate] = useState<DebateRun | null>(null);
+  const [rounds, setRounds] = useState(2);
+  const [stopping, setStopping] = useState(false);
+  const [debateError, setDebateError] = useState<string | null>(null);
+  const roundsId = useId();
+  const convId = w.conversation?.id ?? null;
+  const debating = isDebateActive(debate);
+  const refreshRef = useRef(w.refresh);
+  refreshRef.current = w.refresh;
+  // The newest debate of the open case: a reload or a return to the case picks it up again.
+  useEffect(() => {
+    setDebate(null);
+    setStopping(false);
+    setDebateError(null);
+    if (!convId) return;
+    getDebate(convId)
+      .then(setDebate)
+      .catch(() => undefined);
+  }, [convId]);
+  useEffect(() => {
+    if (!convId || !debating) return;
+    const timer = window.setInterval(() => {
+      void refreshRef.current();
+      getDebate(convId)
+        .then((r) => {
+          setDebate(r);
+          if (!isDebateActive(r)) {
+            setStopping(false);
+            void refreshRef.current();
+          }
+        })
+        .catch(() => undefined);
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [convId, debating]);
   // Opening a conversation from the history moves the focus to its title (keyboard and screen
   // reader users land on what they chose, not at the top of the page).
   const openAndFocus = async (id: string) => {
@@ -223,7 +305,7 @@ export function ArgumentarView() {
               if (!j) return;
               await w.create({
                 kind: "case", title, jurisdiction_id: j.id, persona: scope.persona,
-                language: locale === "en-US" ? "en" : "es", include_historical: scope.historical, matter_id: matter,
+                language: locale === "en-US" ? "en" : "es", include_historical: scope.historical, as_of: scope.asOf, matter_id: matter,
                 case: { side, facts, claim },
                 ...(model ? { model_profile: model } : {}),
               });
@@ -250,6 +332,18 @@ export function ArgumentarView() {
             )}
           </ol>
           {w.runningHere && <RunningNote running={w.runningHere} />}
+          {debate && (
+            <DebateNote
+              run={debate}
+              stopping={stopping}
+              onStop={() => {
+                if (!convId) return;
+                setStopping(true);
+                cancelDebate(convId).catch(() => setStopping(false));
+              }}
+            />
+          )}
+          {debateError && <ErrorNote code={debateError} />}
           {w.busyElsewhere && <BusyElsewhere />}
           <Announcer what={w.announce} />
           {w.error && <ErrorNote code={w.error} />}
@@ -261,10 +355,38 @@ export function ArgumentarView() {
               { action: "attack", label: t("attack") },
               { action: "strengthen", label: t("strengthen"), primary: false },
             ]}
-            disabled={Boolean(w.running)}
+            disabled={Boolean(w.running) || debating}
             seed={seed}
             onSubmit={(text, action) => w.send(text, action)}
+            extra={{
+              label: t("debate.start"),
+              control: (
+                <span className="composer-rounds">
+                  <label htmlFor={roundsId}>{t("debate.rounds")}</label>
+                  <select id={roundsId} value={rounds} onChange={(e) => setRounds(Number(e.target.value))} disabled={Boolean(w.running) || debating}>
+                    {Array.from({ length: MAX_ROUNDS }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              ),
+              onSubmit: async (text) => {
+                if (!convId) return false;
+                setDebateError(null);
+                try {
+                  setDebate(await startDebate(convId, text, rounds));
+                  await w.refresh();
+                  return true;
+                } catch (e) {
+                  setDebateError(e instanceof ApiError ? e.code : "generic");
+                  return false;
+                }
+              },
+            }}
           />
+          <p className="small muted">{t("debate.note")}</p>
           <p className="small muted">{tw("slowNote")}</p>
         </>
       )}

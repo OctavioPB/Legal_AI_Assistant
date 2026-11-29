@@ -28,11 +28,32 @@ class Settings(BaseSettings):
     retrieval_arm_top: int = 40
     retrieval_rrf_k: int = 60
     retrieval_rrf_top: int = 20
-    retrieval_rerank_top: int = 8
+    # ADR-048: "rrf" (ranks only) or "convex" (alpha * semantic + (1 - alpha) * lexical, each arm's
+    # scores min-max normalised per query). Stays "rrf" unless the measurements say otherwise.
+    retrieval_fusion: Literal["rrf", "convex"] = "rrf"
+    # rag.md "baselines before optimization": per-arm runs. "both" is the product; "semantic" or
+    # "lexical" empties the other arm. Measurement switch only (eval runs), never a product option.
+    retrieval_arms: Literal["both", "semantic", "lexical"] = "both"
+    # False keeps the fused order (no rerank ordering); the tau gate still reads the rerank scores,
+    # so the gate is the same and only the order of the context changes. Measurement switch only.
+    retrieval_rerank_order: bool = True
+    retrieval_convex_alpha: float = 0.5
+    # ADR-037 (C): add the units the hits refer to ("en los términos del artículo 48") to the
+    # context, after everything else. Off until the golden suite says otherwise.
+    retrieval_crossref: bool = False
+    retrieval_crossref_max: int = 3  # referenced stems (articles or fracciones) per query
+    retrieval_crossref_max_units: int = 6  # units loaded for them
+    # ADR-042 (D), 2026-11-28: 5 instead of 8. Same golden outcome on every case, regenerations
+    # 0.16 -> 0.04, p90 answer 71.9 s -> 49.2 s, char precision 0.133 -> 0.201 (recall 0.89 -> 0.85)
+    retrieval_rerank_top: int = 5
     retrieval_context_budget_tokens: int = 12_000
     # tau is CALIBRATED from probe sets (ADR-007), never guessed: None = the gate refuses to run.
     refusal_tau: float | None = None
     refusal_min_fragments: int = 1  # ADR-007(c): evaluate >= m fragments above tau
+    # ADR-033: workflows that answer as typed records (JSON schema) instead of free text, adopted
+    # for Dossier Builder on 2026-11-28 after 3 golden runs per arm. Only used with a model client
+    # that has `supports_schema` (Ollama); the Claude profile keeps free text. Set () to turn off.
+    typed_records_workflows: tuple[str, ...] = ("dossier_builder",)
 
     # --- local model stack (ADR-014): every model runs on this machine through Ollama -------
     ollama_url: str = "http://localhost:11434"
@@ -115,8 +136,50 @@ class Settings(BaseSettings):
     client_file_max_chars: int = 3_000_000  # extracted text (about 1 000 pages)
     client_file_stale_minutes: int = 60  # a job "processing" for longer was interrupted
     client_file_min_articles: int = 3  # fewer articles than this: not a statute, generic grammar
+    # OCR of scanned pages of a firm's PDF (ADR-030; values from Markdown-Conversor's ADR-017)
+    ocr_languages: str = "spa+eng"
+    ocr_dpi: int = 300  # Tesseract's recommended minimum for body text
+    ocr_min_confidence: float = 0.6  # a page under this mean word confidence is left out
+    ocr_max_pages: int = 200  # scanned pages per upload (~3-4 s each on CPU: ~12 minutes)
+    ocr_tesseract_cmd: str | None = None  # default: PATH, then C:/Program Files/Tesseract-OCR
+    ocr_tessdata: str | None = None  # default: %LOCALAPPDATA%/legalai or tomd/tessdata
     validator_quote_min_words: int = 5  # a quoted run shorter than this is not checked
     validator_coverage_min_words: int = 6  # shorter units (headings, labels) need no citation
+    # ADR-055/057: pipelines of model steps. A comparison answers once per jurisdiction (~36 s each
+    # with the local drafting model), so the count and the wall time are bounded; a pipeline that
+    # reaches a bound stops with a system status, never a silent truncation.
+    compare_max_jurisdictions: int = 4
+    pipeline_max_seconds: int = 600
+    # ADR-061: runs queue behind ONE background thread; a user may hold this many queued or running
+    # at once (more is refused, not queued), and the list shows the newest `pipeline_runs_listed`.
+    pipeline_max_active_per_user: int = 3
+    pipeline_runs_listed: int = 20
+    # ADR-056: a planner (the utility model, JSON schema) splits a multi-issue question into
+    # sub-questions that only ADD searches: the user's own query keeps its ranks and alone decides
+    # the tau gate; each sub-question may add its best hit(s) that clear tau. Off by default
+    # (empty), switched on per workflow only with a golden run that says so.
+    planner_workflows: tuple[str, ...] = ()
+    # ADR-054 B: in MX state/municipal sessions, the state's own units that clear tau rank ahead of
+    # the federal-matters-only codes (CCF, CPF). On since 2026-11-28 (measured, ADR-054 B).
+    retrieval_local_first: bool = True
+    planner_max_subqueries: int = 3
+    planner_max_words: int = 25
+    planner_hits_per_subquery: int = 1
+    planner_max_tokens: int = 256
+    # ADR-058: automatic sparring rounds (attack, then strengthen, per round). A strengthened
+    # argument whose cited units equal the previous round's and whose text is at least this
+    # similar (difflib ratio) ends the debate as a repetition.
+    debate_max_rounds: int = 3
+    debate_repeat_ratio: float = 0.9
+    # ADR-059: the matter's description and the code-computed word diff travel in the USER turn of
+    # an impact note, clipped to these sizes.
+    impact_material_chars: int = 2000
+    impact_diff_chars: int = 3000
+    impact_max_units: int = 40  # units of one article read per version
+    # ADR-070: label each fragment of an impact note as the previous or the current text (both
+    # versions otherwise carry the same citation). Kept only if the measurement says so.
+    impact_version_labels: bool = True
+    impact_moved_min_words: int = 8  # a removed run this long that appears elsewhere = moved
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:
@@ -124,6 +187,25 @@ class Settings(BaseSettings):
             raise ValueError("need 0 < rerank_top <= rrf_top <= arm_top")
         if self.retrieval_rrf_k < 1 or self.refusal_min_fragments < 1:
             raise ValueError("rrf_k and refusal_min_fragments must be >= 1")
+        if not 0.0 <= self.retrieval_convex_alpha <= 1.0:
+            raise ValueError("retrieval_convex_alpha must be within [0, 1]")
+        if not (
+            1 <= self.planner_max_subqueries <= 5
+            and 1 <= self.planner_hits_per_subquery <= 3
+            and 3 <= self.planner_max_words <= 60
+            and 32 <= self.planner_max_tokens <= 512
+        ):
+            raise ValueError("planner bounds out of range (ADR-056)")
+        if not (1 <= self.debate_max_rounds <= 5 and 0.5 <= self.debate_repeat_ratio <= 1.0):
+            raise ValueError("need 1 <= debate_max_rounds <= 5 and 0.5 <= debate_repeat_ratio <= 1")
+        if self.pipeline_max_active_per_user < 1 or not 1 <= self.pipeline_runs_listed <= 100:
+            raise ValueError(
+                "need pipeline_max_active_per_user >= 1 and 1 <= pipeline_runs_listed <= 100"
+            )
+        if not 2 <= self.compare_max_jurisdictions <= 8 or self.pipeline_max_seconds < 30:
+            raise ValueError(
+                "need 2 <= compare_max_jurisdictions <= 8 and pipeline_max_seconds >= 30"
+            )
         return self
 
     def url(self, user: str, password: str, database: str | None = None) -> URL:

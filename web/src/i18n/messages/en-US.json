@@ -15,6 +15,7 @@
     "settings": "Settings",
     "leyes": "Laws",
     "verificar": "Verify",
+    "comparar": "Compare",
     "asuntos": "Matters",
     "home": "Home",
     "work": "Work",
@@ -91,7 +92,9 @@
       "model_declined": "The external model provider declined the request. No answer was generated.",
       "cites_matter_files": "This conversation cites documents of another matter. So that people outside that matter never see them, it can only stay in its original matter or outside every matter.",
       "session": "Your session ended. Please sign in again.",
-      "generic": "The request could not be completed. Please try again."
+      "generic": "The request could not be completed. Please try again.",
+      "compare_queue_full": "You already have several comparisons in progress. Wait for one to finish or cancel it.",
+      "debate_running": "This case has a debate in progress. Wait for it to finish or stop it."
     }
   },
   "answer": {
@@ -129,7 +132,11 @@
     "reason": {
       "retrieval": {
         "no_hits": "No source from this jurisdiction related to the question was retrieved.",
-        "below_threshold": "The retrieved sources are not relevant enough to the question."
+        "below_threshold": "The retrieved sources are not relevant enough to the question.",
+        "no_version_as_of": "The corpus holds no version of the law with known validity dates covering the date given.",
+        "impact_no_text": "The text of the version the matter cited cannot be shown, so no note is drafted.",
+        "impact_editorial_only": "The reform did not change this provision's text: the two versions differ only in the Official Journal's reform notes or in format. There is no substantive change to analyse.",
+        "impact_text_moved": "Part of the text the comparison marks as removed appears in another provision of the current version: it moved or was read under another article; it was not repealed. Compare both versions in Laws before drawing conclusions."
       },
       "validation": {
         "model_declined": "The model could not support an answer with the retrieved sources.",
@@ -157,7 +164,8 @@
     "identifier": "Identifier",
     "reformed": "This provision changed after it was cited ({change}, {date}). Current version:",
     "firmDocument": "Firm document",
-    "section": "Full section"
+    "section": "Full section",
+    "ocr": "This document was read with text recognition (OCR) on pages {pages}, with a mean confidence of {pct}%. The text may contain reading errors: check it against the original before citing it."
   },
   "footer": {
     "disclaimer": "Research tool. It does not replace a lawyer's professional judgment."
@@ -190,7 +198,13 @@
       "title": "Cited sources",
       "empty": "Cited sources will appear here. Select one to read the original text.",
       "open": "Open full text",
-      "loading": "Loading excerpt…"
+      "loading": "Loading excerpt…",
+      "regime": "LFT special regime: {name}",
+      "applicability": {
+        "special_regime": "This article belongs to the special regime «{name}», not the one the matter declares. Check that it applies before relying on it.",
+        "collective_regime": "This article is collective labour law («{name}») and the matter is an individual relationship. Check that it applies before relying on it.",
+        "federal_scope": "This code governs federal matters only (its article 1). In a matter of the common order of this jurisdiction the state's own code governs. Check that it applies before relying on it."
+      }
     },
     "chat": {
       "title": "Chat",
@@ -263,6 +277,34 @@
         "title": "Dismissal without written notice",
         "facts": "The employee worked three years as an administrative assistant. On March 3 she was dismissed verbally; the employer gave her no written termination notice. The employer now alleges dishonesty that it never documented.",
         "claim": "Reinstatement and back pay."
+      },
+      "debate": {
+        "start": "Debate",
+        "rounds": "Number of rounds",
+        "note": "“Debate” runs automatic rounds on the written argument: in each, the opposing counsel's attack and then the strengthened argument that answers it. Every step is verified against its own sources; the debate stops if a step has no support or if the strengthened argument repeats the previous round. It takes about a minute per round.",
+        "queued": "Debate queued: it starts when the previous task ends.",
+        "starting": "Debate started…",
+        "working": "Debate: round {n} of {total} · {step}",
+        "background": "You can leave or reload this page: the debate keeps running on the server and its rounds appear here.",
+        "stopping": "Stopping: the step in progress finishes and the others are not run.",
+        "stop": "Stop debate",
+        "ended": "Debate finished: {total, plural, one {# round} other {# rounds}}.",
+        "endedEarly": "The debate stopped after {ran} of {total} rounds.",
+        "step": "Round {n} · {step}",
+        "attackOf": "Round {n} · Attack on round {prev}'s strengthened argument",
+        "end": {
+          "refused_step": "Round {n} ({step}) had no support in the sources; the system does not fill that step with other text.",
+          "repetition": "The strengthened argument repeated the previous round's (same sources, nearly the same text).",
+          "cancelled": "You stopped it.",
+          "budget_time": "The time limit was reached.",
+          "budget_steps": "The step limit was reached.",
+          "rate_limited": "The request limit was reached. Try again in a few minutes.",
+          "llm_unavailable": "The model is not available right now.",
+          "model_unavailable": "The chosen model is not available.",
+          "interrupted": "The server restarted; finished rounds are kept.",
+          "failed": "It could not be completed.",
+          "other": "An internal error occurred."
+        }
       }
     },
     "answerReady": "The answer is ready.",
@@ -277,7 +319,10 @@
       "change": "Change",
       "done": "Done",
       "personaHelp": "The profile guides vocabulary and the order of sources; it neither widens nor narrows the jurisdiction.",
-      "historicalHelp": "Turn it on only if you need what a law said before an amendment."
+      "historicalHelp": "Turn it on only if you need what a law said before an amendment.",
+      "asOf": "Law as of a date (optional)",
+      "asOfHelp": "The date of the facts. Only versions of the law whose known validity covers that date are searched; if there are none, the system says so instead of answering from today's text.",
+      "asOfCurrent": "Law as of {date}"
     },
     "model": {
       "label": "Model",
@@ -301,7 +346,8 @@
       "remoteWarning": "With this model, your question, the conversation history and the retrieved law fragments are sent to Anthropic to generate every answer. Do not use it unless the firm has authorized it for the matter.",
       "fixed": "Model: {name}",
       "fixedRemote": "external"
-    }
+    },
+    "asOfChip": "Law as of {date}"
   },
   "home": {
     "eyebrow": "Verifiable legal research",
@@ -409,7 +455,15 @@
       "error": "It could not be saved.",
       "saved": "Saved to the matter."
     },
-    "filesIn": "Documents of the matter"
+    "filesIn": "Documents of the matter",
+    "regime": {
+      "label": "Labour regime of the matter",
+      "help": "Optional. If set, the assistant warns when it cites an article of another regime (for example, agricultural work in an ordinary dismissal). The warning does not replace your review.",
+      "none": "Not set",
+      "ordinary": "Ordinary individual employment",
+      "collective": "Collective relations or strike",
+      "special": "Special work: {name}"
+    }
   },
   "laws": {
     "title": "Laws",
@@ -596,7 +650,7 @@
     "intro": "Upload contracts, briefs, rulings or a law that is not loaded. The assistant can cite them in your conversations, the same way it cites the law.",
     "uploadTitle": "Upload a document",
     "file": "File",
-    "fileHelp": "PDF with text, Word (.docx) or plain text. 25 MB at most. A scanned PDF (images only) cannot be read.",
+    "fileHelp": "PDF, Word (.docx) or plain text. Up to 25 MB. Scanned pages of a PDF are read with text recognition (OCR) on this machine.",
     "docTitle": "Document name",
     "docTitlePlaceholder": "Services agreement 2026",
     "docTitleHelp": "This is how it will appear in citations. Left empty, the file name is used.",
@@ -643,7 +697,11 @@
       "embedder_unavailable": "The local search engine did not respond. Check that the application is running and upload it again.",
       "generation_mismatch": "The search index changed version and this document cannot be mixed with it. Tell whoever administers the system.",
       "interrupted": "Processing was interrupted (the application was closed). Delete it and upload it again.",
-      "internal": "An error occurred while processing it. Delete it and try again."
+      "internal": "An error occurred while processing it. Delete it and try again.",
+      "ocr_unavailable": "The PDF has scanned pages and text recognition (Tesseract) is not installed on this machine. Ask whoever runs the system to install it (docs/LOCAL_DEMO.md).",
+      "ocr_failed": "Text recognition failed on a page. Check that the file opens correctly and upload it again.",
+      "ocr_low_confidence": "Every scanned page was read with very low quality, so nothing was kept. Scan the document again at 300 dpi or more.",
+      "too_many_scanned_pages": "The document has too many scanned pages to read at once. Split it into parts and upload them separately."
     },
     "showText": "View the extracted text",
     "hideText": "Hide the text",
@@ -659,7 +717,12 @@
       "busy": "Too many requests. Wait a moment and try again.",
       "matter": "The matter is no longer available. Choose another or upload it without a matter.",
       "generic": "The document could not be uploaded. Try again."
-    }
+    },
+    "forceOcr": "The PDF's text is damaged: read it as scanned",
+    "forceOcrHelp": "Tick this if the extracted text shows meaningless characters. Every page will be read as an image (a few seconds per page).",
+    "ocrRead": "Pages read by OCR: {pages} (mean confidence {pct}%). Check the extracted text before relying on it.",
+    "ocrExcluded": "Pages left out because they were read with very low quality: {pages}. The assistant will not see or cite them. Rescan them at 300 dpi or more and upload the document again.",
+    "amountMismatch": "Amounts whose figure and words disagree in {count} passage(s) of the document. It may be a reading error or one in the original: check the document before citing them."
   },
   "news": {
     "title": "News",
@@ -731,5 +794,96 @@
     "disclaimer": "A support tool; it does not replace the lawyer's professional judgment.",
     "notFound": "This sheet does not exist or you have no access to it.",
     "loading": "Loading the sheet…"
+  },
+  "compare": {
+    "title": "Compare jurisdictions",
+    "intro": "The same question, answered separately in each jurisdiction you choose, only with its own sources.",
+    "loading": "Loading the catalog…",
+    "loadError": "The jurisdiction catalog could not be loaded.",
+    "question": "Question",
+    "persona": "Profile",
+    "onlyLoaded": "Only jurisdictions with laws of their own loaded are listed: a state without its own laws would be answered from federal law alone.",
+    "country": {
+      "MX": "Mexico",
+      "US": "United States"
+    },
+    "count": "{n} of {max} selected",
+    "tooFew": "choose at least 2",
+    "tooMany": "choose at most {max}",
+    "notice": "Each jurisdiction is answered separately and verified against its own sources. It takes about 40 seconds per jurisdiction.",
+    "submit": "Compare",
+    "progress": "Comparison progress",
+    "working": "{name}: {stage}",
+    "status": {
+      "waiting": "Waiting",
+      "retrieving": "Searching",
+      "generating": "Drafting",
+      "answered": "Ready",
+      "refused": "No support",
+      "not_run": "Not run",
+      "error": "Not run",
+      "queued": "Queued"
+    },
+    "resultTitle": "Comparison result",
+    "supported": "Supported: {list}",
+    "federalOnly": "Federal code only: {list}",
+    "unsupported": "No support: {list}",
+    "notRun": "Not run: {list}",
+    "reason": {
+      "budget_time": "Not run: the comparison reached its time limit.",
+      "budget_steps": "Not run: the maximum number of steps was reached.",
+      "rate_limited": "Not run: the request limit was reached. Try again in a few minutes.",
+      "llm_unavailable": "Not run: the model is not available right now.",
+      "model_unavailable": "Not run: the chosen model is not available.",
+      "other": "Not run because of an internal error.",
+      "cancelled": "Not run: the comparison was cancelled.",
+      "interrupted": "Not run: the comparison was interrupted."
+    },
+    "footer": "Each column was verified separately against its jurisdiction's sources. The system does not write the comparison: compare the columns.",
+    "federalOnlyNote": "This column was answered only with a code that governs federal matters; it cites none of the jurisdiction's own code. Look it up in Leyes before comparing.",
+    "background": "You can leave or reload this page: the comparison keeps running on the server and you will find it under “Recent comparisons”.",
+    "asked": "Question: {q}",
+    "cancel": "Cancel comparison",
+    "cancelling": "Cancelling: the jurisdiction in progress finishes and the others are not run.",
+    "queuedNote": "Queued: it starts when the previous comparison ends.",
+    "end": {
+      "cancelled": "Comparison cancelled: the pending jurisdictions were not run.",
+      "interrupted": "The comparison was interrupted because the server restarted. Finished jurisdictions are kept; compare again for the others.",
+      "failed": "The comparison could not be completed."
+    },
+    "recent": "Recent comparisons",
+    "recentEmpty": "No comparisons yet.",
+    "open": "Open",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirmDelete": "Delete this comparison?",
+    "runStatus": {
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Finished",
+      "cancelled": "Cancelled",
+      "failed": "Not completed",
+      "interrupted": "Interrupted"
+    }
+  },
+  "impact": {
+    "section": "Reform impact notes",
+    "intro": "What changed in a provision the matter cited, drafted by the assistant from the previous and the current text, and checked against them.",
+    "meta": "Requested by {who} · {when}",
+    "draft": "Assistant's draft: every change cites the text that shows it, but what it means for the matter is the lawyer's call.",
+    "generate": "Draft impact note",
+    "running": "Drafting the impact note…",
+    "ready": "Impact note ready.",
+    "openMatter": "See it in the matter",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirmDelete": "Delete this impact note?",
+    "error": {
+      "impact_not_cited": "The matter no longer cites this provision.",
+      "impact_no_reform": "The reform did not change this provision.",
+      "rate_limited": "Too many requests in a row. Try again in a few minutes.",
+      "llm_unavailable": "The model is not available right now.",
+      "generic": "The note could not be drafted. Try again."
+    }
   }
 }

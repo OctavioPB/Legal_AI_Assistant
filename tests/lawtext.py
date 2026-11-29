@@ -133,11 +133,17 @@ class FakeFetcher:
         self.etags = etags or {}
         self.range_calls = 0
         self.calls: list[tuple[str, str, str | None, str | None]] = []
+        self.forms: list[dict[str, str]] = []
 
     def get(
         self, url: str, *, etag: str | None = None, last_modified: str | None = None,
         method: str = "GET", byte_range: tuple[int, int] | None = None,
+        form: dict[str, str] | None = None,
     ) -> FetchResult:  # fmt: skip
+        if form is not None:  # a postback (ADR-069): routed as "POST <url>", the fields recorded
+            self.calls.append(("POST", url, None, None))
+            self.forms.append(form)
+            return self.routes.get(f"POST {url}", FetchResult(404, error="HTTP 404"))  # type: ignore[return-value]
         self.calls.append((method, url, etag, last_modified))
         if byte_range is not None and url in self.files:  # a file served by ranges (leginfo)
             self.range_calls += 1

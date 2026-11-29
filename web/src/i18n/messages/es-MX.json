@@ -15,6 +15,7 @@
     "settings": "Ajustes",
     "leyes": "Leyes",
     "verificar": "Verificar",
+    "comparar": "Comparar",
     "asuntos": "Asuntos",
     "home": "Inicio",
     "work": "Trabajo",
@@ -91,7 +92,9 @@
       "model_declined": "El proveedor del modelo externo rechazó la solicitud. No se generó respuesta.",
       "cites_matter_files": "Esta conversación cita documentos de otro asunto. Para no mostrarlos a quien no es miembro de ese asunto, solo puede quedar en su asunto original o fuera de todo asunto.",
       "session": "Su sesión terminó. Inicie sesión de nuevo.",
-      "generic": "No fue posible completar la consulta. Intente de nuevo."
+      "generic": "No fue posible completar la consulta. Intente de nuevo.",
+      "compare_queue_full": "Ya tiene varias comparaciones en curso. Espere a que termine una o cancélela.",
+      "debate_running": "Este caso tiene un debate en curso. Espere a que termine o deténgalo."
     }
   },
   "answer": {
@@ -129,7 +132,11 @@
     "reason": {
       "retrieval": {
         "no_hits": "No se recuperó ninguna fuente de esta jurisdicción relacionada con la consulta.",
-        "below_threshold": "Las fuentes recuperadas no son suficientemente pertinentes para la consulta."
+        "below_threshold": "Las fuentes recuperadas no son suficientemente pertinentes para la consulta.",
+        "no_version_as_of": "No hay en el corpus una versión de la norma con fechas de vigencia conocidas que cubra la fecha indicada.",
+        "impact_no_text": "No se puede mostrar el texto de la versión que el asunto citó, así que no se redacta la nota.",
+        "impact_editorial_only": "La reforma no cambió el texto de esta disposición: entre las dos versiones solo difieren las notas de reforma del Diario Oficial o el formato. No hay cambio sustantivo que analizar.",
+        "impact_text_moved": "Parte del texto que la comparación marca como suprimido aparece en otra disposición de la versión vigente: se movió o se leyó bajo otro artículo, no se derogó. Compare las dos versiones en Leyes antes de sacar conclusiones."
       },
       "validation": {
         "model_declined": "El modelo no pudo sustentar una respuesta con las fuentes recuperadas.",
@@ -157,7 +164,8 @@
     "identifier": "Identificador",
     "reformed": "Esta disposición cambió después de citarse ({change}, {date}). Versión vigente:",
     "firmDocument": "Documento del despacho",
-    "section": "Sección completa"
+    "section": "Sección completa",
+    "ocr": "Este documento se leyó con reconocimiento de texto (OCR) en las páginas {pages}, con una confianza media de {pct} %. El texto puede tener errores de lectura: compárelo con el original antes de citarlo."
   },
   "footer": {
     "disclaimer": "Herramienta de investigación. No sustituye el criterio profesional del abogado."
@@ -190,7 +198,13 @@
       "title": "Fuentes citadas",
       "empty": "Las fuentes citadas aparecerán aquí. Seleccione una para leer el texto original.",
       "open": "Abrir texto completo",
-      "loading": "Cargando extracto…"
+      "loading": "Cargando extracto…",
+      "regime": "Régimen especial de la LFT: {name}",
+      "applicability": {
+        "special_regime": "Este artículo pertenece al régimen especial «{name}», distinto del que indicó el asunto. Compruebe que aplica antes de usarlo.",
+        "collective_regime": "Este artículo es de derecho colectivo («{name}») y el asunto es de una relación individual. Compruebe que aplica antes de usarlo.",
+        "federal_scope": "Este código rige solo en asuntos del orden federal (su artículo 1). En un asunto del orden común de esta jurisdicción rige el código del estado. Compruebe que aplica antes de usarlo."
+      }
     },
     "chat": {
       "title": "Conversar",
@@ -263,6 +277,34 @@
         "title": "Despido sin aviso escrito",
         "facts": "La trabajadora laboró tres años como auxiliar administrativa. El 3 de marzo fue despedida verbalmente; el patrón no le entregó aviso escrito de rescisión. Ahora el patrón alega faltas de probidad que no documentó.",
         "claim": "Reinstalación y pago de salarios caídos."
+      },
+      "debate": {
+        "start": "Debatir",
+        "rounds": "Número de rondas",
+        "note": "«Debatir» corre rondas automáticas sobre el argumento escrito: en cada una, el ataque de la contraparte y después el argumento fortalecido que lo responde. Cada paso se verifica con sus propias fuentes; el debate se detiene si un paso no tiene respaldo o si el argumento fortalecido repite la ronda anterior. Tarda cerca de un minuto por ronda.",
+        "queued": "Debate en cola: comienza cuando termine la tarea anterior.",
+        "starting": "Debate iniciado…",
+        "working": "Debate: ronda {n} de {total} · {step}",
+        "background": "Puede salir de esta página o recargarla: el debate sigue en el servidor y sus rondas aparecen aquí.",
+        "stopping": "Deteniendo: el paso en curso termina y los demás no se ejecutan.",
+        "stop": "Detener debate",
+        "ended": "Debate terminado: {total, plural, one {# ronda} other {# rondas}}.",
+        "endedEarly": "El debate se detuvo tras {ran} de {total} rondas.",
+        "step": "Ronda {n} · {step}",
+        "attackOf": "Ronda {n} · Ataque al argumento fortalecido de la ronda {prev}",
+        "end": {
+          "refused_step": "La ronda {n} ({step}) no tuvo respaldo en las fuentes; el sistema no completa ese paso con otro texto.",
+          "repetition": "El argumento fortalecido repetía el de la ronda anterior (mismas fuentes, casi el mismo texto).",
+          "cancelled": "Usted lo detuvo.",
+          "budget_time": "Se alcanzó el tiempo máximo.",
+          "budget_steps": "Se alcanzó el número máximo de pasos.",
+          "rate_limited": "Se alcanzó el límite de consultas. Intente de nuevo en unos minutos.",
+          "llm_unavailable": "El modelo no está disponible en este momento.",
+          "model_unavailable": "El modelo elegido no está disponible.",
+          "interrupted": "El servidor se reinició; las rondas terminadas se conservan.",
+          "failed": "No pudo completarse.",
+          "other": "Ocurrió un error interno."
+        }
       }
     },
     "answerReady": "La respuesta está lista.",
@@ -277,7 +319,10 @@
       "change": "Cambiar",
       "done": "Listo",
       "personaHelp": "El perfil orienta el vocabulario y el orden de las fuentes; no amplía ni restringe la jurisdicción.",
-      "historicalHelp": "Actívelo solo si necesita saber qué decía una norma antes de una reforma."
+      "historicalHelp": "Actívelo solo si necesita saber qué decía una norma antes de una reforma.",
+      "asOf": "Derecho vigente a la fecha (opcional)",
+      "asOfHelp": "La fecha de los hechos. Solo se consultan versiones de la norma cuya vigencia conocida cubre esa fecha; si no hay ninguna, el sistema lo dice en lugar de responder con el texto actual.",
+      "asOfCurrent": "Derecho vigente al {date}"
     },
     "model": {
       "label": "Modelo",
@@ -301,7 +346,8 @@
       "remoteWarning": "Con este modelo, su pregunta, el historial de la conversación y los fragmentos de ley recuperados se envían a Anthropic para generar cada respuesta. No lo use si el despacho no lo ha autorizado para el asunto.",
       "fixed": "Modelo: {name}",
       "fixedRemote": "externo"
-    }
+    },
+    "asOfChip": "Derecho al {date}"
   },
   "home": {
     "eyebrow": "Investigación jurídica verificable",
@@ -409,7 +455,15 @@
       "error": "No se pudo guardar.",
       "saved": "Guardada en el asunto."
     },
-    "filesIn": "Documentos del asunto"
+    "filesIn": "Documentos del asunto",
+    "regime": {
+      "label": "Régimen laboral del asunto",
+      "help": "Opcional. Si lo indica, el asistente avisará cuando cite un artículo de otro régimen (por ejemplo, del trabajo del campo en un despido ordinario). El aviso no sustituye su revisión.",
+      "none": "Sin indicar",
+      "ordinary": "Relación individual ordinaria",
+      "collective": "Relaciones colectivas o huelga",
+      "special": "Trabajo especial: {name}"
+    }
   },
   "laws": {
     "title": "Leyes",
@@ -596,7 +650,7 @@
     "intro": "Suba contratos, escritos, resoluciones o una norma que no esté cargada. El asistente podrá citarlos en sus conversaciones, igual que cita la ley.",
     "uploadTitle": "Subir un documento",
     "file": "Archivo",
-    "fileHelp": "PDF con texto, Word (.docx) o texto plano. Máximo 25 MB. Un PDF escaneado (solo imágenes) no se puede leer.",
+    "fileHelp": "PDF, Word (.docx) o texto plano. Máximo 25 MB. Las páginas escaneadas de un PDF se leen con reconocimiento de texto (OCR) en este equipo.",
     "docTitle": "Nombre del documento",
     "docTitlePlaceholder": "Contrato de prestación de servicios 2026",
     "docTitleHelp": "Así aparecerá en las citas. Si lo deja vacío se usa el nombre del archivo.",
@@ -643,7 +697,11 @@
       "embedder_unavailable": "El motor de búsqueda local no respondió. Compruebe que la aplicación esté iniciada y súbalo de nuevo.",
       "generation_mismatch": "El índice de búsqueda cambió de versión y este documento no puede mezclarse con él. Avise a quien administra el sistema.",
       "interrupted": "El procesamiento se interrumpió (la aplicación se cerró). Elimínelo y súbalo de nuevo.",
-      "internal": "Ocurrió un error al procesarlo. Elimínelo e inténtelo de nuevo."
+      "internal": "Ocurrió un error al procesarlo. Elimínelo e inténtelo de nuevo.",
+      "ocr_unavailable": "El PDF tiene páginas escaneadas y este equipo no tiene instalado el reconocimiento de texto (Tesseract). Pida a quien administra el sistema que lo instale (docs/LOCAL_DEMO.md).",
+      "ocr_failed": "El reconocimiento de texto falló en una página. Compruebe que el archivo se abre bien y súbalo de nuevo.",
+      "ocr_low_confidence": "Todas las páginas escaneadas se leyeron con muy poca calidad, así que no se guardó nada. Escanee el documento de nuevo a 300 ppp o más.",
+      "too_many_scanned_pages": "El documento tiene demasiadas páginas escaneadas para leerlas de una vez. Divídalo en partes y súbalas por separado."
     },
     "showText": "Ver el texto extraído",
     "hideText": "Ocultar el texto",
@@ -659,7 +717,12 @@
       "busy": "Hay demasiadas solicitudes. Espere un momento e inténtelo de nuevo.",
       "matter": "El asunto ya no está disponible. Elija otro o súbalo sin asunto.",
       "generic": "No se pudo subir el documento. Inténtelo de nuevo."
-    }
+    },
+    "forceOcr": "El texto del PDF está dañado: leerlo como escaneado",
+    "forceOcrHelp": "Márquelo si al ver el texto extraído aparecen letras sin sentido. Todas las páginas se leerán como imagen (unos segundos por página).",
+    "ocrRead": "Páginas leídas por OCR: {pages} (confianza media {pct} %). Revise el texto extraído antes de confiar en él.",
+    "ocrExcluded": "Páginas omitidas por su baja calidad de lectura: {pages}. El asistente no las verá ni las citará. Escanéelas de nuevo a 300 ppp o más y vuelva a subir el documento.",
+    "amountMismatch": "Importes que no coinciden entre la cifra y la letra en {count} fragmento(s) del documento. Puede ser un error de lectura o del original: revise el documento antes de citarlos."
   },
   "news": {
     "title": "Noticias",
@@ -731,5 +794,96 @@
     "disclaimer": "Herramienta de apoyo; no sustituye el criterio profesional del abogado.",
     "notFound": "Esta hoja no existe o no tiene acceso a ella.",
     "loading": "Cargando la hoja…"
+  },
+  "compare": {
+    "title": "Comparar jurisdicciones",
+    "intro": "La misma pregunta, respondida por separado en cada jurisdicción que elija, solo con sus propias fuentes.",
+    "loading": "Cargando el catálogo…",
+    "loadError": "No se pudo cargar el catálogo de jurisdicciones.",
+    "question": "Pregunta",
+    "persona": "Perfil",
+    "onlyLoaded": "Solo aparecen las jurisdicciones con leyes propias cargadas: un estado sin leyes propias se respondería solo con derecho federal.",
+    "country": {
+      "MX": "México",
+      "US": "Estados Unidos"
+    },
+    "count": "{n} de {max} seleccionadas",
+    "tooFew": "elija al menos 2",
+    "tooMany": "elija como máximo {max}",
+    "notice": "Cada jurisdicción se responde por separado y se verifica con sus fuentes. Tarda unos 40 segundos por jurisdicción.",
+    "submit": "Comparar",
+    "progress": "Avance de la comparación",
+    "working": "{name}: {stage}",
+    "status": {
+      "waiting": "En espera",
+      "retrieving": "Buscando",
+      "generating": "Redactando",
+      "answered": "Lista",
+      "refused": "Sin respaldo",
+      "not_run": "No se ejecutó",
+      "error": "No se ejecutó",
+      "queued": "En cola"
+    },
+    "resultTitle": "Resultado de la comparación",
+    "supported": "Con respaldo: {list}",
+    "federalOnly": "Solo con código federal: {list}",
+    "unsupported": "Sin respaldo: {list}",
+    "notRun": "No se ejecutó: {list}",
+    "reason": {
+      "budget_time": "No se ejecutó: se alcanzó el tiempo máximo de la comparación.",
+      "budget_steps": "No se ejecutó: se alcanzó el número máximo de pasos.",
+      "rate_limited": "No se ejecutó: se alcanzó el límite de consultas. Intente de nuevo en unos minutos.",
+      "llm_unavailable": "No se ejecutó: el modelo no está disponible en este momento.",
+      "model_unavailable": "No se ejecutó: el modelo elegido no está disponible.",
+      "other": "No se ejecutó por un error interno.",
+      "cancelled": "No se ejecutó: la comparación se canceló.",
+      "interrupted": "No se ejecutó: la comparación se interrumpió."
+    },
+    "footer": "Cada columna se verificó por separado con las fuentes de su jurisdicción. El sistema no redacta la comparación: compare las columnas.",
+    "federalOnlyNote": "Esta columna se respondió solo con un código que rige en asuntos del orden federal; no cita el código propio de la jurisdicción. Búsquelo en Leyes antes de comparar.",
+    "background": "Puede salir de esta página o recargarla: la comparación sigue en el servidor y la encuentra en «Comparaciones recientes».",
+    "asked": "Pregunta: {q}",
+    "cancel": "Cancelar comparación",
+    "cancelling": "Cancelando: la jurisdicción en curso termina y las demás no se ejecutan.",
+    "queuedNote": "En cola: comienza cuando termine la comparación anterior.",
+    "end": {
+      "cancelled": "Comparación cancelada: las jurisdicciones pendientes no se ejecutaron.",
+      "interrupted": "La comparación se interrumpió porque el servidor se reinició. Se conservan las jurisdicciones terminadas; vuelva a comparar para las demás.",
+      "failed": "La comparación no pudo completarse."
+    },
+    "recent": "Comparaciones recientes",
+    "recentEmpty": "Aún no hay comparaciones.",
+    "open": "Abrir",
+    "delete": "Eliminar",
+    "keep": "Conservar",
+    "confirmDelete": "¿Eliminar esta comparación?",
+    "runStatus": {
+      "queued": "En cola",
+      "running": "En curso",
+      "done": "Terminada",
+      "cancelled": "Cancelada",
+      "failed": "No completada",
+      "interrupted": "Interrumpida"
+    }
+  },
+  "impact": {
+    "section": "Notas de impacto de reformas",
+    "intro": "Qué cambió en una disposición que el asunto citó, redactado por el asistente a partir del texto anterior y del vigente, y verificado con ellos.",
+    "meta": "Pedida por {who} · {when}",
+    "draft": "Borrador del asistente: cada cambio cita el texto que lo muestra, pero la valoración para el asunto es del abogado.",
+    "generate": "Redactar nota de impacto",
+    "running": "Redactando la nota de impacto…",
+    "ready": "Nota de impacto lista.",
+    "openMatter": "Verla en el asunto",
+    "delete": "Eliminar",
+    "keep": "Conservar",
+    "confirmDelete": "¿Eliminar esta nota de impacto?",
+    "error": {
+      "impact_not_cited": "El asunto ya no cita esta disposición.",
+      "impact_no_reform": "La reforma no cambió esta disposición.",
+      "rate_limited": "Demasiadas consultas seguidas. Intente de nuevo en unos minutos.",
+      "llm_unavailable": "El modelo no está disponible en este momento.",
+      "generic": "No fue posible redactar la nota. Intente de nuevo."
+    }
   }
 }

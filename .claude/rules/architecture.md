@@ -5,14 +5,24 @@
 - `app/rag/` — query analysis, jurisdiction predicate, hybrid search, rerank, parent expansion.
 - `app/prompts/` — versioned templates (jinja), loaded read-only. Layer composer in `composer.py`.
 - `app/orchestration/` — LiteLLM client, task-alias routing table, fallbacks.
-- `app/validation/` — citation parser, existence/coverage checks, regeneration loop.
+- `app/validation/` — citation parser, existence/coverage checks, regeneration loop; `decrees.py` reads a reform
+  decree's list of reformed/added/repealed articles (ADR-051); `records.py` parses, checks and renders typed records
+  (ADR-033, Dossier Builder on local clients, `typed_records_workflows`).
 - `app/ingestion/` — Docling wrapper, legal normalizer grammars, chunker, embedder (Celery tasks only).
 - `app/db/` — SQLAlchemy models, RLS session middleware, migrations (alembic).
-- `app/api/files.py` + `app/ingestion/extract.py` + `normalizer_generic.py` — the firm's own documents
+- `app/api/files.py` + `app/ingestion/extract.py` + `normalizer_generic.py` (+ `pdf_read.py`, `ocr.py` for scanned
+  pages, ADR-030) — the firm's own documents
   (ADR-025): upload, text extraction in memory, one background thread, status in `client_files`.
 - `app/corpus/` — reading the corpus without a model: reform lineage (`lineage.py`, ADR-017) and the brief
   verifier's grammar (`verify.py`, ADR-019). `app/ingestion/watch.py` + `reform.py`: the reform watcher, the only
   network-using component (official URLs of `corpus.py`).
+- `app/agents/` — multi-step pipelines (ADR-055): code-orchestrated steps, budgets from settings; `compare.py`
+  answers one question per chosen jurisdiction through `answer_query` (ADR-057); `runs.py` runs it in the
+  background with its cells persisted in `pipeline_runs` (ADR-061, `/compare/runs`); `debate.py` runs automatic
+  sparring rounds of a case (ADR-058, `/conversations/{id}/debate`).
+- `app/ingestion/rebuild.py` — index generations (ADR-006): builds the next generation of doc_nodes/chunks aside as
+  the superuser, switches it in or back in one transaction, prunes a retired one. `doctor` checks that exactly one
+  generation is active and that it was cut by the code's chunker.
 
 ## Interfaces and config
 - The pieces most likely to change are `Protocol`s injected from settings, never imported
@@ -46,13 +56,28 @@ below are the original one-liners and are Accepted.
 - ADR-003: LiteLLM proxy self-hosted; task aliases, provider-agnostic app code.
 - ADR-004: Docling for parsing; custom legal normalizer owns node typing. Docling gives typography, we give legal semantics.
 - ADR-005: Refusal threshold τ applied post-rerank; refusal short-circuits before LLM call.
-- ADR-006 (Proposed, 2026-11-02): Version guards. Chunks store `embedding_model`, `embedding_revision`,
+- ADR-006 (Accepted 2026-11-26, generation column chosen by the product owner): Version guards. Chunks store `embedding_model`, `embedding_revision`,
   `chunker_version` and the chunk thresholds; retrieval filters on the active embedding version;
   re-embeds are built aside (shadow generation) and swapped atomically, never in place; a
   thresholds-only override that changes chunks without bumping `chunker_version` is the failure it
   prevents. Source: Library-RAG rule 6 / ADR-003, 004. Pending: choose generation-flip mechanism
   (`index_generation` column vs shadow table) in WS2.T08.
-- ADR-007 (Proposed, 2026-11-02): The refusal is a system action, and τ is calibrated, not guessed.
+  Implemented 2026-11-26 (migration 0015, `app/ingestion/rebuild.py`): a `generation` column on doc_nodes and
+  chunks, not a shadow table; `index_generations` holds one `active` row, `app_generation()` is the default of
+  every new row, and a RESTRICTIVE `generation_scoped` policy shows and lets every role under RLS write only the
+  active generation, so no existing query changed. `documents` are not versioned (lineage, firm files and alerts
+  keep their rows). The rebuild runs as the superuser (an explicit step), writes generation N+1 aside and stops
+  instead of writing a different corpus: a law's source must hash to its stored checksum, a firm document (whose
+  original is never stored, ADR-025) is rebuilt from the text of its tree and must keep the same ids with the same
+  text. `activate` (refused while a live document has no tree in N: `fill`) and `rollback` are one transaction;
+  `prune` never touches the active generation. `doctor` checks one active generation, none half-built, and that
+  the live index was cut by the code's chunker (otherwise ingestion refuses, invariant 5). Evidence: 8 tests in
+  `tests/test_index_generations.py`; on the real corpus (20 473 chunks, 10 documents including one firm contract)
+  generation 2 was built in ~15 min with bge-m3 on CPU+GPU, activated, measured and rolled back (ADR-049). Found
+  while building it: the migrator is under FORCE RLS, so generation 1's model and chunker are recorded by the
+  first rebuild, not by the migration; ltree orders labels as text (`s10` before `s2`), so a document's
+  sections are read by `ordinal` (the rebuild's own unit check caught it before anything was written).
+- ADR-007 (Accepted 2026-11-27, chosen by the product owner; (c) measured and rejected): The refusal is a system action, and τ is calibrated, not guessed.
   (a) The `<insuficiente>` block is emitted by code on τ-miss and on validator failure; the LLM is
   never asked to "decline in its own words" (measured: it explains that nothing was found and
   still fills layers). (b) τ is set from two hand-built probe sets (covered / absent topics, ≥ 20
@@ -60,19 +85,32 @@ below are the original one-liners and are Accepted.
   whether the gate should require ≥ m fragments above τ instead of max ≥ τ (Library-RAG gate:
   ≥ 2 sections ≥ 0.4). Pending: probe-set scores on the seeded corpus (WS3.T04). Does NOT change
   invariant 4.
-- ADR-008 (Proposed, 2026-11-02): Multi-source synthesis stays direct generation over the
+  Closed 2026-11-27. (a) and (b) are in the code (system-written `<insuficiente>`; τ = 0.58 from the probe sets,
+  `tau-20261107T212422Z`). (c) measured on index generation 4 (`tau-20261127T210329Z`, 81 covered / 66 absent
+  AI-drafted wordings): gating on the m-th best score separates worse, AUC 0.935 (m = 1), 0.923 (m = 2), 0.913
+  (m = 3); to refuse >= 95 % of absent wordings m = 1 needs τ 0.61 and answers 73 % of covered, m = 2 needs 0.605
+  and answers 65 %, m = 3 needs 0.595 and answers 58 %. At τ = 0.58, m = 2 would answer 76.5 % (vs 87.7 %) and refuse
+  90.9 % (vs 80.3 %), which m = 1 beats at τ = 0.60 (78 % / 91 %): m = 1 is better at every operating point, so
+  `refusal_min_fragments` stays 1. τ = 0.58 re-confirmed on generation 4: identical rates to generation 1 (87.7 %
+  covered answered, 80.3 % absent refused). `evals.calibrate_tau` now reports the m sweep, the τ in force and the
+  index generation with every run. Pending: lawyer review of the probe sets (they are AI-drafted).
+- ADR-008 (Accepted 2026-11-27, confirmed by the product owner): Multi-source synthesis stays direct generation over the
   expanded context. No map-reduce / per-document summarization as default in Dossier Builder or
   Adversarial. Evidence (Library-RAG ADR-017): fidelity 0.87 → 0.58, correct abstention 2/3 → 0/3,
   4× latency. Reopen only with a golden-suite run that beats direct on faithfulness AND refusal
   accuracy.
-- ADR-009 (Proposed, 2026-11-02): Rewritten, translated and follow-up queries never replace the
+  Closed 2026-11-27: the code synthesises by direct generation only (no per-document summarisation exists); the
+  reopen condition stands.
+- ADR-009 (Accepted 2026-11-27 as a standing rule, confirmed by the product owner): Rewritten, translated and follow-up queries never replace the
   user's own query. The original query's top-N keep their ranks; secondary searches only fill the
   remaining slots; equal-weight RRF across variants is not used. First messages are searched as
   written. A rewrite can never alter jurisdiction/tenant (those come only from SessionContext).
   Evidence (Library-RAG ADR-038, 052): equal weight cost 6 pts recall@8 on the original set and
   synthesis recall 0.54 → 0.43–0.48. Pending: measure on the bilingual golden category (WS3.T06).
+  Closed 2026-11-27: no query rewriting or translation exists today, and follow-ups are searched as written
+  (ADR-016 c); the rule binds whichever is built first. The bilingual measurement stays pending until then.
 
-- ADR-010 (Proposed, 2026-11-06): Deviations from the blueprint's DDL made while building WS1.
+- ADR-010 (Accepted 2026-11-27, (a) and (d) confirmed by the product owner): Deviations from the blueprint's DDL made while building WS1.
   Context: the blueprint's `chunks.cite_id UNIQUE` is a cross-tenant existence oracle (tenant A
   inserting a cite_id learns from the conflict that B holds it), its policies let a session
   anchored on PUBLIC_CORPUS write it, and `current_setting('app.tenant_id')` raises (or, once
@@ -89,13 +127,21 @@ below are the original one-liners and are Accepted.
   `SET LOCAL` cannot take bind parameters. Consequence: citations to client files need the
   `CF-` prefix (rag.md); client-file cite_ids may repeat across tenants. Pending: user
   confirmation of (a) and (d), the two that change contracts other workstreams consume.
-- ADR-011 (Proposed, 2026-11-06): Retrieval plan shapes under RLS, measured on 3 000 chunks
+  Closed 2026-11-27: every point is in the schema and covered by tests/test_tenant_isolation.py and
+  tests/test_schema.py; the owner confirmed (a) and (d).
+- ADR-011 (Accepted 2026-11-27, confirmed by the product owner): Retrieval plan shapes under RLS, measured on 3 000 chunks
   (tests/test_schema.py). A selective jurisdiction filter is served by `chunks_prefilter_idx`
   and the survivors are ranked exactly (no ANN); an unselective query uses HNSW with the RLS
   predicate as a scan filter, so every vector query sets `hnsw.iterative_scan` per transaction
   (else a filtered top-k can come back short). Consequence for WS3: do not force HNSW for
   selective sessions (a municipal session is exact search, by design). Pending: re-measure at
   corpus scale (WS2.T07 seed) and at 50M-chunk tripwire (ADR-001).
+  Closed 2026-11-27: `hnsw.iterative_scan` is set on every vector query (app/rag/search.py). Measured the same day
+  (tests/test_schema.py): a filter keeping 12.5 % of 3 000 rows sits on a cost tie between the two plans and flipped
+  with the HNSW index's size statistics; at 3 % the prefilter plan wins clearly. Caveat: a real state or municipal
+  session also stacks federal law, so it is rarely selective in this sense; "a municipal session is exact search"
+  is not guaranteed, but results are correct either way (iterative scan). Re-measuring at corpus scale and at the
+  ADR-001 tripwire stays open.
 - ADR-012 (Superseded by ADR-014 for the embedder window, 2026-11-07): Chunk size vs the embedder window. Context: Cohere
   embed-multilingual-v3.0 accepts 512 tokens (1024 dims) and `truncate` defaults to `END`, i.e.
   text past the window is dropped silently (docs.cohere.com/docs/cohere-embed and /reference/embed,
@@ -108,7 +154,7 @@ below are the original one-liners and are Accepted.
   are stored per chunk. Consequence: more, smaller chunks (re-measure parent expansion budget);
   token counts use `ApproxCounter` (x1.3 words) until the Cohere tokenizer is wired in WS2.T06.
   Pending: golden run comparing A vs B once WS5.T04 exists; user choice A/B.
-- ADR-013 (Proposed, 2026-11-07): Tenant offboarding and the audit log. Context: `audit_log` is
+- ADR-013 (Accepted 2026-11-27 for the default, confirmed by the product owner; retention length pending): Tenant offboarding and the audit log. Context: `audit_log` is
   append-only for every role (privileges + trigger, ADR-010) and holds `query_text`/`output_text`, i.e.
   client content; offboarding must "leave no trace" (WS7.T06) yet a firm may owe a retention period.
   Options: (A) erase it with the rest, as an explicit superuser step that bypasses the trigger in one
@@ -117,6 +163,9 @@ below are the original one-liners and are Accepted.
   retain (`PostgresStore(audit="retain")`), erasure must be asked for explicitly, and the tenant row is
   tombstoned (`status='suspended'`), never deleted. Consequence: offboarding is only "zero traces" once
   the retention period is chosen. Pending: user/legal choice of A vs B and the retention length.
+  Closed 2026-11-27 for the mechanism: both options exist (app/tenancy/stores.py), retain is the default, erasure is
+  explicit. The retention length is a legal decision per firm and stays pending; until it exists, nothing is erased
+  without an explicit request.
 - ADR-014 (Accepted 2026-11-07, chosen by the product owner): The demo runs 100% locally. No provider,
   API key or network call is involved. Stack: Ollama on loopback serves (a) the embedder `bge-m3`
   (1024 dimensions = the existing column, multilingual es/en, 8192-token window; revision = model
@@ -302,7 +351,7 @@ below are the original one-liners and are Accepted.
   review of the golden set before any profile becomes the default; per-firm data-processing terms with Anthropic
   (legal, not code).
 
-- ADR-025 (Proposed, implemented 2026-11-14 under the product owner's instruction "desarrolla los módulos
+- ADR-025 (Accepted 2026-11-28 for (1), (3) and (7), confirmed by Claude under the owner's delegation of 2026-11-28; implemented 2026-11-14 under the product owner's instruction "desarrolla los módulos
   faltantes"; the choices below await confirmation): The firm's own documents (client files), scoped to a matter.
   Context: the demo's exit criterion includes "upload de expediente" (WS6.T07, WS2.T01) and nothing let a lawyer
   work on their own contract, brief or ruling; the schema already reserved `doc_type='client_file'` and the `CF-`
@@ -344,7 +393,13 @@ below are the original one-liners and are Accepted.
   Pending: owner confirmation of (1), (3) and (7); lawyer review of the generic grammar on real contracts and
   rulings; probe sets with firm documents; OCR; moving a file between matters; footnotes of .docx files.
 
-- ADR-026 (Proposed, 2026-11-17; options A + C chosen by the product owner, the approval channel awaits
+  Confirmed 2026-11-28: (1) one in-process background thread stays the demo's path (a restart is reported as
+  `interrupted`, nothing half-written; Celery remains the multi-process path); (3) per-matter visibility with the
+  RESTRICTIVE `matter_scoped` template and the cascade on matter deletion, covered by the isolation tests;
+  (7) the uploader or a firm admin may delete a file with its text and vectors. OCR, the other pending item, was
+  built by ADR-030. Still pending: lawyer review of the generic grammar on real contracts and rulings; probe sets of
+  firm documents (ADR-036 C); moving a file between matters; .docx footnotes.
+- ADR-026 (Accepted 2026-11-28, options A + C chosen by the product owner, the operator-only approval channel confirmed by Claude under the owner's delegation of 2026-11-28; the approval channel awaited
   confirmation): Discover laws from official indexes; give every loaded source an official route. Amends ADR-017
   (a) for the network list. Context: the watcher only followed reforms of the 8 laws loaded, 4 of them through the
   hand-fed inbox; nothing told a lawyer that a law exists that is not loaded. Options: (A) read official indexes
@@ -377,6 +432,11 @@ below are the original one-liners and are Accepted.
   monterrey.gob.mx and leginfo; state and municipal indexes (Periódico Oficial de NL, Gaceta Municipal de
   Monterrey) one at a time, each after that review.
 
+  Confirmed 2026-11-28: approval stays an operator command (`app.ingestion.discover approve ... --by NAME`), not a web
+  button. The public corpus is shared by every firm and the API role can never write it (ADR-010 c, tested); a
+  platform-admin role in the web would need a separate privileged service, a larger and riskier change for a step
+  that happens a few times a year. Still pending (not delegable): a person reviews the terms of use of hcnl.gob.mx,
+  monterrey.gob.mx and leginfo; state and municipal indexes one at a time after that review.
 - ADR-027 (Accepted 2026-11-17, every option chosen by the product owner): A legal news feed of 30 items, from official
   sources and press, chosen by fixed rules, shown in the sources' own words. Amends ADR-017 (a) again: the job
   that may reach the network now also reads a closed list of news sources, and for the first time some are NOT
@@ -446,7 +506,1155 @@ below are the original one-liners and are Accepted.
   embeddings) is unchanged. Tested by `tests/test_canary.py` (each outcome, one request per source, robots once per
   host, stdlib-only import, workflow without secrets).
 
-## Data flow (query path)
+- ADR-030 (Accepted 2026-11-26, every option chosen by the product owner): Scanned pages of a firm's PDF are read by
+  OCR, page by page, and a page read with low confidence is left out. Context: a scanned contract failed with
+  `no_text` (Docling ran with OCR off, ADR-025 listed OCR as pending); the owner's other project, Markdown-Conversor
+  (tomd, its ADR-017), already reads scans locally with Tesseract. Options asked: integration (tomd as a pinned
+  dependency / copy tomd's OCR module / Docling's built-in OCR), low-confidence pages (exclude and report / keep with a
+  warning / reject the file), trigger (auto + an optional "read as scanned" / auto only / always). Decision: copy,
+  exclude and report, auto + optional force. (1) `app/ingestion/ocr.py` is adapted from tomd's
+  `readers/pdf/ocr.py` and `extract.py` at commit 4ad49eb: the gate (fewer than 20 characters under an image
+  covering > 50 % of the page, or > 30 % garbage characters), rendering at 300 dpi within a 40 MP budget, contrast
+  stretch, orientation by OSD, deskew by projection profile (±3°), table rules erased, hOCR words with confidence,
+  speckles dropped; tomd's font size, bold, bullet and table-grid logic is not copied (this project needs paragraphs,
+  not Markdown). Tesseract 5 with `spa+eng` data, via `pytesseract` (Apache-2.0), is a system dependency, found in
+  settings, PATH or the default Windows install; tessdata in settings, `%LOCALAPPDATA%/legalai|tomd/tessdata`, or
+  Tesseract's own. Docling's OCR was not chosen: it downloads OCR models (network at install, ADR-014) and gives no
+  per-page confidence. (2) `app/ingestion/pdf_read.py` reads a PDF page by page in order: runs of pages with a text
+  layer go through Docling with `page_range` (the same parser and clean-up as before; a digital PDF takes exactly the
+  previous single call), flagged pages go through Tesseract. (3) An OCR page whose mean word confidence is under
+  `ocr_min_confidence` (0.6, tomd's threshold) is NOT stored: a misread figure in a clause must never be citable, and
+  the verbatim check would only compare a quotation with the misreading. The upload lists the pages left out and asks
+  for a rescan; if every scanned page is poor the upload fails (`ocr_low_confidence`). (4) "El texto del PDF está
+  dañado: leerlo como escaneado" (`force_ocr`) reads every page as an image. (5) `client_files` records `ocr_pages`,
+  `ocr_excluded_pages`, `ocr_confidence`, `ocr_engine` (version and languages, as provenance) and `force_ocr`
+  (migration 0013, numbers only); the source viewer and the document list say a text was read by OCR and with what
+  confidence. Failures are keys: `ocr_unavailable`, `ocr_failed`, `ocr_low_confidence`, `too_many_scanned_pages`
+  (`ocr_max_pages` 200, ~3-4 s per page). `doctor` warns when Tesseract or a language is missing. Consequences: the
+  rendered page reaches the disk briefly, as pytesseract's temporary image (deleted when the call returns), like the
+  PDF's own temporary file under ADR-025; OCR text is citable and verified against the recognised text, never the
+  paper, so a kept page can still contain a misread word above the threshold (the viewer says so); the copy will drift
+  from tomd and a fix in one must be ported by hand; the brief verifier (ADR-019) still reads text-layer PDFs only;
+  no chunk, embedding or prompt changes (no golden run needed, invariant 2), and tau was calibrated on statute text,
+  not OCR'd contracts. Evidence: `tests/test_ocr.py` (gate, rules, skew, hOCR, page-order assembly with fakes, and
+  real Tesseract reads of a generated scan, upright and upside down) and two API tests in
+  `tests/test_client_files.py` (a kept OCR page is citable and the viewer says so, a poor page is in no unit, forced
+  OCR skips the text layer, poor / missing engine / too many pages fail closed, audit holds counts only). Pending: a
+  real scanned contract from a firm, a lawyer's check of its extracted text; OCR in the brief verifier; whether 0.6 is
+  the right threshold for legal text (tomd measured it on books).
+
+- ADR-031 (Accepted 2026-11-26 in warning mode, option D chosen by the product owner; C, refusing, stays Proposed): A citation whose legal regime contradicts the case is caught by code, from the law's own
+  structure. Context: in E2E-LAB-01 five of eight delivered answers cited real, verified articles that do not govern the
+  facts; the validator proves provenance, not applicability (rag.md). Three of the five are visible in the stored
+  breadcrumbs (checked 2026-11-26): LFT 283 Ter sits under "TITULO SEXTO Trabajos Especiales › CAPITULO VIII Personas
+  Trabajadoras del Campo", 341 under "CAPITULO XIII Personas Trabajadoras del Hogar", 436 under "TITULO SEPTIMO
+  Relaciones Colectivas de Trabajo", while the case is an individual relationship of a billing assistant. Options:
+  (A) do nothing (applicability stays lawyer-only); (B) an LLM judge of applicability (cost: the model verifying the
+  model, against invariant 6, and no measured agreement); (C) deterministic regime tags per article derived from the
+  Título/Capítulo of the tree (special regimes, collective vs individual, and per-article "direction" tags such as
+  "causal del trabajador" written once per law by a lawyer), plus a closed-list "type of relationship" field on the case
+  sheet, and a check that flags or refuses a citation whose regime contradicts the case, like the jurisdiction
+  predicate; (D) C, but only as a warning shown next to the citation. Recommendation: C, starting as D until lawyer
+  review confirms the tags. Consequences: (+) the first automated check aimed at applicability, catching 3/5 of the
+  observed errors with no model; (−) per-law tagging work, and it cannot catch errors inside one chapter (art. 51 vs 47,
+  art. 519 vs 518 both under Prescripción) without the per-article direction tags; some chapter titles were dropped at
+  ingestion ("CAPITULO IV" without its name), so the normalizer must keep them first (a chunker change: new generation,
+  ADR-006, and a golden run). Pending: owner's choice C or D; lawyer review of the regime catalog for the LFT; a
+  golden category "applicability" with the five E2E-LAB-01 errors as cases. Implemented 2026-11-26: `app/corpus/regimes.py` reads the regime from Título and Capítulo of LFT units only (Título Sexto chapters II-XVII are special regimes, labelled with the law's own chapter names taken from data/corpus/text/LFT.txt because the stored breadcrumbs lose some; Capítulo I applies to every special regime; Títulos Séptimo and Octavo are collective law; everything else, and every other law, has no regime; the Constitution's own "Título Sexto" is never confused); `matters.labor_regime` (migration 0014, closed list `CASE_REGIMES`, `GET /matters/regimes`) and every answer's citations carry `regime`, `regime_label` and `applicability` (`special_regime` / `collective_regime`), shown next to the source in Brand.md's notice style. Evidence: over the real stored breadcrumbs of the 19 units cited by E2E-LAB-01's eight delivered answers, with the matter declared ordinary, it flags exactly arts. 283 Ter, 341 and 436 and nothing else (`tests/test_regimes.py`); the other two misapplied citations (art. 51 for the employer, art. 519 instead of 518) are inside one chapter and need the lawyer-written direction tags. Found while building it, recorded under ADR-049: Títulos numbered with cardinal words (ONCE to DIECISEIS) are not recognised, so the LFT's whole procedural part sits under "TITULO DECIMO Prescripción" in its breadcrumbs, and Capítulo names on the line after the heading are lost. Research: docs/RESEARCH.md §1.
+- ADR-032 (Accepted 2026-11-26 for the statistics, option B chosen by the product owner; growing the set stays Pending): Every reported rate carries an exact 95 % interval, and the golden set is sized for the
+  claims we want to make. Context: the headline numbers are point estimates on tiny denominators; exact
+  (Clopper-Pearson) intervals computed 2026-11-26: correct refusals 5/5 -> 48-100 %; false refusal 1/20 -> 0.1-25 %;
+  leakage 0/5 isolation cases -> up to 52 %, 0/25 overall -> up to 14 %; misapplied E2E answers 5/8 -> 25-92 %. With zero
+  failures, a one-sided 95 % bound below 5 % / 2 % / 1 % needs 59 / 149 / 299 cases. Options: (A) keep the "1-2 cases is
+  noise" rule only; (B) report Clopper-Pearson intervals in every run report and README, compare before/after with an
+  exact McNemar test on the per-case flips the runner already stores, and grow the set toward 60 isolation and 60 refusal
+  cases (lawyer-reviewed); (C) Bayesian beta-binomial posteriors (same data, harder to explain to lawyers). Recommendation:
+  B. Consequences: (+) claims become statements with bounds; the noise rule becomes a test; (−) the honest intervals are
+  wide today and will look worse than the point numbers; case authoring is lawyer time. Pending: owner's choice; lawyer
+  authors/reviewers for the new cases. Implemented 2026-11-26: `evals/stats.py` (Clopper-Pearson and exact McNemar, standard library, checked against scipy and a textbook value), `summary.intervals` and `intervals_by_category` in every run report, `evals.run --intervals <run>` to re-score stored runs, and `--compare` now calls a change an improvement only when McNemar gives p < 0.05 (3 better / 0 worse is p = 0.25: within noise); the README quotes every rate with its interval. Still Pending: lawyer-authored or reviewed cases toward 60 isolation and 60 refusal cases. Research: docs/RESEARCH.md §2.
+- ADR-033 (Accepted 2026-11-28 for Dossier Builder on local profiles, option B, decided by Claude under the owner's delegation of 2026-11-28): The model emits each sentence as a typed record (law / reasoning / framing, with its
+  citations) under a JSON schema, and the validator checks fields. Context: every failing attempt inspected for ADR-015
+  failed only on coverage (correct but uncited closing sentences); Qwen's false refusal is 17/20 with a 0.72 regeneration
+  rate; the sentence splitter is heuristic (rag.md lists its special cases). Ollama accepts a JSON schema for structured
+  output. Options: (A) keep free text + splitter; (B) schema-constrained output `[{text, kind, cites}]`, rendered by
+  the UI, where a `law` record without a valid citation is still refused (contract unchanged) and `framing` becomes an
+  explicit, rendered category instead of a coverage failure; (C) a prompt v2 against framing sentences (ADR-020 option
+  B). Recommendation: B, measured against C. Not adopted: Chain-of-Verification as a check, because it is the model
+  verifying itself (invariant 6). Consequences: (+) fewer false refusals without relaxing the contract; no sentence
+  splitting on the validator side; (−) new prompt versions for every workflow (golden before/after, invariant 2);
+  schema adherence of small models must be measured; `framing` must be defined narrowly or it becomes a loophole for
+  uncited law. Pending: owner's choice; golden runs before/after per profile. Research: docs/RESEARCH.md §5.
+  Built and measured 2026-11-27/28 (owner: "B measured against C", Dossier Builder only, framing strict by code). B:
+  `app/validation/records.py` (schema, parser, strict framing: a closed list of transition openers, no normative verb,
+  no law/article/term/date/quote, word and share caps), the optional `schema` argument of every LLM client (Ollama
+  `format`; the Claude profile refuses one), `workflow/dossier_builder_typed@v1`, code-written section (V), the same
+  validator on the rendered text, behind `typed_records_workflows` (off). Found while testing: excluding legal
+  vocabulary alone let "El patrón puede rescindir la relación sin responsabilidad alguna" pass as framing, hence the
+  positive opener list. C: the existing, never-adopted `dossier_builder@v3`. Golden, gemma4:26b, generation 4, against
+  `golden-20261127T195859Z-after-hidden-headings-gen4` (false refusal 2/20): C `golden-...-adr033-C-dossier-v3` 6/20
+  (5 worse, 1 better, McNemar p = 0.22; C also lost in November, 6/12 vs 7/12); B
+  `golden-20261128T005439Z-adr033-B-typed` 1/20 (better gd2-005 and gd2-025, both failing in every earlier run;
+  worse gd2-024; p = 1.0, noise level); recall, leakage, refusal accuracy 5/5 and citation precision equal; no
+  category worse. Read in the answers: B's 5 framing lines are all the prompt's own example sentence (the model copies
+  it); the gain comes from per-item citations in lists, not from framing. Pending: owner's decision; repeated runs
+  before calling the gain real (eval-runner: >= 3 runs for LLM-dependent changes).
+  Repeated 2026-11-28, alternating the arms (`...-adr033-base-rep{2,3}`, `...-adr033-B-rep{2,3}`): every run gave the
+  same outcome per case, so the model is deterministic here (T = 0, fixed seed) and repeats add no information
+  beyond that. Pooled over 3 runs per arm: false refusals 2, 2, 2 (baseline) vs 1, 1, 1 (typed); gd2-005 0/3 -> 3/3,
+  gd2-025 0/3 -> 3/3, gd2-024 3/3 -> 0/3, gd2-006 0/3 on both (its gold is never retrieved); per category statutory
+  lookup 0.75 -> 0.88, temporal validity 0.50 -> 0.50, every other category 1.00 on both; retrieval identical
+  (char precision 0.133, recall 0.89, ADR-037 D). Options weighed: adopt; keep off; reject. Decision: adopt for
+  Dossier Builder on schema-capable (local) clients (`typed_records_workflows` default `("dossier_builder",)`; the
+  Claude profile keeps free text; `()` turns it off). Reasons: a consistent net gain of one case with no category
+  worse; the contract is unchanged (same validator on the rendered text) and the only uncited kind is stricter than
+  free text; one setting reverts it. Not claimed: significance (2 better / 1 worse cannot be significant on 25
+  cases). Built with it: traces keep each typed attempt's raw records and the citation strings, so `replay`
+  re-derives the typed prompt and verdicts exactly (a test caught that it did not). Pending: why gd2-024 is
+  declined under typed records; a `dossier_builder_typed@v2` without the example transition the model copies
+  verbatim (5 of 19 answers), measured like any prompt change; lawyer-reviewed golden cases.
+  2026-11-28, `dossier_builder_typed@v2` (decided by Claude under the owner's delegation): the framing line states the
+  rule code enforces (opens with "A continuación", "En seguida" or "En síntesis", nothing legal) instead of an example
+  sentence. `golden-20261128T034255Z-adr033-typed-v2` vs the three v1 runs: every case the same outcome, retrieval
+  identical, framing lines 5 copies of the example -> 0. Pinned as the production version.
+  gd2-024 under typed records, investigated 2026-11-28 (real typed prompt, 3 calls per variant): the model returns
+  only the restated question and a gap for section II; telling it that what a cited decree repeals is fragment
+  content changes nothing (3/3 declined). Reading: with records it looks for the article's own text, which a repealed
+  article no longer has, and does not turn "a decree repealed it" into a law record; free text reasoned its way there.
+  Left as is on purpose: an instruction written to rescue one golden case would overfit the 25 ai-draft cases, and the
+  behaviour fails closed (a refusal, never a wrong answer). Revisit with lawyer-written cases about repealed articles.
+- ADR-034 (Proposed, 2026-11-26): A small local fact-checker scores each cited sentence against its fragment, shown as a
+  warning until its agreement with lawyers is measured. Context: `faithfulness` is null in every run; the validator checks
+  only verbatim quotations, so a paraphrase that inverts its source passes (rag.md). MiniCheck (Tang, Laban, Durrett,
+  EMNLP 2024) is a 770M Flan-T5 checker that matches GPT-4 on grounding benchmarks at ~400x lower cost. Options: (A) do
+  nothing; (B) an LLM judge with the drafting model (expensive, self-verification); (C) MiniCheck locally, per verifiable
+  claim (VeriScore-style extraction of only verifiable claims), as a warning "Fidelidad no verificada" next to the
+  citation; promoted to a gate only after measured agreement with lawyer grades (rag.md already requires this);
+  (D) C, but gating from day one. Recommendation: C. Consequences: (+) the first number for faithfulness; a second,
+  independent check on paraphrase; (−) MiniCheck is trained on English: its accuracy on Spanish statute text is unknown
+  and is the first thing to measure; CPU latency per claim; a judge model is pinned like any other (ADR-014 rules).
+  Pending: owner's choice; agreement vs lawyer grades on E2E-LAB-01 and the golden set (ADR-035). Research:
+  docs/RESEARCH.md §3.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by downloading the MiniCheck model (~3 GB) onto the owner's machine, and lawyer grades to measure its agreement (ADR-035). Neither is within the delegation.
+- ADR-035 (Proposed, 2026-11-26): Faithfulness and applicability are estimated with prediction-powered inference over a
+  small set of lawyer labels, with inter-rater agreement reported. Context: lawyer time is the bottleneck and today no
+  answer has been graded; a judge alone gives biased numbers. Prediction-powered inference (PPI), as used by ARES
+  (Saad-Falcon et al.), combines a few human labels with many judge labels and yields valid confidence intervals that
+  correct the judge's bias. Options: (A) lawyer-grade everything (unaffordable at scale); (B) judge only (biased, no
+  valid interval); (C) PPI: lawyers grade a stratified sample (every category, plus cases where the validator and the
+  judge disagree), the judge scores everything, the PPI estimator gives the interval; two lawyers grade an overlapping
+  subset and Cohen's kappa / Krippendorff's alpha is reported. Recommendation: C. Consequences: (+) defensible intervals
+  from ~50-100 lawyer labels; agreement numbers say how far to trust the graders; (−) needs the judge of ADR-034; the
+  estimator and the sampling are code that must be tested like the rest of the harness. Pending: owner's choice; two
+  lawyers; the review page of E2E-LAB-01 as the first labels. Research: docs/RESEARCH.md §4.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by two practising lawyers grading a stratified sample. Nothing to build until labels exist; the review packet of E2E-LAB-01 is ready to be the first labels.
+- ADR-036 (Accepted 2026-11-28 for reporting, decided by Claude under the owner's delegation of 2026-11-28; τ unchanged): The refusal threshold is chosen by conformal risk control, per document type, with a
+  stated error bound. Context: tau = 0.58 was picked by inspection (tau-20261107T212422Z: answers 87.7 % of covered,
+  refuses 80.3 % of absent; no tau met both targets); in E2E-LAB-01 a contract question scored 0.571 and was refused
+  because tau was calibrated on statute text. Conformal abstention (Abbasi-Yadkori et al., 2024; COIN; the Angelopoulos et al.
+  recipe) picks the threshold on a calibration set with a Clopper-Pearson bound so that the rate of answering an absent
+  topic is at most alpha with probability 1-delta; group-conditional control keeps one group from hiding in a global
+  budget. Options: (A) keep the hand-picked tau; (B) one conformal tau; (C) conformal tau per group (statute vs firm
+  document; optionally per language), calibrated by topic, not by wording. Recommendation: C. Consequences: (+) "answers
+  an absent topic at most alpha of the time, with 1-delta confidence" becomes a claim with a guarantee; contracts get
+  their own threshold; (−) the guarantee assumes calibration and real questions are exchangeable, which the AI-drafted
+  probe sets do not ensure (66 absent wordings come from only 22 topics); needs probe sets of firm documents. Pending:
+  owner's choice; lawyer-reviewed probe sets per group. Research: docs/RESEARCH.md §6.
+  Measured 2026-11-28 on `tau-20261127T210329Z` (generation 4), with the TOPIC as the unit (a topic fails if any of
+  its wordings crosses the gate; exact one-sided Clopper-Pearson, 90 % confidence; `evals.calibrate_tau`
+  `certified_bounds`/`conformal_tau`, 5 tests). At the live τ = 0.58: 10 of 22 absent topics have a wording that
+  passes (bound <= 61 %) and 7 of 27 covered topics have a wording refused (<= 40 %). The wording-level figures
+  (80.3 % / 87.7 %) hid that. The best these 22 topics can certify is ~10 %, and only at τ = 0.65, which refuses 23
+  of 27 covered topics. Options weighed: (1) adopt the certified τ 0.65 (rejected: the assistant would refuse almost
+  everything); (2) a group-conditional τ (C) (not possible yet: there is no probe set of firm documents);
+  (3) keep τ and report the bounds. Decision: (3). τ stays 0.58; every calibration run now records the certified
+  bounds; the docs say plainly that the gate is a first filter, not the guarantee: an absent topic that passes the
+  gate still needs answers the validator can ground, or it is refused. Consequence: no guarantee on the gate until
+  the probe sets grow; with zero violations, a 5 % bound at 90 % needs about 45 topics, a 1 % one about 230.
+  Pending: lawyer-reviewed probe sets with more topics; a firm-document probe set for option C.
+- ADR-037 (Accepted 2026-11-28 for D, C measured and rejected, A/B pending the owner; decided by Claude under the owner's delegation of 2026-11-28): Four retrieval experiments are run, each kept only if the golden suite says so. Context:
+  recall@8 is 1.00 on 25 easy cases, but distractors reach the top 8 in 16 % of cases and the dense signal could not
+  separate same-numbered articles (ADR-022); the cross-encoder lost on AUC (0.892 vs 0.934) and was 16x slower.
+  Options (independent): (A) use bge-m3's own sparse and multi-vector (ColBERT-style) scores as a reranker (same model,
+  so no new generation; needs FlagEmbedding on CPU, Ollama serves dense only); (B) a Jina-ColBERT-v2 late-interaction
+  arm (multilingual, 8192-token window; no published Spanish legal results); (C) cross-reference expansion: references
+  such as "en los términos del artículo 48" parsed by the existing citation grammar and the referenced unit added to the
+  context (SAT-Graph RAG, de Martim 2025); (D) LegalBench-RAG-style character-level precision/recall as a retrieval
+  metric, since chunks already store character offsets. Recommendation: D first (measurement), then A, C, B in that
+  order of cost. Consequences: (+) each piece is measured before it stays (rag.md); (−) A and B add CPU latency; B is a
+  new embedding generation (ADR-006); C can widen the context beyond the 12k budget. Pending: owner's choice; baseline
+  per-arm runs (rag.md requires them and none is recorded). Research: docs/RESEARCH.md §7.
+  D (2026-11-28): every golden run reports `char_precision_at_k` / `char_recall_at_k` from the chunks' source offsets
+  (`evals/run.py::spans`, tests in tests/evals/test_char_spans.py). Baseline on generation 4: precision 0.133, recall
+  0.890 (the top 8 carry about 7 times more text than the gold units; recall@8 0.95 hid that). C (2026-11-28): units the
+  hits refer to are added to the context after everything else (`app/rag/crossref.py`, `retrieval_crossref`), never as
+  hits. Golden `golden-20261128T031323Z-adr037C-crossref` vs the three typed runs of ADR-033: 0 cases better, 1 worse
+  (gd2-024 aside, gd2-021 cross-lingual refused, answered 3/3 before), false refusal 1 -> 2, median answer 39.9 s ->
+  43.7 s (longer context). Rejected for now: switched off, code kept and tested. A and B need model downloads
+  (FlagEmbedding / Jina-ColBERT), outside the delegation.
+  A measured 2026-11-28 and REJECTED (decided by Claude under the owner's delegation, which by then included downloads):
+  `M3HybridReranker` (app/rag/rerank.py) scores (query, passage) with bge-m3's dense CLS cosine, its sparse lexical
+  weights and its ColBERT multi-vector late interaction, combined with the model card's weights 0.4 / 0.2 / 0.4, using
+  the official `sparse_linear.pt` / `colbert_linear.pt` heads of BAAI/bge-m3@5617a9f6 (no new package; transformers on
+  CPU). Probe sets of `tau-20261127T210329Z` (81 covered / 66 absent wordings), run `tau-20261129T060433Z`: AUC 0.939
+  vs 0.935 for dense cosine (m = 2: 0.915 vs 0.923); at its own operating point (tau 0.51) it refuses 95 % of absent
+  wordings and answers 74 % of covered, where dense cosine needs tau 0.61 for 95 % and answers 73 %: the same
+  separation. Cost: 147 wordings in 2 372 s, about 16 s per query against 0.36 s. A 0.004 AUC difference on these
+  probes is noise; at ~45x the latency it does not earn its place. No golden run was made (equal separation would
+  only move tau, ADR-005). The class stays, reachable only from `evals.calibrate_tau --reranker m3`, for a re-test
+  on a GPU build of torch. With ADR-047 (Qwen3-Reranker) and the cross-encoder of ADR-014, three rerankers have now
+  lost to the dense baseline on this corpus.
+- ADR-038 (Accepted 2026-11-26 for A and B, chosen by the product owner; D accepted 2026-11-28, decided by Claude under the owner's delegation; C stays Proposed): The claim "verification is code" is backed by mutation testing, a validator replay suite,
+  measured latency work and a deterministic check of amounts in OCR text. Context: the validator's tests were written by
+  the same team; latency is 35 s median against the blueprint's < 10 s p95; OCR can misread a figure on a page above the
+  confidence threshold (ADR-030). Options (independent): (A) mutation testing of `app/validation/` (e.g. mutmut): every
+  weakened check must make a test fail; (B) replay: re-validate stored model outputs from the audit log on every change
+  (done by hand for ADR-021); (C) latency: reuse of the KV cache of the fixed prompt prefix, speculative decoding with a
+  small draft model of the same family, measured p50/p95; (D) OCR amounts: Mexican contracts write sums twice
+  ("$15,000.00 (QUINCE MIL PESOS 00/100 M.N.)"), so a mismatch between the figure and the words is flagged on the unit.
+  Recommendation: A and B (cheap, pure evidence), then D, then C. Consequences: (+) test strength becomes a number;
+  regressions in verification are caught on real outputs; (−) mutation runs are slow; C depends on the runtime
+  (Ollama/llama.cpp) supporting it on an 8 GB GPU. Pending: owner's choice; a mutation score baseline; latency
+  baseline per profile. Implemented 2026-11-26: (A) `scripts/mutation_check.py`, a standard-library mutation check (mutmut does not run on Windows) with a control run of the unmutated copy and 12 mutants, one per contract check (invalid ids, placeholders, coverage, quotations, citation required, quotation checked against the fragment cited with it, minimum quote words, section gaps, prose refusals, runaway output, the regeneration, the system-written refusal): 12/12 killed, run in CI; (B) `evals/replay.py`: full golden runs now write `replay.jsonl` (raw outputs, full retrieved set, recorded verdicts), `extract-e2e` keeps only what an end-to-end run can replay faithfully, and `tests/validation/test_replay.py` replays 9 real attempts of E2E-LAB-01 (2 skipped as incomplete): 0 verdicts changed. Research: docs/RESEARCH.md §8.
+  D built 2026-11-28: `app/ingestion/amounts.py` reads Spanish amounts in words (to the millions) and compares them
+  with the figure of every "$figure (words NN/100 ...)" in a firm document's units; at upload the cite_ids of the units
+  that disagree go to `client_files.amount_mismatch_units` (migration 0017; ids only, never text) and the documents
+  list shows a notice (Brand.md §9.7.1). Words it cannot read and amounts not written twice are left alone; nothing
+  is corrected. 12 parser tests and one upload test (the $16,000.00 / QUINCE MIL clause flagged, the clean contract
+  not). Mutation testing (A) now has 15 mutants. C (latency: KV reuse is already true, ADR-043; speculative decoding
+  needs ADR-040's runtime) stays Proposed.
+- ADR-039 (Proposed, 2026-11-26): The product's value is measured with a within-subject time-on-task study with practising
+  lawyers before any claim of time saved. Context: the business case rests on a survey's expectations (Thomson Reuters
+  2025: ~5 h/week expected), not a measurement; no user research, pilot or pricing exists. Options: (A) keep the
+  hypothesis; (B) a within-subject, counterbalanced study: 10-12 lawyers, matched research tasks with and without the
+  tool, measuring time, errors caught and errors introduced, analysed with paired tests (Wilcoxon signed-rank), with a
+  protocol written before the study; (C) a pilot in one firm with logs only (no control). Recommendation: B, then C.
+  Consequences: (+) the first measured value; errors introduced are measured, not only time; (−) recruiting lawyers and
+  preparing matched tasks; ethics and confidentiality of the tasks (fictional matters only). Pending: owner's choice;
+  participants; task set reviewed by a lawyer. Research: docs/RESEARCH.md §9.
+
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by recruiting 10-12 lawyers and matched tasks. Not a software task.
+- ADR-040 (Rejected 2026-11-28 on measurement, decided by Claude under the owner's delegation, which included the install): The drafting model runs with its mixture-of-experts weights on CPU and everything else on
+  GPU. Context: measured 2026-11-26 on the demo machine (RTX 5060 8 GB, Ollama 0.40.13): gemma4:26b-a4b-it-qat is split
+  by whole layers, 68 % CPU / 32 % GPU; generation 27-30 tokens/s, prefill 375 tokens/s, cold load 46.5 s. The model is
+  a mixture of experts (about 4B active parameters per token); llama.cpp can keep attention and shared weights on the
+  GPU and only the routed experts in RAM (`--n-cpu-moe N`, `-ot exps=CPU`). Options: (A) keep Ollama's layer split;
+  (B) run the drafting model under `llama-server` (OpenAI-compatible) with expert offload, pinned by the GGUF's sha256
+  like any model (ADR-014), Ollama kept for the embedder and the utility model; (C) a smaller dense model. Recommendation:
+  B, measured. Consequences: (+) community reports on 8 GB cards with similar 35B-A3B models show generation rising from
+  about 4 to about 33 tokens/s; (−) those reports are anecdotal and on other models, no Gemma figure was found; a second
+  runtime to install and pin; a runtime change is a model change (golden run, invariant 2). Pending: owner's choice;
+  tokens/s, prefill and p50/p95 per answer on this GPU before and after. Research: docs/RESEARCH.md §10.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by installing llama-server (a second runtime) on the owner's machine and pinning a GGUF; a system install is outside the delegation.
+  Measured 2026-11-28 on the demo machine (RTX 5060 8 GB): llama.cpp b12375 (CUDA 13.5 build, sha256 checked, in
+  C:/Users/USER/Tools/llama.cpp) on the SAME GGUF Ollama serves (blob sha256:4c856523..., gemma4 26B-A4B Q4_0, no new
+  download), llama-bench, 6 000-token prompt, 256 generated, flash attention, batch 2048: experts of 20 layers on CPU
+  343 t/s prompt / 33.2 t/s generation; 16 or 12 layers overflow the 8 GB (68-91 / 7-12 t/s); whole-layer split
+  (10 or 14 GPU layers) 323 / 19.4 and 236 / 23.4. Ollama on the same workload, uncached prompt (a unique prefix per
+  run; an identical prompt is served from its prompt cache, which first showed 34 000+ t/s), OLLAMA_MAX_LOADED_MODELS=3:
+  ~538 t/s prompt / ~30.6 t/s generation over 3 runs. One answer of 5 600 prompt + 256 generated tokens: Ollama ~18.8 s,
+  the best llama.cpp setting ~24.0 s (+28 %). Generation is 8 % faster with expert offload but prefill, which dominates
+  with our 6-12k-token contexts, is 36 % slower. Decision: keep Ollama. The earlier 375 t/s prefill was measured before
+  ADR-041's setting.
+- ADR-041 (Accepted 2026-11-26, option B chosen by the product owner; the cause was measured, not assumed): Retrieval latency is profiled, and the embedder is kept resident if model swapping is the
+  cause. Context: retrieval p50 is 3.16 s and p95 5.55 s (golden-20261109T084417Z), which is far slower than an indexed
+  search over ~18 900 rows should be; the embedder (bge-m3) and the drafting model share 8 GB of VRAM through Ollama,
+  and a cold load of the drafting model takes 46.5 s. The cause is not yet known. Options: (A) do nothing; (B) profile
+  each stage (query embedding, each arm's SQL, fusion, rerank, expansion) and, if swapping dominates, keep both models
+  resident (`OLLAMA_MAX_LOADED_MODELS`, `keep_alive`) or run bge-m3 on CPU; (C) cache query embeddings (helps only
+  repeated queries). Recommendation: B. Consequences: (+) possibly the cheapest latency win; the profile also gives the
+  per-stage numbers every later change is measured against; (−) keeping two models resident on 8 GB may push more of
+  the drafting model to CPU (interacts with ADR-040). Pending: owner's choice; the per-stage profile. Research:
+  docs/RESEARCH.md §11.
+- ADR-042 (Accepted 2026-11-28 for D: 5 fragments instead of 8, decided by Claude under the owner's delegation of 2026-11-28; B pending a pruner model): Irrelevant citable units are pruned from the context before generation, never words
+  inside a unit. Context: prefill runs at 375 tokens/s, so the 12 000-token context budget costs about 32 s per attempt,
+  and a regeneration pays it again; rag.md already notes that fewer good fragments beat many mediocre ones. Provence
+  (Chirkova et al., ICLR 2025) prunes sentences inside the reranker's own forward pass at almost no extra cost; XProvence
+  (arXiv 2601.18886) is multilingual. Options: (A) keep full parent expansion; (B) prune whole citable units (fracciones,
+  párrafos of an expanded article) by a pruner's relevance score, keeping the unit the query hit and its caput;
+  (C) prune at sentence level as Provence does (rejected: a unit cut inside breaks the verbatim check and changes what
+  "the cited fragment" means); (D) measure top-5 against top-8 expansion first (rag.md). Recommendation: D, then B.
+  Consequences: (+) fewer prefill tokens and less distraction for the model; (−) a pruned unit is not citable, so a
+  correct citation can become impossible (the ADR-020 failure in reverse); the pruner is a model to pin. Pending:
+  owner's choice; faithfulness and false-refusal runs with and without pruning. Measured 2026-11-26 (`evals/profile_retrieval.py`): retrieval itself is 0.56 s at the median (query embedding 0.02 s, both arms < 0.1 s, the dense rerank of 21 texts 0.36 s), with or without the drafting model resident. The 3-9 s seen in full runs was Ollama keeping ONE model at a time: each turn unloaded gemma to embed the query (bge-m3 reload ~4.5-6.5 s) and reloaded gemma to generate (17-21 s); fewer GPU layers for gemma did not help, running bge-m3 on CPU made Ollama unload gemma anyway. With `OLLAMA_MAX_LOADED_MODELS=3` (tested on a second, temporary Ollama on port 11435) both stay loaded: gemma reload 0 s, embedding 0.4 s, generation unchanged (27-29 tokens/s); the same four golden cases went from a median of 61 s to 28 s end to end and retrieval from ~7 s to ~1.2 s (`golden-20261127T044716Z-adr041-latency-check` vs `...-adr041-after-coresident`; 4 cases, one regenerated in the first run). `scripts/dev-up.ps1` sets the variable when it starts Ollama and warns otherwise; `doctor` checks it; docs/LOCAL_DEMO.md documents it. Pending: setting it on each machine whose Ollama starts outside the script (the Windows tray app reads the user variable at start). Research: docs/RESEARCH.md §12.
+  D measured 2026-11-28 (`golden-20261128T032627Z-adr042D-top5`, retrieval_rerank_top 5) against the three typed runs of
+  ADR-033 (8): every case the same outcome (0 better, 0 worse; false refusal 1/20, gold cited 0.947, recall 0.95),
+  regenerations 0.16 -> 0.04, median answer 39.9 s -> 35.7 s, p90 71.9 s -> 49.2 s, char precision 0.133 -> 0.201,
+  char recall 0.890 -> 0.850. Decision: default 5. Not measured: faithfulness (no lawyer grades yet); the lower char
+  recall means some gold text is no longer shown, though no answer changed. The τ gate reads the best score, so the
+  calibration is unaffected. B (pruning units inside the context) stays Proposed: it needs a pruner model (download).
+- ADR-043 (Accepted 2026-11-26: verified already true, now guarded by a test): The regeneration prompt keeps the first attempt's prompt as an exact prefix, so its
+  prefill is reused. Context: one regeneration is allowed per answer (rag.md); llama.cpp, under Ollama too, reuses the
+  KV cache for an identical prompt prefix; at 375 tokens/s a 12k-token context is about 32 s of prefill. Whether today's
+  composer keeps the prefix identical is not verified. Options: (A) leave as is; (B) check, and if needed compose the
+  retry as the same system and user turns plus the original answer and the feedback appended at the end, with a test
+  that the retry prompt starts with the first prompt byte for byte; (C) also order the fixed layers first for every
+  request (already the layer order: core, workflow, persona, session, fragments). Recommendation: B. Consequences:
+  (+) up to ~30 s saved on every regenerated answer; (−) appending the failed answer may anchor the model to it (measure
+  the regeneration success rate before and after). Pending: owner's choice; the check of the current composer; retry
+  latency before and after. Measured 2026-11-26: the retry keeps the system prompt (where the context lives) and starts its user turn with the original user text, so Ollama reused the cached prefill: 0.8 s instead of 14.1 s for a 6 400-token prompt. `tests/validation/test_loop.py` now asserts the byte-for-byte prefix, so a change that breaks it fails a test. No code change was needed. Research: docs/RESEARCH.md §13.
+- ADR-044 (Rejected 2026-11-28 with ADR-040, decided by Claude under the owner's delegation): Speculative decoding is measured, starting with the n-gram mode that needs no draft model.
+  Context: answers copy long statute passages from the context (verbatim quotations are required to match it); llama.cpp
+  offers a draft-model mode, EAGLE-3 and an n-gram mode that drafts tokens from text already in the prompt. EAGLE-3
+  reports up to 6.5x in its paper, but Meta reports 10-30 % at batch size 1 on H100s, and matching EAGLE-3 draft
+  checkpoints are scarce. Options: (A) none; (B) n-gram speculative decoding; (C) a small draft model of the same family;
+  (D) EAGLE-3 if a checkpoint for the drafting model exists. Recommendation: B first (no new model), C if B helps little.
+  Consequences: (+) possibly faster generation of quoted text at no quality cost (speculative decoding does not change the
+  output distribution); (−) depends on ADR-040's runtime (`llama-server`); gains at batch size 1 on consumer hardware are
+  uncertain. Pending: owner's choice; tokens/s on real answers with and without. Research: docs/RESEARCH.md §14.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by the llama-server runtime of ADR-040 (Ollama exposes no n-gram speculative decoding); blocked on ADR-040.
+  Rejected 2026-11-28 without a separate run: it needs ADR-040's llama-server runtime (Ollama exposes no speculative
+  decoding), which is ~28 % slower per answer on this machine because of prefill. Speculative decoding only speeds
+  generation, ~8 s of a ~19 s answer, so even a 30 % gain there (~2.4 s) cannot win back the ~5 s llama.cpp loses on
+  prefill. Reopen if Ollama adds speculative decoding, or if a llama.cpp build matches Ollama's prefill.
+- ADR-045 (Rejected at this scale 2026-11-28, decided by Claude under the owner's delegation of 2026-11-28; tripwire registered): Vectors are stored as half precision (`halfvec`), and binary quantization stays unused at
+  this scale. Context: pgvector 0.7+ offers `halfvec`, reported to halve vector and index storage with similar search
+  quality, and binary quantization with full-precision rescoring for large collections; the corpus holds ~18 900 chunks.
+  Options: (A) keep `vector(1024)`; (B) `halfvec(1024)` for the column and the HNSW index; (C) binary quantization plus
+  rescoring (meant for millions of rows). Recommendation: B, low priority. Consequences: (+) half the memory for vectors
+  and the index, which matters as firms upload documents; (−) a change of stored representation, built aside as a new
+  generation (ADR-006) with a retrieval-only golden run; no latency gain expected at this size. Pending: owner's choice;
+  recall@8 and scores before and after (the tau calibration uses these scores). Research: docs/RESEARCH.md §15.
+  Decided 2026-11-28 without building it: the live index holds about 20 000 chunks, so 1024 float4 dimensions take
+  about 80 MB and halfvec would save about 40 MB, on a machine where the drafting model needs several GB; the cost is a
+  new index generation (ADR-006), a retrieval-only golden run and a τ recalibration (the scores move). No latency gain
+  is expected at this size (ADR-041 measured retrieval at 0.56 s, mostly reranking). Kept as the first option once
+  memory matters: Revisit at >500k chunks (ops tripwire `chunks-total-halfvec`).
+- ADR-046 (Proposed, 2026-11-26): The embedder is adapted to this corpus with hard negatives taken from its own confusions.
+  Context: the dense signal could not tell "art. 123 fracc. XIII CPF" from "art. 123-B-XIII CPEUM" (ADR-022), and
+  distractors reach the top 8 in 16 % of golden cases. GPL (Wang et al., NAACL 2022) adapts a dense retriever with
+  synthetic queries and cross-encoder pseudo-labels; R-GPL (arXiv 2501.14434) refreshes hard negatives during training
+  and improved 13 of 14 BEIR datasets. Options: (A) keep bge-m3 as is; (B) GPL-style adaptation where the hard negatives
+  are this corpus's known confusions: same-numbered articles of other laws and states, and repealed versions of the same
+  unit; (C) switch embedder (ADR-047). Recommendation: B, after ADR-047's comparison. Consequences: (+) aims at the exact
+  failure that cost recall before ADR-022; (−) a new embedding generation built aside (invariant 5, ADR-006); synthetic
+  queries are model-written, so evaluation must use lawyer-reviewed cases, not more synthetic ones; training needs a GPU
+  session. Pending: owner's choice; retrieval-only golden runs before and after, per category. Research:
+  docs/RESEARCH.md §16.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by a GPU training session and model-written queries; it also needs lawyer-reviewed cases to evaluate. Run ADR-047's reranker comparison first.
+- ADR-047 (Rejected 2026-11-28 for B on measurement, decided by Claude under the owner's delegation, which included the download; C not built): Qwen3-Reranker-0.6B, and Qwen3-Embedding-0.6B as an embedder, are measured against the
+  current dense cosine. Context: the cross-encoder bge-reranker-v2-m3 was discarded (AUC 0.892 vs 0.934, 16 s per query
+  on CPU, near-zero scores for English over Spanish; tau-20261107T212422Z). Qwen3-Reranker-0.6B (Apache-2.0, June 2025)
+  reports 66.36 on multilingual retrieval (MMTEB-R) against 58.36 for bge-reranker-v2-m3, but in the vendor's own runs on
+  top of its own first stage. Options: (A) keep dense cosine; (B) Qwen3-Reranker-0.6B as the reranker; (C) also
+  Qwen3-Embedding-0.6B as the embedder. Recommendation: B, measured exactly as the last reranker was (AUC on the probe
+  sets, false-refusal cost, cross-lingual scores, CPU latency); C only if B shows the first stage is the limit.
+  Consequences: (+) possibly better separation of covered and absent topics, which also tightens tau; (−) a reranker
+  changes the score scale, so tau must be recalibrated (ADR-036); C is a new embedding generation. Pending: owner's choice;
+  the calibration run with the new reranker. Research: docs/RESEARCH.md §17.
+  Triage 2026-11-28 (Claude, under the owner's delegation): stays Proposed. Unblocked only by downloading Qwen3-Reranker-0.6B (~1.2 GB) and adding a dependency; outside the delegation. The harness is ready: `evals.calibrate_tau --reranker` plus a retrieval-only golden run measure it as the last reranker was measured; note ADR-048 found that fusion stops mattering behind a dense reranker, so a better reranker is where retrieval gains would come from.
+  Measured 2026-11-28 (`tau-20261128T203812Z`, generation 4, same 81 covered / 66 absent probe wordings as
+  `tau-20261127T210329Z`): `QwenReranker` in app/rag/rerank.py, pinned to Hugging Face commit e61197ed, scored as the model
+  card documents (P("yes") of a fixed yes/no instruction), CPU. AUC 0.910 vs 0.935 for dense cosine (m = 2: 0.910 vs
+  0.923). Its scores crowd near 1: absent wordings score 0.996 ("tratamiento para el dolor de cabeza" -> a CPF article),
+  0.989 (a building permit in San Pedro, a municipality not loaded), 0.982 ("Jalisco inheritance rules" in a Nuevo
+  León session); at τ 0.58 it answers 97.5 % of covered and refuses only 48.5 % of absent wordings; its best point,
+  τ 0.895, refuses 71 % and answers 90 %; per topic (ADR-036), 17 of 22 absent topics have a wording that passes, vs 10
+  of 22 with dense. Latency: 147 wordings in 44 621 s, about 303 s per query, against 0.36 s for the dense rerank
+  (ADR-041). Worse separation and ~800x slower: rejected without a golden run (a reranker that cannot separate
+  covered from absent topics would only move τ, ADR-005). The class stays, reachable only from
+  `evals.calibrate_tau --reranker qwen`, for a re-test on a GPU build of torch or a larger Qwen3 reranker. C (the
+  Qwen3 embedder) is not pursued: B gave no sign that a Qwen3 model separates this corpus better.
+- ADR-048 (Rejected 2026-11-28, decided by Claude under the owner's delegation of 2026-11-28; RRF stays): Lexical and semantic scores are fused by a tuned convex combination instead of fixed RRF.
+  Context: fusion is RRF with k = 60, untuned (rag.md). Bruch, Gai and Ingber (ACM, 2023, arXiv 2210.11934) find that a
+  convex combination of normalised scores beats RRF in and out of domain, needs only a small sample to tune its single
+  parameter, and that a tuned RRF generalises poorly. Options: (A) keep RRF k = 60; (B) a convex combination with one
+  weight, tuned on the probe sets and validated on the golden set; (C) tune RRF's k. Recommendation: B against A.
+  Consequences: (+) a one-parameter change with published evidence; (−) fusion would depend on raw scores, which rag.md
+  forbids today ("fusion depends only on ranks"), so the rule itself changes, and determinism (stable tie-breaks) must
+  still hold; with 25 golden cases the weight must not be fitted to the test set. Pending: owner's choice; retrieval-only
+  runs per category for A and B. Research: docs/RESEARCH.md §18.
+  Measured 2026-11-28 on generation 4: RRF vs convex fusion (each arm min-max normalised per query) at alpha 0.3,
+  0.5, 0.7, 0.9, retrieval-only golden (`golden-20261128T0243..-0251..-adr048-*`) and probe sets (`tau-20261128T0245..`
+  to `...0253..`). Every setting: recall@8 0.95, leakage 0, distractor rate 0.16, char recall 0.890 (char precision
+  0.1334 -> 0.1324), probe gold in top 8 for 75/81, AUC 0.935, at τ 0.58 87.6 % / 80.3 %. Convex changed the hit set
+  of 1-2 cases (gd2-014/015), below rank 8 or away from gold. Why: the dense reranker re-orders the fused pool by
+  cosine, so fusion only decides which candidates sit at the edge of the 20-candidate pool. Decision: keep RRF (it
+  reads ranks only, as rag.md requires). The convex code stays behind `retrieval_fusion` (tested) to re-measure if the
+  reranker changes, which is when the pool's composition would matter (ADR-047). Found while measuring: run records
+  did not include the fusion and other switches; they now do.
+- ADR-049 (Accepted 2026-11-27, option B chosen by the product owner and adopted as index generation 4 with ADR-052): Each chunk is contextualised for retrieval by deterministic text (its article's lead-in and
+  the full chapter titles) before any model-written context. Context: Anthropic's contextual retrieval (2024) prepends
+  chunk-specific context before embedding and lexical indexing and reports retrieval failures down about 35 % with
+  embeddings alone and about 49 % with BM25 as well; this project already prepends a breadcrumb, a structural version of
+  that idea. Two deterministic gaps remain: a fracción is embedded without its article's lead-in sentence (rag.md lists
+  "caput glue" as pending) and some chapter titles were dropped at ingestion (found 2026-11-26, e.g. "CAPITULO IV" with no
+  name). Options: (A) leave as is; (B) glue the caput lead-in and restore full chapter titles in the embedded text (the
+  stored `text` stays an exact slice: rag.md); (C) B plus a short model-written context per chunk (hours of local
+  inference for ~18 900 chunks, and generated text inside the index). Recommendation: B; C only with evidence B is not
+  enough. Consequences: (+) better retrieval of fracciones and the regime tags of ADR-031 become reliable; (−) a chunker
+  change: new `chunker_version`, a generation built aside (ADR-006) and a golden run before and after (invariant 2).
+  Pending: owner's choice; retrieval-only and full golden runs per category. Evidence added 2026-11-26 (while implementing ADR-031): two normalizer defects in the stored LFT. (a) Títulos written with cardinal numbers ("TITULO ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISEIS" in data/corpus/text/LFT.txt, lines 9435-14413) are not recognised, so every article after art. 522 (authorities, procedure, evidence, strikes procedure) carries "TITULO DECIMO Prescripción" in its breadcrumb, which is embedded with its text; (b) a Capítulo whose name is on the next line after a blank line ("CAPITULO IV" / "Rescisión de las relaciones de trabajo") keeps no name. Fixing either changes chunks: it needs the generation flip of ADR-006 first. Measured 2026-11-26 and NOT adopted
+  (owner's choice after the numbers): both defects fixed in the MX normalizer (chunker v2), built as index
+  generation 2: 432 junk heading-name units gone, 10 article texts no longer carry the next heading, no article or
+  fracción id lost, 20 473 -> 20 016 chunks. Golden `golden-20261127T060836Z-before-adr049-structure` vs
+  `golden-20261127T064516Z-after-adr049-structure`: recall@8 0.95 -> 0.95, leakage 0 -> 0, refusal accuracy 5/5 ->
+  5/5, false refusal 2/20 -> 4/20 (McNemar 2 worse / 0 better, p = 0.5). Repeated 3 more times per generation
+  (`...-rep-gen1-{1,2,3}`, `...-rep-gen2-{1,2,3}`): gd2-024 ("art. 15-C") correct 4/4 on generation 1 and 0/4 on
+  generation 2, gd2-009 4/4 vs 2/4. Cause of gd2-024, read in the outputs: the units are byte-identical in both
+  generations, but with the junk units gone a long amendment list (`TRANS4-UNICO-P2`) enters the top 8 and the
+  model attributes the repeal of art. 15-C to it; the citation exists, so the validator (provenance) accepts it.
+  Rolled back to generation 1 and the parser change reverted; generation 2 is kept retired; the fixtures stay in
+  `tests/ingestion/test_heading_names.py` as strict xfails. Pending: the transitorio misattribution (a reform
+  decree's lists of article numbers) addressed first, then this fix rebuilt and measured again.
+  Measured again 2026-11-27 with ADR-051's decree check on, and NOT adopted again (same rule as before): the fix was
+  re-applied and checked identical to the stored generation 2 (all 9 public documents: same ids, text and
+  breadcrumbs), generation 2 re-activated. `golden-20261127T081458Z-after-decree-check-gen1` vs
+  `golden-20261127T083503Z-after-decree-check-gen2`: false refusal 2/20 -> 4/20 (McNemar 2 worse / 0 better, p =
+  0.5), recall, leakage and refusal accuracy unchanged. gd2-024 is now refused instead of misattributed (no wrong
+  answer reaches the user), but it is not answered on generation 2 in any of 5 runs, and gd2-009 is answered 2/5
+  (5/5 on generation 1). Rolled back; the code is kept in git history as a commit and its revert. Pending: why the
+  model declines or adds an uncited framing sentence when the junk heading units are gone (a model or prompt
+  question, not a parsing one).
+  CORRECTION 2026-11-27: every gd2-009 failure above was a validator bug, not the model. `_NUMBER_START` held a
+  backspace byte instead of `\b`, so "…art. 123, Apartado B, fracc. XIII: …" was cut at "fracc." and its first half
+  reported as uncited (generation 2's answers write the reference that way). Fixed in commit 9c81376: replaying 154
+  stored attempts changes exactly the 6 gd2-009 attempts on generation 2, all to grounded. Measured with both
+  validator changes (`golden-20261127T173959Z-after-numstart-gen1` vs `golden-20261127T175956Z-after-numstart-gen2`):
+  false refusal 2/20 vs 3/20 (McNemar 1 worse / 0 better, p = 1.0), recall, leakage, citation precision and refusal
+  accuracy equal; gd2-009 answered on both; the one difference is gd2-024, refused on generation 2 (0/6 runs answered
+  there, 5/5 on generation 1), never misattributed since ADR-051. The decision on generation 2 is the owner's again.
+  Owner's choice: find gd2-024's cause first. Found and fixed as ADR-052 (decree dates), built with this fix as
+  generation 3; gd2-024 still declined 5/5 there, so both were rolled back again (see ADR-052). Pending: the model's
+  decline on gd2-024 with a clean, dated context (a prompt/model question for prompt-lab); generations 2 and 3 are
+  kept retired for a re-test.
+  ADOPTED 2026-11-27 together with ADR-052 as amended (chunker v4, generation 4): no golden case worse than
+  generation 1, see ADR-052 for the runs.
+
+- ADR-050 (Accepted 2026-11-28 for B and D, C pending; decided by Claude under the owner's delegation of 2026-11-28): The law is retrieved as of a date: versions carry valid time separately from the time we
+  loaded them, and a session may fix the date of the facts. Context: legal questions are about the version in force on
+  the date of the facts, not today's. Cymbler, Guez and Fabre (ICML 2026, arXiv 2608.09393) built a versioned corpus of
+  32 436 article versions of the French tax code and found that RAG over a current-only corpus retrieved the
+  date-applicable version 0 % of the time. This project: (1) only has a boolean `include_historical` (current text, or
+  every version), not "as of date D"; (2) 8 of the 9 stored public documents have `valid_from` NULL (checked
+  2026-11-26), so no answer can show that its version applied on a given date; (3) `store.ingest_document` retires the
+  previous version with `valid_to = current_date`, the day the reform was DETECTED, while the new version's
+  `valid_from` is the publication date read from the text: the CPF shows the old version in force until 2026-11-25 and
+  the new one from 2026-11-13, twelve days claimed by both; and publication is not always entry into force (the decree's
+  transitorios decide); (4) the E2E-LAB-01 dismissal happened on 2026-10-03 and was answered from the LFT loaded on
+  2026-11-07, with no record that this was the version in force on the date of the facts. Options: (A) keep the boolean;
+  (B) bitemporal versions: valid time (`valid_from`/`valid_to`, from the decree's entry into force, or explicitly
+  "unknown") kept apart from transaction time (`ingested_at`, a new `retired_at`); retiring sets the old `valid_to` from
+  the new version's `valid_from`, never from the detection day; an optional as-of date on the session (a date picker on
+  the case sheet, validated, never inferred from free text, like jurisdiction), applied inside
+  `build_jurisdiction_predicate()` as `valid_from <= D < valid_to`; answers state the as-of date; when no loaded version
+  covers D, or its dates are unknown, the system refuses with a fixed reason ("no tenemos la versión vigente al …")
+  instead of answering from today's text; (C) B plus backfilling earlier versions of each loaded law from its official
+  history of reforms (corpus work per law, ADR-017 rules); (D) a temporal golden track in the style of FiscalQA Pro:
+  questions whose correct version is not the current one, scored on version correctness, with repealed and future
+  versions as distractors. Recommendation: B with D, then C one law at a time. Consequences: (+) a reform no longer
+  creates a period in which two versions both claim validity; an answer can say which version applied on the date that
+  matters, or say it cannot; (−) a schema change and a predicate change (the isolation and predicate property tests
+  extend to dates); entry-into-force dates need reading the transitorios, which a person must check per reform; until
+  C, most as-of dates before 2026-11 will be refused, which is honest but limits usefulness; the stored CPF overlap must
+  be corrected by an explicit, reviewed data migration (invariant 3: nothing is deleted, dates are corrected). Pending:
+  owner's choice; the entry-into-force dates of the loaded versions (a person reads each decree); the temporal golden
+  cases, lawyer-reviewed. Research: docs/RESEARCH.md §20.
+  Built 2026-11-28 (B and D): (1) a reform now retires the old version at the new one's `valid_from` when known
+  (store.ingest_document, test); (2) `app.ingestion.validity` corrected the stored CPF overlap (2026.11 valid_to
+  2026-11-25 -> 2026-11-13; dates only, superuser, dry run first); (3) `SessionContext.as_of` applied inside
+  `build_jurisdiction_predicate()` (known validity covers the date; unknown never does; firm documents always
+  searched), refusal `retrieval.no_version_as_of` (catalogues, refusal card); (4) migration 0016
+  `conversations.as_of_date` (past dates only, excludes include_historical), API, key-points sheet, scope panel date
+  field (Brand.md §9.10); (5) the temporal track `evals/golden/golden_temporal_v1.jsonl` (4 ai-draft cases, apart from
+  the main suite): retrieval 4/4 (`golden-20261128T030241Z-adr050-temporal-retrieval`). Bitemporal `retired_at`
+  (transaction time apart from valid time) was not added: `ingested_at` plus the corrected `valid_to` cover today's
+  questions; it stays open with C. Consequence, stated in the UI and the docs: with one dated version in the corpus,
+  most dated questions are refused. Pending: C (load earlier, dated versions of each law, a person checking each
+  decree's entry into force); lawyer review of the temporal cases.
+
+- ADR-051 (Accepted 2026-11-27, option "number + verb" chosen by the product owner): A sentence that credits a cited
+  decree with a change must match that decree's own list, checked by code. Context: with index generation 2 (ADR-049)
+  golden gd2-024 wrote "art. 15-C was repealed" and cited `MX-FED-LFT-TRANS4-UNICO` (the 2012 reform that ADDED
+  15-A to 15-D) while the repealing decree (`TRANS13-PRIMERO`: "se derogan los artículos 15A; 15-B; 15-C, y 15-D")
+  was in the same context; the citation existed, so the validator (provenance) accepted it 3 times out of 3. The
+  corpus holds 430 such decree-list units (CPF 170, CPEUM 158, CCF 55, LFT 47). Options: (A) number + verb in the
+  validator; (B) number only (misses "repealed" cited to a decree that reformed the article); (C) retrieval pins the
+  decree that names the article (prevents it upstream, does not check the sentence); (D) A and C. Decision: A.
+  `app/validation/decrees.py` parses a transitorio's list into the articles it reforms, adds and repeals (the
+  numbers before the first verb of a chunk cut mid-list are `unknown`, and defer to the expanded article's own list);
+  a sentence that cites a decree list and says article X was repealed / reformed / added must have X under one of
+  its verbs in a cited decree; otherwise `decree_mismatches` -> one regeneration with code-written feedback ->
+  system refusal. Only `-TRANS` units are decree lists; quoted text is masked; article ids are compared as written.
+  Evidence: replaying all 87 stored attempts of the 8 golden runs of 2026-11-26 flags exactly the 3 misattributions
+  and changes nothing else; E2E-LAB-01's replay fixture unchanged; mutation check 13/13 (new mutant); golden on
+  generation 1 `golden-20261127T081458Z-after-decree-check-gen1` identical to `golden-20261127T060836Z-before-adr049-
+  structure` (same three failing cases, false refusal 2/20, refusal accuracy 5/5, leakage 0); on generation 2 it
+  turned the misattribution into a refusal. Consequences: (+) the first check aimed at what a decree says, not only
+  that it exists; (-) a claim about a decree phrased without a change verb, or naming an article with words, is
+  not checked; a wrong claim inside a list the parser cannot read passes as before. Pending: lawyer review of the
+  parser on the 430 units; whether option C is still worth measuring.
+
+- ADR-052 (Accepted 2026-11-27 as an option, "date + move headings" chosen by the product owner; measured and NOT adopted
+  yet): A reform decree's heading travels with its own decree, and every transitorio unit carries its decree's
+  publication date. Context: investigating gd2-024 on generation 2 (ADR-049): the two decree fragments in its context
+  carried no date, so the model saw a decree that ADDED art. 15-C (2012) next to one that REPEALED it (2021) with no
+  way to order them, and declined. Cause: each "DECRETO ... / Publicado en el Diario Oficial de la Federación el ..."
+  heading was glued to the PREVIOUS decree's last unit (32 such headings in the LFT, 159 CPEUM, 163 CPF, 59 CCF), so
+  no unit knew its own date and some showed another decree's. Options: (A) date in the label + move the heading lines
+  to their own decree; (B) date only, texts untouched (the stray lines keep showing a wrong date); (C) accept the
+  refusal. Decision: A, as chunker v3 (`normalizer_mx`: the heading block is held and given to the decree's first
+  transitorio unit; if no transitorio unit follows, the block is re-read and stays where it was, so the structure
+  is unchanged; the date labels transitorio units: "Artículo Primero transitorio, decreto DOF 23-04-2021").
+  Evidence: on the real corpus against generation 2, every document's text is covered exactly once (line multiset
+  identical), 16 ids vanish (heading-only units, renumbered split parts; 0 referenced by messages, saved sources,
+  golden or probe sets; 8 in the CPF reform's lineage) and 7 are new; dated transitorio units CPEUM 836/836, CPF
+  617/629, LFT 179/204, CCF 166/186 (a numbered "ARTICULO 1o.-" inside transitorios is read as a paragraph and gets
+  no date: a known limit, in a test). Built with ADR-049 as generation 3 (`golden-20261127T185149Z-after-decree-dates-
+  gen3` vs `golden-20261127T173959Z-after-numstart-gen1`): the conflicting decree left gd2-024's context and the
+  repealing one is at rank 1 with its date, yet the model declined 5/5 (`...-rep-gen3-gd2024-{1..4}`); false refusal
+  3/20 vs 2/20 (McNemar 1 worse / 0 better, p = 1.0), everything else equal. Rolled back to generation 1 and reverted
+  (commits 2217c59, 90f6d10); generation 3 kept retired. Consequences: the parser change is ready and verified; what
+  blocks it is the model's behaviour on one case. Pending: why the drafting model declines gd2-024 on generations 2
+  and 3 (prompt-lab, ad-hoc runs); lawyer review of the date labels.
+  AMENDED and ADOPTED 2026-11-27 (owner: "headings as hidden units"). Prompt-lab probe, gd2-024's real generation-3
+  prompt sent to gemma4:26b 5 times per variant: as built, declined 5/5; heading lines removed from the gold fragment
+  only, answered 5/5; removed from the other decree fragments only, declined 5/5; the date removed from the gold
+  fragment, declined 5/5; from the other fragments, answered 5/5. A fragment that opens with a long multi-law decree
+  title, next to other dated decrees, is what made the model decline. Chunker v4: each decree heading block is its
+  own unit flagged as navigation (stored, never searched: rag.md), placed before the decree's first unit; the dates
+  stay in transitorio labels. Real corpus vs generation 2: text covered exactly once, 15 ids vanish (none referenced),
+  386 hidden heading units, no searchable unit opens with "DECRETO por". Generation 4 (with ADR-049):
+  `golden-20261127T195859Z-after-hidden-headings-gen4` vs `golden-20261127T173959Z-after-numstart-gen1`: 0 worse /
+  0 better; recall 0.95, leakage 0, refusal accuracy 5/5, false refusal 2/20, citation precision 1.00 on both;
+  gd2-024 answered 4/4 (`...-rep-gen4-{1,2,3}`), now stating "reforma publicada en el DOF el 23-04-2021", and
+  gd2-009 4/4. Generation 4 is live; 1 to 3 are kept retired for rollback.
+
+- ADR-053 (Accepted 2026-11-28, decided by Claude under the owner's instruction "download legislation and code for
+  Mexico (Baja California, Michoacán, Guanajuato, Jalisco) and USA (Arizona, Texas, Nevada, Florida), then run the
+  evaluations"): The corpus grows by one comparable code per new state, read from official sources only, into the
+  live generation; a source that refuses automation is recorded, not evaded.
+  Context: the corpus held one state per country (Nuevo León, California). Options considered: which law per state
+  (the whole state corpus / one code comparable across states / the most-asked topic); sources (official only / any
+  copy, e.g. Justia); where to write (the live generation 4 / a new generation built aside). Decision: (1) Mexico:
+  each state's Civil Code (same subject as Nuevo León's, so the same question has a same-subject distractor in
+  every other state); US: each state's core employment law next to California's Labor Code (Texas Labor Code Title
+  2, 328 sections; Florida Statutes ch. 448, 450, 760, 96 sections; Arizona Revised Statutes 23-350 to 23-381, 30
+  sections). (2) Official sources only (data/corpus/MANIFEST.md, sha256 in SHA256SUMS): Justia and other copies
+  were found first and not used. Nevada's legislature answers 403 to automated requests, robots.txt included: not
+  evaded, not loaded; the jurisdiction is in the catalog (migration 0018 adds AZ, TX, NV, FL) and a Nevada session is
+  refused for lack of sources. Arizona's robots.txt asks a 120 s crawl delay: honoured (30 pages, ~1 h).
+  Guanajuato's file is on an S3 host the congress page links to, while the congress host disallows `/uploads`: noted
+  for a person's review. (3) Written into the live generation: invariant 5 holds (same embedder, chunker version
+  and thresholds; ingestion's own guard checks it), and new documents change no existing chunk. 12 698 chunks, none
+  over the window. Code that the expansion needed, each verified not to change any live document: the US grammar
+  accepts hyphenated section numbers ("23-350"; California's parse is identical with and without it);
+  `scripts/extract_us_statutes.py` converts Texas/Florida/Arizona HTML to the California dump format, putting on
+  their own line only subdivision levels the grammar types correctly (Florida's (1)/(a)/1. and Arizona's A./1./(a)
+  are not California's (a)/(1)/(A)); the Docling clean-up splits article headings glued in one paragraph and drops
+  Docling's list markers before them (Baja California: 1 147 glued headings; Guanajuato: 2 020 list-marked
+  articles); the MX grammar keeps a code's printed reform history ("ARTÍCULO 498.- Fue reformado por Decreto ...",
+  ~590 lines in Baja California) as one hidden unit instead of ~600 duplicate articles; every other loaded text
+  parses identically before and after (compared node by node). The brief verifier and the explicit-reference
+  resolver know the new laws by name (a bare "Labor Code" stays California's), and a stem uses the parser's own
+  token rule. Sources without a fixed official file are declared `inbox_only` (Michoacán: http only; Texas: a zip;
+  Florida, Arizona: many pages); the canary lists them as such. BC, GTO and JAL keep their official URL, but its
+  file name carries the reform date: a reform published under a new name is NOT seen by the watcher.
+  Evidence: suite `evals/golden/golden_states_v1.jsonl` (25 ai-draft cases: one same-subject question per state
+  with the other states' articles as distractors, exact identifiers, cross-lingual, refusals incl. Nevada and
+  Texas workers' compensation, which is not loaded). Retrieval-only `golden-20261128T183115Z-states-v1-retrieval`;
+  full run (gemma4:26b, production configuration) `golden-20261128T184222Z-states-v1-full`: recall 21/21 [84-100 %],
+  leakage 0/25 [0-14 %], other states' distractors in the top 5 0/25, false refusal 0/21 [0-16 %], refusals 4/4,
+  citation precision 30/30, gold cited 21/21, regenerations 5/25, median 20 s. Existing suite after ingestion:
+  `golden-20261128T183153Z-after-states-retrieval` vs `golden-20261128T032627Z-adr042D-top5`: all 25 cases retrieve
+  the same units with the same gate decision (the predicate keeps other states out by construction; with identical
+  context and T = 0 the answers are identical, so no full re-run). Consequences: (+) the pre-filter, the gate and
+  the validator are now measured on four codes they were not built on, in both countries; (−) all 25 cases are
+  ai-draft (no release claim); found while measuring and NOT fixed here: (a) in state sessions the Federal Civil
+  Code is retrieved and cited next to the state's code (gs1-001 to 005: CCF 2398 or 1916 ranked first, the state
+  article second), though CCF art. 1 limits it to federal matters: an applicability problem like ADR-031's;
+  (b) the clean-up split exposes the same glued-heading defect in two live texts, Nuevo León (~130 articles read as
+  part of the previous one, e.g. arts. 636-639) and the Federal Civil Code (arts. 236, 2679, 2952), not re-cleaned
+  here because that changes live chunks (ADR-006); (c) Arizona was first ingested with a nesting error (its "(a)"
+  items typed as subsections) and re-ingested as version 2026.11; the faulty version is retired, not deleted
+  (invariant 3), so a historical session can still see it. Pending: a person reviews each site's terms of use and
+  the Guanajuato S3 route; lawyer review of the 25 cases; Nevada through the inbox; (a) and (b) as their own changes.
+- ADR-054 (Accepted 2026-11-28 in warning mode, decided by Claude under the owner's instruction to fix what the
+  evaluation found, in a new branch): A citation of a federal-matters-only code in a Mexican state or municipal
+  session carries a notice; nothing is refused or re-ranked. Context: ADR-053 (a): in gs1-001 to 005 of
+  `golden-20261128T184222Z-states-v1-full` the answer cited the Código Civil Federal (arts. 2398, 1916) next to the
+  state's own article, and ranked it first. A state session stacks federal law by design (jurisdictions.md), which
+  is right for the Constitution and the Ley Federal del Trabajo, but CCF art. 1o says it governs "en asuntos del
+  orden federal" and CPF art. 1o "los delitos del orden federal": in a civil or criminal question of the common order
+  the state's code governs. Options: (A) do nothing; (B) re-rank: state units ahead of CCF/CPF in state sessions (a
+  retrieval change: golden before/after and a τ check, and a federal-matter question asked in a state session would
+  lose its law); (C) drop CCF/CPF from state sessions in the predicate (wrong for federal matters, which a state
+  session can raise); (D) a deterministic notice next to the citation, like ADR-031 D. Decision: D. A closed list
+  in `app/corpus/regimes.py` (`FEDERAL_SCOPE_CODES`: CCF, CPF; the LFT and the CPEUM are not in it), checked in
+  `_citations` against the session's country and level; `applicability = "federal_scope"`, shown in Brand.md's
+  notice style with catalog keys es-MX/en-US. The answer, its citations and the validator are unchanged, so no
+  golden run is needed (invariant 2: no prompt, chunker, embedding, retrieval or router change). Evidence:
+  replaying the notice over stored answers flags exactly the 5 CCF citations of gs1-001..005 (30 citations in
+  `golden-20261128T184222Z-states-v1-full`) and none of the 50 citations of `golden-20261128T064911Z-production-
+  2026-11-28`; `tests/test_regimes.py`. Consequences: (+) the lawyer sees why the federal article may not apply; (−)
+  the federal article still ranks first in those questions; B stays open, to be measured with lawyer-reviewed
+  cases (a re-rank must not hide federal matters). Pending: lawyer review of the list and the wording.
+  B built and adopted 2026-11-28 (decided by Claude under the owner's delegation; the notice of D stays):
+  `local_first` in `app/rag/pipeline.py`, behind `retrieval_local_first` (default on): in a Mexican state or
+  municipal session, the session's own units that clear tau move just ahead of the FIRST federal-matters-only unit
+  (CCF, CPF); nothing else moves, explicitly named units keep going first, and no federal unit is dropped, so a
+  federal-matter question asked in a state session still has its law in the context (the concern above). Measured:
+  states suite retrieval-only (`golden-20261129T043740Z-adr054B-states-retrieval-off` vs `...043803Z-...-on`):
+  gs1-001 to 005 gold rank 2 -> 1, nothing else changed; main suite (`...043828Z-adr054B-main-retrieval-on`): only
+  gd2-012 (Nuevo León) changed, gold 2 -> 1; full runs (`golden-20261129T044646Z-adr054B-states-full-on` vs
+  `golden-20261128T184222Z-states-v1-full`, `golden-20261129T045942Z-adr054B-main-full-on` vs
+  `golden-20261129T041844Z-after-adr063-cpf-full`): 0 worse, 0 better, every rate equal; in gs1-001 to 005 CCF
+  citations 5 -> 2 (3 answers cite only the state's own code, 1 puts it first). Pending: lawyer-reviewed cases of
+  federal matters asked in state sessions (the risk B was held back for).
+
+### Multi-agent features (ADR-055 to ADR-062, Proposed 2026-11-28, planned by Claude at the owner's request)
+ADR-055 is the foundation every other one obeys; 056-062 are features, each measured before it stays (rag.md:
+"keep only what earns its place"). Tasks and order: docs/PLAN.md WS10. Nothing here is built yet.
+
+- ADR-055 (Accepted 2026-11-28 for v1, chosen by the owner by asking to build WS10 starting with the comparison; budget values provisional): Agents are bounded model roles inside a pipeline that code orchestrates; no
+  role decides scope, verifies another model's law, or loops on its own.
+  Context: multi-step work (multi-issue research, comparisons across states, sparring, reacting to reforms) needs
+  more than one model call, but the zero-hallucination contract rests on invariants that an agent framework would
+  break by default: scope comes only from the validated SessionContext (jurisdictions.md), the system verifies the
+  model and never the reverse (invariant 6), the refusal is written by code (ADR-007), a rewrite never replaces the
+  user's query (ADR-009), synthesis is direct generation over the context (ADR-008). The drafting model answers one
+  request at a time on an 8 GB GPU (~36 s median per answer, ADR-041/042), so N roles cost N times that.
+  Options: (A) no multi-agent work, one call per turn as today; (B) code-orchestrated pipelines: a fixed graph of
+  steps written in Python (`app/agents/`), where a model is called only for a bounded role (plan, draft, attack,
+  summarise) with its own versioned prompt, and every step that produces legal content goes through the SAME
+  retrieval predicate and validator as a single answer; (C) an autonomous tool-calling agent (the model chooses
+  tools, queries and when to stop) - rejected: the model would choose what to search and could widen scope by
+  wording, its stopping and self-checks are model judgements, and its cost and latency are unbounded.
+  Recommendation: B, with these rules as code and tests: (1) scope: every retrieval in a pipeline is built from a
+  SessionContext the user chose (one per jurisdiction or matter, from the closed catalog); a model's text never
+  produces or changes jurisdiction, matter, as-of date or tenant (the property test of jurisdictions.md extends to
+  every pipeline); (2) tools are read-only and scoped: retrieval, lineage and the law navigator through the same
+  RLS session; no pipeline writes law, deletes, or calls the network (ADR-017 stays: only the watcher has
+  network); (3) verification is code: each legal output is validated against the retrieved set of ITS step; a
+  model may produce warnings about another model's output only as an advisory role whose agreement with lawyers
+  is measured before it gates anything (anti-roadmap; ADR-034); (4) refusal: a step that fails validation is
+  refused by the system like any answer, and a pipeline reports which step refused (never "fills in" a gap with
+  another step's text); (5) budgets in typed settings, checked at startup like every budget: max steps, max model
+  calls, max total tokens, max wall time per pipeline; exceeding one ends the pipeline with a system message,
+  never a silent truncation; (6) execution is sequential on local profiles (one drafting call at a time,
+  cancellable from the UI, progress shown per step); the Claude profile may run independent steps in parallel,
+  behind the same opt-in (ADR-024); (7) traces and audit rows per step (prompt version, retrieved ids, verdict,
+  tokens, time), so `replay` re-validates a whole pipeline (ADR-038 B); (8) prompts of every role are layer-2
+  files, versioned and pinned (prompts.md). Consequences: (+) multi-step features without a new trust boundary;
+  every step is measurable on its own; (−) less flexible than an agent loop by design; each pipeline is code to
+  write and test; latency adds up (a 3-step pipeline is ~2 min locally). Pending: owner's choice; the budget
+  values (measured, not guessed).
+  Built 2026-11-28 (v1, with ADR-057): `app/agents/` (`budget.py`: steps and wall time from typed settings
+  `compare_max_jurisdictions` 4 and `pipeline_max_seconds` 600, validated at startup and checked BEFORE each step, so a
+  started step always ends validated or refused). Rules (1)-(4), (6) and (7) hold for the comparison by reusing the
+  single-answer path per step; (8) holds because v1 adds no prompt. Not built yet: the pipeline-wide property test
+  for every future pipeline, `evals.run --pipeline` (ADR-062), parallel steps for the Claude profile, background
+  runs (ADR-061). The budget values are provisional until measured on real comparisons.
+
+- ADR-056 (Built and measured 2026-11-28, NOT adopted as a default, decided by Claude under the owner's delegation;
+  code kept, off): A planner role splits a multi-issue question into sub-questions that only ADD
+  searches; the user's question keeps its ranks and the answer stays one direct generation.
+  Context: a question such as "despido de una trabajadora embarazada sin aviso escrito: ¿qué reclama y en qué
+  plazo?" mixes three issues (cause, aviso, prescription); one search ranks the best of one issue and the context
+  of 5 fragments (ADR-042) misses the others. Options: (A) keep one search; (B) planner (utility model, closed JSON
+  schema: at most `planner_max_subqueries` sub-questions, each <= N words, no jurisdiction words honoured) whose
+  sub-questions run under the SAME SessionContext and only fill slots after the original query's hits (ADR-009),
+  then one drafting call over the union (ADR-008), with a per-issue coverage table written by code from which
+  sub-question each cited unit came; (C) one answer per sub-question then merged (map-reduce: rejected by ADR-008
+  unless it wins on fidelity AND refusal accuracy). Recommendation: B, behind a switch, off by default.
+  Consequences: (+) multi-issue recall; the user sees which issue has no support (the system says it, the model
+  does not); (−) one extra utility call (~2-5 s); a sub-question can pull distractors into the context;
+  ADR-009's bilingual measurement (still pending) is done with it. Pending: a golden category `multi_issue`
+  (lawyer-reviewed, >= 10 cases); retrieval-only and full runs before/after per category; false refusal and
+  distractor rate must not get worse.
+  Built 2026-11-28 as B: `app/agents/planner.py` (pinned `utility/planner@v1`, a new `utility` prompt layer that
+  takes NO variables; the question goes in the user turn only; the `cheap-utility` alias, qwen3:4b; JSON schema;
+  `clean` keeps 2-`planner_max_subqueries` distinct sub-questions of <= `planner_max_words` words, otherwise none;
+  any failure = no sub-questions), `retrieve(..., extra_queries=)` (each sub-question searched under the SAME
+  predicate, never with explicit pins, only once the question itself passed the gate; it adds its best
+  `planner_hits_per_subquery` hits that clear tau, after the question's own hits and before carried ones; the
+  question alone decides the gate), `ChatResult.issues` (per issue: supported iff a unit its own search found is
+  cited; written by code), the planner's output and searches in the trace. Switch: `planner_workflows` (default
+  empty). Harness: category `multi_issue`, `gold_issues`, metrics `issue_recall` and `issue_citation`, the
+  retrieval-only runner calls the same `planned()` as the answer path; suite `golden_multi_issue_v1.jsonl` (12
+  ai-draft cases: MX labor, civil and constitutional; CA, TX, AZ; one cross-lingual). Tests: 12 in
+  tests/test_planner.py (a sub-question never rescues a refused question, never reaches another state, never
+  displaces the question's hits; the question never enters the system prompt).
+  Measured (gemma4:26b drafting, qwen3:4b planning, generation 4). Retrieval-only, multi-issue suite:
+  `golden-20261128T235522Z-adr056-mi-retrieval-off` issue recall 16/24; `...235604Z-...-on` (1 hit per
+  sub-question) 17/24; `...235658Z-...-on-2hits` 19/24 (3 issues gained, 0 lost, McNemar p = 0.25), any-gold
+  recall 11/12 on all three, distractor cases 3/12 -> 4/12, leakage 0. Main suite: planner off identical to
+  `golden-20261128T183153Z-after-states-retrieval` in all 25 cases (`...235731Z-adr056-main-retrieval-off`: the
+  refactor changes nothing); planner on split only gd2-004 (single-issue questions are left alone) and changed no
+  metric (`...235813Z-adr056-main-retrieval-on-2hits`). Full, multi-issue suite, `golden-20261129T000420Z-adr056-
+  mi-full-off` vs `golden-20261129T001710Z-adr056-mi-full-on-2hits`: false refusal 2/12 -> 1/12 (1 better, 0
+  worse, p = 1.0, within noise), issues cited 12/20 -> 14/22, citation precision 1.00 both, leakage 0 both; median
+  answer 26 s -> 67 s, p90 42 s -> 78 s (the planner call plus up to 6 more fragments to prefill). Read in the
+  misses: the planner's sub-questions were right in all 12 cases; what fails is their search (e.g. "días de
+  descanso por semana" finds CPEUM 123-A-IV, which states the same rule as LFT art. 69, the only gold; only a
+  lawyer may credit it as an alternative). Decision: not adopted as a default. The gain is within noise on 12
+  ai-draft cases and the answer takes 2.5 times as long; ADR-062's rule (a pipeline must earn its latency) is not
+  met. Kept, off, because the retrieval gain points the right way and cost nothing when off. Reopen with
+  lawyer-reviewed `multi_issue` cases (alternatives credited) and a planner that does not add ~40 s (the issues
+  could be shown without extra fragments). The UI does not show `issues` yet: it would be built with adoption.
+  ADR-009's bilingual measurement is still pending (the cross-lingual case mi1-012 found neither issue either way).
+
+- ADR-057 (Accepted 2026-11-28 for v1, option B, chosen by the owner; gate pending): A comparison across jurisdictions runs one scoped answer per jurisdiction the
+  user picked and assembles the table in code; no cell may cite another jurisdiction.
+  Context: ADR-053 loaded five Mexican civil codes and four US employment codes, so "¿cómo regulan el arrendamiento
+  BC, Guanajuato y Jalisco?" is now answerable, but one session can hold one jurisdiction and widening scope is a
+  user action, never an inference (jurisdictions.md). Options: (A) none (the user opens one conversation per
+  state); (B) a comparison pipeline: the user selects 2-`compare_max_jurisdictions` catalog rows; for each, a
+  SessionContext of its own, retrieval, gate and one drafting call with a comparison prompt (a fixed set of
+  aspects the user picks from a closed list, or free aspects only in the USER turn); the validator runs per cell
+  against THAT cell's retrieved set, so a citation of another state is an invalid id by construction; code builds
+  the table (rows = aspects, columns = jurisdictions), a refused cell says "sin respaldo en {jurisdicción}" in the
+  system's words; (C) one call with all states' fragments (cheaper, but a sentence could mix states and the
+  validator would accept a real id of the wrong state). Recommendation: B. Consequences: (+) the expansion becomes a
+  feature; isolation stays provable per cell; ADR-054's notice applies per cell; (−) N drafting calls (3 states
+  ~2 min locally); the "differences" sentence across columns is the one place states meet: it is written by code
+  from the cells (which aspect is present or absent), never by the model. Pending: owner's choice; cases of a new
+  category `comparison` built from golden_states_v1 (leakage 0 per cell is a hard gate).
+  Built 2026-11-28 (v1): `app/agents/compare.py` + `POST /compare/stream` (SSE: cell_start, stage, cell, result;
+  replaced the same day by background runs, ADR-061) +
+  `/comparar` (Brand.md 9.11). Every jurisdiction is checked against the catalog before any model call; each cell is
+  `answer_query` in its own tenant transaction and SessionContext with the existing `conversar@v1` prompt (no new
+  prompt, so invariant 2 needs no golden run for a prompt); one rate-limit token per cell; a failing cell does not
+  hide the others; the summary line (supported / no support / not run) and the columns are code. Choices made while
+  building: the form offers only catalog rows with laws of their own loaded (a state without them would be answered
+  from federal law alone); v1 has no 'aspects' rows (one question, one cell per jurisdiction); comparisons are not
+  stored (each cell's audit row and trace are). Found in the first live run and handled: in "¿Cuándo existe un
+  contrato de arrendamiento?" for Baja California and Jalisco, Jalisco's column cited only CCF art. 2398 although its
+  own art. 1980 defines the lease (ADR-054's ranking problem); a cell answered ONLY with federal-matters-only codes
+  is now marked `only_federal_scope`, said in the column and in the summary ("Solo con código federal"). Evidence:
+  `tests/test_compare.py` (9: per-cell isolation on the same article number in two states, a query naming another
+  state moves no cell, bad requests refused before any model call, failing model, rate limit, time budget, one
+  audit row per cell, the federal-only flag, settings bounds); browser checks 121/121 (keyboard 19/19 and axe light
+  and dark on `/comparar`); live, gemma4:26b on the real corpus: BC+JAL 71 s, TX+AZ 33 s ("How soon must an employer
+  pay an employee who was fired?": TX § 61.014 and A.R.S. 23-353, each column only its own state). Pending: the
+  `comparison` category, lawyer-reviewed, with per-cell leakage as a hard gate; option B of ADR-054 (state code
+  first in state sessions), which the comparison makes more visible; background runs (ADR-061) before more than 4
+  jurisdictions.
+
+- ADR-058 (Accepted 2026-11-28 for v1, option B, chosen by the owner by asking to build it; built under the
+  owner's delegation): Sparring may run N automatic rounds between an opposing-counsel role and a
+  strengthening role, each round validated; the user starts, sees and can stop every round.
+  Context: Argumentar (ADR-016 d) is one round per user action: attack (`adversarial@v3`) or strengthen
+  (`argumentar@v2`). A lawyer preparing a hearing wants several exchanges. Options: (A) keep one round per action;
+  (B) a debate pipeline: round k = attack of the current argument, then a strengthened argument that answers it;
+  both validated like any answer ([cite:] for law, `[razonamiento estratégico]` for strategy); bounded by
+  `debate_max_rounds` and the ADR-055 budgets; retrieval per round uses the argument text AS WRITTEN plus the
+  case's carried ids (ADR-016 c); the user's own argument is never rewritten by the model without a mark;
+  (C) a judge role that scores who "won" (rejected: an uncalibrated judge, and trial-outcome prediction is in the
+  anti-roadmap). Recommendation: B, with the rounds shown as they finish and a stop button. Consequences: (+) a
+  real sparring session; (−) rounds compound: a strengthened argument built on an earlier round's reasoning can
+  drift from the sources, so each round's citations must come from its own retrieval, and repetition must be
+  detected by code (same cited ids and near-identical text -> stop). Pending: lawyer feedback on 3-round sessions;
+  the drift and repetition rates measured on the e2e cases.
+  Built 2026-11-28 (v1): `app/agents/debate.py` (the loop, pure: round k = attack then strengthen, both the ordinary
+  validated answer path of the case; round 1 argues the user's text AS WRITTEN, round k > 1 attacks round k-1's
+  strengthened answer with the system's markers removed and clipped to the query limit; stops by code on a refused
+  step (`refused_step`, the run names the step; nothing fills the gap), on repetition (same cited units AND difflib
+  ratio >= `debate_repeat_ratio` 0.9), on cancel, time budget, rate limit or a failed call, always BEFORE a step);
+  run in the background as a `pipeline_runs` row of kind `debate` (ADR-061; migration 0020 adds the kind,
+  `conversation_id` with a cascading composite FK, and `messages.debate_round`). Choices made while building:
+  (1) no model text is ever stored as the user's: the user's argument is stored once, every step is an assistant
+  message labelled with its round, and the page says that round k attacks "el argumento fortalecido de la ronda
+  k-1"; (2) one writer per case: a normal turn and a second debate are refused (409 `debate_running`) while one
+  runs; (3) a debate counts toward the user's active runs with comparisons (3); (4) `debate_max_rounds` 3,
+  provisional; (5) no judge of who won (option C stays rejected). Endpoints: `POST /conversations/{id}/debate`,
+  `GET .../debate` (newest run, polled), `POST .../debate/cancel`. UI: the Composer of Argumentar gains "Debatir"
+  and a rounds selector on the same text (Brand.md 9.12). Evidence: 12 tests in tests/test_debate.py (the loop:
+  alternation, round 2's argument, refused step, repetition, failed call, time budget, settings; the routes: the
+  user's argument stored once and every step labelled, a round-2 attack refused by the gate before any model call
+  ends the run with `refused_step`, cases only, rounds bounded, a running debate blocks other turns, cancel runs no
+  model, a colleague can neither see nor stop it); full suite 2 266 passed; browser checks 137/137 (a debated case
+  in light and dark, keyboard). Live (gemma4:26b, federal LFT, a dismissal without written notice, 2 rounds):
+  270 s, 4/4 steps answered, 0 invalid citations; round 2's strengthened argument added LFT art. 784 (burden of
+  proof on the employer), absent from round 1. Read in the answers, for the lawyer: round 1's attack calls the
+  worker's position "una confesión de debilidad procesal" while quoting the art. 47 presumption that favours the
+  worker; citation and quotation are verbatim, the reasoning is the faithfulness risk the validator does not catch
+  (ADR-034/060). Pending: 3-round sessions on the e2e cases with drift and repetition rates (WS10.T05 DoD); lawyer
+  feedback; a marker in the PROMPT (not only the UI) that round k's argument was written by the assistant.
+  Measured 2026-11-28 (`evals.e2e.debate`, E2E-LAB-01, 5 arguments x 3 rounds, gemma4:26b; run
+  `evals/e2e/runs/E2E-LAB-01-debate-20261129T011218Z.json`, re-scored after a scorer fix): 2 of 5 debates ran all
+  3 rounds; 3 stopped at round 1's attack (system refusal: the attack failed validation twice, the adversarial
+  workflow's own behaviour, not the loop's; in one the model wrote two ids in one marker separated by a space,
+  `[cite: A B]`, which the parser does not split); 12 steps answered, 3 refused, 15 not run; 0 invalid ids in a
+  delivered answer, 4 caught and regenerated (7 regenerations). Repetition between consecutive strengthened
+  arguments: 4 pairs, 1 with the same sources, difflib ratio median 0.85, max 0.897 (just under the 0.9 stop).
+  Drift (share of cited units among the articles the case's script expects, ai-draft reference): round 1 3/7,
+  round 2 7/11, round 3 7/11: no fall. New sources per round: 7, 5, 1: round 3 adds almost nothing, so 2 rounds is
+  the sensible default and 3 stays the maximum. Time per complete 3-round debate 254-604 s. Found by the
+  measurement and fixed in the harness: the first scoring counted the attempts' ids of steps the system REFUSED as
+  "delivered" (test added). Pending: whether `[cite: A B]` (space-separated) should be accepted (a validator change,
+  measured on its own); lawyer feedback.
+
+- ADR-059 (Accepted 2026-11-28 for v1, on demand, decided by Claude under the owner's delegation; B's unattended run
+  rejected): When the reform watcher records a change, an impact role drafts, per affected
+  matter, a note of what changed in the units the matter cited, verified, and shown as a draft.
+  Context: the watcher already raises deterministic alerts for every conversation, saved source and verification
+  that cites an amended, repealed or removed unit (ADR-017 e). The lawyer still has to open both versions and work
+  out what it means for the matter. Options: (A) keep the alerts only; (B) an impact pipeline per (matter,
+  changed unit): the diff of the two versions is computed by code (the navigator's word diff), the model writes a
+  short note citing only the old and new units (both in its retrieved set), validated like an answer, stored as a
+  draft in the matter (as visible as the matter, RLS `matter_child`), never sent anywhere; runs inside the daily
+  task after the watcher, with the model profile the matter's conversations use and the ADR-055 budgets; (C) the
+  model also re-answers the matter's old questions (rejected: an unrequested answer the lawyer did not ask for,
+  and it multiplies model calls). Recommendation: B. Consequences: (+) the reform alert becomes actionable; (−) runs
+  without a user present, so it is limited to the local profile (no remote data flow without the user, ADR-024) and
+  to `impact_max_notes_per_run`; a wrong paraphrase of a reform is the risk the validator does not catch (ADR-034).
+  Pending: a lawyer's review of notes on a real reform (the CPF reform of 2026-11-13 is in the corpus).
+  Built 2026-11-28 (v1) as B with one deviation, ON DEMAND: a member asks for a note from a reform alert of the
+  matter (`POST /matters/{id}/impact/stream`); there is no unattended run, because a nightly job would need a role
+  that writes every firm's private matter data (a cross-tenant writer) and would make model calls nobody asked for.
+  `app/chat/impact.py`: the unit must be cited by the matter (saved source or a message of its conversations) and the
+  lineage must say amended / derogated / removed (else 422 before any retrieval); the WHOLE article of each version
+  is loaded (every non-navigation unit of the article stem, `article_units`), because unit boundaries move between
+  two parses of the same law; the word diff is computed by code and travels in the user turn marked "no es fuente",
+  with the versions named (never bare ids: a bare id in the user turn was copied back without `[cite: ]`, 4 of 5
+  notes refused); prompt `workflow/impacto@v1` (strategic: what to review is `[razonamiento estratégico]`); the same
+  validator, one regeneration, system refusal; stored in `matter_impact_notes` (migration 0021, private +
+  matter_child, cascades with the matter), shown on the matter page as the assistant's draft (Brand.md 9.13).
+  Two checks by code BEFORE any model call, both found on the real corpus: (1) `editorial_only`: the two articles
+  have the same words once the DOF's notes ("Párrafo reformado DOF ..."), errata and history lines, the "Última
+  reforma" header, Docling's list markers and soft hyphens are removed -> refusal `retrieval.impact_editorial_only`;
+  (2) `moved_elsewhere`: a run of >= 8 words that left the article sits in another unit of the new version (or
+  one that entered it existed in another unit of the old version) -> refusal `retrieval.impact_text_moved` (the text
+  moved or was parsed under another article; it was not repealed). On the CPF reform's 85 units the lineage marks
+  "amended": 49 editorial only, 22 moved, 13 substantive, 1 without text; before these checks the model was shown
+  art. 13's new unit alone and wrote that fracciones VI-VIII "were eliminated" (they sit under art. 12, see ADR-063),
+  a verified-looking falsehood the citation validator cannot catch. Live notes on substantive units (gemma4:26b):
+  arts. 427 Ter, 162, 426 answered (427 Ter: "con fines de lucro" dropped, "a escala comercial" added, prison 3-7
+  years, fines 1 000-10 000 days, each line cited); 424 and 425 refused on quotations of the old wording cited to the
+  new text. A clarifying prompt sentence about which version to cite made it worse (bare ids) and was removed
+  before the version was released. Evidence: 7 tests in tests/test_impact.py, isolation registry, browser checks.
+  Pending: lawyer review of the notes; the quotation refusals on arts. 424-425 (prompt-lab, measured).
+
+- ADR-063 (Accepted 2026-11-28, option B without a generation flip, decided by Claude under the owner's
+  delegation): The Código Penal Federal of 2026-11-13 is re-parsed into a new index generation,
+  because some of its text sits under the wrong article.
+  Context: found while building ADR-059: in the live version 2026.11.13 the text of art. 13, fracciones VI-VIII
+  ("Los que dolosamente presten ayuda ...") is stored inside the unit `MX-FED-CPF-ART12-v2026.11.13`; the source text
+  (data/corpus/text/CPF.txt) has it under art. 13. An answer quoting it today cites art. 12. The impact check found 22
+  of 85 "amended" CPF units whose text moved between units, some of them reorganisations of the official text and
+  some parse errors; which is which is not known yet. Options: (A) leave it (answers can cite the wrong article for
+  that text); (B) find the parse defect (glued headings or Docling's reading order in the 2026-11-13 PDF), add it as
+  a fixture, re-parse the CPF, build a new generation aside (ADR-006) and run the golden suites before/after;
+  (C) re-ingest the CPF from the clean text file only. Recommendation: B. Pending: the defect's cause; the golden
+  runs; a person's check of the 22 moved units against the DOF.
+  Done 2026-11-28. Cause: Docling's reading order on page 7 of the 2026-11-13 PDF (art. 12, then art. 13's fracciones
+  VI-VIII, then art. 14, then "CAPITULO III ... Artículo 13 ... I-V"); the PDF's own text layer (pypdfium2) has the
+  right order, and Docling had read the previous PDF correctly. Fix, `app/ingestion/reading_order.py`, called by
+  `DoclingParser.parse`: a break is an article number lower than one already seen (body only, before the
+  transitorios; a CAPITAL "Artículo" heading) whose window (<= 120 lines) holds an article with ORPHAN fracciones
+  (not I, II, III...). A heading merely out of order (repealed one-liners, a late article) or a quoted article in
+  a note leaves every line under its own heading and is not a break. Inside a break's window Docling's paragraphs
+  are reordered by their position in the text layer (long lines by text, short headings when they occur once in
+  the window's span, other short lines with the line before them); the window is kept only if it is then in order,
+  otherwise left and reported. Measured: 0 breaks in every loaded text file (so no loaded law's parse changes), 1
+  in the whole 2026-11-13 PDF (art. 13), repaired; same lines, only reordered. Applied without a generation flip:
+  the parse change does not touch the chunker, embedder or thresholds, and invariant 3 forbids changing the text
+  behind an existing cite_id, so the corrected text went in as a NEW version through the reform watcher's inbox
+  (`2026.11.13r200136`; the watcher refuses identical bytes before parsing, so the fixed parser's output of the same
+  official PDF was dropped as CPF.txt). Lineage: 2 units amended (arts. 12 and 13), 1 487 unchanged, 0 added or
+  removed: the citations of the misattributed art. 12 now raise reform alerts, as they should. The previous version
+  keeps its rows (valid_to = valid_from = 2026-11-13). Evidence: `golden-20261129T035326Z-before-adr063-cpf-retrieval`
+  vs `golden-20261129T040407Z-after-adr063-cpf-retrieval`: no gold or gate flip, the 5 cases whose hits changed
+  retrieve the same units under the new suffix; temporal suite 1.00 before and after re-pointing gt-001/gt-004's
+  gold to the unchanged ART15-CAPUT of the new version (`...040449Z-after-adr063-cpf-temporal-repointed`); full run
+  `golden-20261129T041844Z-after-adr063-cpf-full` vs `golden-20261128T064911Z-production-2026-11-28`: 0 worse,
+  0 better, every rate equal. 6 tests in tests/ingestion/test_reading_order.py (the CPF page as a fixture).
+  Found on the way: (1) golden gd2-006's gold is `MX-FED-CPF-ART367-v2026.11`, a version retired on 2026-11-13, so its
+  "gold never retrieved" (ADR-033) is a stale eval, not a system miss: a lawyer re-points it (a gold answer is
+  theirs); (2) running the watcher backfilled the lineage of AZ_LABOR's re-ingestion of 2026-11-28 (ADR-053), which
+  had none. Pending: a person's check, against the DOF, of the units ADR-059's code classifies as "text moved".
+
+- ADR-060 (Proposed, 2026-11-28): Advisory checker roles (fidelity, applicability) may annotate another role's
+  output but never pass or fail it until their agreement with lawyers is measured.
+  Context: ADR-055 (3). The validator proves provenance; fidelity and applicability are where wrong answers still
+  get through (ADR-031, ADR-034, ADR-054). A second model reading the first one's answer is the obvious multi-agent
+  idea and the one the anti-roadmap forbids as a sole verifier. Options: (A) none; (B) an advisory checker (the
+  MiniCheck model of ADR-034, or the utility model with a fixed rubric) that adds per-sentence warnings shown like
+  ADR-031/054 notices, logged with its inputs; promotion to a gate only through ADR-035's measurement (agreement
+  with two lawyers, PPI intervals); (C) the drafting model re-checks its own answer (rejected: invariant 6).
+  Recommendation: B, after ADR-034's download decision. Consequences: (+) a place for model-based checks without
+  weakening the contract; (−) warnings that are wrong erode trust: shown only with their measured agreement.
+  Pending: ADR-034 and ADR-035 (lawyer labels).
+
+- ADR-061 (Accepted 2026-11-28 for option B, chosen by the owner by asking to build it; built with three deviations
+  recorded below): Pipelines run as background jobs with persisted step state, so a long pipeline
+  survives a page reload and can be cancelled.
+  Context: a comparison of 3 states or a 3-round debate takes minutes locally (ADR-055 (6)); the current turn is
+  one HTTP request with streamed stages (useWorkbench `running`). Options: (A) keep long requests (a reload loses
+  the work; proxies time out); (B) a `pipeline_runs` / `pipeline_steps` pair of tables (tenant-private, personal
+  RLS like conversations, in the isolation registry and the erase order), run by the in-process worker thread of
+  ADR-025 (one at a time, queued), with the UI polling or streaming step status and a cancel action; results are
+  messages of the conversation when done; (C) Celery (WS2.T01): right for a multi-process deployment, more than the
+  demo needs. Recommendation: B now, C with the multi-process deployment. Consequences: (+) reliable long work,
+  restart reported as `interrupted` like client files; (−) a migration, two tables to keep under RLS tests, UI work
+  under Brand.md. Pending: owner's choice; the UI states in Brand.md (queued, running step k of n, refused step,
+  cancelled).
+  Built 2026-11-28 (migration 0019, `app/agents/runs.py`, `app/api/compare.py`, `/comparar`). Deviations from B, each
+  for a reason found while building: (1) ONE table `pipeline_runs` (private + personal, a nullable `matter_id` so the
+  template applies unchanged), its cells in a `steps` jsonb rewritten after each cell, instead of a second
+  `pipeline_steps` table: one RLS surface fewer, and a cell is only ever read with its run; (2) the cell and stage in
+  flight live in the process's memory, not in the row: writing them needs a second connection while the cell's own
+  transaction is open (the isolation tests run on ONE pooled connection on purpose, and they deadlocked), and they
+  mean nothing after a restart; (3) runs get their OWN single thread, not the client-file thread of ADR-025, so a
+  comparison of several minutes never holds an upload back. Kept from B: one run at a time, queued; a run queued or
+  running before the process started is reported `interrupted` on read (finished cells kept); cancel and delete are
+  read before each cell, so a started cell ends validated (ADR-055 (5)); results are a comparison run, not messages
+  of a conversation (a comparison has no conversation). `POST /compare/stream` was replaced by `POST /compare/runs`
+  + `GET /compare/runs[/{id}]` + `POST .../cancel` + `DELETE`; a user holds at most `pipeline_max_active_per_user`
+  (3) active runs (`compare_queue_full`, 429). Evidence: 16 tests in `tests/test_compare.py` (7 new: kept and seen
+  only by its author, not by a colleague or another firm; queued cells pending; cancel before the start and during a
+  cell; queue limit per user; restart -> interrupted; delete of a queued run), `pipeline_runs` in the isolation
+  registry, the matter-sharing test and the erase order; full suite 2 242 passed; browser checks 129/129 (a
+  reopened, cancelled run in light and dark). Live (gemma4:26b, real corpus): TX+AZ+CA in 101 s, polled only, each
+  column citing its own state (Tex. Lab. Code § 61.014, A.R.S. 23-353, Cal. Lab. Code § 201(a)); the API killed after
+  the first column and restarted: the run read back `interrupted` with the Texas column kept. Pending: the cap of 4
+  jurisdictions stays until a real 8-column comparison is measured; progress is per process (a multi-process
+  deployment needs Celery, option C).
+
+- ADR-062 (Proposed, 2026-11-28): Every pipeline is evaluated against the single-call baseline on its own golden
+  category, step by step, and is kept only if it wins without a hard gate getting worse.
+  Context: rag.md and the Library-RAG lessons: plausible pieces lost when measured (map-reduce, equal-weight
+  fusion). A pipeline has more ways to fail than one call, and its cost is several calls. Options: (A) judge by
+  demos; (B) for each pipeline: a lawyer-reviewed golden category (`multi_issue`, `comparison`, `debate`,
+  `impact`), the single-call baseline and the pipeline run on the same cases (>= 3 runs where the model is not
+  deterministic), per-step metrics recorded in the run (retrieval per step, verdict per step, budget hits), the
+  hard gates unchanged (leakage 0, citation precision 1.00) and checked PER STEP, McNemar on flips (ADR-032),
+  latency and model calls reported with the gain; `evals.run` learns `--pipeline NAME`. Recommendation: B.
+  Consequences: (+) a pipeline that does not earn its latency is removed, as any other piece; (−) four new
+  categories need lawyer time before any of these features is called better. Pending: lawyer authors and
+  reviewers; the harness work (WS10.T01).
+
+- ADR-064 (Accepted 2026-11-28, decided by Claude under the owner's delegation): A citation group written with
+  spaces only, `[cite: A B]`, is read as two ids when EVERY space-separated token is a whole, well-formed cite_id.
+  Context: ADR-058's measurement: a debate step was refused because both attempts wrote
+  `[cite: MX-FED-LFT-ART47-FRACII-v2026.11 MX-FED-LFT-ART47-FRACXV-v2026.11]`; it was the attempts' only failure, and
+  both ids were citable in that step (fracc. XV was a hit and art. 47 was rendered whole). Options: (A) keep
+  rejecting it (one regeneration, then refusal); (B) split on whitespace when every token matches the chunker's own
+  cite_id grammar (`CITE_RE` / `CF_CITE_RE`); (C) split on any whitespace (rejected: "Fracción IV" would become two
+  tokens and the parser would read prose as ids). Decision: B, in `parse_citations` (`_ids_of`), mirrored in the
+  page's `splitIds` (web/src/lib/answer.ts) so the chips and "Copiar con citas" read the same groups. The contract
+  is unchanged: every id must still be in THIS query's retrieved set, and a group mixing ids and words ("A y B")
+  stays one invalid token. Evidence: replaying 623 stored attempts (every `replay.jsonl` and the CI fixture) with
+  the old and the new parser gives identical verdicts (0 changed; the 38 attempts that differ from their recorded
+  verdicts differ the same way under both parsers: validator fixes made after those runs); 2 occurrences of the
+  form in ~700 stored outputs, both the A2 debate step; mutation check 15/15 killed; tests in test_validator.py and
+  web/tests/lib.test.ts. Consequence: a rarely seen format no longer costs a regeneration or a refusal; nothing
+  becomes citable that was not.
+
+- ADR-065 (Accepted 2026-11-29 for the record, decided by Claude under the owner's delegation; nothing removed): The
+  per-arm retrieval baselines rag.md requires are recorded; on both suites the lexical arm adds no recall and the
+  rerank adds no recall over the fused order, and both stay.
+  Context: rag.md ("baselines before optimization") asks for semantic-only, lexical-only, RRF and RRF + rerank as
+  separate runs; none was ever recorded. Two measurement switches were added (`retrieval_arms` both | semantic |
+  lexical; `retrieval_rerank_order` False keeps the fused order while the tau gate still reads the rerank scores),
+  defaults unchanged, both recorded in every run. Retrieval-only, generation 4, deterministic, one run each
+  (`golden-20261129T0638..-0641..-base-{main,states}-{hybrid,semantic,lexical,rrf-norerank}`):
+  main suite recall@5 hybrid 0.95, semantic only 0.95, lexical only 0.30, fused order without rerank 0.95; distractor
+  rate 0.12 / 0.12 / 0.00 / 0.16; char precision 0.201 / 0.200 / 0.610 / 0.222, char recall 0.850 / 0.850 / 0.300 /
+  0.890; leakage 0 in every arm. States suite recall 1.00 / 1.00 / 0.38 / 1.00, distractors 0 in every arm. Per
+  category the semantic arm alone equals hybrid in every category; lexical alone keeps exact identifiers (0.75 main,
+  1.00 states, mostly through the explicit-reference pins of ADR-022, which run in every arm) and loses statutory
+  lookup (0.00 main) and cross-lingual (0.00). Reading: `websearch_to_tsquery` ANDs every word, so a natural question
+  rarely matches (ADR-022 measured the OR variant and rejected it); on these AI-drafted cases fusion inherits the
+  semantic ranking and the rerank re-sorts the same pool (as ADR-048 found for convex fusion). Options weighed:
+  (A) drop the lexical arm; (B) drop the rerank ordering; (C) keep both and record. Decision: C. The lexical arm costs
+  < 0.1 s, the hybrid search is an architectural choice of CLAUDE.md for legal identifiers that embeddings blur, and
+  25 + 25 AI-drafted cases cannot show what it is for: lawyer-written queries with exact terms ("art. 123 apartado
+  B", "§ 1983") are where it should matter. The rerank stays because it lowers the distractor rate (0.16 -> 0.12)
+  and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever
+  the reranker or the lexical query changes.
+
+- ADR-066 (Accepted 2026-11-29, decided by Claude under the owner's delegation): A law whose official site publishes
+  each reform under a new file name is followed from its official listing page; built for Guanajuato only.
+  Context: ADR-053 noted that BC, GTO and JAL keep an official URL whose file name carries the reform date, so the
+  watcher, which checks one fixed URL, never sees a reform published under a new name (on S3 the old file stays
+  online, so not even a 404 tells). Options: (A) leave it (the canary sees a disappearing file, not a new one);
+  (B) read each state's official listing page and follow the newest link matching the law's pattern; (C) guess the
+  next file name (rejected: a guess is not a source). Decision: B, where a listing exists that code can read.
+  `CorpusDoc.listing_url` + `listing_pattern` (a numeric group `order`), `app/ingestion/listing.py` (standard
+  library: hrefs made absolute, https only, highest `order` wins, ties by URL); the watcher reads the page with the
+  same rules (robots.txt of the page's host and, for a new file, of the file's host; one request; a block recorded,
+  never evaded), and a page with no matching link is a `failed` layout outcome: the old file is NOT fetched instead.
+  The canary (ADR-029) reads the listing too and says "a NEWER file is listed" or `layout`. Guanajuato: the code's
+  page at congresogto.gob.mx (robots allows `/codigos`) links every consolidation as
+  `uploads/reforma/pdf/<id>/CCG_REF_*.pdf` on S3 (robots.txt 404 = allowed, RFC 9309); on the live page of
+  2026-11-28 the newest is id 3689, the file we hold (live canary check: ok, "newest listed file"). Not done:
+  Baja California's laws page does not list the codes (its codes page was not found) and Jalisco's listing is built
+  by a search script with no stable links; both stay as before, and a reform there is seen only if the old file
+  disappears or a person drops the new one in the inbox. Evidence: 4 pure tests (tests/ingestion/test_listing.py),
+  3 watcher tests (tests/test_listing_watch.py: newest file found and ingested, no match = layout failure with the
+  old file not fetched, a 403 listing = blocked), 1 canary test. Pending: listing routes for BC and JAL once a
+  person finds a readable official page; the terms-of-use review of each site (ADR-053).
+
+- ADR-067 (Accepted 2026-11-29, decided by Claude under the owner's delegation): The glued article headings that
+  ADR-053 (b) found in the stored Nuevo León and Federal Civil Codes are separated, as new versions through the
+  watcher's inbox; no generation flip.
+  Context: ADR-053's clean-up rules (an upper-case heading with ".-" never starts mid-line; Docling's list markers
+  before a heading are dropped; a heading after a sentence end starts its own line) were checked to leave every
+  loaded text's parse identical, except two that were left alone because fixing them changes live chunks: about 130
+  Nuevo León articles read as part of the previous one (e.g. arts. 636-639) and CCF arts. 236, 2679 and 2952.
+  Options: (A) wait for each law's next reform; (B) a new index generation (ADR-006); (C) the ADR-063 route: the
+  corrected text enters as a new VERSION through the inbox, because a cite_id's text may never change (invariant 3)
+  and the chunker, embedder and thresholds are unchanged. Decision: C. Only the three rules were applied to the
+  stored texts (not a full re-clean): Nuevo León's text is identical ignoring whitespace (2 926 -> 3 056 article
+  headings); the CCF loses exactly its three list markers ("4. ", "- ", "- "). Parsed before ingesting: CCF 3 516 ->
+  3 519 units, 0 lost, 3 added, 3 texts trimmed; Nuevo León 3 184 -> 3 301, 138 added, 9 trimmed, 21 ids gone, all
+  split parts (-P1/-P2) of over-long glued articles now whole units; none of them is cited by any message, saved
+  source, impact note, golden or probe case. Watcher: CCF `2025.11.14r224727` (unchanged 3 363, amended 3, added 3),
+  CC_NL `2026.11.28` (unchanged 2 978, amended 17, removed 2, added 130). Evidence: retrieval-only main and states
+  suites after re-pointing the 6 eval ids the lineage marks unchanged (`golden-20261129T065318Z-after-glued-main-
+  retrieval-repointed`, `...065341Z-after-glued-states-retrieval-repointed`) vs the baselines of ADR-065: every case
+  the same units, gate decision and gold rank (only version suffixes differ), so with T = 0 the answers are the same
+  and no full run was made (as in ADR-053/063); temporal suite 4/4; tau re-checked on the new corpus
+  (`tau-20261129T065540Z`: AUC 0.935, at 0.58 87.6 % covered answered / 80.3 % absent refused, unchanged), 0.58 kept
+  and its record updated by hand (`--write` would have stored the 0.61 candidate). Consequences: the 130 Nuevo León
+  articles are now citable as themselves; the CCF's new version takes its validity from its header ("Última reforma
+  publicada DOF 14-11-2025"), so a dated question after that date is now answered from it (a person should confirm
+  the date, ADR-050); Nuevo León's header format ("ÚLTIMA REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL ... DEL 16 DE
+  ENERO DE 2026") is not read by the watcher, so its dates stay unknown, as before. The first after-run showed recall
+  0.95 -> 0.85 only because two gold ids pointed to the retired versions: an eval artefact, fixed by the re-pointing.
+  Pending: read the Nuevo León header date; the "CAPITULO XVI ... Art. 635" line, where a chapter heading and an
+  article share a line, still parses the article inside the chapter heading.
+
+- ADR-068 (Accepted 2026-11-29, decided by Claude under the owner's delegation): An index rebuild reproduces law
+  versions whose source can no longer be re-read as it was, and still refuses anything it cannot verify.
+  Context: building generation 5 for ADR-046 stopped twice ("the source no longer hashes to the stored checksum").
+  (1) The CPF version 2026.11.13 was stored from the official PDF as Docling read it BEFORE the reading-order repair
+  of ADR-063; today's parse repairs it, so it no longer hashes to what was stored. (2) AZ_LABOR's faulty first version
+  (ADR-053 c) points to the same file as its corrected version, which now holds the fix. So no generation could be
+  built any more: a silent loss of ADR-006's rollback path. Decision: (1) `DoclingParser.parse(...,
+  repair_reading_order=False)`; the rebuild tries it when today's parse does not hash, and accepts it ONLY if it hashes
+  to the stored checksum (verified on the real PDF: with repair no, without repair yes); (2) a RETIRED law version
+  whose source does not hash is rebuilt from its own tree, under the firm-document rule (every unit keeps its id and
+  text, otherwise stop). A live law is always rebuilt from its source. Evidence: 3 tests
+  (tests/ingestion/test_rebuild_source.py), the existing 9 rebuild tests; generations 5 and 6 built with 0 removed /
+  added / changed units in every document and the same 41 445 (cite_id, text) pairs as generation 4.
+
+- ADR-046 measured 2026-11-29 and REJECTED for both variants tried (decided by Claude under the owner's delegation,
+  which included GPU sessions): bge-m3 adapted with LoRA on this corpus's hard negatives does not earn its place.
+  Built as B: `scripts/embed_adapt/` (export: 3 225 units, one per article, from all 15 laws, holding out every article
+  any golden or probe case names (57); questions: one per unit by the local drafting model gemma4:26b, 25 % in the
+  other language, no article numbers; hard negatives: the current embedder's top hits and same-numbered articles of
+  other laws, only inside the positive's own session stack, dropping candidates >= 0.95 x the positive's score;
+  2 903 train / 322 dev). Training in a separate CUDA environment (torch 2.14.1+cu130, transformers 5.22.2, peft 0.22.0,
+  RTX 5060, peak 4 GiB), LoRA on BAAI/bge-m3@5617a9f6, merged, converted with llama.cpp b12375 to F16 GGUF and served by
+  Ollama exactly as bge-m3 (conversion of the untrained model reproduces Ollama's bge-m3 at cosine 1.0; the trained
+  one matches its PyTorch output at 0.99999). Each variant built as its own index generation (same units and text as
+  generation 4), tau calibrated for it on the same probe sets and set at the operating point that answers about as
+  many covered wordings as today, then retrieval-only suites compared per case with generation 4.
+  Variant 1 (`bge-m3-legal`, 2 epochs, lr 1e-4, rank 16, temperature 0.02, GGUF sha256 beb5475f..., generation 5,
+  `tau-20261129T143229Z`): dev recall@5 0.972 -> 0.997; probe AUC 0.926 vs 0.935; main recall 0.95 = 0.95, gold rank
+  better in 4 cases and worse in 2, distractor cases 3 -> 4, char recall 0.850 -> 0.821, gd2-002 refused by the gate;
+  states 1.00 = 1.00, gs1-011 (must refuse) passes the gate; multi-issue issue recall 16 -> 17/24 (mi1-012 cross-lingual
+  found). Variant 2 (`bge-m3-legal-v2`, 1 epoch, lr 3e-5, rank 8, temperature 0.05, sha256 55a90b85..., generation 6,
+  `tau-20261129T152109Z`): dev 0.972 -> 0.988; probe AUC 0.939 vs 0.935, and at tau 0.48 it refuses 82 % of absent
+  wordings while answering 91 % of covered (today 80.3 % / 87.6 %): a better gate; but main recall 0.95 -> 0.90
+  (gd2-001 loses its gold), gd2-002 gate-refused, gs1-011 passes the gate, two multi-issue cases rank lower.
+  Runs `golden-20261129T1434..-adr046-gen5-*`, `golden-20261129T1527..-adr046v2-gen6-*`. Decision: keep bge-m3; both
+  generations rolled back and kept retired, both models kept in Ollama for a re-test; live stack re-checked identical
+  to the baseline (`golden-20261129T152944Z-after-adr046-rollback-main-retrieval`). Reading: the adapted models learn
+  the synthetic questions (dev saturates) and shift mass, gaining cross-lingual and some ranks, losing others; on 66
+  AI-drafted cases no variant is better without a case worse. The gate gain of variant 2 is the one signal worth
+  re-testing. Pending: lawyer-written questions as training and evaluation data (the AI-drafted questions share the
+  corpus's vocabulary on both sides); a re-test of variant 2 with those.
+
+- ADR-069 (Accepted 2026-11-29, decided by Claude under the owner's delegation): Baja California and Jalisco are
+  followed from their official listings too, and the watcher reads state reform dates written with the month in
+  words. Closes the two items ADR-066 and ADR-067 left pending.
+  (1) Listings. Jalisco: the codes section of the congress's Biblioteca Virtual (`busquedasleyes/Listado'2.cfm`,
+  linked from `LeyesEstatales.cfm` as "#Codigos") links the code as `.../Documentos_PDF-Códigos/Código Civil del
+  Estado de Jalisco-240626.pdf` (yymmdd); the page is ISO-8859-1 and its hrefs carry raw accents and spaces, so
+  `listing.decode` reads the page by its charset and `listing.canonical` percent-encodes each link as UTF-8, the
+  form the registry's URL has; "(anterior)" never matches. Baja California: its laws page lists the codes only after
+  the page's own selector picks "CÓDIGOS VIGENTES" (an ASP.NET postback, `ddl_legislatura` = 2); `CorpusDoc.
+  listing_form` names the two fields a browser sends and `listing.read_listing` does one GET and posts the page's
+  own hidden fields back once (`UrllibFetcher.get(..., form=)`). That is two requests to the listing per run, both
+  reads (the form filters a list; nothing is written); the canary's "one request per source" became one per
+  source and method. Patterns: `TOMO_[IVX]+/(?P<order>\d{8})_CODCIVIL.PDF` (BC), `Jalisco-(?P<order>\d{6}).pdf`
+  (JAL). Live (2026-11-29): the canary finds, for BC, JAL and GTO, that the newest listed file is the one held, and
+  the watcher's dry run reports all three unchanged. robots.txt of both hosts answers no rules (allowed, RFC 9309).
+  (2) Dates. `watch.published_on` also reads "ÚLTIMA REFORMA PUBLICADA ... DEL 16 DE ENERO DE 2026" (Nuevo León) and
+  "... EL 26 DE SEPTIEMBRE DE 2022" (Michoacán), the date on the SAME header line, and Guanajuato's "Reforma: P.O.
+  ...; 18-12-2025" (never its 1967 publication date); an impossible date or one on a later line gives None. On the
+  stored texts it reads CC_NL 2026-01-16, CC_MICH 2022-09-26, CC_GTO 2025-12-18; the federal laws read as before;
+  BC, JAL and the Monterrey regulations print no reform date and stay unknown. Applied to the stored Nuevo León
+  version as an explicit superuser data step (dates only, invariant 3): `CC_NL 2026.11.28` valid_from 2026-01-16,
+  then `app.ingestion.validity --apply` ended `2026.11` there (was the detection day). Temporal and states suites
+  unchanged (1.00). Evidence: 5 listing tests, 1 date test, canary routes for both states. Pending: a person confirms
+  each date against the Periódico Oficial (ADR-050); the terms of use of both sites (ADR-053).
+
+- ADR-070 (Accepted 2026-11-29, decided by Claude under the owner's delegation, GPU session): Reform-impact notes
+  label each fragment as the previous or the current text, and a line comparing them cites both (`impacto@v2`); a
+  note longer than its table allows is refused, not an internal error. Closes ADR-059's pending refusals of
+  arts. 424-425.
+  Context: ADR-059's live notes refused some substantive units because the model quoted the OLD wording while
+  citing only the NEW text. Reading the prompt found why: both versions of a law carry the same citation
+  ("Código Penal Federal, art. 424"), so a fragment's `cita` never said which text it was, and v1 asked each line for
+  "la cita del fragmento que lo sostiene" (one) although a line that compares two texts rests on both. Measured with
+  a new harness, `evals/e2e/impact.py` (the real API, a measurement matter created and deleted, 5 substantive CPF
+  units x 3 repetitions, each attempt's verdict from its trace; gemma4:26b): v1 9/15 (424 and 427 Ter refused 3/3,
+  every failed attempt `bad_quotes`); v1 + labels 9/15 with the units swapped (424, 427 Ter answered; 425, 426 now
+  quoting both wordings under one id); v2 without labels 6/15 plus 3 internal errors; v2 + labels 12/15 and 13/15 in
+  two runs (25/30). Runs `evals/e2e/runs/impact-20261129T16*`. Decision: v2 + labels (`impact_version_labels`,
+  default on; `impacto@v2` pinned). Nothing was relaxed: the verbatim check is unchanged (a quotation must be in a
+  fragment cited in its own sentence; citing both versions is what lets a line quote both). Found by the ablation and
+  fixed: art. 426 without labels wrote a grounded note over 12 000 characters, which passed the validator (limit
+  200 000) and broke `matter_impact_notes.content`'s CHECK (an internal error, 3 of 3); the workflow's validator
+  limit is now the table's (`NOTE_MAX_CHARS`), so such a note is regenerated once and then refused by the system
+  (regression test, failing without the fix). Read in the delivered notes: art. 424's lines match both texts (prison
+  6 months-6 years -> 3-7 years, fine 300-3 000 -> 1 000-10 000 days, "con fin de lucro" -> "a escala comercial"),
+  each line citing both versions. Not claimed: significance or determinism (the impact runs are not repeatable case by
+  case the way the golden suite is: the first repetition after a restart differed); legal completeness of a note,
+  which is a lawyer's review. Pending: the remaining refusals write `[MX-...; MX-...]` without `cite:` (the bare-id
+  copy of ADR-059); accepting that form would change the citation format for every workflow (validator, replay,
+  mutation check, the page's `splitIds`), a decision of its own.
+
+### Commercial accounts (ADR-071 to ADR-074, 2026-11-29, decided by Claude under the owner's delegation)
+The owner's plan: the company provisions each client firm, its single administrator and the seats of the package
+it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and git-ignored). Built as one change
+(migration 0022, `app/tenancy/accounts.py`, `app/accounts.py`, `app/api/firm_users.py`), 14 tests in
+`tests/test_accounts.py`.
+
+- ADR-071 (Accepted 2026-11-29 for v1): The operator manages firms through a command that writes firms and
+  subscriptions as `legalai_provisioner` and users as `legalai_app` under the firm's anchor; it never reads a firm's
+  content. Options: (A) keep `app.demo`; (B) an operator command now, the separate control-plane service of the
+  deployment plan later; (C) a platform "superadmin" inside the app (rejected: the operator would sit inside every
+  firm's perimeter; ADR-026 already said such a role needs a separate privileged service). Decision: B.
+  `python -m app.accounts plans|create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|
+  reset-password|suspend|activate|offboard`. `list` prints plan, seats, status and COUNTS of users only. New:
+  `plans` (global catalog: esencial 3, despacho 10, corporativo 25, dedicado 25 seats, feature flags; no prices in
+  the database: prices are the business plan's hypotheses) and `tenant_subscriptions` (one row per firm: plan,
+  seats, status), RLS template `provisioned` (the firm reads its row; only the provisioner writes; `legalai_app`
+  holds SELECT only, tested: a firm cannot raise its own seats). `offboard` is the command `StoreRegistry.offboard`
+  lacked: it needs the slug twice, retains the audit log unless `--erase-audit` (ADR-013), and registers every
+  declared store, the ones this installation does not run as `NotDeployedStore` with the reason in the report
+  (object storage, cache, traces in API memory, LLM gateway, job queue), never as a silent "clean". Not built: the
+  control-plane service and console, billing, usage metering, plan features enforced per route (the flags are
+  stored, not yet checked).
+- ADR-072 (Accepted 2026-11-29): Exactly one active administrator per firm, enforced by a partial unique index over
+  the active users whose role is 'admin' or the legacy 'owner'. 'owner' stays as an alias of admin because the
+  migration runs under FORCE RLS and cannot rewrite user rows (multi-tenancy.md); new administrators are 'admin'.
+  The firm administrator adds MEMBERS only; the operator replaces the administrator (`replace-admin`: the old one
+  becomes a member, both sessions end, one transaction). `app.demo` makes the first user of a firm its admin and
+  later ones members. Existing firms (one owner each) satisfy the index.
+- ADR-073 (Accepted 2026-11-29): Seats are enforced by a trigger on `users`: making a user active fails
+  (`seats_exhausted`) when the firm's active users fill its subscription; serialized per firm by a transaction
+  advisory lock; disabling frees a seat; re-enabling needs one. A firm with no subscription row (a local or internal
+  installation, e.g. the demo firms) has no limit. The operator cannot lower seats below the active users.
+- ADR-074 (Accepted 2026-11-29): Users can be disabled, and sessions are revocable. Correction of what the business
+  and deployment plans first said: `principal()` already re-read the user and the firm's status on EVERY request, so
+  suspending a firm or deleting a user already ended open sessions at once. What was missing: disabling a user
+  without deleting their work, and revoking sessions on a password reset. `users.status`, `disabled_at`,
+  `token_version`; every token carries `tv`; disabling or resetting a password bumps it, and `principal()` refuses a
+  token of another version or of a disabled user (401 "session revoked"); a disabled user cannot log in. A token
+  issued before this change has no `tv` and reads as version 0 (tested), so open sessions survived the upgrade.
+  Firm administrator's API: `GET /firm/users` (seats and users), `POST /firm/users` (a member, password returned
+  once), `POST /firm/users/{email}/disable|enable|reset-password`, admin only, under the firm's RLS (a firm admin
+  never sees another firm's users, tested). Not built: the web page for it (Brand.md first), email invitations
+  (no mail provider yet: passwords are handed over by the admin), second factor.
+- `docker-compose.yml`: `restart: unless-stopped` on postgres and redis, so they come back after a reboot
+  (docs/DESPLIEGUE.md, section 5.2).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

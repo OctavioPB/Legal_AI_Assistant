@@ -166,3 +166,16 @@ def test_validation_is_pure_and_deterministic() -> None:
 
 def test_fold_is_accent_case_and_whitespace_insensitive() -> None:
     assert fold("  Artículo 47 ”X” ") == fold("articulo 47 ”x”")
+
+
+def test_ids_separated_only_by_spaces_are_split_when_each_is_a_whole_cite_id() -> None:
+    """ADR-058 measurement: the model wrote `[cite: A B]`; a whole-id group is now read as two."""
+    from app.validation.validator import parse_citations
+
+    a, b = "MX-FED-LFT-ART47-FRACII-v2026.11", "MX-FED-LFT-ART47-FRACXV-v2026.11"
+    assert parse_citations(f"Texto [cite: {a} {b}].") == [a, b]
+    assert parse_citations(f"Texto [cite: {a}; {b}].") == [a, b]  # unchanged
+    assert parse_citations("Texto [cite: CF-EXP1-S4 CF-EXP1-S5].") == ["CF-EXP1-S4", "CF-EXP1-S5"]
+    # anything that is not a list of whole ids stays one token, and fails as before
+    assert parse_citations(f"Texto [cite: {a} y {b}].") == [f"{a} y {b}"]
+    assert parse_citations("Texto [cite: Fracción IV].") == ["Fracción IV"]

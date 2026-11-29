@@ -25,6 +25,35 @@ await context.addCookies([{ name: "session", value: session, url: BASE }]);
 // No API on purpose: the shell, i18n, theme and a11y are checked against a stubbed gateway (the
 // workspace loads the closed catalogs on mount; without them it shows the catalog error instead).
 const J = (id, country, level, state_code, municipality, name_es, name_en = name_es) => ({ id, country, level, state_code, municipality, name_es, name_en });
+const RUN_ID = "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+// ADR-061: a comparison that was cancelled after its first jurisdiction (one answered, one pending)
+const RUN = { id: RUN_ID, kind: "compare", status: "cancelled", query: "¿Cuándo existe un contrato de arrendamiento?",
+  jurisdiction_ids: [2, 5], created_at: "2026-11-28T20:00:00Z", finished_at: "2026-11-28T20:01:10Z", error_key: null, progress: {},
+  cells: [
+    { jurisdiction_id: 2, label: "Federal (México) + Nuevo Leon", status: "answered", reason: null, only_federal_scope: false,
+      result: { request_id: "r1", status: "answered", refusal_block: null, refusal_reason: null,
+        answer: "Hay arrendamiento cuando las dos partes se obligan recíprocamente [cite: MX-NL-CCNL-ART2295-v2026.11].",
+        citations: [{ cite_id: "MX-NL-CCNL-ART2295-v2026.11", citation_string: "Código Civil para el Estado de Nuevo León, art. 2295" }] } },
+    { jurisdiction_id: 5, label: "Federal (EE. UU.) + California", status: "pending" },
+  ] };
+const CASE_ID = "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f";
+// ADR-058: a case whose automatic debate stopped at round 2's attack (no support in the sources)
+const CASE_CONV = { id: CASE_ID, kind: "case", title: "Despido sin aviso", language: "es", jurisdiction_id: 1, persona: "labor",
+  include_historical: false, case: { side: "actor", facts: "La trabajadora fue despedida sin aviso escrito.", claim: "Reinstalación" },
+  created_at: "2026-11-28T20:00:00Z", updated_at: "2026-11-28T20:03:00Z", message_count: 4, matter_id: null, mine: true, model_profile: "gemma", as_of: null };
+const msg = (seq, role, action, content, status, round, citations = []) => ({ seq, role, action, content, status, refusal_reason: status === "refused" ? "retrieval.below_threshold" : null,
+  citations, request_id: null, created_at: "2026-11-28T20:01:00Z", debate_round: round });
+const CASE_CITE = [{ cite_id: "MX-FED-LFT-ART47-FRACXV-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. XV" }];
+const CASE_DETAIL = { conversation: CASE_CONV, messages: [
+  msg(1, "user", "attack", "El despido fue injustificado: no hubo aviso por escrito.", null, null),
+  msg(2, "assistant", "attack", "La falta de aviso escrito no basta por sí sola [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
+  msg(3, "assistant", "strengthen", "La falta de aviso escrito presume injustificado el despido [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
+  msg(4, "assistant", "attack", "<insuficiente>retrieval.below_threshold</insuficiente>", "refused", 2),
+] };
+const CASE_DEBATE = { id: "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a", kind: "debate", status: "done", query: "El despido fue injustificado: no hubo aviso por escrito.",
+  rounds: 2, stop_reason: "refused_step", progress: {}, error_key: null, created_at: "2026-11-28T20:00:00Z", finished_at: "2026-11-28T20:03:00Z",
+  cells: [{ round: 1, action: "attack", status: "answered", seq: 2 }, { round: 1, action: "strengthen", status: "answered", seq: 3 },
+    { round: 2, action: "attack", status: "refused", seq: 4, reason: "retrieval.below_threshold" }, { round: 2, action: "strengthen", status: "not_run", reason: "refused_step" }] };
 const STUBS = {
   me: { email: "e2e@demo.local", display_name: "E2E", role: "member", preferred_language: "es-MX" },
   "catalog/jurisdictions": [
@@ -36,8 +65,15 @@ const STUBS = {
   ],
   "catalog/personas": [{ code: "general", label_es: "General", label_en: "General" }, { code: "labor", label_es: "Laboral", label_en: "Labor" }],
   conversations: [], // ADR-016: an empty history in every workspace
+  "compare/runs": [RUN],
+  [`conversations/${CASE_ID}`]: CASE_DETAIL,
+  [`conversations/${CASE_ID}/debate`]: CASE_DEBATE,
+  [`compare/runs/${RUN_ID}`]: RUN,
   // features 1, 2, 5, 6 (Brand.md 9): enough for every tool page to render its real states
-  laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" }],
+  laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" },
+    // ADR-057: two more laws so Comparar renders both country groups
+    { official_id: "CC_NL", title: "Codigo Civil para el Estado de Nuevo Leon", doc_type: "codigo", language: "es", version_label: "2026.11", valid_from: null, jurisdiction_id: 2, jurisdiction_es: "Nuevo Leon", jurisdiction_en: "Nuevo Leon", last_reform: null },
+    { official_id: "CA_LABOR_CODE", title: "California Labor Code", doc_type: "statute", language: "en", version_label: "2025", valid_from: null, jurisdiction_id: 5, jurisdiction_es: "California", jurisdiction_en: "California", last_reform: null }],
   "laws/LFT/toc": [{ path: "d.tsegundo", node_type: "titulo", label: "TITULO SEGUNDO", heading: "Relaciones Individuales de Trabajo", children: [
     { path: "d.tsegundo.civ", node_type: "capitulo", label: "CAPITULO IV", heading: "Rescisión de las relaciones de trabajo", children: [
       { path: "d.tsegundo.civ.art47", node_type: "articulo", label: "Artículo 47", heading: "Son causas de rescisión…", children: [] },
@@ -62,8 +98,8 @@ const STUBS = {
   "verify/reports": [],
   // ADR-025 (Brand.md 9.7): one file of a matter ready, one being processed, one that failed
   files: [
-    { id: "f0000000-0000-4000-8000-000000000001", title: "Contrato de servicios", kind: "contrato", language: "es", jurisdiction_id: 1, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", status: "ready", error_key: null, pages: null, chunk_count: 7, source_format: "docx", created_at: "2026-11-14T10:00:00Z", mine: true, uploaded_by_name: "E2E", can_delete: true },
-    { id: "f0000000-0000-4000-8000-000000000002", title: "Demanda inicial", kind: "escrito", language: "es", jurisdiction_id: 1, matter_id: null, status: "failed", error_key: "no_text", pages: null, chunk_count: null, source_format: "pdf", created_at: "2026-11-14T09:00:00Z", mine: false, uploaded_by_name: "Mario", can_delete: false },
+    { id: "f0000000-0000-4000-8000-000000000001", title: "Contrato de servicios", kind: "contrato", language: "es", jurisdiction_id: 1, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", status: "ready", error_key: null, pages: null, chunk_count: 7, source_format: "docx", created_at: "2026-11-14T10:00:00Z", mine: true, uploaded_by_name: "E2E", can_delete: true, ocr_pages: [], ocr_excluded_pages: [], ocr_confidence: null, amount_mismatch_units: [] },
+    { id: "f0000000-0000-4000-8000-000000000002", title: "Demanda inicial", kind: "escrito", language: "es", jurisdiction_id: 1, matter_id: null, status: "failed", error_key: "no_text", pages: null, chunk_count: null, source_format: "pdf", created_at: "2026-11-14T09:00:00Z", mine: false, uploaded_by_name: "Mario", can_delete: false, ocr_pages: [], ocr_excluded_pages: [], ocr_confidence: null, amount_mismatch_units: [] },
   ],
   "files/f0000000-0000-4000-8000-000000000001/text": [
     { cite_id: "CF-D1A2B3C4D5E-S4", citation_string: "«Contrato de servicios», PRIMERA.- OBJETO", text: "PRIMERA.- OBJETO. La Prestadora se obliga a prestar servicios de asesoría jurídica. [texto de ejemplo]" },
@@ -83,6 +119,8 @@ const STUBS = {
   // ADR-028: the key-points sheet of the sample matter
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/cheatsheets": [{"id":"5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b","matter_id":"0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b","created_at":"2026-11-17T10:00:00Z","created_by_name":"Ana","language":"es","model_profile":"gemma","status":"answered","content":"## PUNTOS CLAVE\n- La falta de probidad u honradez del trabajador es causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n- El trabajador puede pedir la reinstalación o la indemnización de tres meses de salario [cite: MX-FED-LFT-ART48-v2026.10.01].\n- La causa debe acreditarse con hechos concretos ocurridos durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## RIESGOS\n- La contraparte sostendrá que el despido fue injustificado y pedirá la reinstalación [cite: MX-FED-LFT-ART48-v2026.10.01].\n- [razonamiento estratégico] No hay constancia escrita del aviso de rescisión entregado al trabajador.\n## PREGUNTAS PARA EL CLIENTE\n- [razonamiento estratégico] ¿En qué fecha exacta ocurrió la falta y quién la presenció?\n- [razonamiento estratégico] ¿Se entregó al trabajador el aviso por escrito con la causa del despido?\n- [razonamiento estratégico] ¿Existen registros de asistencia, correos o videos de ese día?\n## TEMAS A REVISAR\n- [razonamiento estratégico] Confirmar el plazo de prescripción para la acción del trabajador.\n- [razonamiento estratégico] Reunir recibos de nómina y el contrato individual de trabajo.","citations":[{"cite_id":"MX-FED-LFT-ART47-FRACII-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 47, fracc. II"},{"cite_id":"MX-FED-LFT-ART48-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 48"}],"material":{"conversations":2,"notes":1,"saved_sources":1,"sources":2,"material_chars":3000}}],
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/cheatsheets/5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b": {"id":"5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b","matter_id":"0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b","created_at":"2026-11-17T10:00:00Z","created_by_name":"Ana","language":"es","model_profile":"gemma","status":"answered","content":"## PUNTOS CLAVE\n- La falta de probidad u honradez del trabajador es causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n- El trabajador puede pedir la reinstalación o la indemnización de tres meses de salario [cite: MX-FED-LFT-ART48-v2026.10.01].\n- La causa debe acreditarse con hechos concretos ocurridos durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## RIESGOS\n- La contraparte sostendrá que el despido fue injustificado y pedirá la reinstalación [cite: MX-FED-LFT-ART48-v2026.10.01].\n- [razonamiento estratégico] No hay constancia escrita del aviso de rescisión entregado al trabajador.\n## PREGUNTAS PARA EL CLIENTE\n- [razonamiento estratégico] ¿En qué fecha exacta ocurrió la falta y quién la presenció?\n- [razonamiento estratégico] ¿Se entregó al trabajador el aviso por escrito con la causa del despido?\n- [razonamiento estratégico] ¿Existen registros de asistencia, correos o videos de ese día?\n## TEMAS A REVISAR\n- [razonamiento estratégico] Confirmar el plazo de prescripción para la acción del trabajador.\n- [razonamiento estratégico] Reunir recibos de nómina y el contrato individual de trabajo.","citations":[{"cite_id":"MX-FED-LFT-ART47-FRACII-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 47, fracc. II"},{"cite_id":"MX-FED-LFT-ART48-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 48"}],"material":{"conversations":2,"notes":1,"saved_sources":1,"sources":2,"material_chars":3000}},
+  // ADR-059: one impact note of the matter
+  "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/impact": [{ id: "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", created_at: "2026-11-28T21:00:00Z", created_by_name: "Ana", language: "es", model_profile: "gemma", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", change: "amended", published_on: "2026-10-01", status: "answered", content: "## QUÉ CAMBIÓ\n- La fracción II ahora exige que la falta ocurra durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Revise si la conducta atribuida ocurrió durante la jornada.", refusal_reason: null, citations: [{ cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II" }] }],
   "reforms/alerts": [{ where: "matter_source", target_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", target_title: "Pérez vs. ACME", kind: null, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", change: "amended", published_on: "2026-10-01", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
 };
 const POSTS = {
@@ -155,7 +193,7 @@ await page.getByLabel("Mensaje").fill("");
 
 // ---- the three workspaces (ADR-016, Brand.md 8) ----------------------------------------------
 const nav = page.getByRole("navigation", { name: "Secciones" });
-check("the side rail links home, the three workspaces and the tools (Brand.md 11.1)", (await nav.getByRole("link").allInnerTexts()).join("|") === "Inicio|Conversar|Investigación|Argumentar|Leyes|Documentos|Verificar|Asuntos|Reformas|Noticias");
+check("the side rail links home, the three workspaces and the tools (Brand.md 11.1)", (await nav.getByRole("link").allInnerTexts()).join("|") === "Inicio|Conversar|Investigación|Argumentar|Leyes|Documentos|Verificar|Comparar|Asuntos|Reformas|Noticias");
 check("the open workspace is aria-current", (await nav.getByRole("link", { name: "Conversar" }).getAttribute("aria-current")) === "page");
 check("an empty history says so", (await page.locator(".history").innerText()).includes("Aún no hay conversaciones"));
 await nav.getByRole("link", { name: "Investigación" }).click();
@@ -290,11 +328,11 @@ check("skip link is visible when focused", skipVisible);
 const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + " " + getComputedStyle(document.activeElement).outlineWidth);
 check("focused control has a visible outline", outline.startsWith("solid") && outline.endsWith("2px"), outline);
 const tabStops = [];
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 14; i++) { // wordmark, home, 3 workspaces, 7 tools, settings (+ slack)
   await page.keyboard.press("Tab");
   tabStops.push(await page.evaluate(() => document.activeElement?.textContent?.trim()));
 }
-check("the settings button is reachable by keyboard from the side rail", tabStops.includes("Ajustes"), tabStops.slice(0, 12).join(" | "));
+check("the settings button is reachable by keyboard from the side rail", tabStops.includes("Ajustes"), tabStops.slice(0, 14).join(" | "));
 await page.getByRole("button", { name: "Ajustes" }).focus();
 await page.keyboard.press("Enter");
 await page.locator("dialog.settings-dialog[open]").waitFor();
@@ -335,8 +373,11 @@ await tabReachesEverything("/", "the start page");
 await tabReachesEverything("/conversar", "Conversar");
 await tabReachesEverything("/investigacion", "Investigación");
 await tabReachesEverything("/argumentar", "Argumentar");
+await tabReachesEverything(`/argumentar?c=${CASE_ID}`, "Argumentar (a debated case)");
 await tabReachesEverything("/leyes?ley=LFT&p=d.tsegundo.civ.art47", "Leyes");
 await tabReachesEverything("/verificar", "Verificar");
+await tabReachesEverything("/comparar", "Comparar");
+await tabReachesEverything(`/comparar?run=${RUN_ID}`, "Comparar (an earlier run)");
 await tabReachesEverything(`/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`, "Asuntos");
 await tabReachesEverything("/reformas", "Reformas");
 await tabReachesEverything("/noticias", "Noticias");
@@ -383,7 +424,7 @@ for (const p of ["conversar", "investigacion", "argumentar"]) {
   await axe(`${p} (dark)`);
   await pick("Claro");
 }
-for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
+for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`argumentar?c=${CASE_ID}`, ".thread"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
   await page.goto(`${BASE}/${p}`);
   await page.locator(ready).waitFor();
   await axe(`${p.split("?")[0]} (light)`);
@@ -396,6 +437,41 @@ await axe("login (light)");
 await pick("Oscuro");
 await axe("login (dark)");
 await pick("Sistema");
+
+// ---- reform-impact notes (ADR-059, Brand.md 9.13) ------------------------------------------------
+await page.goto(`${BASE}/reformas`);
+await page.locator(".alert-list").waitFor();
+check("Reformas: an alert of a matter offers an impact note", (await page.locator(".alert-item").first().getByRole("button", { name: "Redactar nota de impacto" }).count()) === 1);
+await page.goto(`${BASE}/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);
+await page.locator("#matter-impact").waitFor();
+const impact = await page.locator(".impact-section").innerText();
+check("Asuntos: an impact note says it is the assistant's draft and cites the current text", impact.includes("Borrador del asistente") && impact.includes("QUÉ CAMBIÓ") && impact.includes("durante las labores"));
+await page.locator(".impact-note").first().getByRole("button", { name: "Eliminar" }).click();
+check("Asuntos: deleting an impact note asks first", (await page.locator(".impact-note").first().innerText()).includes("¿Eliminar esta nota de impacto?"));
+await page.locator(".impact-note").first().getByRole("button", { name: "Conservar" }).click();
+
+// ---- automatic debate rounds (ADR-058, Brand.md 9.12) ----------------------------------------------
+await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);
+await page.locator(".thread").waitFor();
+const thread = await page.locator(".thread").innerText();
+check("Argumentar: each debate step says its round", thread.includes("Ronda 1 · Ataque de la contraparte") && thread.includes("Ronda 1 · Argumento fortalecido"));
+check("Argumentar: round 2's attack says it attacks round 1's strengthened argument", thread.includes("Ronda 2 · Ataque al argumento fortalecido de la ronda 1"));
+check("Argumentar: the user's argument appears once, as theirs", (await page.locator(".turn-user").count()) === 1);
+const note = await page.locator(".tool-page, main").first().innerText();
+check("Argumentar: a debate that stopped says after how many rounds and which step had no support", note.includes("El debate se detuvo tras 1 de 2 rondas.") && note.includes("La ronda 2 (Ataque de la contraparte) no tuvo respaldo"));
+check("Argumentar: the debate starts from the same argument box, with its rounds", (await page.getByRole("button", { name: "Debatir", exact: true }).count()) === 1 && (await page.getByLabel("Número de rondas", { exact: true }).count()) === 1);
+
+// ---- comparison runs (ADR-061, Brand.md 9.11) ---------------------------------------------------
+await page.goto(`${BASE}/comparar?run=${RUN_ID}`);
+await page.locator("#compare-result").waitFor();
+const cmp = await page.locator(".tool-page").innerText();
+check("Comparar: a run in the link reopens with its question", cmp.includes("Pregunta: ¿Cuándo existe un contrato de arrendamiento?"));
+check("Comparar: a cancelled run says so and why its pending column has no answer", cmp.includes("Comparación cancelada") && cmp.includes("No se ejecutó: la comparación se interrumpió."));
+check("Comparar: the finished column keeps its verified answer", (await page.locator(".compare-column").first().innerText()).includes("Hay arrendamiento"));
+check("Comparar: the recent list shows the run, marked as the open one", (await page.locator('.compare-recent li[aria-current="true"]').innerText()).includes("Cancelada"));
+await page.locator(".compare-recent li").first().getByRole("button", { name: "Eliminar" }).click();
+check("Comparar: deleting a run asks first", (await page.locator(".compare-recent li").first().innerText()).includes("¿Eliminar esta comparación?"));
+await page.locator(".compare-recent li").first().getByRole("button", { name: "Conservar" }).click();
 
 // ---- firm documents (ADR-025, Brand.md 9.7) ----------------------------------------------------
 await page.goto(`${BASE}/documentos?matter=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import Engine, text
@@ -29,8 +29,8 @@ class WorkerJobs:
     """ONE background thread (ADR-025): parsing and embedding a file are CPU-heavy on a local
     machine, so uploads queue behind each other instead of starving the answers."""
 
-    def __init__(self) -> None:
-        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="client-files")
+    def __init__(self, name: str = "client-files") -> None:
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix=name)
 
     def submit(self, job: Callable[[], None]) -> None:
         self._pool.submit(job)
@@ -54,9 +54,16 @@ class AppState:
     chat: ChatDeps
     limits: TenantUserLimits
     jobs: InlineJobs | WorkerJobs = field(default_factory=InlineJobs)
+    # ADR-061: pipeline runs get their own single thread, so a comparison of several minutes never
+    # holds an upload back (and the reverse); one run at a time, the rest queue.
+    pipelines: InlineJobs | WorkerJobs = field(default_factory=InlineJobs)
     # ADR-025 runs client-file jobs in THIS process: a job still `processing` from before this
     # moment was lost in a restart and can never finish.
     started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # The PDF layout parser (Docling, created on first use) and the OCR page reader (ADR-030);
+    # None = the real ones. Tests inject fakes here.
+    pdf_parser: Any = None
+    page_reader: Any = None
 
 
 def state(request: Request) -> AppState:
@@ -72,7 +79,7 @@ def principal(st: StateDep, authorization: Annotated[str | None, Header()] = Non
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "missing bearer token")
     try:
-        user_id, tenant_id, _role = decode_token(authorization[7:].strip(), st.settings)
+        user_id, tenant_id, _role, version = decode_token(authorization[7:].strip(), st.settings)
     except TokenError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token") from exc
     with tenant_transaction(st.engine, tenant_id) as conn:
@@ -84,16 +91,20 @@ def principal(st: StateDep, authorization: Annotated[str | None, Header()] = Non
     # token was issued: a still-unexpired token must not outlive the suspension.
     if row is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "unknown user")
+    # ADR-074: a disabled user (status, in the query) or a token older than a password reset
+    if row.token_version != version:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "session revoked")
     return Principal(
         user_id=row.id, tenant_id=tenant_id, role=row.role, email=row.email,
         display_name=row.display_name, preferred_language=row.preferred_language,
+        token_version=row.token_version,
     )  # fmt: skip
 
 
 _USER_SQL = text(
-    "SELECT u.id, u.role, u.email, u.display_name, u.preferred_language "
+    "SELECT u.id, u.role, u.email, u.display_name, u.preferred_language, u.token_version "
     "FROM users u JOIN tenants t ON t.id = u.tenant_id "
-    "WHERE u.id = :id AND t.status = 'active'"
+    "WHERE u.id = :id AND t.status = 'active' AND u.status = 'active'"
 )
 
 PrincipalDep = Annotated[Principal, Depends(principal)]

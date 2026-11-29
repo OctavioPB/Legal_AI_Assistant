@@ -4,6 +4,9 @@ import type { Jurisdiction } from "./jurisdiction";
 export interface Citation {
   cite_id: string;
   citation_string: string;
+  regime?: string | null; // ADR-031: the cited unit's legal regime (LFT)
+  regime_label?: string | null;
+  applicability?: "special_regime" | "collective_regime" | "federal_scope" | null; // ADR-031 regime mismatch, ADR-054 federal-only code in a state session
 }
 
 export interface ChatResult {
@@ -28,6 +31,8 @@ export interface Source {
   version_label: string | null;
   valid_to: string | null;
   reform: Succession | null; // ADR-017: a reform changed this unit after it was cited
+  ocr_pages: number[] | null; // ADR-030: a firm document read (in part) by OCR
+  ocr_confidence: number | null;
 }
 
 export type ChangeKind = "unchanged" | "amended" | "derogated" | "removed" | "added";
@@ -122,6 +127,7 @@ export interface Conversation {
   jurisdiction_id: number;
   persona: string;
   include_historical: boolean;
+  as_of?: string | null; // ADR-050
   case: CaseBrief | null;
   created_at: string;
   updated_at: string;
@@ -178,6 +184,7 @@ export interface Message {
   citations: Citation[];
   request_id: string | null;
   created_at: string;
+  debate_round?: number | null; // ADR-058: the round of an automatic debate it belongs to
 }
 
 export interface NewConversation {
@@ -187,6 +194,7 @@ export interface NewConversation {
   persona: string;
   language: "es" | "en";
   include_historical: boolean;
+  as_of?: string | null; // ADR-050: the date of the facts
   case?: CaseBrief;
   matter_id?: string | null;
   model_profile?: ModelKey;
@@ -235,6 +243,91 @@ export async function sendMessage(
     else if (ev.event === "error") throw new ApiError(500, (ev.data as { code?: string }).code ?? "error");
   }
   throw new ApiError(502, "stream_ended");
+}
+
+// ---- comparison across jurisdictions (ADR-057) ------------------------------------------------
+export type CellStatus = "answered" | "refused" | "not_run" | "error";
+
+export interface CompareCell {
+  jurisdiction_id: number;
+  label: string; // the stacked scope as catalog names
+  status: CellStatus;
+  result: ChatResult | null;
+  reason: string | null; // not_run / error: budget_time, budget_steps, rate_limited, llm_unavailable, ...
+  only_federal_scope: boolean; // ADR-054: answered only with federal-matters-only codes (CCF/CPF)
+}
+
+// ADR-061: a comparison runs in the background; the page polls it, so a reload loses nothing.
+export type RunStatus = "queued" | "running" | "done" | "cancelled" | "failed" | "interrupted";
+
+export interface PendingCell {
+  jurisdiction_id: number;
+  label: string;
+  status: "pending";
+}
+
+export interface CompareRun {
+  id: string;
+  kind: "compare";
+  status: RunStatus;
+  query: string;
+  jurisdiction_ids: number[];
+  cells: (CompareCell | PendingCell)[];
+  progress: { index?: number; stage?: string }; // the cell in flight, while queued or running
+  error_key: string | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export const isActive = (r: CompareRun) => r.status === "queued" || r.status === "running";
+
+export async function startCompare(body: {
+  query: string;
+  jurisdiction_ids: number[];
+  persona: string;
+  language: "es" | "en";
+}): Promise<CompareRun> {
+  return (await (await send("compare/runs", "POST", body)).json()) as CompareRun;
+}
+export const getCompareRun = (id: string) => json<CompareRun>(`compare/runs/${encodeURIComponent(id)}`);
+export const listCompareRuns = () => json<CompareRun[]>("compare/runs");
+export async function cancelCompareRun(id: string): Promise<CompareRun> {
+  return (await (await send(`compare/runs/${encodeURIComponent(id)}/cancel`, "POST")).json()) as CompareRun;
+}
+export const deleteCompareRun = async (id: string) => {
+  await send(`compare/runs/${encodeURIComponent(id)}`, "DELETE");
+};
+
+// ---- automatic sparring rounds (ADR-058) -------------------------------------------------------
+export interface DebateStep {
+  round: number;
+  action: "attack" | "strengthen";
+  status: "pending" | "answered" | "refused" | "not_run" | "error";
+  seq?: number;
+  reason?: string | null;
+}
+
+export interface DebateRun {
+  id: string;
+  kind: "debate";
+  status: RunStatus;
+  query: string;
+  rounds: number;
+  stop_reason: string | null; // refused_step, repetition, cancelled, budget_time, rate_limited, ...
+  cells: DebateStep[];
+  progress: { round?: number; action?: "attack" | "strengthen" };
+  error_key: string | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export const isDebateActive = (r: DebateRun | null) => r !== null && (r.status === "queued" || r.status === "running");
+export async function startDebate(convId: string, text: string, rounds: number): Promise<DebateRun> {
+  return (await (await send(`conversations/${encodeURIComponent(convId)}/debate`, "POST", { text, rounds })).json()) as DebateRun;
+}
+export const getDebate = (convId: string) => json<DebateRun | null>(`conversations/${encodeURIComponent(convId)}/debate`);
+export async function cancelDebate(convId: string): Promise<void> {
+  await send(`conversations/${encodeURIComponent(convId)}/debate/cancel`, "POST");
 }
 
 // ---- 1. law navigator --------------------------------------------------------------------------
@@ -316,6 +409,7 @@ export interface Matter {
   title: string;
   client_ref: string;
   description: string;
+  labor_regime: string | null; // ADR-031
   status: "open" | "closed";
   role: "owner" | "member";
   members: number;
@@ -353,11 +447,16 @@ const matterPath = (id: string) => `matters/${encodeURIComponent(id)}`;
 export const listMatters = () => json<Matter[]>("matters");
 export const getMatter = (id: string) => json<MatterDetail>(matterPath(id));
 export const listColleagues = () => json<Colleague[]>("matters/colleagues");
-export const createMatter = async (body: { title: string; client_ref: string; description: string }) =>
+export interface RegimeOption {
+  code: string;
+  label: string | null; // the law's chapter name; null for ordinary and collective
+}
+export const listRegimes = () => json<RegimeOption[]>("matters/regimes");
+export const createMatter = async (body: { title: string; client_ref: string; description: string; labor_regime: string | null }) =>
   (await (await send("matters", "POST", body)).json()) as Matter;
 export const updateMatter = async (
   id: string,
-  body: Partial<Pick<Matter, "title" | "client_ref" | "description" | "status">>,
+  body: Partial<Pick<Matter, "title" | "client_ref" | "description" | "status">> & { labor_regime?: string },
 ) => (await (await send(matterPath(id), "PATCH", body)).json()) as Matter;
 export const deleteMatter = async (id: string) => {
   await send(matterPath(id), "DELETE");
@@ -476,6 +575,10 @@ export interface ClientFile {
   mine: boolean;
   uploaded_by_name: string;
   can_delete: boolean;
+  ocr_pages: number[]; // ADR-030: pages read by OCR and kept
+  ocr_excluded_pages: number[]; // pages read by OCR under the confidence threshold: left out
+  amount_mismatch_units?: string[]; // ADR-038 D: units where an amount's figure and words disagree
+  ocr_confidence: number | null;
 }
 
 export interface FileUnit {
@@ -490,6 +593,7 @@ export interface NewFile {
   language: "es" | "en";
   jurisdiction_id: number;
   matter_id: string | null;
+  force_ocr: boolean; // ADR-030: read every page of a PDF as scanned
 }
 
 export const listFiles = () => json<ClientFile[]>("files");
@@ -501,6 +605,7 @@ export const deleteFile = async (id: string) => {
 export async function uploadFile(meta: NewFile, file: Blob): Promise<ClientFile> {
   const q = new URLSearchParams({ title: meta.title, kind: meta.kind, language: meta.language, jurisdiction_id: String(meta.jurisdiction_id) });
   if (meta.matter_id) q.set("matter_id", meta.matter_id);
+  if (meta.force_ocr) q.set("force_ocr", "true");
   const res = await fetch(`/api/v1/files?${q.toString()}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: file });
   if (!res.ok) {
     const err: { code?: string } = await res.json().catch(() => ({}));
@@ -616,6 +721,42 @@ export interface Cheatsheet {
 const sheetsPath = (matter: string) => `${matterPath(matter)}/cheatsheets`;
 export const listCheatsheets = (matter: string) => json<Cheatsheet[]>(sheetsPath(matter));
 export const getCheatsheet = (matter: string, id: string) => json<Cheatsheet>(`${sheetsPath(matter)}/${encodeURIComponent(id)}`);
+
+// ---- reform-impact notes of a matter (ADR-059) ------------------------------------------------
+export interface ImpactNote {
+  id: string;
+  matter_id: string;
+  created_at: string;
+  created_by_name: string | null;
+  language: string;
+  model_profile: string;
+  cite_id: string; // the version the matter cited
+  current_cite_id: string | null; // where it leads today (null: removed)
+  change: "amended" | "derogated" | "removed";
+  published_on: string | null;
+  status: "answered" | "refused";
+  content: string | null;
+  refusal_reason: string | null;
+  citations: Citation[];
+}
+const impactPath = (matter: string) => `${matterPath(matter)}/impact`;
+export const listImpactNotes = (matter: string) => json<ImpactNote[]>(impactPath(matter));
+export const deleteImpactNote = async (matter: string, id: string) => {
+  await send(`${impactPath(matter)}/${encodeURIComponent(id)}`, "DELETE");
+};
+export async function generateImpactNote(
+  matter: string,
+  body: { cite_id: string; language: "es" | "en" },
+  onStage: (stage: string) => void,
+): Promise<ImpactNote> {
+  const res = await send(`${impactPath(matter)}/stream`, "POST", body);
+  for await (const ev of readSse(res)) {
+    if (ev.event === "stage") onStage(String(ev.data));
+    else if (ev.event === "result") return ev.data as ImpactNote;
+    else if (ev.event === "error") throw new ApiError(500, (ev.data as { code?: string }).code ?? "error");
+  }
+  throw new ApiError(502, "stream_ended");
+}
 
 export async function generateCheatsheet(
   matter: string,

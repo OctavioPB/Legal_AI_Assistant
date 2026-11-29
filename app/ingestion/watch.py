@@ -55,6 +55,7 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
+from app.ingestion.listing import newest_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.ingestion.normalizer_mx import normalize_text as normalize_mx
@@ -73,6 +74,24 @@ _REFORM_DATE = re.compile(
     r"(\d{1,2})[-/](\d{1,2})[-/](\d{4})",
     re.IGNORECASE,
 )
+# State codes write the month in words, on the same header line (ADR-069): Nuevo León "ÚLTIMA
+# REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL NÚM. #9-III DEL 16 DE ENERO DE 2026", Michoacán "...
+# DEL ESTADO, EL 26 DE SEPTIEMBRE DE 2022, TOMO ...". `[^\n]` keeps the date on that line.
+_MONTHS = {
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7,
+    "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12,
+}  # fmt: skip
+_REFORM_DATE_WORDS = re.compile(
+    r"[ÚU]ltima\s+reforma\s+publicada\b[^\n]{0,120}?\b(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+(?:de\s+|del\s+)?(\d{4})\b",
+    re.IGNORECASE,
+)
+# Guanajuato's header: "Publicada: P.O. Núm. 39, 14-05-1967 Reforma: P.O. Núm. 252; Tercera Parte;
+# DL 113; 18-12-2025" (the reform is the date after "Reforma:", never the first publication).
+_REFORM_DATE_GTO = re.compile(
+    r"\bReforma:\s*P\.\s?O\.[^\n]{0,80}?\b(\d{1,2})-(\d{1,2})-(\d{4})\b", re.IGNORECASE
+)
 
 
 # ---- one run
@@ -90,14 +109,20 @@ class Outcome:
 
 
 def published_on(text_: str) -> date | None:
-    """The 'Última reforma publicada DD-MM-YYYY' line of the official PDFs (first pages only)."""
-    m = _REFORM_DATE.search(text_[:6000])
-    if not m:
-        return None
+    """The last reform's publication date from the header of the official text (first pages only):
+    'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
+    Guanajuato's 'Reforma: P.O. ...; DD-MM-YYYY'. None when no form matches: never a guess."""
+    head = text_[:6000]
+    m = _REFORM_DATE.search(head) or _REFORM_DATE_GTO.search(head)
     try:
-        return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        if m:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        w = _REFORM_DATE_WORDS.search(head)
+        if w:
+            return date(int(w.group(3)), _MONTHS[w.group(2).lower()], int(w.group(1)))
     except ValueError:
         return None
+    return None
 
 
 def _baseline_sha(d: CorpusDoc) -> str | None:
@@ -222,8 +247,19 @@ class Watcher:
             return gate, None, d.source_url, ""
         if d.fetch == "leginfo":
             return self._obtain_leginfo(d, last)
+        url = d.source_url
+        if d.listing_url is not None:  # ADR-066: the newest file named on the official listing
+            found = self._from_listing(d)
+            if isinstance(found, Outcome):
+                return found, None, d.listing_url, ""
+            url = found
+            if url != d.source_url:  # a new file: its host's robots.txt too, no stale validators
+                gate = self._robots_gate(d.key, url)
+                if gate is not None:
+                    return gate, None, url, ""
+                last = None
         res = self.fetcher.get(
-            d.source_url,
+            url,
             etag=last.etag if last else None,
             last_modified=last.last_modified if last else None,
         )
@@ -239,22 +275,43 @@ class Watcher:
             base.etag, base.last_modified = (
                 (last.etag, last.last_modified) if last else (None, None)
             )
-            return base, None, d.source_url, ""
+            return base, None, url, ""
         if res.status in (401, 403, 429):
             base.outcome, base.detail = (
                 "blocked",
                 f"the server refused automated access ({res.error})",
             )
-            return base, None, d.source_url, ""
+            return base, None, url, ""
         if res.body is None or not (200 <= res.status < 300):
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
-            return base, None, d.source_url, ""
-        ext = "pdf" if d.source_url.lower().endswith(".pdf") else "txt"
+            return base, None, url, ""
+        ext = "pdf" if url.lower().endswith(".pdf") else "txt"
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
-            return base, None, d.source_url, ""
-        return base, res.body, d.source_url, ext
+            return base, None, url, ""
+        return base, res.body, url, ext
+
+    def _from_listing(self, d: CorpusDoc) -> str | Outcome:
+        """ADR-066: the newest matching link of `d.listing_url`, or the outcome that stops here."""
+        assert d.listing_url is not None and d.listing_pattern is not None
+        gate = self._robots_gate(d.key, d.listing_url)
+        if gate is not None:
+            return gate
+        form = dict(d.listing_form) if d.listing_form else None
+        res = read_listing(self.fetcher, d.listing_url, form)
+        o = Outcome(d.key, "pending", http_status=res.status or None)
+        if self._refused(o, res) or res.body is None:
+            if o.outcome == "pending":
+                o.outcome, o.detail = "failed", "the listing page answered without a body"
+            return o
+        url = newest_listed(res.body, d.listing_url, d.listing_pattern)
+        if url is None:
+            o.outcome = "failed"
+            o.detail = ("layout: no link on the official listing matches this law's pattern; "
+                        "nothing was fetched instead (check the page, ADR-066)")  # fmt: skip
+            return o
+        return url
 
     def _robots_gate(self, key: str, url: str) -> Outcome | None:
         host = urllib.parse.urlsplit(url).netloc

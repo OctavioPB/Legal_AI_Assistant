@@ -293,6 +293,22 @@ def seed_product_rows(app_engine: Engine, tenant: uuid.UUID) -> tuple[uuid.UUID,
             ),
             {"t": tenant, "u": user, "m": matter},
         )
+        conn.execute(  # ADR-059: a reform-impact note of the matter
+            text(
+                "INSERT INTO matter_impact_notes (tenant_id, matter_id, created_by, language, "
+                "model_profile, cite_id, change, status, content) VALUES (:t, :m, :u, 'es', "
+                "'gemma', 'CF-EXP-0001-ART47', 'amended', 'answered', 'Nota privilegiada')"
+            ),
+            {"t": tenant, "m": matter, "u": user},
+        )
+        conn.execute(  # ADR-061: a background pipeline run filed under the matter
+            text(
+                "INSERT INTO pipeline_runs (tenant_id, user_id, matter_id, kind, request) "
+                "VALUES (:t, :u, :m, 'compare', "
+                '\'{"query": "Pregunta privilegiada", "jurisdiction_ids": []}\'::jsonb)'
+            ),
+            {"t": tenant, "u": user, "m": matter},
+        )
         conn.execute(  # ADR-025: an uploaded file of the matter (the row; its text is a document)
             text(
                 "INSERT INTO client_files (tenant_id, uploaded_by, matter_id, title, kind, "

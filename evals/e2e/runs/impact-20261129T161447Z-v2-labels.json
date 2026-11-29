@@ -1,0 +1,1091 @@
+{
+ "tag": "v2-labels",
+ "units": [
+  "MX-FED-CPF-ART424-v2026.11",
+  "MX-FED-CPF-ART425-v2026.11",
+  "MX-FED-CPF-ART426-v2026.11",
+  "MX-FED-CPF-ART427TER-v2026.11",
+  "MX-FED-CPF-ART162-v2026.11"
+ ],
+ "reps": 3,
+ "git": {
+  "commit": "6c925f6ffc7ce2159561b46c403c763a6d1e0874",
+  "branch": "exp/impact-version-labels",
+  "dirty": false
+ },
+ "summary": {
+  "answered": 12,
+  "notes": 15,
+  "by_unit": {
+   "MX-FED-CPF-ART424-v2026.11": {
+    "answered": 3
+   },
+   "MX-FED-CPF-ART425-v2026.11": {
+    "answered": 3
+   },
+   "MX-FED-CPF-ART426-v2026.11": {
+    "answered": 3
+   },
+   "MX-FED-CPF-ART427TER-v2026.11": {
+    "refused": 3
+   },
+   "MX-FED-CPF-ART162-v2026.11": {
+    "answered": 3
+   }
+  },
+  "attempt_failures": {
+   "bad_quotes": 6,
+   "other": 3
+  },
+  "median_seconds": 14.1
+ },
+ "notes": [
+  {
+   "unit": "MX-FED-CPF-ART424-v2026.11",
+   "rep": 0,
+   "seconds": 35.8,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART424-v2026.11",
+    "MX-FED-CPF-ART424-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "bad_quotes",
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por uso \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de defensa o negociación.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"doloso con fin de lucro\" por uso \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de defensa o negociación.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "doloso con fin de lucro"
+       ],
+       "quote_fixes": [
+        "con fin de lucro"
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por uso \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de defensa o negociación.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART425-v2026.11",
+   "rep": 0,
+   "seconds": 14.1,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART425-v2026.11",
+    "MX-FED-CPF-ART425-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART425-v2026.11",
+        "MX-FED-CPF-ART425-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART426-v2026.11",
+   "rep": 0,
+   "seconds": 17.7,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART426-v2026.11",
+    "MX-FED-CPF-ART426-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años y la multa de trescientos a tres mil días multa a una de tres a siete años y de mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo estándar de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva escala de penas en la posible estrategia de negociación o defensa.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años y la multa de trescientos a tres mil días multa a una de tres a siete años y de mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo estándar de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva escala de penas en la posible estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART426-v2026.11",
+        "MX-FED-CPF-ART426-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART427TER-v2026.11",
+   "rep": 0,
+   "seconds": 32.9,
+   "status": "refused",
+   "error": null,
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "attempts": [
+    "other",
+    "bad_quotes"
+   ],
+   "content": null,
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\" y se sustituyó \"importe\" por \"introduzca al país, exporte\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- Se añadió la precisión \"a escala comercial\" para la comercialización y se modificaron las penas de prisión de seis meses a seis años a tres a siete años [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- Se incrementó la multa de quinientos a mil días a mil a diez mil días multa [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Evaluar si la conducta de la clienta se ajusta al nuevo criterio de \"escala comercial\" para la comercialización.\n- [razonamiento estratégico] Considerar el incremento en el rango de la pena de prisión y la cuantía de la multa para la estrategia de defensa o negociación.\n- [razonamiento estratégico] Revisar la tipicidad de la conducta al haberse eliminado el elemento subjetivo de \"fines de lucro\" [análisis propio].",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\", se sustituyó \"importe\" por \"introduzca al país, exporte\" y se añadió \"a escala comercial\" a la comercialización [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- Las penas de prisión cambiaron de \"seis meses a seis años\" a \"tres a siete años\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- La multa se modificó de \"quinientos a mil días multa\" a \"mil a diez mil días multa\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Evaluar si la conducta de la clienta se ajusta al nuevo criterio de \"a escala comercial\" para la comercialización.\n- [razonamiento estratégico] Considerar el incremento en el rango de la pena de prisión y la cuantía de la multa para la estrategia de defensa o negociación.\n- [razonamiento estratégico] Revisar la tipicidad de la conducta al haberse eliminado el elemento subjetivo de \"con fines de lucro\" [análisis propio].",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "seis meses a seis años",
+        "quinientos a mil días multa",
+        "mil a diez mil días multa"
+       ],
+       "quote_fixes": [
+        "",
+        "",
+        ""
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART162-v2026.11",
+   "rep": 0,
+   "seconds": 9.7,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART162-v2026.11",
+    "MX-FED-CPF-ART162-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- La fracción I.- se encuentra ahora ubicada después de la fracción III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el cambio en el orden de las fracciones derogadas afecta la estructura de la argumentación o la identificación de la conducta en el caso concreto.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- La fracción I.- se encuentra ahora ubicada después de la fracción III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el cambio en el orden de las fracciones derogadas afecta la estructura de la argumentación o la identificación de la conducta en el caso concreto.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART162-v2026.11",
+        "MX-FED-CPF-ART162-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART424-v2026.11",
+   "rep": 1,
+   "seconds": 28.0,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART424-v2026.11",
+    "MX-FED-CPF-ART424-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "bad_quotes",
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"doloso con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "doloso con fin de lucro"
+       ],
+       "quote_fixes": [
+        "con fin de lucro"
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART425-v2026.11",
+   "rep": 1,
+   "seconds": 10.9,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART425-v2026.11",
+    "MX-FED-CPF-ART425-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la persona investigada se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, que ahora es de carácter disyuntivo (\"y\") en lugar de alternativa (\"o\").",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la persona investigada se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, que ahora es de carácter disyuntivo (\"y\") en lugar de alternativa (\"o\").",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART425-v2026.11",
+        "MX-FED-CPF-ART425-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART426-v2026.11",
+   "rep": 1,
+   "seconds": 13.7,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART426-v2026.11",
+    "MX-FED-CPF-ART426-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años a una de tres a siete años y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en la nueva escala comercial o si se mantiene en el ámbito de lucro simple.\n- [razonamiento estratégico] Evaluar el impacto de la ampliación de las penas de prisión y multas en la estrategia de negociación o defensa.\n- [razonamiento estratégico] Revisar si la conducta implica la importación o exportación de dispositivos, dado que se añadieron estas acciones en la fracción I.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años a una de tres a siete años y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en la nueva escala comercial o si se mantiene en el ámbito de lucro simple.\n- [razonamiento estratégico] Evaluar el impacto de la ampliación de las penas de prisión y multas en la estrategia de negociación o defensa.\n- [razonamiento estratégico] Revisar si la conducta implica la importación o exportación de dispositivos, dado que se añadieron estas acciones en la fracción I.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART426-v2026.11",
+        "MX-FED-CPF-ART426-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART427TER-v2026.11",
+   "rep": 1,
+   "seconds": 25.1,
+   "status": "refused",
+   "error": null,
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "attempts": [
+    "other",
+    "bad_quotes"
+   ],
+   "content": null,
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\" y se sustituyó \"importe\" por \"introduzca al país, exporte\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- Se añadió la precisión \"a escala comercial\" tras la conducta de comercializar [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- La pena de prisión aumentó de seis meses a seis años a tres a siete años, y la multa de quinientos a mil días a mil a diez mil días [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de su cliente se ajusta al nuevo umbral de \"escala comercial\" para la configuración del delito.\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, considerando que el mínimo de prisión aumentó de seis meses a tres años.",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\", se sustituyó \"importe\" por \"introduzca al país, exporte\" y se añadió \"a escala comercial\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- La pena de prisión cambió de \"seis meses a seis años\" a \"tres a siete años\" y la multa de \"quinientos a mil días multa\" a \"mil a diez mil días multa\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de su cliente se ajusta al nuevo umbral de \"a escala comercial\" para la configuración del delito.\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, considerando que el mínimo de prisión aumentó de \"seis meses\" a \"tres\" años.",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "seis meses a seis años",
+        "quinientos a mil días multa",
+        "mil a diez mil días multa"
+       ],
+       "quote_fixes": [
+        "",
+        "",
+        ""
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART162-v2026.11",
+   "rep": 1,
+   "seconds": 6.4,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART162-v2026.11",
+    "MX-FED-CPF-ART162-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se modificó el orden de las fracciones derogadas, desplazando la fracción I.- después de la III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el orden de las fracciones en la estructura del tipo penal afecta la argumentación sobre la vigencia de la conducta en el momento de los hechos.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se modificó el orden de las fracciones derogadas, desplazando la fracción I.- después de la III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el orden de las fracciones en la estructura del tipo penal afecta la argumentación sobre la vigencia de la conducta en el momento de los hechos.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART162-v2026.11",
+        "MX-FED-CPF-ART162-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART424-v2026.11",
+   "rep": 2,
+   "seconds": 27.3,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART424-v2026.11",
+    "MX-FED-CPF-ART424-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "bad_quotes",
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"doloso con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "doloso con fin de lucro"
+       ],
+       "quote_fixes": [
+        "con fin de lucro"
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se incrementó la pena de prisión de seis meses a seis años y la multa de trescientos a tres mil días a de tres a siete años y de mil a diez mil días [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- La conducta de especular con libros de texto gratuitos se sustituyó por vender u ofrecer en venta dichos libros [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n- Se eliminó el elemento subjetivo \"a sabiendas\" en la fracción II y se cambió el uso \"con fin de lucro\" por \"a escala comercial\" en la fracción III [cite: MX-FED-CPF-ART424-v2026.11; MX-FED-CPF-ART424-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en el nuevo criterio de \"a escala comercial\" en lugar de \"con fin de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena de prisión y multa en la estrategia de negociación o defensa.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART424-v2026.11",
+        "MX-FED-CPF-ART424-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART425-v2026.11",
+   "rep": 2,
+   "seconds": 11.1,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART425-v2026.11",
+    "MX-FED-CPF-ART425-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la persona investigada se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, que ahora es de carácter disyuntivo (\"y\") en lugar de alternativa (\"o\").",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- La pena de prisión aumentó de seis meses a dos años a una de tres a siete años, y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n- Se sustituyó la expresión \"a sabiendas y sin derecho explote con fines de lucro\" por \"explote... sin derecho y a escala comercial\" [cite: MX-FED-CPF-ART425-v2026.11; MX-FED-CPF-ART425-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la persona investigada se encuadra en el nuevo criterio de \"escala comercial\" en lugar de \"fines de lucro\".\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, que ahora es de carácter disyuntivo (\"y\") en lugar de alternativa (\"o\").",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART425-v2026.11",
+        "MX-FED-CPF-ART425-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART426-v2026.11",
+   "rep": 2,
+   "seconds": 13.2,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART426-v2026.11",
+    "MX-FED-CPF-ART426-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años a una de tres a siete años y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en la nueva escala comercial o si se mantiene en el ámbito de lucro simple.\n- [razonamiento estratégico] Evaluar el impacto de la ampliación de las penas de prisión y multas en la estrategia de negociación o defensa.\n- [razonamiento estratégico] Revisar si la conducta implica la importación o exportación de dispositivos, dado que se añadieron estas acciones en la fracción I.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se incrementó la pena de prisión de seis meses a cuatro años a una de tres a siete años y la multa de trescientos a tres mil días multa a mil a diez mil días multa [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción I se añadieron las conductas de introducir al país y exportar [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n- En la fracción II se sustituyó \"con fines de lucro\" por \"a escala comercial\" [cite: MX-FED-CPF-ART426-v2026.11; MX-FED-CPF-ART426-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si la conducta de la clienta se encuadra en la nueva escala comercial o si se mantiene en el ámbito de lucro simple.\n- [razonamiento estratégico] Evaluar el impacto de la ampliación de las penas de prisión y multas en la estrategia de negociación o defensa.\n- [razonamiento estratégico] Revisar si la conducta implica la importación o exportación de dispositivos, dado que se añadieron estas acciones en la fracción I.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART426-v2026.11",
+        "MX-FED-CPF-ART426-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART427TER-v2026.11",
+   "rep": 2,
+   "seconds": 24.1,
+   "status": "refused",
+   "error": null,
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "attempts": [
+    "other",
+    "bad_quotes"
+   ],
+   "content": null,
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\" y se sustituyó \"importe\" por \"introduzca al país, exporte\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- Se añadió la precisión \"a escala comercial\" tras la conducta de comercializar [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- La pena de prisión aumentó de seis meses a seis años a tres a siete años, y la multa de quinientos a mil días a mil a diez mil días [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de su cliente se ajusta al nuevo umbral de \"escala comercial\" para la configuración del delito.\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, considerando que el mínimo de prisión aumentó de seis meses a tres años.",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.4,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     },
+     {
+      "output": "## QUÉ CAMBIÓ:\n- Se eliminó la expresión \"con fines de lucro\", se sustituyó \"importe\" por \"introduzca al país, exporte\" y se añadió \"a escala comercial\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n- La pena de prisión cambió de \"seis meses a seis años\" a \"tres a siete años\" y la multa de \"quinientos a mil días multa\" a \"mil a diez mil días multa\" [MX-FED-CPF-ART427TER-v2026.11; MX-FED-CPF-ART427TER-v2026.11.13r200136].\n\n## QUÉ REVISAR EN EL ASUNTO:\n- [razonamiento estratégico] Verificar si la conducta de su cliente se ajusta al nuevo umbral de \"a escala comercial\" para la configuración del delito.\n- [razonamiento estratégico] Evaluar el impacto de la nueva dosificación de la pena, considerando que el mínimo de prisión aumentó de \"seis meses\" a \"tres\" años.",
+      "verdict": {
+       "cited": [],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [
+        "seis meses a seis años",
+        "quinientos a mil días multa",
+        "mil a diez mil días multa"
+       ],
+       "quote_fixes": [
+        "",
+        "",
+        ""
+       ],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": false
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  },
+  {
+   "unit": "MX-FED-CPF-ART162-v2026.11",
+   "rep": 2,
+   "seconds": 5.8,
+   "status": "answered",
+   "error": null,
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART162-v2026.11",
+    "MX-FED-CPF-ART162-v2026.11.13r200136"
+   ],
+   "attempts": [
+    "grounded"
+   ],
+   "content": "## QUÉ CAMBIÓ\n- Se modificó el orden de las fracciones derogadas, desplazando la fracción I.- después de la III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el orden de las fracciones en la estructura del tipo penal afecta la argumentación sobre la vigencia de la conducta en el momento de los hechos.",
+   "trace": {
+    "attempts": [
+     {
+      "output": "## QUÉ CAMBIÓ\n- Se modificó el orden de las fracciones derogadas, desplazando la fracción I.- después de la III.- [cite: MX-FED-CPF-ART162-v2026.11; MX-FED-CPF-ART162-v2026.11.13r200136]\n\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Verificar si el orden de las fracciones en la estructura del tipo penal afecta la argumentación sobre la vigencia de la conducta en el momento de los hechos.",
+      "verdict": {
+       "cited": [
+        "MX-FED-CPF-ART162-v2026.11",
+        "MX-FED-CPF-ART162-v2026.11.13r200136"
+       ],
+       "invalid": [],
+       "placeholders": [],
+       "refused": false,
+       "gaps": 0,
+       "prose_refusal": false,
+       "uncovered": [],
+       "bad_quotes": [],
+       "quote_fixes": [],
+       "decree_mismatches": [],
+       "record_problems": [],
+       "analysis_share": 0.5,
+       "grounded": true
+      },
+      "model": "gemma4:26b-a4b-it-qat@2dd70431afed"
+     }
+    ],
+    "prompt_versions": [
+     "core/anti_hallucination@v1",
+     "workflow/impacto@v2",
+     "persona/general@v1",
+     "session/session@v1"
+    ],
+    "versions": {
+     "embedding_model": "bge-m3",
+     "embedding_revision": "790764642607",
+     "chunker_version": 4,
+     "alias:drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+     "alias:cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+     "alias:fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+    },
+    "gate": {},
+    "hits": []
+   }
+  }
+ ]
+}

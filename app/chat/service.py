@@ -9,7 +9,7 @@ catalog values and the retrieved fragments.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Literal
@@ -17,13 +17,15 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import Connection, text
 
+from app.agents.planner import planned
+from app.corpus.regimes import CASE_REGIMES, federal_scope, mismatch, regime_of
 from app.ingestion.chunker import CHUNKER_VERSION
 from app.ingestion.tokens import TokenCounter
 from app.observability.trace import TracedAttempt, TracedHit, Tracer, TraceRecord
 from app.orchestration.aliases import AliasName, AliasRegistry
 from app.orchestration.client import LLMClient
 from app.orchestration.profiles import ProfileCatalog, UnknownProfileError
-from app.prompts.composer import Composer, Persona, SessionPrompt, Workflow
+from app.prompts.composer import TYPED_TEMPLATES, Composer, Persona, SessionPrompt, Workflow
 from app.rag.context import SessionContext
 from app.rag.expansion import render_context
 from app.rag.jurisdiction import build_jurisdiction_predicate
@@ -40,6 +42,7 @@ WORKFLOW_ALIAS: dict[str, AliasName] = {
     "adversarial": "adversarial-primary",
     "argumentar": "adversarial-primary",
     "hoja_clave": "drafting-primary",  # ADR-028
+    "impacto": "drafting-primary",  # ADR-059
 }
 MAX_QUERY_CHARS = 4000
 CaseSide = Literal["actor", "demandado", "defensa", "acusacion", "tercero"]
@@ -89,6 +92,7 @@ class ChatRequest(BaseModel):
     history: tuple[Turn, ...] = ()  # earlier turns, oldest first (clipped by `user_turn`)
     carry: tuple[str, ...] = ()  # ids cited earlier in the conversation (ADR-016)
     case: CaseBrief | None = None
+    labor_regime: str | None = None  # ADR-031: the matter's declared regime (closed list)
 
     @field_validator("query")
     @classmethod
@@ -104,6 +108,23 @@ class Citation(BaseModel):
 
     cite_id: str
     citation_string: str
+    # ADR-031: the legal regime of the cited unit (LFT special regimes, collective law), and a
+    # warning key when it contradicts the regime the matter declares. Shown, never used to refuse.
+    regime: str | None = None
+    regime_label: str | None = None
+    # ADR-054: `federal_scope` = a federal-matters-only code (CCF, CPF) cited in a state session.
+    applicability: Literal["special_regime", "collective_regime", "federal_scope"] | None = None
+
+
+class Issue(BaseModel):
+    """ADR-056: one issue the planner found in the question, and whether the answer cites a unit
+    that issue's own search found. Written by code; the model never says an issue is covered."""
+
+    model_config = ConfigDict(frozen=True)
+
+    query: str
+    supported: bool
+    cite_ids: tuple[str, ...]  # what that issue's search found above tau
 
 
 class ChatResult(BaseModel):
@@ -115,6 +136,15 @@ class ChatResult(BaseModel):
     refusal_block: str | None  # always written by the system
     refusal_reason: str | None  # a catalog key the UI translates
     citations: tuple[Citation, ...]
+    issues: tuple[Issue, ...] = ()  # ADR-056: empty unless the planner split the question
+
+
+def _issues(retrieval: Retrieval, cited: Iterable[str]) -> tuple[Issue, ...]:
+    done = set(cited)
+    return tuple(
+        Issue(query=x.query, supported=any(c in done for c in x.ids), cite_ids=x.ids)
+        for x in retrieval.extra
+    )
 
 
 @dataclass(frozen=True)
@@ -182,10 +212,49 @@ def _retrieved_set(r: Retrieval) -> RetrievedSet:
     return RetrievedSet.build(entries)
 
 
-def _citations(r: Retrieval, cited: tuple[str, ...]) -> tuple[Citation, ...]:
+def _citation_strings(r: Retrieval) -> dict[str, str]:
+    """ADR-033: the citation string of every id the answer may cite, for the code-written (V)."""
+    out: dict[str, str] = {}
+    for f in r.fragments:
+        out.setdefault(f.cite_id, f.citation_string)
+        for cid, name in f.unit_names:
+            out.setdefault(cid, name)
+        for cid in f.also_cite_ids:
+            out.setdefault(cid, f.citation_string)
+    return out
+
+
+def _citations(
+    r: Retrieval,
+    cited: tuple[str, ...],
+    labor_regime: str | None = None,
+    ctx: SessionContext | None = None,
+) -> tuple[Citation, ...]:
     names = {cid: name for f in r.fragments for cid, name in f.unit_names}  # ADR-020
     names.update({h.cite_id: h.citation_string for h in r.hits})
-    return tuple(Citation(cite_id=c, citation_string=names[c]) for c in cited if c in names)
+    # A unit rendered inside an expanded article shares that article's Título and Capítulo, so it
+    # takes the breadcrumb of the hit the fragment was built from.
+    crumbs = {h.cite_id: h.breadcrumb for h in r.hits}
+    for f in r.fragments:
+        for cid in f.also_cite_ids:
+            crumbs.setdefault(cid, crumbs.get(f.cite_id, ""))
+    case = labor_regime if labor_regime in CASE_REGIMES else None
+    out: list[Citation] = []
+    for c in cited:
+        if c not in names:
+            continue
+        reg = regime_of(c, crumbs.get(c, ""))
+        scope = ctx is not None and federal_scope(c, ctx.country, ctx.level)
+        out.append(
+            Citation(
+                cite_id=c,
+                citation_string=names[c],
+                regime=reg.code if reg else None,
+                regime_label=reg.label if reg else None,
+                applicability=mismatch(reg, case) or ("federal_scope" if scope else None),
+            )
+        )
+    return tuple(out)
 
 
 def user_turn(req: ChatRequest, language: str, settings: Settings) -> str:
@@ -246,9 +315,11 @@ def answer_query(
     stage = on_stage or (lambda _name: None)
     stage("retrieving")
     s = deps.settings
+    plan = planned(deps, req.query, req.workflow, str(ctx.tenant_id))  # ADR-056; None when off
     retrieval = retrieve(
         conn, ctx, req.query, embedder=deps.embedder, reranker=deps.reranker,
         counter=deps.counter, settings=s, carry=req.carry,
+        extra_queries=plan.subqueries if plan else (),
     )  # fmt: skip
     pred = build_jurisdiction_predicate(ctx)
     hit_ids = [h.cite_id for h in retrieval.hits]
@@ -265,6 +336,7 @@ def answer_query(
         "embedding_model": deps.embedder.model, "embedding_revision": deps.embedder.revision,
         "chunker_version": CHUNKER_VERSION, "reranker": deps.reranker.name,
         "tau": s.refusal_tau, **{f"alias:{a}": m for a, m in deps.aliases.pinned_ids().items()},
+        **({"planner_prompt": plan.prompt_version} if plan else {}),
     }  # fmt: skip
     base = {
         "tenant_id": ctx.tenant_id, "occurred_at": datetime.now(UTC), "query": req.query,
@@ -284,6 +356,9 @@ def answer_query(
                  "best_score": max((h.score for h in retrieval.hits), default=None)},
         "jurisdiction_display": display, "versions": versions,
         "validator_config": ValidationConfig.from_settings(s).model_dump(),
+        "planner": None if plan is None else {
+            **plan.model_dump(), "searches": [x.model_dump() for x in retrieval.extra],
+        },
     }  # fmt: skip
     filters: dict[str, object] = {"sql": pred.sql, "params": dict(pred.params)}
 
@@ -310,7 +385,15 @@ def answer_query(
         jurisdiction_display=display,
     )  # fmt: skip
     context = render_context(retrieval.fragments)
-    prompt = deps.composer.compose(session, context)
+    # ADR-033: typed records only where enabled AND the model client can constrain its output
+    typed = (
+        req.workflow in s.typed_records_workflows
+        and req.workflow in TYPED_TEMPLATES
+        and bool(getattr(deps.llm, "supports_schema", False))
+    )
+    prompt = deps.composer.compose(
+        session, context, workflow_template=TYPED_TEMPLATES[req.workflow] if typed else None
+    )
     spec = (
         deps.aliases.require_pinned(alias)
         if deps.require_pinned_models
@@ -321,6 +404,7 @@ def answer_query(
         retrieved=_retrieved_set(retrieval),
         workflow=req.workflow, tenant_id=str(ctx.tenant_id), max_tokens=spec.max_answer_tokens,
         regen_max_tokens=s.validator_regen_max_tokens, config=ValidationConfig.from_settings(s),
+        typed_citations=_citation_strings(retrieval) if typed else None,
     )  # fmt: skip
     answered = result.answer is not None
     output = result.answer if answered else (result.refusal.block if result.refusal else None)
@@ -338,6 +422,7 @@ def answer_query(
             refusal_block=result.refusal.block if result.refusal else None,
             refusal_reason=result.refusal.reason_key if result.refusal else None,
             prompt_versions=prompt.versions,
+            typed_citations=_citation_strings(retrieval) if typed else None,
             prompt_sha256=prompt.sha256,
             prompt_system=prompt.system,
             context=context,
@@ -348,6 +433,7 @@ def answer_query(
                     alias=a.alias,
                     resolved_model_id=a.resolved_model_id,
                     verdict=v,
+                    raw_output=a.raw_output,
                 )
                 for a, v in zip(result.attempts, result.verdicts, strict=True)
             ),
@@ -358,5 +444,10 @@ def answer_query(
         request_id=rid, status="answered" if answered else "refused", answer=result.answer,
         refusal_block=result.refusal.block if result.refusal else None,
         refusal_reason=result.refusal.reason_key if result.refusal else None,
-        citations=_citations(retrieval, result.verdicts[-1].cited) if answered else (),
+        citations=(
+            _citations(retrieval, result.verdicts[-1].cited, req.labor_regime, ctx)
+            if answered
+            else ()
+        ),
+        issues=_issues(retrieval, result.verdicts[-1].cited if answered else ()),
     )  # fmt: skip

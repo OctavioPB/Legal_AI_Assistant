@@ -45,15 +45,18 @@ POSTGRES_ERASE_ORDER: tuple[str, ...] = (
     "doc_nodes",
     "documents",
     "matter_sources",
+    "matter_impact_notes",
     "matter_cheatsheets",
     "matter_notes",
     "verification_reports",
+    "pipeline_runs",
     "messages",
     "conversations",
     "matter_members",
     "matters",
     "dossiers",
     "tenant_model_policy",
+    "tenant_subscriptions",
     "sessions",
     "users",
 )
@@ -107,6 +110,26 @@ class ExternalStore:
         keys = self.backend.list_keys(tenant_id)
         self.backend.delete_keys(tenant_id, keys)
         return len(keys)
+
+
+@dataclass
+class NotDeployedStore:
+    """A declared kind this installation does not run, with the reason (shown in the offboarding
+    report): on the single-machine install, object storage (originals are never stored, ADR-025),
+    the cache (rate limits live in process memory; Redis holds no tenant data), traces (in the API
+    process's memory: restart it), the LLM gateway and the job queue (not built). It holds nothing
+    by construction; a deployment that runs one registers its real store instead (ADR-071)."""
+
+    name: str
+    kind: str
+    reason: str
+
+    def count(self, tenant_id: uuid.UUID) -> int:
+        return 0
+
+    def erase(self, tenant_id: uuid.UUID) -> int:
+        _check(tenant_id)
+        return 0
 
 
 @dataclass
