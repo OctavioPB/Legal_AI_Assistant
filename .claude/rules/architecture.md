@@ -1474,6 +1474,36 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   old file not fetched, a 403 listing = blocked), 1 canary test. Pending: listing routes for BC and JAL once a
   person finds a readable official page; the terms-of-use review of each site (ADR-053).
 
+- ADR-067 (Accepted 2026-11-29, decided by Claude under the owner's delegation): The glued article headings that
+  ADR-053 (b) found in the stored Nuevo León and Federal Civil Codes are separated, as new versions through the
+  watcher's inbox; no generation flip.
+  Context: ADR-053's clean-up rules (an upper-case heading with ".-" never starts mid-line; Docling's list markers
+  before a heading are dropped; a heading after a sentence end starts its own line) were checked to leave every
+  loaded text's parse identical, except two that were left alone because fixing them changes live chunks: about 130
+  Nuevo León articles read as part of the previous one (e.g. arts. 636-639) and CCF arts. 236, 2679 and 2952.
+  Options: (A) wait for each law's next reform; (B) a new index generation (ADR-006); (C) the ADR-063 route: the
+  corrected text enters as a new VERSION through the inbox, because a cite_id's text may never change (invariant 3)
+  and the chunker, embedder and thresholds are unchanged. Decision: C. Only the three rules were applied to the
+  stored texts (not a full re-clean): Nuevo León's text is identical ignoring whitespace (2 926 -> 3 056 article
+  headings); the CCF loses exactly its three list markers ("4. ", "- ", "- "). Parsed before ingesting: CCF 3 516 ->
+  3 519 units, 0 lost, 3 added, 3 texts trimmed; Nuevo León 3 184 -> 3 301, 138 added, 9 trimmed, 21 ids gone, all
+  split parts (-P1/-P2) of over-long glued articles now whole units; none of them is cited by any message, saved
+  source, impact note, golden or probe case. Watcher: CCF `2025.11.14r224727` (unchanged 3 363, amended 3, added 3),
+  CC_NL `2026.11.28` (unchanged 2 978, amended 17, removed 2, added 130). Evidence: retrieval-only main and states
+  suites after re-pointing the 6 eval ids the lineage marks unchanged (`golden-20261129T065318Z-after-glued-main-
+  retrieval-repointed`, `...065341Z-after-glued-states-retrieval-repointed`) vs the baselines of ADR-065: every case
+  the same units, gate decision and gold rank (only version suffixes differ), so with T = 0 the answers are the same
+  and no full run was made (as in ADR-053/063); temporal suite 4/4; tau re-checked on the new corpus
+  (`tau-20261129T065540Z`: AUC 0.935, at 0.58 87.6 % covered answered / 80.3 % absent refused, unchanged), 0.58 kept
+  and its record updated by hand (`--write` would have stored the 0.61 candidate). Consequences: the 130 Nuevo León
+  articles are now citable as themselves; the CCF's new version takes its validity from its header ("Última reforma
+  publicada DOF 14-11-2025"), so a dated question after that date is now answered from it (a person should confirm
+  the date, ADR-050); Nuevo León's header format ("ÚLTIMA REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL ... DEL 16 DE
+  ENERO DE 2026") is not read by the watcher, so its dates stay unknown, as before. The first after-run showed recall
+  0.95 -> 0.85 only because two gold ids pointed to the retired versions: an eval artefact, fixed by the re-pointing.
+  Pending: read the Nuevo León header date; the "CAPITULO XVI ... Art. 635" line, where a chapter heading and an
+  article share a line, still parses the article inside the chapter heading.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
