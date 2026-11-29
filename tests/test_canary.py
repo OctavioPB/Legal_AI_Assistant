@@ -32,14 +32,18 @@ ROBOTS = {
     "https://www.monterrey.gob.mx/robots.txt", "https://downloads.leginfo.legislature.ca.gov/robots.txt",
     "https://www.scjn.gob.mx/robots.txt", "https://eljuegodelacorte.nexos.com.mx/robots.txt",
     "https://www.jornada.com.mx/robots.txt",
+    # corpus expansion 2026-11-28
+    "https://www.congresobc.gob.mx/robots.txt", "https://congreso-gto.s3.amazonaws.com/robots.txt",
+    "https://congresoweb.congresojal.gob.mx/robots.txt",
 }  # fmt: skip
+INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
     routes: dict[str, FetchResult | list[FetchResult]] = {r: FetchResult(404) for r in ROBOTS}
     for d in CORPUS:
-        if d.fetch == "file":
-            routes[d.source_url or ""] = FetchResult(200, b"", size=1000)
+        if d.fetch == "file" and d.source_url:
+            routes[d.source_url] = FetchResult(200, b"", size=1000)
     routes[LEGINFO] = ok(LISTING)
     routes[DIP.url] = ok(PAGE)
     routes[BY_ID["scjn"].url or ""] = ok(SCJN)
@@ -73,7 +77,11 @@ def run(f: FakeFetcher) -> dict[str, canary.Check]:
 def test_every_source_read_with_the_real_readers_and_nothing_else() -> None:
     f = fetcher()
     checks = run(f)
-    assert {c.outcome for c in checks.values()} == {"ok"}, {k: c.detail for k, c in checks.items()}
+    assert {c.outcome for c in checks.values()} == {"ok", "inbox"}, {
+        k: c.detail for k, c in checks.items()
+    }
+    # declared inbox-only sources are listed as such, never probed and never a problem
+    assert {k for k, c in checks.items() if c.outcome == "inbox"} == INBOX_ONLY
     assert checks["index:DIP_FED"].items == 9
     assert (checks["news:scjn"].items, checks["news:juego_corte"].items) == (4, 2)
     assert "pubinfo_2025.zip" in checks["CA_LABOR_CODE"].detail
@@ -133,11 +141,11 @@ def test_the_report_puts_problems_first_and_counts_them() -> None:
         ).values()
     )
     text = report(checks, datetime(2026, 11, 18, 10, 23, tzinfo=UTC))
-    assert "**1 de 12 fuentes con problemas.**" in text
+    assert "**1 de 19 fuentes con problemas.**" in text
     rows = [ln for ln in text.splitlines() if ln.startswith("| `")]
     assert rows[0].startswith("| `CPF`") and "bloqueada" in rows[0]
     clean = report(list(run(fetcher()).values()), datetime(2026, 11, 18, tzinfo=UTC))
-    assert "Las 12 fuentes responden y se leen bien." in clean
+    assert "Las 19 fuentes responden y se leen bien." in clean
 
 
 def test_the_canary_speaks_with_the_watchers_user_agent() -> None:

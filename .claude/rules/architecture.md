@@ -1003,6 +1003,56 @@ below are the original one-liners and are Accepted.
   gd2-024 answered 4/4 (`...-rep-gen4-{1,2,3}`), now stating "reforma publicada en el DOF el 23-04-2021", and
   gd2-009 4/4. Generation 4 is live; 1 to 3 are kept retired for rollback.
 
+- ADR-053 (Accepted 2026-11-28, decided by Claude under the owner's instruction "download legislation and code for
+  Mexico (Baja California, Michoacán, Guanajuato, Jalisco) and USA (Arizona, Texas, Nevada, Florida), then run the
+  evaluations"): The corpus grows by one comparable code per new state, read from official sources only, into the
+  live generation; a source that refuses automation is recorded, not evaded.
+  Context: the corpus held one state per country (Nuevo León, California). Options considered: which law per state
+  (the whole state corpus / one code comparable across states / the most-asked topic); sources (official only / any
+  copy, e.g. Justia); where to write (the live generation 4 / a new generation built aside). Decision: (1) Mexico:
+  each state's Civil Code (same subject as Nuevo León's, so the same question has a same-subject distractor in
+  every other state); US: each state's core employment law next to California's Labor Code (Texas Labor Code Title
+  2, 328 sections; Florida Statutes ch. 448, 450, 760, 96 sections; Arizona Revised Statutes 23-350 to 23-381, 30
+  sections). (2) Official sources only (data/corpus/MANIFEST.md, sha256 in SHA256SUMS): Justia and other copies
+  were found first and not used. Nevada's legislature answers 403 to automated requests, robots.txt included: not
+  evaded, not loaded; the jurisdiction is in the catalog (migration 0018 adds AZ, TX, NV, FL) and a Nevada session is
+  refused for lack of sources. Arizona's robots.txt asks a 120 s crawl delay: honoured (30 pages, ~1 h).
+  Guanajuato's file is on an S3 host the congress page links to, while the congress host disallows `/uploads`: noted
+  for a person's review. (3) Written into the live generation: invariant 5 holds (same embedder, chunker version
+  and thresholds; ingestion's own guard checks it), and new documents change no existing chunk. 12 698 chunks, none
+  over the window. Code that the expansion needed, each verified not to change any live document: the US grammar
+  accepts hyphenated section numbers ("23-350"; California's parse is identical with and without it);
+  `scripts/extract_us_statutes.py` converts Texas/Florida/Arizona HTML to the California dump format, putting on
+  their own line only subdivision levels the grammar types correctly (Florida's (1)/(a)/1. and Arizona's A./1./(a)
+  are not California's (a)/(1)/(A)); the Docling clean-up splits article headings glued in one paragraph and drops
+  Docling's list markers before them (Baja California: 1 147 glued headings; Guanajuato: 2 020 list-marked
+  articles); the MX grammar keeps a code's printed reform history ("ARTÍCULO 498.- Fue reformado por Decreto ...",
+  ~590 lines in Baja California) as one hidden unit instead of ~600 duplicate articles; every other loaded text
+  parses identically before and after (compared node by node). The brief verifier and the explicit-reference
+  resolver know the new laws by name (a bare "Labor Code" stays California's), and a stem uses the parser's own
+  token rule. Sources without a fixed official file are declared `inbox_only` (Michoacán: http only; Texas: a zip;
+  Florida, Arizona: many pages); the canary lists them as such. BC, GTO and JAL keep their official URL, but its
+  file name carries the reform date: a reform published under a new name is NOT seen by the watcher.
+  Evidence: suite `evals/golden/golden_states_v1.jsonl` (25 ai-draft cases: one same-subject question per state
+  with the other states' articles as distractors, exact identifiers, cross-lingual, refusals incl. Nevada and
+  Texas workers' compensation, which is not loaded). Retrieval-only `golden-20261128T183115Z-states-v1-retrieval`;
+  full run (gemma4:26b, production configuration) `golden-20261128T184222Z-states-v1-full`: recall 21/21 [84-100 %],
+  leakage 0/25 [0-14 %], other states' distractors in the top 5 0/25, false refusal 0/21 [0-16 %], refusals 4/4,
+  citation precision 30/30, gold cited 21/21, regenerations 5/25, median 20 s. Existing suite after ingestion:
+  `golden-20261128T183153Z-after-states-retrieval` vs `golden-20261128T032627Z-adr042D-top5`: all 25 cases retrieve
+  the same units with the same gate decision (the predicate keeps other states out by construction; with identical
+  context and T = 0 the answers are identical, so no full re-run). Consequences: (+) the pre-filter, the gate and
+  the validator are now measured on four codes they were not built on, in both countries; (−) all 25 cases are
+  ai-draft (no release claim); found while measuring and NOT fixed here: (a) in state sessions the Federal Civil
+  Code is retrieved and cited next to the state's code (gs1-001 to 005: CCF 2398 or 1916 ranked first, the state
+  article second), though CCF art. 1 limits it to federal matters: an applicability problem like ADR-031's;
+  (b) the clean-up split exposes the same glued-heading defect in two live texts, Nuevo León (~130 articles read as
+  part of the previous one, e.g. arts. 636-639) and the Federal Civil Code (arts. 236, 2679, 2952), not re-cleaned
+  here because that changes live chunks (ADR-006); (c) Arizona was first ingested with a nesting error (its "(a)"
+  items typed as subsections) and re-ingested as version 2026.11; the faulty version is retired, not deleted
+  (invariant 3), so a historical session can still see it. Pending: a person reviews each site's terms of use and
+  the Guanajuato S3 route; lawyer review of the 25 cases; Nevada through the inbox; (a) and (b) as their own changes.
+
 ## Data flow (query path)
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

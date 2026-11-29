@@ -29,6 +29,14 @@ DOCS = [
     ("REG_ADMIN_MTY", "text", "MX", "MTY", "RAPMTY", "es"),
     ("REG_JUSTICIA_CIVICA_MTY", "text", "MX", "MTY", "RJCMTY", "es"),
     ("CA_LABOR_CODE", "raw", "US", "CA", "LAB", "en"),
+    # corpus expansion 2026-11-28
+    ("CC_BC", "text", "MX", "BC", "CCBC", "es"),
+    ("CC_MICH", "text", "MX", "MICH", "CCMICH", "es"),
+    ("CC_GTO", "text", "MX", "GTO", "CCGTO", "es"),
+    ("CC_JAL", "text", "MX", "JAL", "CCJAL", "es"),
+    ("TX_LABOR_CODE", "raw", "US", "TX", "LAB", "en"),
+    ("FL_LABOR", "raw", "US", "FL", "FS", "en"),
+    ("AZ_LABOR", "raw", "US", "AZ", "ARS", "en"),
 ]
 CITE_DB = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # the CHECK on chunks.cite_id
 LTREE = re.compile(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$")
