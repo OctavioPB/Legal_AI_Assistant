@@ -74,6 +74,24 @@ _REFORM_DATE = re.compile(
     r"(\d{1,2})[-/](\d{1,2})[-/](\d{4})",
     re.IGNORECASE,
 )
+# State codes write the month in words, on the same header line (ADR-069): Nuevo León "ÚLTIMA
+# REFORMA PUBLICADA EN EL PERIÓDICO OFICIAL NÚM. #9-III DEL 16 DE ENERO DE 2026", Michoacán "...
+# DEL ESTADO, EL 26 DE SEPTIEMBRE DE 2022, TOMO ...". `[^\n]` keeps the date on that line.
+_MONTHS = {
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7,
+    "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12,
+}  # fmt: skip
+_REFORM_DATE_WORDS = re.compile(
+    r"[ÚU]ltima\s+reforma\s+publicada\b[^\n]{0,120}?\b(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+(?:de\s+|del\s+)?(\d{4})\b",
+    re.IGNORECASE,
+)
+# Guanajuato's header: "Publicada: P.O. Núm. 39, 14-05-1967 Reforma: P.O. Núm. 252; Tercera Parte;
+# DL 113; 18-12-2025" (the reform is the date after "Reforma:", never the first publication).
+_REFORM_DATE_GTO = re.compile(
+    r"\bReforma:\s*P\.\s?O\.[^\n]{0,80}?\b(\d{1,2})-(\d{1,2})-(\d{4})\b", re.IGNORECASE
+)
 
 
 # ---- one run
@@ -91,14 +109,20 @@ class Outcome:
 
 
 def published_on(text_: str) -> date | None:
-    """The 'Última reforma publicada DD-MM-YYYY' line of the official PDFs (first pages only)."""
-    m = _REFORM_DATE.search(text_[:6000])
-    if not m:
-        return None
+    """The last reform's publication date from the header of the official text (first pages only):
+    'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
+    Guanajuato's 'Reforma: P.O. ...; DD-MM-YYYY'. None when no form matches: never a guess."""
+    head = text_[:6000]
+    m = _REFORM_DATE.search(head) or _REFORM_DATE_GTO.search(head)
     try:
-        return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        if m:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        w = _REFORM_DATE_WORDS.search(head)
+        if w:
+            return date(int(w.group(3)), _MONTHS[w.group(2).lower()], int(w.group(1)))
     except ValueError:
         return None
+    return None
 
 
 def _baseline_sha(d: CorpusDoc) -> str | None:
