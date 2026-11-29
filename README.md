@@ -3,7 +3,7 @@
 [![CI](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml)
 [![ETL canary](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml)
 [![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
-[![Academic review](https://img.shields.io/badge/review-EN%20%C2%B7%20ES%20PDF-C8982A)](docs/Thesis.pdf)
+[![Academic review](https://img.shields.io/badge/review-2nd%20edition%20PDF-C8982A)](docs/Thesis-v2.pdf)
 [![Architecture decisions](https://img.shields.io/badge/ADRs-29-003366)](.claude/rules/architecture.md)
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -32,9 +32,10 @@ case E2E-LAB-01 ([docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md)) under the Mex
 Trabajo. The interface is shown in Spanish (es-MX); English (en-US) is one click away in "Ajustes".
 Each numbered citation opens the source with the cited passage highlighted.*
 
-**Academic review.** A 22-page critical review of the project covers the business case, the engineering,
-each of the 29 decisions with its evidence, the measured results and what they do not prove:
-[Thesis.pdf](docs/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/Thesis-esp.pdf) (español).
+**Academic review.** The second edition (27 pages, 28 Nov 2026) covers the 64 decisions with their evidence, the corpus
+grown to 15 laws, five evaluation suites with exact intervals, the multi-step agent features and what none of it proves:
+[Thesis-v2.pdf](docs/Thesis-v2.pdf) (English; source in [docs/thesis/](docs/thesis/Thesis-v2.html)). The first edition (22 pages,
+18 Nov 2026, 29 decisions): [Thesis.pdf](docs/Thesis.pdf) (English) · [Thesis-esp.pdf](docs/Thesis-esp.pdf) (español).
 
 ## Contents
 
@@ -364,7 +365,8 @@ browser checks on every pull request. A daily read-only canary
 
 | Document | What it is |
 |---|---|
-| [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
+| [docs/Thesis-v2.pdf](docs/Thesis-v2.pdf) | Academic review, second edition (27 pages): 64 decisions, 15 laws, five suites with exact intervals, agent features, a live data defect traced and fixed, threats to validity |
+| [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review, first edition (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
 | [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The same review in Spanish |
 | [docs/PITCH.md](docs/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
 | [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
