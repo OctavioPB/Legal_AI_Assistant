@@ -28,3 +28,6 @@ data/corpus/inbox/
 
 # ADR-046: derived training data and adapters (rebuilt by scripts/embed_adapt)
 data/embed_adapt/
+
+# Local deployment and operations guide (paths, servers and decisions of one installation; never secrets)
+docs/DESPLIEGUE.md
