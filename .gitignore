@@ -31,3 +31,6 @@ data/embed_adapt/
 
 # Local deployment and operations guide (paths, servers and decisions of one installation; never secrets)
 docs/DESPLIEGUE.md
+# Business and deployment plans of the commercial platform (internal, confidential)
+docs/BUSINESS-PLAN.md
+docs/DEPLOYMENT-PLAN.md
