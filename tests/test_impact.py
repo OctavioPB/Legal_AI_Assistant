@@ -50,7 +50,9 @@ class NoteLLM:
 
     def complete(self, alias: Any, **kw: Any) -> LLMResult:
         self.calls.append({"alias": alias, **kw})
-        ids = list(dict.fromkeys(re.findall(r'cite_id="([^"]+)"', kw["system"])))
+        heads = re.findall(r'cite_id="([^"]+)"', kw["system"])
+        also = [i for grp in re.findall(r'also="([^"]*)"', kw["system"]) for i in grp.split()]
+        ids = list(dict.fromkeys([*heads, *also]))
         cites = "; ".join(ids)
         body = (
             "## QUÉ CAMBIÓ\n"
@@ -93,7 +95,10 @@ def matter_citing(client: TestClient, h: dict[str, str], *ids: str) -> str:
     assert r.status_code == 201, r.text
     mid = str(r.json()["id"])
     for i in ids:
-        assert client.post(f"/matters/{mid}/sources", json={"cite_id": i}, headers=h).status_code == 204
+        assert (
+            client.post(f"/matters/{mid}/sources", json={"cite_id": i}, headers=h).status_code
+            == 204
+        )
     return mid
 
 
@@ -169,6 +174,48 @@ def test_a_note_is_as_private_as_its_matter(app) -> None:  # type: ignore[no-unt
         assert client.get(f"/matters/{mid}/impact", headers=other).status_code == 404
         r = client.post(f"/matters/{mid}/impact/stream", json={"cite_id": AMENDED}, headers=other)
         assert r.status_code == 404
-        assert client.delete(f"/matters/{mid}/impact/{note['id']}", headers=other).status_code == 404
+        assert (
+            client.delete(f"/matters/{mid}/impact/{note['id']}", headers=other).status_code == 404
+        )
     assert client.delete(f"/matters/{mid}/impact/{note['id']}", headers=h).status_code == 204
     assert client.get(f"/matters/{mid}/impact", headers=h).json() == []
+
+
+def test_editorial_notes_and_list_markers_are_not_a_change() -> None:
+    """The CPF of 2026-11-13: the lineage marked 25 of 67 articles "amended" whose words were the
+    same once the publication's notes and Docling's list markers were removed."""
+    from app.chat.impact import editorial_only
+
+    old = ("Artículo 13.- Son autores o partícipes del delito: I.- Los que acuerden o preparen su "
+           "realización. Párrafo adicionado DOF 14-01-1985 Fracción reformada DOF 10-01-1994 "
+           "2. IX.- Atentas las circunstancias. Fe de erratas al artículo DOF 31-08-1931. "
+           "Reformado DOF 09-03-1946, 13-01-1984")  # fmt: skip
+    new = ("Última reforma DOF 13-11-2026 Artículo 13.- Son autores o partícipes del delito: "
+           "I.- Los que acuerden o preparen su realización. IX.- Atentas las circunstancias.")  # fmt: skip
+    assert editorial_only(old, new)
+    assert not editorial_only("prisión de seis meses a seis años", "prisión de tres a siete años")
+    # Docling's list markers before lettered and roman items (CPF art. 15, fracc. VIII-X)
+    assert editorial_only("VIII.- Error: 2. A) Sobre el tipo; 3. IX.- Atentas; 4. X.- Caso fortuito.",
+                          "VIII.- Error: A) Sobre el tipo; IX.- Atentas; X.- Caso fortuito.")  # fmt: skip
+    assert not editorial_only("Artículo 1.- Pena de 2 años.", "Artículo 1.- Pena de años.")
+    assert editorial_only(
+        "conducta.\n2. Si los errores del art\u00edculo",
+        "conducta.\n- Si los errores del art\u00ed\u00adculo",
+    )
+    assert not editorial_only("Los que acuerden su realización.", "Los que acuerden.")
+
+
+def test_removed_text_that_sits_in_another_unit_today_moved_it_was_not_repealed() -> None:
+    """The CPF of 2026-11-13 stores art. 13 fracc. VI-VIII inside art. 12: a note must not call
+    that text repealed."""
+    from app.chat.impact import moved_elsewhere, removed_runs
+
+    tail = "VI.- Los que dolosamente presten ayuda o auxilien a otro para su comisión;"
+    old = f"Artículo 13.- Son autores: I.- Los que acuerden. {tail}"
+    new = "Artículo 13.- Son autores: I.- Los que acuerden."
+    runs = removed_runs(old, new, 8)
+    assert runs and runs[0][0] == "vi"
+    units = [("MX-FED-CPF-ART12-v2", f"Artículo 12.- Existe tentativa punible. {tail}"),
+             ("MX-FED-CPF-ART13-v2", new)]  # fmt: skip
+    assert moved_elsewhere(runs, units, "MX-FED-CPF-ART13", 8) == ["MX-FED-CPF-ART12-v2"]
+    assert moved_elsewhere(runs, units[1:], "MX-FED-CPF-ART13", 8) == []  # truly removed

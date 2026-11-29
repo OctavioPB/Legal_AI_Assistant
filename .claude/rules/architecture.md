@@ -1234,8 +1234,22 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   worker; citation and quotation are verbatim, the reasoning is the faithfulness risk the validator does not catch
   (ADR-034/060). Pending: 3-round sessions on the e2e cases with drift and repetition rates (WS10.T05 DoD); lawyer
   feedback; a marker in the PROMPT (not only the UI) that round k's argument was written by the assistant.
+  Measured 2026-11-28 (`evals.e2e.debate`, E2E-LAB-01, 5 arguments x 3 rounds, gemma4:26b; run
+  `evals/e2e/runs/E2E-LAB-01-debate-20261129T011218Z.json`, re-scored after a scorer fix): 2 of 5 debates ran all
+  3 rounds; 3 stopped at round 1's attack (system refusal: the attack failed validation twice, the adversarial
+  workflow's own behaviour, not the loop's; in one the model wrote two ids in one marker separated by a space,
+  `[cite: A B]`, which the parser does not split); 12 steps answered, 3 refused, 15 not run; 0 invalid ids in a
+  delivered answer, 4 caught and regenerated (7 regenerations). Repetition between consecutive strengthened
+  arguments: 4 pairs, 1 with the same sources, difflib ratio median 0.85, max 0.897 (just under the 0.9 stop).
+  Drift (share of cited units among the articles the case's script expects, ai-draft reference): round 1 3/7,
+  round 2 7/11, round 3 7/11: no fall. New sources per round: 7, 5, 1: round 3 adds almost nothing, so 2 rounds is
+  the sensible default and 3 stays the maximum. Time per complete 3-round debate 254-604 s. Found by the
+  measurement and fixed in the harness: the first scoring counted the attempts' ids of steps the system REFUSED as
+  "delivered" (test added). Pending: whether `[cite: A B]` (space-separated) should be accepted (a validator change,
+  measured on its own); lawyer feedback.
 
-- ADR-059 (Proposed, 2026-11-28): When the reform watcher records a change, an impact role drafts, per affected
+- ADR-059 (Accepted 2026-11-28 for v1, on demand, decided by Claude under the owner's delegation; B's unattended run
+  rejected): When the reform watcher records a change, an impact role drafts, per affected
   matter, a note of what changed in the units the matter cited, verified, and shown as a draft.
   Context: the watcher already raises deterministic alerts for every conversation, saved source and verification
   that cites an amended, repealed or removed unit (ADR-017 e). The lawyer still has to open both versions and work
@@ -1249,6 +1263,43 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   without a user present, so it is limited to the local profile (no remote data flow without the user, ADR-024) and
   to `impact_max_notes_per_run`; a wrong paraphrase of a reform is the risk the validator does not catch (ADR-034).
   Pending: a lawyer's review of notes on a real reform (the CPF reform of 2026-11-13 is in the corpus).
+  Built 2026-11-28 (v1) as B with one deviation, ON DEMAND: a member asks for a note from a reform alert of the
+  matter (`POST /matters/{id}/impact/stream`); there is no unattended run, because a nightly job would need a role
+  that writes every firm's private matter data (a cross-tenant writer) and would make model calls nobody asked for.
+  `app/chat/impact.py`: the unit must be cited by the matter (saved source or a message of its conversations) and the
+  lineage must say amended / derogated / removed (else 422 before any retrieval); the WHOLE article of each version
+  is loaded (every non-navigation unit of the article stem, `article_units`), because unit boundaries move between
+  two parses of the same law; the word diff is computed by code and travels in the user turn marked "no es fuente",
+  with the versions named (never bare ids: a bare id in the user turn was copied back without `[cite: ]`, 4 of 5
+  notes refused); prompt `workflow/impacto@v1` (strategic: what to review is `[razonamiento estratégico]`); the same
+  validator, one regeneration, system refusal; stored in `matter_impact_notes` (migration 0021, private +
+  matter_child, cascades with the matter), shown on the matter page as the assistant's draft (Brand.md 9.13).
+  Two checks by code BEFORE any model call, both found on the real corpus: (1) `editorial_only`: the two articles
+  have the same words once the DOF's notes ("Párrafo reformado DOF ..."), errata and history lines, the "Última
+  reforma" header, Docling's list markers and soft hyphens are removed -> refusal `retrieval.impact_editorial_only`;
+  (2) `moved_elsewhere`: a run of >= 8 words that left the article sits in another unit of the new version (or
+  one that entered it existed in another unit of the old version) -> refusal `retrieval.impact_text_moved` (the text
+  moved or was parsed under another article; it was not repealed). On the CPF reform's 85 units the lineage marks
+  "amended": 49 editorial only, 22 moved, 13 substantive, 1 without text; before these checks the model was shown
+  art. 13's new unit alone and wrote that fracciones VI-VIII "were eliminated" (they sit under art. 12, see ADR-063),
+  a verified-looking falsehood the citation validator cannot catch. Live notes on substantive units (gemma4:26b):
+  arts. 427 Ter, 162, 426 answered (427 Ter: "con fines de lucro" dropped, "a escala comercial" added, prison 3-7
+  years, fines 1 000-10 000 days, each line cited); 424 and 425 refused on quotations of the old wording cited to the
+  new text. A clarifying prompt sentence about which version to cite made it worse (bare ids) and was removed
+  before the version was released. Evidence: 7 tests in tests/test_impact.py, isolation registry, browser checks.
+  Pending: lawyer review of the notes; the quotation refusals on arts. 424-425 (prompt-lab, measured).
+
+- ADR-063 (Proposed, 2026-11-28): The Código Penal Federal of 2026-11-13 is re-parsed into a new index generation,
+  because some of its text sits under the wrong article.
+  Context: found while building ADR-059: in the live version 2026.11.13 the text of art. 13, fracciones VI-VIII
+  ("Los que dolosamente presten ayuda ...") is stored inside the unit `MX-FED-CPF-ART12-v2026.11.13`; the source text
+  (data/corpus/text/CPF.txt) has it under art. 13. An answer quoting it today cites art. 12. The impact check found 22
+  of 85 "amended" CPF units whose text moved between units, some of them reorganisations of the official text and
+  some parse errors; which is which is not known yet. Options: (A) leave it (answers can cite the wrong article for
+  that text); (B) find the parse defect (glued headings or Docling's reading order in the 2026-11-13 PDF), add it as
+  a fixture, re-parse the CPF, build a new generation aside (ADR-006) and run the golden suites before/after;
+  (C) re-ingest the CPF from the clean text file only. Recommendation: B. Pending: the defect's cause; the golden
+  runs; a person's check of the 22 moved units against the DOF.
 
 - ADR-060 (Proposed, 2026-11-28): Advisory checker roles (fidelity, applicability) may annotate another role's
   output but never pass or fail it until their agreement with lawyers is measured.

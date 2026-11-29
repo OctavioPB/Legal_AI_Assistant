@@ -166,6 +166,8 @@ class Settings(BaseSettings):
     # an impact note, clipped to these sizes.
     impact_material_chars: int = 2000
     impact_diff_chars: int = 3000
+    impact_max_units: int = 40  # units of one article read per version
+    impact_moved_min_words: int = 8  # a removed run this long that appears elsewhere = moved
 
     @model_validator(mode="after")
     def _retrieval_consistent(self) -> Self:

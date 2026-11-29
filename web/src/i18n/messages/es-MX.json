@@ -134,7 +134,9 @@
         "no_hits": "No se recuperó ninguna fuente de esta jurisdicción relacionada con la consulta.",
         "below_threshold": "Las fuentes recuperadas no son suficientemente pertinentes para la consulta.",
         "no_version_as_of": "No hay en el corpus una versión de la norma con fechas de vigencia conocidas que cubra la fecha indicada.",
-        "impact_no_text": "No se puede mostrar el texto de la versión que el asunto citó, así que no se redacta la nota."
+        "impact_no_text": "No se puede mostrar el texto de la versión que el asunto citó, así que no se redacta la nota.",
+        "impact_editorial_only": "La reforma no cambió el texto de esta disposición: entre las dos versiones solo difieren las notas de reforma del Diario Oficial o el formato. No hay cambio sustantivo que analizar.",
+        "impact_text_moved": "Parte del texto que la comparación marca como suprimido aparece en otra disposición de la versión vigente: se movió o se leyó bajo otro artículo, no se derogó. Compare las dos versiones en Leyes antes de sacar conclusiones."
       },
       "validation": {
         "model_declined": "El modelo no pudo sustentar una respuesta con las fuentes recuperadas.",

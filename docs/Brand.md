@@ -457,6 +457,17 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
   which round and step had no support ("el sistema no completa ese paso con otro texto"), a repetition, a stop by the
   user, a limit, or a restart. Nothing judges who "won".
 
+### 9.13 Notas de impacto de reformas (ADR-059, 2026-11-28)
+- On the Reformas page, an alert that belongs to a matter gets a quiet "Redactar nota de impacto" button next to
+  "abrir lo citado / lo vigente". While it runs, one status line ("Redactando la nota de impacto…"); when it ends,
+  "Nota de impacto lista. Verla en el asunto" (a link), or the reason it could not be drafted, in plain words.
+- On the matter page, under the key-points sheet, the section "Notas de impacto de reformas" appears only when the
+  matter has notes. Each note: the change badge of §9.4 with its date, who asked and when, then a notice in §9.8
+  style: "Borrador del asistente: cada cambio cita el texto que lo muestra, pero la valoración para el asunto es
+  del abogado." Then the note as an answer (§11.3, its headings and numbered sources) or the Refusal of §3.2 with
+  the system's reason: only editorial notes changed, the text moved to another provision, or the cited text cannot
+  be shown. Delete asks inline (§9.7).
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.

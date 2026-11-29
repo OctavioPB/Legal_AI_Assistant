@@ -8,6 +8,8 @@ const KNOWN = [
   "retrieval.below_threshold",
   "retrieval.no_version_as_of",
   "retrieval.impact_no_text",
+  "retrieval.impact_editorial_only",
+  "retrieval.impact_text_moved",
   "validation.model_declined",
   "validation.format_violation",
   "validation.unsupported",
