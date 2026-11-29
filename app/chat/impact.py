@@ -55,14 +55,41 @@ _LABELS = {
         "ins": "agregado",
         "none": "(sin texto vigente: la disposición ya no existe)",
         "change": {"amended": "reformada", "derogated": "derogada", "removed": "eliminada"},
+        "old": "texto anterior, versión {v}",
+        "new": "texto vigente, versión {v}",
     },
     "en": {
         "del": "removed",
         "ins": "added",
         "none": "(no current text: the provision no longer exists)",
         "change": {"amended": "amended", "derogated": "repealed", "removed": "removed"},
+        "old": "previous text, version {v}",
+        "new": "current text, version {v}",
     },
 }
+
+
+def label_versions(
+    frags: list[Fragment], old_version: str, new_version: str | None, language: str
+) -> list[Fragment]:
+    """ADR-070: both versions of a law carry the same citation ("Código Penal Federal, art. 424"),
+    so a fragment's `cita` is the only place the model reads which text is which; it now says it.
+    Only the label changes: ids, texts and what is citable are the same."""
+    lab = _LABELS[language]
+    out: list[Fragment] = []
+    for f in frags:
+        v = article_stem(f.cite_id)[1]
+        role = (
+            str(lab["old"]).format(v=v)
+            if v == old_version
+            else str(lab["new"]).format(v=v)
+            if v == new_version
+            else None
+        )
+        out.append(
+            f.model_copy(update={"citation_string": f"{f.citation_string} ({role})"}) if role else f
+        )
+    return out
 
 
 EDITORIAL = "retrieval.impact_editorial_only"  # refusal reason key: only DOF notes/format changed
@@ -390,6 +417,13 @@ def build_impact_note(
         language=_PROMPT_LANG[language],  # type: ignore[arg-type]
         jurisdiction_display=jurisdiction_display(conn, ctx),
     )
+    if deps.settings.impact_version_labels:  # ADR-070, measured against the plain labels
+        frags = label_versions(
+            list(frags),
+            article_stem(cite_id)[1],
+            article_stem(succ.current)[1] if succ.current else None,
+            language,
+        )
     context = render_context(frags)
     prompt = deps.composer.compose(session, context)
     spec = (

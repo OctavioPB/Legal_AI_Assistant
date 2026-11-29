@@ -139,6 +139,10 @@ def test_a_note_on_an_amended_unit_is_validated_and_stored(app) -> None:  # type
         "<contexto_recuperado>")[0]  # fmt: skip
     assert "calculada por el sistema (no es fuente)" in call["user"]
     assert "agregado" in call["user"] or "suprimido" in call["user"]
+    # ADR-070: each fragment says which text it is (both versions share one citation otherwise)
+    old_v, new_v = AMENDED.rpartition("-v")[2], note["current_cite_id"].rpartition("-v")[2]
+    assert f"texto anterior, versión {old_v}" in call["system"]
+    assert f"texto vigente, versión {new_v}" in call["system"]
     listed = client.get(f"/matters/{mid}/impact", headers=h).json()
     assert [n["id"] for n in listed] == [note["id"]]
 

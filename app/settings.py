@@ -176,6 +176,9 @@ class Settings(BaseSettings):
     impact_material_chars: int = 2000
     impact_diff_chars: int = 3000
     impact_max_units: int = 40  # units of one article read per version
+    # ADR-070: label each fragment of an impact note as the previous or the current text (both
+    # versions otherwise carry the same citation). Kept only if the measurement says so.
+    impact_version_labels: bool = True
     impact_moved_min_words: int = 8  # a removed run this long that appears elsewhere = moved
 
     @model_validator(mode="after")
