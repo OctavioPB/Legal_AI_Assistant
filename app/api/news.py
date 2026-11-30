@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import text
 
@@ -19,7 +19,8 @@ router = APIRouter(prefix="/news")
 
 class NewsItem(BaseModel):
     id: str
-    kind: Literal["reform", "new_law", "recent_reform", "court", "press"]
+    kind: Literal["reform", "new_law", "recent_reform", "rule", "court", "press"]
+    country: Literal["MX", "US"]  # ADR-082: the country the item is about
     title: str
     url: str  # https:// (the source) or /reformas?c=... (inside the app)
     outlet: str
@@ -36,6 +37,7 @@ class SourceStatus(BaseModel):
     source_id: str
     outlet: str
     official: bool
+    country: Literal["MX", "US"]
     checked_at: datetime | None
     outcome: str | None
 
@@ -47,16 +49,26 @@ class Feed(BaseModel):
 
 
 @router.get("", response_model=Feed)
-def feed(p: PrincipalDep, st: StateDep) -> Feed:
+def feed(
+    p: PrincipalDep,
+    st: StateDep,
+    country: Literal["MX", "US"] | None = Query(None),
+) -> Feed:
+    """ADR-082: each country's feed holds at most `news_feed_size` items; without `country`
+    both feeds are returned (each item says its country)."""
     limit = st.settings.news_feed_size
     with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
         rows = conn.execute(
             text(
-                "SELECT id, kind, title, url, outlet, official, published_at, first_seen_at, "
-                "excerpt, terms, facts, score, refreshed_at FROM news_items WHERE in_feed "
-                "ORDER BY score DESC, coalesce(published_at, first_seen_at) DESC, id LIMIT :n"
+                "SELECT id, kind, country, title, url, outlet, official, published_at, "
+                "first_seen_at, excerpt, terms, facts, score, refreshed_at FROM ("
+                "SELECT n.*, row_number() OVER (PARTITION BY country ORDER BY score DESC, "
+                "coalesce(published_at, first_seen_at) DESC, id) AS rank FROM news_items n "
+                "WHERE in_feed AND (CAST(:c AS text) IS NULL OR country = :c)) x "
+                "WHERE rank <= :n "
+                "ORDER BY score DESC, coalesce(published_at, first_seen_at) DESC, id"
             ),
-            {"n": limit},
+            {"n": limit, "c": country},
         ).all()
         checks = {
             r.official_id: r
@@ -74,6 +86,7 @@ def feed(p: PrincipalDep, st: StateDep) -> Feed:
             NewsItem(
                 id=str(r.id),
                 kind=r.kind,
+                country=r.country,
                 title=r.title,
                 url=r.url,
                 outlet=r.outlet,
@@ -92,10 +105,11 @@ def feed(p: PrincipalDep, st: StateDep) -> Feed:
                 source_id=s.source_id,
                 outlet=s.outlet,
                 official=s.official,
+                country=s.country,
                 checked_at=c.checked_at if (c := checks.get(f"news:{s.source_id}")) else None,
                 outcome=c.outcome if c else None,
             )
             for s in SOURCES
-            if s.reader != "internal"
+            if s.reader != "internal" and (country is None or s.country == country)
         ],
     )

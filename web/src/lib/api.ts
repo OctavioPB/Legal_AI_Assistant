@@ -682,7 +682,8 @@ export const getReformDetail = (id: string) => json<LineageRow[]>(`reforms/${enc
 /** One item of the shared feed. Title and excerpt are the source's own words (never generated). */
 export interface NewsItem {
   id: string;
-  kind: "reform" | "new_law" | "recent_reform" | "court" | "press";
+  kind: "reform" | "new_law" | "recent_reform" | "rule" | "court" | "press";
+  country: NewsCountry; // ADR-082: the country the item is about
   title: string;
   url: string; // https:// (the source) or /reformas?c=... (inside the app)
   outlet: string;
@@ -695,10 +696,12 @@ export interface NewsItem {
   score: number;
 }
 
+export type NewsCountry = "MX" | "US";
+
 export interface NewsFeed {
   refreshed_at: string | null;
   items: NewsItem[];
-  sources: { source_id: string; outlet: string; official: boolean; checked_at: string | null; outcome: string | null }[];
+  sources: { source_id: string; outlet: string; official: boolean; country: NewsCountry; checked_at: string | null; outcome: string | null }[];
 }
 
 export const getNews = () => json<NewsFeed>("news");

@@ -1853,6 +1853,37 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   panel open, which first found a disallowed `role="note"` on a list item and skipped heading levels, both fixed),
   and the export (receipts fetched, one print, receipt visible in print media, the screen button hidden); 148/148.
 
+- ADR-082 (Accepted 2026-11-30, at the owner's request "divide la sección de noticias en México y USA"; sources and
+  rules decided by Claude under the owner's delegation): The news feed is split by country, each with its own size,
+  and gains three United States sources read under ADR-027's rules. Amends ADR-027 (sources, feed size) and ADR-017 (a)
+  (the network list grows by three hosts).
+  Context: every news source was Mexican except the reform watcher's own items, which already included reforms of the
+  loaded US laws (California, Texas, Florida, Arizona) mixed with Mexican news. Options: (A) a country filter on the
+  page only (the US side would be nearly empty: no US source); (B) a country on every item, separate feeds, and US
+  sources chosen like ADR-027's (official first, press with legal terms, the source's own words); (C) also US court
+  listings (no feed found that code may read). Decision: B. (1) `news_items.country` (migration 0023, closed list MX /
+  US; existing rows default MX and the next run rewrites them) and a `rule` kind; a source has a country, and a
+  reform takes the country of its law's jurisdiction. (2) Sources, each checked live on 2026-11-30 (robots.txt,
+  https, RSS parsed by the real reader): the Federal Register's rules and proposed rules of the Department of Labor
+  and the EEOC (official, weight 2.5, the employment law the US corpus holds; the unfiltered agency feeds were mostly
+  paperwork notices), SCOTUSblog (legal press, 1.5), Courthouse News Service (general legal press, 1.0, legal terms
+  required). Left out the same day: the Department of Labor newsroom (403), the NLRB (robots.txt did not answer), the
+  EEOC and uscourts.gov feeds (empty), California DIR (404). (3) An English term catalog (`TERMS_US`, same weights and
+  cap) scores US items. (4) `news_feed_size` (30) is per country, so neither country crowds out the other; dedupe and
+  the per-source cap are unchanged. (5) `GET /news?country=MX|US` (both without it, each item says its country); the
+  page has a "País" selector (México by default, `?pais=us` in the link) and shows only that country's items and
+  sources; English titles and excerpts are marked `lang="en"` (Brand.md §9.8). No model is involved (ADR-027).
+  Evidence: tests in `tests/test_news.py` (US items filed and scored with English terms, a non-legal general-press item
+  dropped, a reform of a US law is US news, one country never crowds out the other, the API filter and its sources,
+  a 422 for another country) with fixtures in `tests/fixtures/news/`; browser checks (selector, the US feed alone,
+  `lang="en"`, the link, axe in both themes, which first caught a muted count failing contrast): 155/155. Live run:
+  Mexico 30 items, United States 21 (Federal Register 10, SCOTUSblog 10, the Arizona labor reform 1); Courthouse News
+  0 of 10 that day, all international news, filtered as designed. Consequences: (+) a US lawyer sees US news only,
+  and Mexican lawyers keep a feed of 30; (−) three more hosts read daily, also by the canary (ADR-029); press terms of
+  use are the firm's to review (ADR-027); a US item in English is shown in English. Pending: a person reviews the terms
+  of use of the three new sources; US court sources if a readable official feed appears; state sources for CA, TX,
+  FL, AZ one at a time.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

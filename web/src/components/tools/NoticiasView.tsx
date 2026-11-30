@@ -3,16 +3,23 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { getNews, type NewsFeed, type NewsItem } from "@/lib/api";
+import { getNews, type NewsCountry, type NewsFeed, type NewsItem } from "@/lib/api";
 import { useDateTime } from "@/lib/format";
 
 const FILTERS = {
   all: null,
-  law: ["reform", "new_law", "recent_reform"],
+  law: ["reform", "new_law", "recent_reform", "rule"],
   court: ["court"],
   press: ["press"],
 } as const satisfies Record<string, readonly NewsItem["kind"][] | null>;
 type Filter = keyof typeof FILTERS;
+const COUNTRIES: NewsCountry[] = ["MX", "US"];
+
+/** ADR-082: the country in the link (`?pais=us`), so a shared link opens the same feed. */
+function countryFromUrl(): NewsCountry {
+  if (typeof window === "undefined") return "MX";
+  return new URLSearchParams(window.location.search).get("pais")?.toUpperCase() === "US" ? "US" : "MX";
+}
 
 /** ADR-027 (Brand.md 9.8): the shared legal news feed. Read only; chosen by fixed rules; every title
  *  and excerpt is the source's own text, rendered as text. */
@@ -22,13 +29,21 @@ export function NoticiasView() {
   const [feed, setFeed] = useState<NewsFeed | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  const [country, setCountry] = useState<NewsCountry>("MX");
+  useEffect(() => setCountry(countryFromUrl()), []);
+  const pick = (c: NewsCountry) => {
+    setCountry(c);
+    const next = c === "US" ? `${window.location.pathname}?pais=us` : window.location.pathname;
+    if (next !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", next);
+  };
   useEffect(() => {
     getNews()
       .then(setFeed)
       .catch(() => setFailed(true));
   }, []);
   const kinds = FILTERS[filter];
-  const items = feed?.items.filter((i) => kinds === null || (kinds as readonly string[]).includes(i.kind)) ?? [];
+  const ofCountry = feed?.items.filter((i) => i.country === country) ?? [];
+  const items = ofCountry.filter((i) => kinds === null || (kinds as readonly string[]).includes(i.kind));
 
   return (
     <div className="tool-page">
@@ -42,8 +57,18 @@ export function NoticiasView() {
           {t("loadError")}
         </p>
       )}
-      {feed && feed.items.length === 0 && <p className="small muted">{t("never")}</p>}
-      {feed && feed.items.length > 0 && (
+      {feed && (
+        <div className="news-countries" role="group" aria-label={t("country.label")}>
+          {COUNTRIES.map((c) => (
+            <button key={c} type="button" className="button" aria-pressed={country === c} onClick={() => pick(c)}>
+              {t(`country.${c}`)} ({feed.items.filter((i) => i.country === c).length})
+            </button>
+          ))}
+        </div>
+      )}
+      {feed && <p className="small muted">{t(`countryHelp.${country}`)}</p>}
+      {feed && ofCountry.length === 0 && <p className="small muted">{t("never")}</p>}
+      {feed && ofCountry.length > 0 && (
         <>
           <div className="news-filters" role="group" aria-label={t("show")}>
             {(Object.keys(FILTERS) as Filter[]).map((f) => (
@@ -76,7 +101,7 @@ export function NoticiasView() {
               </tr>
             </thead>
             <tbody>
-              {feed.sources.map((s) => (
+              {feed.sources.filter((s) => s.country === country).map((s) => (
                 <tr key={s.source_id}>
                   <td>{s.outlet}</td>
                   <td>{s.checked_at ? when(s.checked_at) : t("notYet")}</td>
@@ -107,7 +132,7 @@ function NewsCard({ item }: { item: NewsItem }) {
           {item.outlet} · {item.published_at ? day(item.published_at) : t("seen", { date: day(item.first_seen_at) })}
         </span>
       </p>
-      <h2 className="news-title">
+      <h2 className="news-title" lang={item.country === "US" && !internal ? "en" : undefined}>
         {internal ? (
           <Link href={item.url}>{item.title}</Link>
         ) : (
@@ -116,7 +141,11 @@ function NewsCard({ item }: { item: NewsItem }) {
           </a>
         )}
       </h2>
-      {item.excerpt && <p className="news-excerpt">{item.excerpt}</p>}
+      {item.excerpt && (
+        <p className="news-excerpt" lang={item.country === "US" ? "en" : undefined}>
+          {item.excerpt}
+        </p>
+      )}
       {counts.length > 0 && <p className="small">{counts.map(([k, n]) => `${tc(k)}: ${n}`).join(" · ")}</p>}
       {item.facts.last_reform && item.kind !== "reform" && (
         <p className="small muted">

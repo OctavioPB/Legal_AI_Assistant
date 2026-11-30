@@ -7,6 +7,13 @@ or listing itself provides. No article body is fetched or stored.
 
 Checked 2026-11-17: Google News RSS is disallowed by its robots.txt for our client; Proceso and El
 Economista answer 403; the DOF did not answer; the Gaceta Parlamentaria answers 403. None is listed.
+
+ADR-082 (2026-11-30): every source belongs to one country (the reform watcher's items take the
+country of the law they are about). United States: the Federal Register's rules and proposed rules
+of the Department of Labor and the EEOC (official, the employment law the US corpus holds),
+SCOTUSblog and Courthouse News (press; the latter only with legal terms). Checked the same day and
+left out: the Department of Labor's newsroom feed answers 403; the NLRB's robots.txt did not answer;
+the EEOC and uscourts.gov feeds were empty; California's DIR feed is gone (404).
 """
 
 from __future__ import annotations
@@ -21,7 +28,8 @@ from xml.etree import ElementTree
 
 from app.ingestion.indexes import TableRows, decode_html
 
-Kind = Literal["reform", "new_law", "recent_reform", "court", "press"]
+Kind = Literal["reform", "new_law", "recent_reform", "rule", "court", "press"]
+Country = Literal["MX", "US"]
 
 
 @dataclass(frozen=True)
@@ -43,6 +51,7 @@ class NewsSource:
     url: str | None = None  # None: built from the database (reforms, official index)
     reader: Literal["rss", "scjn", "internal"] = "internal"
     needs_legal_terms: bool = False  # a general outlet: only items that name legal terms
+    country: Country = "MX"  # ADR-082; "reforms" items take the country of their law instead
 
 
 SOURCES: tuple[NewsSource, ...] = (
@@ -58,6 +67,18 @@ SOURCES: tuple[NewsSource, ...] = (
     NewsSource("jornada_politica", "La Jornada", "press", 1.0, False,
                url="https://www.jornada.com.mx/rss/politica.xml", reader="rss",
                needs_legal_terms=True),
+    # ADR-082: United States
+    NewsSource("fedreg_labor", "Federal Register", "rule", 2.5, True,
+               url="https://www.federalregister.gov/api/v1/documents.rss?"
+                   "conditions%5Bagencies%5D%5B%5D=labor-department"
+                   "&conditions%5Bagencies%5D%5B%5D=equal-employment-opportunity-commission"
+                   "&conditions%5Btype%5D%5B%5D=RULE&conditions%5Btype%5D%5B%5D=PRORULE",
+               reader="rss", country="US"),
+    NewsSource("scotusblog", "SCOTUSblog", "press", 1.5, False,
+               url="https://www.scotusblog.com/feed/", reader="rss", country="US"),
+    NewsSource("courthousenews", "Courthouse News Service", "press", 1.0, False,
+               url="https://www.courthousenews.com/feed/", reader="rss",
+               needs_legal_terms=True, country="US"),
 )  # fmt: skip
 BY_ID = {s.source_id: s for s in SOURCES}
 

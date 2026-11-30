@@ -103,7 +103,7 @@ class Settings(BaseSettings):
     # the code once (~2 700 requests for the Labor Code), later runs only the changed ones.
     leginfo_max_requests: int = 4_000
     # ADR-027: the legal news feed (fixed rules, no model)
-    news_feed_size: int = 30
+    news_feed_size: int = 30  # per country (ADR-082): Mexico and the United States each
     news_recent_days: int = 30  # reforms and index changes older than this are not news
     news_half_life_days: float = 7.0  # recency bonus halves every week
     news_min_press_terms: float = 1.0  # legal-term weight a general outlet's item needs

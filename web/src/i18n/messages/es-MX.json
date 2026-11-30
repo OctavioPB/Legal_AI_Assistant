@@ -745,7 +745,8 @@
       "new_law": "Ley nueva",
       "recent_reform": "Reforma reciente",
       "court": "Suprema Corte",
-      "press": "Prensa"
+      "press": "Prensa",
+      "rule": "Regla federal"
     },
     "official": "Fuente oficial",
     "seen": "vista el {date}",
@@ -765,6 +766,15 @@
       "blocked": "La fuente rechazó la lectura",
       "failed": "Error al leer",
       "skipped": "Se reintenta en la siguiente revisión"
+    },
+    "country": {
+      "label": "País",
+      "MX": "México",
+      "US": "Estados Unidos"
+    },
+    "countryHelp": {
+      "MX": "Reformas cargadas, leyes del índice oficial de la Cámara de Diputados, comunicados de la Suprema Corte y prensa jurídica de México.",
+      "US": "Reglas y propuestas del Departamento del Trabajo y la EEOC (Federal Register), reformas de las leyes de Estados Unidos cargadas y prensa jurídica. Las notas se muestran en inglés, con las palabras de su fuente."
     }
   },
   "cheatsheet": {

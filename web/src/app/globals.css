@@ -1407,6 +1407,18 @@ main {
 }
 
 /* ---- Noticias (ADR-027, Brand.md 9.8) ---------------------------------------------------------- */
+/* ADR-082: the country comes first; the same pressed style, heavier */
+.news-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.news-countries [aria-pressed="true"] {
+  border-color: var(--accent-ink);
+  box-shadow: inset 0 -3px 0 var(--accent-ink);
+  font-weight: 600;
+}
 .news-filters {
   display: flex;
   flex-wrap: wrap;

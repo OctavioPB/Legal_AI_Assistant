@@ -317,6 +317,12 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 ### 9.8 Noticias (ADR-027, 2026-11-17)
 - A "Noticias" entry at the end of the sidebar tools (§11.1), with a newspaper icon.
 - An `h1` header "Noticias", the explanation of how items are chosen (fixed rules, never the model) and "Actualizado: …".
+- **Country first** (ADR-082): a group "País" of two buttons with `aria-pressed`, "México (n)" and "Estados Unidos
+  (n)", in the same pressed style as the filters but heavier (3 px underline, 600); México by default; the choice
+  is kept in the link (`?pais=us`). Under it, one muted line saying what that country's feed holds. The kind filters,
+  the items and the "Fuentes" table show only the chosen country. United States titles and excerpts stay in English,
+  the source's own words, marked `lang="en"`; the counts in the buttons use the button's own text colour (a muted
+  count failed contrast).
 - Filters as buttons with `aria-pressed` (Todas · Cambios a la legislación · Tribunales · Prensa). The active one is
   marked with a border and an `--accent-ink` underline, never with pure `--accent` (§6).
 - Each item is a card (`--surface`, `--line` border, `--radius`):

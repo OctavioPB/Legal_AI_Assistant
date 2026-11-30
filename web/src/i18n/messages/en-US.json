@@ -745,7 +745,8 @@
       "new_law": "New law",
       "recent_reform": "Recent reform",
       "court": "Supreme Court",
-      "press": "Press"
+      "press": "Press",
+      "rule": "Federal rule"
     },
     "official": "Official source",
     "seen": "seen on {date}",
@@ -765,6 +766,15 @@
       "blocked": "The source refused reading",
       "failed": "Error reading",
       "skipped": "Retried at the next check"
+    },
+    "country": {
+      "label": "Country",
+      "MX": "Mexico",
+      "US": "United States"
+    },
+    "countryHelp": {
+      "MX": "Loaded reforms, laws from the Chamber of Deputies' official index, Supreme Court press releases and legal press from Mexico. Items are shown in Spanish, in their source's own words.",
+      "US": "Rules and proposed rules of the Department of Labor and the EEOC (Federal Register), reforms of the loaded United States laws and legal press."
     }
   },
   "cheatsheet": {
