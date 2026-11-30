@@ -236,7 +236,8 @@
       "question": "Pregunta",
       "export": "Exportar PDF",
       "ex1": "¿Qué indemnización corresponde a un trabajador por despido injustificado?",
-      "ex2": "¿Qué requisitos debe cumplir el aviso de rescisión que entrega el patrón?"
+      "ex2": "¿Qué requisitos debe cumplir el aviso de rescisión que entrega el patrón?",
+      "exportPreparing": "Preparando las constancias…"
     },
     "case": {
       "pageTitle": "Argumentar",
@@ -919,6 +920,7 @@
       "faithfulness": "Que cada paráfrasis diga lo mismo que su fuente.",
       "applicability": "Que la norma citada aplique a los hechos del caso.",
       "completeness": "Que no falte otra norma relevante."
-    }
+    },
+    "printMissing": "Constancia de verificación no disponible al exportar: ábrala en la aplicación."
   }
 }

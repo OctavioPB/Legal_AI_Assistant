@@ -1846,6 +1846,12 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   row, so its "recorded" half follows the firm's audit retention (ADR-013); it is a page action, not yet part of a
   printed or exported dossier. Pending: (2) lawyer-written benchmark cases; (3) ADR-034's download and ADR-035's
   labels; (4) design; the receipt in the PDF/print of a dossier.
+  2026-11-30, the print (decided by Claude under the owner's delegation): Investigación's "Exportar PDF" loads each
+  answered file's receipt before printing and prints it at the end of the file (`ReceiptPrint`, Brand.md §8.5); a
+  receipt that fails to load prints "not available", never nothing. Browser checks (e2e/browser.mjs): the receipt
+  panel under a stored answer (an amended source shown as a notice naming the text in force; axe clean with the
+  panel open, which first found a disallowed `role="note"` on a list item and skipped heading levels, both fixed),
+  and the export (receipts fetched, one print, receipt visible in print media, the screen button hidden); 148/148.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

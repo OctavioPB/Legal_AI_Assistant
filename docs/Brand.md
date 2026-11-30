@@ -240,7 +240,9 @@ first), with the chip of §3.1; it opens the viewer of §3.5.
 Each question is a file (`article`): the label "Pregunta", the question (`h3`) and the full answer with its
 numbered list of sources. "Exportar PDF" uses the browser's print: the bar, history, composer and
 buttons are hidden; each citation keeps its `citation_string` plus a **note number** that corresponds to the list of sources
-(§4, Dossier); one file per page.
+(§4, Dossier); one file per page. Exporting first loads each answer's verification receipt (ADR-081, §11.3; the button
+says "Preparando las constancias…" meanwhile) and prints it at the end of its file, in small text above a thin rule,
+with "Lo que el código no verifica"; a receipt that cannot be loaded prints a line saying so, never nothing.
 
 ### 8.6 Argumentar (case and rounds)
 - **Case sheet:** `details` open by default, 3 px `--accent` left border; summary "Caso · {party}";

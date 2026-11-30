@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import type { Message } from "@/lib/api";
+import { getReceipt, type Message, type Receipt } from "@/lib/api";
 import { titleFrom } from "@/lib/conversation";
 import { resolve } from "@/lib/jurisdiction";
 import { takeDraft } from "@/lib/draft";
@@ -17,10 +17,10 @@ import { Workbench } from "./Workbench";
 import { MatterPicker, useInitialMatter, useMatters } from "./MatterPicker";
 import { ModelPicker, useModels } from "./ModelPicker";
 import type { ModelKey } from "@/lib/api";
-import { ConversationIdContext } from "@/components/ReceiptPanel";
+import { ConversationIdContext, ReceiptPrint } from "@/components/ReceiptPanel";
 
 /** One question and its dossier (sections I-V, Brand.md 4), with its own numbered sources. */
-function Dossier({ question, answer, onOpen }: { question: string; answer: Message; onOpen: (id: string) => void }) {
+function Dossier({ question, answer, onOpen, printed }: { question: string; answer: Message; onOpen: (id: string) => void; printed?: Receipt | null }) {
   const t = useTranslations("workbench.research");
   return (
     <article className="dossier">
@@ -31,6 +31,7 @@ function Dossier({ question, answer, onOpen }: { question: string; answer: Messa
       ) : (
         <AnswerView text={answer.content} citations={answer.citations} onOpen={onOpen} requestId={answer.request_id} />
       )}
+      {printed !== undefined && <ReceiptPrint rec={printed} />}
     </article>
   );
 }
@@ -49,6 +50,9 @@ export function InvestigacionView() {
   const [model, setModel] = useState<ModelKey | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [seed, setSeed] = useState<Seed>();
+  // ADR-081: "Exportar PDF" prints each answer's verification receipt at the end of its dossier
+  const [printed, setPrinted] = useState<Map<string, Receipt | null> | null>(null);
+  const [preparing, setPreparing] = useState(false);
   // Opening a conversation from the history moves the focus to its title (keyboard and screen
   // reader users land on what they chose, not at the top of the page).
   const openAndFocus = async (id: string) => {
@@ -78,6 +82,18 @@ export function InvestigacionView() {
 
   const pairs: { q: Message; a: Message }[] = [];
   for (let i = 0; i + 1 < w.messages.length; i += 2) pairs.push({ q: w.messages[i], a: w.messages[i + 1] });
+  // Each answered dossier's receipt is fetched first (a failed one prints "not available", never
+  // silently nothing); the browser prints once the receipts are on the page.
+  const exportPdf = async () => {
+    const convId = w.conversation?.id;
+    if (!convId) return;
+    setPreparing(true);
+    const answered = pairs.map((p) => p.a).filter((a) => a.status === "answered" && a.request_id);
+    const got = await Promise.all(answered.map((a) => getReceipt(convId, a.request_id!).catch(() => null)));
+    setPrinted(new Map(answered.map((a, i) => [a.request_id!, got[i]])));
+    setPreparing(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
 
   return (
     <ConversationIdContext.Provider value={w.conversation?.id ?? null}>
@@ -94,8 +110,8 @@ export function InvestigacionView() {
               <ConversationBar conversation={w.conversation} onRename={(x) => void w.rename(x)} onDelete={() => void w.remove()} matter={<MatterPicker compact matters={matters} value={w.conversation.matter_id} onChange={(m) => void w.move(m)} />} />
               <div className="toolbar">
                 <ScopeSummary conversation={w.conversation} rows={catalogs.rows} personas={catalogs.personas} />
-                <button type="button" className="button button-quiet" onClick={() => window.print()} disabled={pairs.length === 0}>
-                  {t("export")}
+                <button type="button" className="button button-quiet" onClick={() => void exportPdf()} disabled={pairs.length === 0 || preparing}>
+                  {preparing ? t("exportPreparing") : t("export")}
                 </button>
               </div>
             </>
@@ -110,7 +126,7 @@ export function InvestigacionView() {
             </section>
           )}
           {pairs.map((p) => (
-            <Dossier key={p.q.seq} question={p.q.content} answer={p.a} onOpen={setViewing} />
+            <Dossier key={p.q.seq} question={p.q.content} answer={p.a} onOpen={setViewing} printed={p.a.status === "answered" && p.a.request_id && printed ? (printed.get(p.a.request_id) ?? null) : undefined} />
           ))}
           {w.runningHere && (
             <article className="dossier">

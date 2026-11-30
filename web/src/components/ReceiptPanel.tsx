@@ -66,7 +66,7 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
             </p>
           ) : (
             <>
-              <h4>{t("atAnswer", { date: when(rec.answered_at) })}</h4>
+              <h3>{t("atAnswer", { date: when(rec.answered_at) })}</h3>
               <ul>
                 {rec.status === "refused" ? (
                   <li>{t("refused")}</li>
@@ -78,7 +78,7 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
                   </>
                 )}
               </ul>
-              <h4>{t("now", { date: when(rec.checked_at) })}</h4>
+              <h3>{t("now", { date: when(rec.checked_at) })}</h3>
               <ul>
                 <li data-ok={rec.citations_resolved === rec.citations}>
                   <span aria-hidden="true">{rec.citations_resolved === rec.citations ? "✓ " : "⚠ "}</span>
@@ -97,12 +97,12 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
               </ul>
               {rec.units.length > 0 && (
                 <>
-                  <h4>{t("today")}</h4>
+                  <h3>{t("today")}</h3>
                   <ul>
                     {rec.units.map((u) => {
                       const s = unitStatus(u);
                       return (
-                        <li key={u.cite_id} className={u.current ? undefined : "reform-notice"} role={u.current ? undefined : "note"}>
+                        <li key={u.cite_id} className={u.current ? undefined : "reform-notice"}>
                           {!u.current && <span aria-hidden="true">⚠ </span>}
                           <strong>{u.citation_string ?? u.cite_id}</strong>: {t(`unit.${s.key}`, s.values)}
                         </li>
@@ -111,7 +111,7 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
                   </ul>
                 </>
               )}
-              <h4>{t("notVerified")}</h4>
+              <h3>{t("notVerified")}</h3>
               <ul>
                 {rec.not_verified.map((k) => (
                   <li key={k}>{t(`check.${k}`)}</li>
@@ -131,5 +131,30 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
         </section>
       )}
     </div>
+  );
+}
+
+/** Brand.md 8.5 / ADR-081: the receipt printed at the end of a dossier ("Exportar PDF"), the same
+ *  text as "Copiar constancia". `rec === null`: it could not be loaded when printing, and says so. */
+export function ReceiptPrint({ rec }: { rec: Receipt | null }) {
+  const t = useTranslations("receipt");
+  const format = useFormatter();
+  if (rec === null) {
+    return (
+      <section className="print-only receipt-print">
+        <p>{t("printMissing")}</p>
+      </section>
+    );
+  }
+  const when = (iso: string) =>
+    format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: localZone() });
+  const [title, ...rest] = receiptText(rec, (k, v) => t(k, v), when).split("\n");
+  return (
+    <section className="print-only receipt-print" aria-label={title}>
+      <h3>{title}</h3>
+      {rest.filter((l) => l.trim()).map((l, i) => (
+        <p key={i}>{l}</p>
+      ))}
+    </section>
   );
 }

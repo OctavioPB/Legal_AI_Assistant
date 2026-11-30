@@ -236,7 +236,8 @@
       "question": "Question",
       "export": "Export PDF",
       "ex1": "What severance is owed to a worker for unjustified dismissal?",
-      "ex2": "What requirements must the employer's termination notice meet?"
+      "ex2": "What requirements must the employer's termination notice meet?",
+      "exportPreparing": "Preparing the receipts…"
     },
     "case": {
       "pageTitle": "Argue",
@@ -919,6 +920,7 @@
       "faithfulness": "That each paraphrase says the same as its source.",
       "applicability": "That the cited law applies to the facts of the case.",
       "completeness": "That no other relevant law is missing."
-    }
+    },
+    "printMissing": "Verification receipt not available when exporting: open it in the app."
   }
 }

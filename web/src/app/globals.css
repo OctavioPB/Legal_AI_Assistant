@@ -2493,12 +2493,12 @@ input[type="checkbox"] {
   background: var(--surface);
   font-size: 0.875rem;
 }
-.receipt-panel h4 {
+.receipt-panel h3 {
   font-size: 0.875rem;
   font-weight: 600;
   margin: var(--space-3) 0 var(--space-1);
 }
-.receipt-panel h4:first-child {
+.receipt-panel h3:first-child {
   margin-top: 0;
 }
 .receipt-panel ul {
@@ -2507,6 +2507,24 @@ input[type="checkbox"] {
 }
 .receipt-panel li[data-ok="true"] {
   color: var(--verified-fg);
+}
+.receipt-print {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+}
+.receipt-print h3 {
+  font-size: 0.875rem;
+  margin: 0 0 var(--space-1);
+}
+.receipt-print p {
+  margin: 0;
+}
+@media print {
+  section.print-only.receipt-print {
+    display: block;
+  }
 }
 .receipt-panel li.reform-notice {
   list-style: none;
