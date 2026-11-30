@@ -886,5 +886,39 @@
       "llm_unavailable": "El modelo no está disponible en este momento.",
       "generic": "No fue posible redactar la nota. Intente de nuevo."
     }
+  },
+  "receipt": {
+    "open": "Cómo se verificó esta respuesta",
+    "close": "Ocultar la constancia",
+    "title": "Constancia de verificación",
+    "loading": "Cargando la constancia…",
+    "error": "No se pudo cargar la constancia. Inténtelo de nuevo.",
+    "atAnswer": "Al responder ({date})",
+    "model": "Modelo: {model}",
+    "attempts": "{attempts, plural, =1 {# intento} other {# intentos}} · {retrieved, plural, =1 {# fragmento recuperado} other {# fragmentos recuperados}}",
+    "validated": "Validada por código: cada cita pertenece a lo recuperado para esta pregunta y cada oración con contenido jurídico lleva cita o va marcada como análisis propio.",
+    "refused": "El sistema no respondió; no se entregó texto del modelo.",
+    "now": "Comprobado de nuevo ahora ({date})",
+    "citations": "{ok} de {total} citas existen en el corpus",
+    "quotes": "{ok} de {total} citas textuales aparecen literalmente en el artículo citado",
+    "noQuotes": "La respuesta no contiene citas textuales",
+    "today": "Vigencia hoy de cada fuente citada",
+    "notVerified": "Lo que el código no verifica",
+    "review": "Eso lo revisa el abogado antes de usar la respuesta.",
+    "copy": "Copiar constancia",
+    "copied": "Constancia copiada",
+    "unit": {
+      "current": "vigente, versión {version}",
+      "currentSince": "vigente, versión {version}, desde el {date}",
+      "amended": "reformado después de la respuesta; texto vigente: {to}",
+      "derogated": "derogado después de la respuesta",
+      "removed": "ya no está en el corpus",
+      "notCurrent": "ya no es el texto vigente"
+    },
+    "check": {
+      "faithfulness": "Que cada paráfrasis diga lo mismo que su fuente.",
+      "applicability": "Que la norma citada aplique a los hechos del caso.",
+      "completeness": "Que no falte otra norma relevante."
+    }
   }
 }

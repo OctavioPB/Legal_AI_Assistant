@@ -771,3 +771,40 @@ export async function generateCheatsheet(
   }
   throw new ApiError(502, "stream_ended");
 }
+
+// ---- verification receipt of an answer (ADR-081) -----------------------------------------------
+export interface ReceiptUnit {
+  cite_id: string;
+  citation_string: string | null; // null: the unit no longer exists (a deleted firm document)
+  version_label: string | null;
+  valid_from: string | null;
+  valid_to: string | null;
+  current: boolean;
+  change: "amended" | "derogated" | "removed" | null;
+  successor: string | null;
+  successor_citation: string | null;
+  changed_on: string | null;
+}
+
+export interface Receipt {
+  request_id: string;
+  status: "answered" | "refused";
+  answered_at: string;
+  checked_at: string;
+  model_id: string | null;
+  attempts: number;
+  regenerations: number;
+  retrieved: number;
+  grounded: boolean | null;
+  refusal_reason: string | null;
+  citations: number;
+  citations_resolved: number;
+  sentences: number;
+  quotes: { text: string; cite_ids: string[]; verified: boolean }[];
+  quotes_verified: number;
+  units: ReceiptUnit[];
+  not_verified: ("faithfulness" | "applicability" | "completeness")[];
+}
+
+export const getReceipt = (convId: string, requestId: string) =>
+  json<Receipt>(`conversations/${encodeURIComponent(convId)}/receipts/${encodeURIComponent(requestId)}`);

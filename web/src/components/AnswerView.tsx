@@ -5,6 +5,7 @@ import { Fragment, useId, useState } from "react";
 import { citedIds, parseAnswer, plainWithNumbers, type Block, type Inline } from "@/lib/answer";
 import type { Citation } from "@/lib/api";
 import { CitationChip, CiteMark, UnverifiedId } from "./CitationChip";
+import { ReceiptPanel } from "./ReceiptPanel";
 
 type Labels = Map<string, { label: string; n: number }>;
 
@@ -118,12 +119,14 @@ export function AnswerView({
   onOpen,
   compact = false,
   numbers,
+  requestId,
 }: {
   text: string;
   citations: Citation[];
   onOpen: (id: string) => void;
   compact?: boolean;
   numbers?: Map<string, number>;
+  requestId?: string | null; // ADR-081: the stored answer whose verification receipt can be opened
 }) {
   const t = useTranslations("answer");
   const titleId = useId();
@@ -153,6 +156,7 @@ export function AnswerView({
       <VerifyStrip verified={verified} reasoning={reasoning} />
       {out}
       <CopyButton text={text} citations={citations} labels={labels} />
+      {requestId && <ReceiptPanel requestId={requestId} />}
       {!compact && (
         <section className="answer-sources" aria-labelledby={sourcesId}>
           <h3 id={sourcesId}>{t("citationsTitle")}</h3>

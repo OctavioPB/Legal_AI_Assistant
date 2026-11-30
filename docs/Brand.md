@@ -540,6 +540,15 @@ the start page and inline citations; the rest of §8–§10 remains in force.
   green) and, if there are marks of §3, "· M párrafos de análisis propio, sin respaldo normativo". It counts only what
   the system verified; never "N of M claims" (the system does not know how many claims there are).
 - Actions under the answer: "Copiar con citas" (text + a numbered list of sources).
+- **Verification receipt** (ADR-081), under a stored answer: a quiet disclosure button "Cómo se verificó esta
+  respuesta" (`aria-expanded`), loaded when opened, in a panel with the verified-green left rule. Four short headed
+  lists, always in this order: what was checked when it answered (model, attempts, fragments retrieved, validated
+  by code); what code re-checks now ("✓ N de N citas existen en el corpus", "✓ N de N citas textuales aparecen
+  literalmente en el artículo citado"; ⚠ and no green when a count falls short); the status today of each cited
+  source (a source no longer in force uses the notice style of §11.4 and says what happened and where it leads);
+  and **"Lo que el código no verifica"** (faithfulness of paraphrase, applicability, completeness), shown every time,
+  never collapsed or omitted. "Copiar constancia" copies the same text. Never a score, a percentage or "verified
+  answer": the receipt states checks, not a verdict on the answer.
 - **Sources panel:** numbered cards (number in light gold, citation in `--primary` 600, an excerpt of the text in
   the legal serif, max 4 lines, and "Abrir texto completo"). Investigación keeps its list per file.
 

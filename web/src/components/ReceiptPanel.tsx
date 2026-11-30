@@ -1,0 +1,135 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { createContext, useContext, useId, useState } from "react";
+import { getReceipt, type Receipt } from "@/lib/api";
+import { receiptText, unitStatus } from "@/lib/receipt";
+
+/** The conversation whose answers are on screen: a receipt is read under that conversation (ADR-081). */
+export const ConversationIdContext = createContext<string | null>(null);
+
+function localZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Brand.md 11.3: "Cómo se verificó esta respuesta", a disclosure under the answer. Loaded when
+ *  opened; what was checked when it answered, what code re-checks now, the status today of every
+ *  cited source, and what code does not verify. Never a score. */
+export function ReceiptPanel({ requestId }: { requestId: string }) {
+  const convId = useContext(ConversationIdContext);
+  const t = useTranslations("receipt");
+  const format = useFormatter();
+  const panelId = useId();
+  const [open, setOpen] = useState(false);
+  const [rec, setRec] = useState<Receipt | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  if (!convId) return null;
+  const when = (iso: string) =>
+    format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: localZone() });
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    if (next && !rec) {
+      setFailed(false);
+      getReceipt(convId, requestId)
+        .then(setRec)
+        .catch(() => setFailed(true));
+    }
+  };
+  const copy = async () => {
+    if (!rec) return;
+    try {
+      await navigator.clipboard.writeText(receiptText(rec, (k, v) => t(k, v), when));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 4000);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="receipt no-print">
+      <button type="button" className="button button-quiet" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+        {open ? t("close") : t("open")}
+      </button>
+      {open && (
+        <section id={panelId} className="receipt-panel" aria-label={t("title")}>
+          {failed ? (
+            <p role="alert">{t("error")}</p>
+          ) : !rec ? (
+            <p className="small muted" role="status">
+              {t("loading")}
+            </p>
+          ) : (
+            <>
+              <h4>{t("atAnswer", { date: when(rec.answered_at) })}</h4>
+              <ul>
+                {rec.status === "refused" ? (
+                  <li>{t("refused")}</li>
+                ) : (
+                  <>
+                    {rec.model_id && <li>{t("model", { model: rec.model_id })}</li>}
+                    <li>{t("attempts", { attempts: rec.attempts, retrieved: rec.retrieved })}</li>
+                    {rec.grounded && <li>{t("validated")}</li>}
+                  </>
+                )}
+              </ul>
+              <h4>{t("now", { date: when(rec.checked_at) })}</h4>
+              <ul>
+                <li data-ok={rec.citations_resolved === rec.citations}>
+                  <span aria-hidden="true">{rec.citations_resolved === rec.citations ? "✓ " : "⚠ "}</span>
+                  {t("citations", { ok: rec.citations_resolved, total: rec.citations })}
+                </li>
+                <li data-ok={rec.quotes_verified === rec.quotes.length}>
+                  {rec.quotes.length === 0 ? (
+                    t("noQuotes")
+                  ) : (
+                    <>
+                      <span aria-hidden="true">{rec.quotes_verified === rec.quotes.length ? "✓ " : "⚠ "}</span>
+                      {t("quotes", { ok: rec.quotes_verified, total: rec.quotes.length })}
+                    </>
+                  )}
+                </li>
+              </ul>
+              {rec.units.length > 0 && (
+                <>
+                  <h4>{t("today")}</h4>
+                  <ul>
+                    {rec.units.map((u) => {
+                      const s = unitStatus(u);
+                      return (
+                        <li key={u.cite_id} className={u.current ? undefined : "reform-notice"} role={u.current ? undefined : "note"}>
+                          {!u.current && <span aria-hidden="true">⚠ </span>}
+                          <strong>{u.citation_string ?? u.cite_id}</strong>: {t(`unit.${s.key}`, s.values)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+              <h4>{t("notVerified")}</h4>
+              <ul>
+                {rec.not_verified.map((k) => (
+                  <li key={k}>{t(`check.${k}`)}</li>
+                ))}
+              </ul>
+              <p className="small">{t("review")}</p>
+              <p className="answer-actions">
+                <button type="button" className="button button-quiet" onClick={() => void copy()}>
+                  {t("copy")}
+                </button>
+                <span className="small muted" role="status">
+                  {copied ? t("copied") : ""}
+                </span>
+              </p>
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

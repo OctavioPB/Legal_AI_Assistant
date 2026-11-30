@@ -1804,6 +1804,49 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   drafting model is a model change (golden run, invariant 2). Pending: the owner's choice; lawyer authors and graders;
   a cost quote for a rented GPU session if C is reached.
 
+- ADR-081 (Accepted 2026-11-30 for (1), decided by Claude under the owner's instruction to strengthen the app's core
+  advantage over the market; (2)-(4) Proposed): The core advantage is verification done by code and SHOWN: every
+  stored answer carries a verification receipt that anyone in the firm can open later, re-checked against the corpus
+  at the moment it is opened.
+  Context: the market sells verification as a claim. Stanford's study of the leading legal research tools (Magesh et
+  al., "Hallucination-Free?", 2024, later in the Journal of Empirical Legal Studies) measured Lexis+ AI and
+  Westlaw's AI tools hallucinating in 17-33 % of queries, counting a real citation that does not support its claim as
+  a hallucination, while vendors advertised "hallucination-free" linked citations without published evidence. A
+  search of the Mexican market (2026-11-30) found no comparable product with Mexican federal and state law,
+  per-unit reform tracking and published verification. This project's differentiators are, in order of how hard they
+  are to copy: (a) verification by code (citation in the retrieved set, verbatim quotation, coverage, decree lists,
+  system-written refusal; invariant 6); (b) the versioned corpus with its reform watcher, lineage and "law as of a
+  date" (ADR-017/050); (c) the hard jurisdiction pre-filter for Mexican states and municipalities; (d) local,
+  private deployment with RLS (ADR-014, ADR-001/002). The lawyer sees only a "✓ N citas comprobadas" strip, so (a)
+  and (b) are invisible at the moment they matter: when an answer is reused days later, possibly after a reform.
+  Options: (1) a per-answer receipt: what was checked when it answered, what code re-checks NOW, the status today of
+  each cited unit, and what code does NOT verify, said every time; (2) a public, reproducible benchmark of the
+  contract in the Stanford style on lawyer-written cases (needs ADR-035's lawyers); (3) the fidelity checker of
+  ADR-034/060, which closes the exact gap the Stanford study counts (needs a model download and lawyer labels);
+  (4) answers re-verified automatically after a reform, beyond today's alerts (needs (1) first). Decision: build (1)
+  now; (2)-(4) stay Proposed in that order of value, each blocked on lawyer time or a download.
+  Built: `app/chat/receipt.py`, `GET /conversations/{id}/receipts/{request_id}` (read under the conversation's RLS:
+  author or matter member; another firm, a colleague outside the matter and an unknown request are 404). Recorded:
+  attempts, regenerations, fragments retrieved, final verdict and resolved model, from the audit row of that request.
+  Re-checked now: every cited unit still resolves (cite_ids are immutable, invariant 3), and every quotation of at
+  least `validator_quote_min_words` words appears verbatim (folded) in the WHOLE article or transitorio
+  (`doc_nodes.full_text`) of a unit cited in its own sentence. The article contains the fragment the validator
+  checked, so a delivered answer cannot fail by construction; a failure would mean the stored text changed and is
+  shown, never hidden. Status today: version, validity and, when not current, the lineage's change and successor
+  (`successions`). Not verified, always listed: faithfulness of paraphrase, applicability, completeness. Page:
+  "Cómo se verificó esta respuesta" under every stored answer (Conversar, Investigación, Argumentar), "Copiar
+  constancia", Brand.md §11.3. No migration, no model call, no change to answers, retrieval or the validator (no
+  golden run, invariant 2). Evidence: on every stored assistant message (21: 19 answered, 2 refused) 54/54
+  citations resolve and 9/9 quotations re-verify; on the 78 distinct answers of every full golden run, 38/38
+  quotations re-verify against their articles; tests `tests/test_receipt.py` (the quote rule including a quotation
+  whose text exists only in a source NOT cited in its sentence, RLS, a unit reformed after the answer showing
+  "amended" and its successor) and `web/tests/receipt.test.ts`. Consequences: (+) the advantage is visible and
+  checkable by the lawyer, and the receipt states its own limits, which is what a "hallucination-free" claim does
+  not; (−) the receipt proves provenance and currency, not that the answer is right (said in it); it reads the audit
+  row, so its "recorded" half follows the firm's audit retention (ADR-013); it is a page action, not yet part of a
+  printed or exported dossier. Pending: (2) lawyer-written benchmark cases; (3) ADR-034's download and ADR-035's
+  labels; (4) design; the receipt in the PDF/print of a dossier.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

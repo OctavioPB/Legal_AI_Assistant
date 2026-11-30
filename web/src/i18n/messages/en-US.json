@@ -886,5 +886,39 @@
       "llm_unavailable": "The model is not available right now.",
       "generic": "The note could not be drafted. Try again."
     }
+  },
+  "receipt": {
+    "open": "How this answer was verified",
+    "close": "Hide the receipt",
+    "title": "Verification receipt",
+    "loading": "Loading the receipt…",
+    "error": "The receipt could not be loaded. Please try again.",
+    "atAnswer": "When it answered ({date})",
+    "model": "Model: {model}",
+    "attempts": "{attempts, plural, =1 {# attempt} other {# attempts}} · {retrieved, plural, =1 {# fragment retrieved} other {# fragments retrieved}}",
+    "validated": "Validated by code: every citation belongs to what was retrieved for this question, and every sentence with legal content carries a citation or is marked as the assistant's own analysis.",
+    "refused": "The system did not answer; no model text was delivered.",
+    "now": "Checked again now ({date})",
+    "citations": "{ok} of {total} citations exist in the corpus",
+    "quotes": "{ok} of {total} verbatim quotations appear word for word in the cited article",
+    "noQuotes": "The answer contains no verbatim quotations",
+    "today": "Status today of each cited source",
+    "notVerified": "What code does not verify",
+    "review": "The lawyer reviews that before using the answer.",
+    "copy": "Copy receipt",
+    "copied": "Receipt copied",
+    "unit": {
+      "current": "in force, version {version}",
+      "currentSince": "in force, version {version}, since {date}",
+      "amended": "amended after the answer; text in force: {to}",
+      "derogated": "repealed after the answer",
+      "removed": "no longer in the corpus",
+      "notCurrent": "no longer the text in force"
+    },
+    "check": {
+      "faithfulness": "That each paraphrase says the same as its source.",
+      "applicability": "That the cited law applies to the facts of the case.",
+      "completeness": "That no other relevant law is missing."
+    }
   }
 }

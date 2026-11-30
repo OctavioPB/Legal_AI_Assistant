@@ -25,6 +25,7 @@ citations, a structured refusal visible in the UI, and golden suite v1 green.
 
 | ID | Task | deps | DoD |
 |---|---|---|---|
+| 2026-11-30 | ADR-081 (Accepted for the receipt) | By Claude, at the owner's request to strengthen the core advantage over the market. Every stored answer has a verification receipt ("Cómo se verificó esta respuesta"): what was checked when it answered, what code re-checks now (citations resolve, quotations verbatim in the cited article), the status today of each cited source (lineage after reforms), and what code does not verify. Read-only, no migration, no model call. Stored answers: 54/54 citations, 9/9 quotations; golden answers 38/38 quotations. Next, Proposed: a public Stanford-style benchmark, the fidelity checker, re-verification after reforms. |
 | 2026-11-30 | ADR-080 (Proposed) | At the owner's question on a proprietary model. Recommendation: no model from scratch; lawyer-reviewed data first (200-300 cases), then a small specialist (fidelity checker, ADR-034/060), then a LoRA of the drafting model, each measured and kept only if no category gets worse; never trained on client documents. Pending the owner's choice and lawyer time. |
 | WS0.T01 | Scaffold monorepo (`app/` FastAPI + `web/` Next.js), `uv init`, lockfile, ruff, pre-commit | — | `uv sync && uv run pytest` runs clean; CI (lint+tests) green |
 | WS0.T02 `[x]` | `docker-compose` with Postgres 16 + pgvector + Redis; healthchecks | T01 | `docker compose up -d` leaves `psql` with `CREATE EXTENSION vector; ltree` available |

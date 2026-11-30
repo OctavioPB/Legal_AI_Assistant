@@ -39,6 +39,7 @@ from app.agents.runs import (
 from app.api.deps import CodedError, PrincipalDep, StateDep
 from app.api.models import check_profile
 from app.api.routes import log, stream_error_code
+from app.chat.receipt import Receipt, build_receipt
 from app.chat.service import (
     MAX_QUERY_CHARS,
     CaseBrief,
@@ -588,6 +589,22 @@ def start_debate(conv_id: uuid.UUID, body: DebateIn, p: PrincipalDep, st: StateD
     out = get_run(st.engine, p.tenant_id, p.user_id, run_id, st.started_at)
     assert out is not None
     return out
+
+
+@router.get("/{conv_id}/receipts/{request_id}", response_model=Receipt)
+def get_receipt(
+    conv_id: uuid.UUID, request_id: uuid.UUID, p: PrincipalDep, st: StateDep
+) -> Receipt:
+    """ADR-081: what was checked when this answer was delivered, what code re-checks now, the status
+    today of every cited unit, and what code does not verify. Read-only; no model call."""
+    with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
+        _own(conn, conv_id)
+        r = build_receipt(
+            conn, conv_id, request_id, min_words=st.settings.validator_quote_min_words
+        )
+    if r is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "message not found")
+    return r
 
 
 @router.get("/{conv_id}/debate")

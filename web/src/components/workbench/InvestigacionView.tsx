@@ -17,6 +17,7 @@ import { Workbench } from "./Workbench";
 import { MatterPicker, useInitialMatter, useMatters } from "./MatterPicker";
 import { ModelPicker, useModels } from "./ModelPicker";
 import type { ModelKey } from "@/lib/api";
+import { ConversationIdContext } from "@/components/ReceiptPanel";
 
 /** One question and its dossier (sections I-V, Brand.md 4), with its own numbered sources. */
 function Dossier({ question, answer, onOpen }: { question: string; answer: Message; onOpen: (id: string) => void }) {
@@ -28,7 +29,7 @@ function Dossier({ question, answer, onOpen }: { question: string; answer: Messa
       {answer.status === "refused" ? (
         <RefusalCard reason={answer.refusal_reason} />
       ) : (
-        <AnswerView text={answer.content} citations={answer.citations} onOpen={onOpen} />
+        <AnswerView text={answer.content} citations={answer.citations} onOpen={onOpen} requestId={answer.request_id} />
       )}
     </article>
   );
@@ -79,6 +80,7 @@ export function InvestigacionView() {
   for (let i = 0; i + 1 < w.messages.length; i += 2) pairs.push({ q: w.messages[i], a: w.messages[i + 1] });
 
   return (
+    <ConversationIdContext.Provider value={w.conversation?.id ?? null}>
     <Workbench
       title={t("title")}
       failed={failed}
@@ -149,5 +151,6 @@ export function InvestigacionView() {
       )}
       <SourceViewer citeId={viewing} onClose={() => setViewing(null)} />
     </Workbench>
+    </ConversationIdContext.Provider>
   );
 }

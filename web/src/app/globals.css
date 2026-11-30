@@ -2480,6 +2480,38 @@ input[type="checkbox"] {
 .verify-own {
   color: var(--reasoning-fg);
 }
+/* ADR-081: verification receipt under an answer (Brand.md 11.3) */
+.receipt {
+  margin: var(--space-2) 0 0;
+}
+.receipt-panel {
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--verified-fg);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.receipt-panel h4 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: var(--space-3) 0 var(--space-1);
+}
+.receipt-panel h4:first-child {
+  margin-top: 0;
+}
+.receipt-panel ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.receipt-panel li[data-ok="true"] {
+  color: var(--verified-fg);
+}
+.receipt-panel li.reform-notice {
+  list-style: none;
+  margin: var(--space-1) 0 var(--space-1) calc(-1 * var(--space-4));
+}
 .answer-actions {
   display: flex;
   flex-wrap: wrap;
