@@ -1981,6 +1981,40 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   links, the search with its marks and no control character on the page, the grouped types; axe on the matter page
   with results and on both pages in both themes).
 
+- ADR-087 (Accepted 2026-11-30, decided by Claude under the owner's delegation): Divisions and articles that Docling
+  glued on one line are split by three more clean-up rules, and the three state codes that had them enter as new
+  versions through the inbox. Closes ADR-067's "CAPITULO XVI ... Art. 635" item.
+  Context: in the stored Nuevo León Civil Code a chapter and its first article share a line ("CAPITULO XVI DEL ESTADO
+  DE INTERDICCION Art. 635.- ..."), a title and a chapter follow an article's last sentence ("... lo eran. TITULO
+  DECIMO ... CAPITULO I DE LA EMANCIPACION Art. 641.- ...") and an article follows the previous one's reform notes
+  ("Art. 642.- (DEROGADO, ...) (REFORMADO, ...) Art. 643.- ..."); arts. 635, 641 and 643 were not units of their own,
+  and art. 640 carried the next title. Options: (A) leave it; (B) the rules for future parses only; (C) the rules plus
+  the ADR-063/067/078 route (corrected text as a new version; a cite_id's text never changes). Decision: C.
+  `split_glued_divisions` in `app/ingestion/parser.py`: (1) an UPPER-CASE division with its numeral (LIBRO, TÍTULO,
+  CAPÍTULO, SECCIÓN + Roman or ordinal word) after a sentence end starts its own line; (2) on a division's line, a
+  later division or an article heading with ".-" starts its own line; (3) on a line that opens with an article
+  heading, a later heading right after ")" starts its own line (a line that opens with a note keeps it, ADR-053).
+  Mixed-case prose and cross-references (no ".-") are untouched. Measured on all 31 loaded and source texts: only
+  Nuevo León (48 lines), Baja California (3: "... OBLIGACIONES. CAPITULO I DEL PAGO", "TÍTULO DÉCIMO ... CAPÍTULO
+  ÚNICO" twice) and Jalisco (2: "de edad. TÍTULO SEPTIMO", "TÍTULO SEXTO CAPÍTULO I ...") change, every change a correct
+  split; each corrected text equals its stored text ignoring whitespace. Their stored versions came from text files,
+  so index rebuilds were never blocked (ADR-068), but the live data needed the fix. Watcher: `CC_NL 2026.01.16r093615`
+  (unchanged 3 108, amended 15, added 34: arts. 635, 641, 643, 1476-1488 and others now citable as themselves; removed
+  2: a loose reform-note paragraph and the art. 2372 paragraph, whose text now sits under Título Sexto instead of
+  Quinto; art. 2372 itself stays a paragraph because its note, "SE SUSPENDE LA VIGENCIA", is not one the grammar
+  strips), `CC_BC 2026.11.30` (unchanged 3 128, amended 1, 35 breadcrumbs corrected), `CC_JAL 2026.11.30` (unchanged
+  3 368, amended 1, 53 breadcrumbs corrected). Baja California and Jalisco print no reform date, so their new
+  versions have none (the label is the load date, as ADR-067). 13 eval ids re-pointed where the lineage says
+  unchanged. Evidence: retrieval-only `golden-20261130T174139Z-after-adr087-main-retrieval`, `...174204Z-...-states-`,
+  `...174215Z-...-temporal-`, `...174233Z-...-multi-retrieval` vs the previous runs, ignoring version suffixes: states,
+  temporal and multi-issue identical case by case; main identical except gd2-012 (Nuevo León), gold still rank 1, one
+  other NL unit in its context; τ re-checked (`tau-20261130T174509Z`, unchanged, 0.58 kept); doctor 60/60; 4 tests in
+  `tests/ingestion/test_glued_divisions.py` (the real lines, the units and breadcrumbs they produce, and what must stay
+  untouched). Pending: a note-prefix catalogue for "SE SUSPENDE LA VIGENCIA" (art. 2372) measured on its own.
+
+- ADR-041 closed for this machine 2026-11-30: `OLLAMA_MAX_LOADED_MODELS=3` is set as a user variable, so Ollama keeps
+  both models loaded however it starts (tray or launcher); the launcher keeps warning on a machine without it.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

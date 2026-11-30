@@ -71,10 +71,10 @@ _GLUED_AFTER_DATE = re.compile(rf"(?<=\d{{2}}-\d{{2}}-\d{{4}})[ \t]+(?={_ART_HEA
 # A heading with its ".-" right after "Se deroga" starts its own line. Measured: that one line, in
 # every loaded text.
 _GLUED_AFTER_REPEAL = re.compile(rf"(?<=Se deroga)[ \t]+(?={_ART_HEAD}[ \t]*\.[ \t]*-)", re.I)
-# ADR-087: Nuevo León's Civil Code also comes out of Docling with a division and its first article on
-# one line ("CAPITULO XVI DEL ESTADO DE INTERDICCION Art. 635.- Son nulos ..."), a title and a chapter
-# glued after an article's last sentence ("... lo eran. TITULO DECIMO DE LA EMANCIPACIÓN ... CAPITULO I
-# DE LA EMANCIPACION Art. 641.- ...") and an article glued after the previous one's reform notes
+# ADR-087: Nuevo León's Civil Code also comes out of Docling with a division and its first article
+# on one line ("CAPITULO XVI DEL ESTADO DE INTERDICCION Art. 635.- Son nulos ..."), a title and a
+# chapter glued after an article's last sentence ("... lo eran. TITULO DECIMO DE LA EMANCIPACIÓN ...
+# CAPITULO I DE LA EMANCIPACION Art. 641.- ...") and an article glued after the previous one's notes
 # ("Art. 642.- (DEROGADO, ...) (REFORMADO, ...) Art. 643.- El emancipado ..."). Three narrow rules,
 # all on UPPER-CASE divisions with their numeral (a cross-reference in prose is mixed case) and on
 # headings with their ".-" (a cross-reference has none):
@@ -89,8 +89,8 @@ _GLUED_DIVISION = re.compile(rf"(?<=[.;:])[ \t]+(?={_DIVISION})")
 # (2) on a division's line, a later division or an article heading starts its own line
 _DIVISION_LINE = re.compile(rf"^{_DIVISION}")
 _INSIDE_DIVISION = re.compile(rf"(?<=[A-ZÁÉÍÓÚÑ])[ \t]+(?={_DIVISION}|{_ANY_ART})")
-# (3) on an article's line, an article heading after a closing parenthesis starts its own line (a
-# line that OPENS with a note, "(REFORMADO, ...) Art. 2o.-", is a note on its own heading: untouched)
+# (3) on an article's line, an article heading after a closing parenthesis starts its own line
+# (a line that OPENS with a note, "(REFORMADO, ...) Art. 2o.-", is a note on its own heading)
 _ARTICLE_LINE = re.compile(rf"^{_ANY_ART}")
 _AFTER_NOTE = re.compile(rf"(?<=\))[ \t]+(?={_ANY_ART})")
 
