@@ -314,6 +314,12 @@ def build_deps() -> tuple[Any, Engine]:
     return st, st.engine
 
 
+def errored(results: list[CaseResult]) -> list[str]:
+    """ADR-078: ids of cases that raised instead of running. Their rates count them as misses, so a
+    run with any is not a measurement: it is reported loudly and the command exits 3."""
+    return [r.id for r in results if r.error]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="evals.run")
     ap.add_argument("--suite", choices=["golden"], default="golden")
@@ -403,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
         "n_by_category": {cat: sum(r.category == cat for r in results) for cat in {r.category for r in results}},
         "summary": summary,
         "gates": gate_report(summary["gating"], summary["n_gating"]),  # type: ignore[arg-type]
+        "errored_cases": errored(results),
         "cases": [r.model_dump() for r in results],
         "seconds": round(time.monotonic() - t0, 1),
     }  # fmt: skip
@@ -418,10 +425,15 @@ def main(argv: list[str] | None = None) -> int:
                                 ensure_ascii=False, indent=1) + "\n")  # fmt: skip
     sys.stdout.write(f"\nrun record: evals/runs/{run_id}/report.json"
                      f"{'  (DIRTY tree: not trusted for gates)' if dirty else ''}\n")  # fmt: skip
+    if bad := errored(results):
+        sys.stdout.write(
+            f"ERRORED CASES (counted as misses; re-run before reading the rates): {bad}\n"
+        )
+        return 3
     return 0
 
 
-__all__ = ["main", "matches", "preflight", "run_case"]
+__all__ = ["errored", "main", "matches", "preflight", "run_case"]
 
 if __name__ == "__main__":
     raise SystemExit(main())

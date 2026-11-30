@@ -1739,6 +1739,31 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   Pending: lawyer review of the wording; whether multi-law decree transitorios about ANOTHER law (gf1-010's is about
   the Ley de Instituciones de Crédito) deserve a stronger notice.
 
+- ADR-078 (Accepted 2026-11-30, decided by Claude under the owner's delegation): The Código de Comercio's art. 1193,
+  glued to art. 1192, is separated by one more clean-up rule and enters as a new CCOM version through the inbox; no
+  generation flip. Closes ADR-076's "art. 1193 stays glued".
+  Context: Docling gives "Artículo 1192.- Se deroga Artículo 1193.- Se deroga" on one line, with no period or date,
+  so neither ADR-053's rule nor ADR-076's fires. Options: (A) leave it (art. 1193 is not citable as itself);
+  (B) the rule only, for the CCOM's next reform (rejected: an index rebuild re-parses every live law and requires its
+  text to hash to the stored checksum, ADR-006/068, so the stored CCOM would block rebuilds); (C) the rule plus the
+  ADR-063/067 route: the corrected text as a new version through the watcher's inbox. Decision: C.
+  `_GLUED_AFTER_REPEAL` (a heading with ".-" right after "Se deroga" starts its own line) matches that one line in
+  all 27 loaded and new texts. Verified before ingesting: the official PDF re-parsed today hashes to the stored
+  checksum once that one line break is removed, so the new text differs by exactly one newline. Watcher:
+  `CCOM 2025.11.14r175428`, unchanged 2 090, amended 1 (art. 1192), added 1 (art. 1193), 2 149 chunks; the retired
+  version keeps its rows (invariant 3) and is rebuilt from its own tree (ADR-068). Fixture tests for this rule and
+  ADR-076's (which had none) in `tests/ingestion/test_glued_repeals.py`. Evidence: the 4 eval references to
+  `CCOM-ART75` (lineage: unchanged) re-pointed; retrieval-only federal `golden-20261130T015625Z-after-ccom1193-
+  federal-retrieval` and main `golden-20261130T015653Z-after-ccom1193-main-retrieval`: every case the same units,
+  gate decision and gold rank as before, ignoring version suffixes. τ re-checked (`tau-20261130T015926Z`): identical
+  to ADR-076's (AUC 0.935; 87.6 % / 78.8 %), 0.58 kept, `config/retrieval.local.yaml` updated by hand; doctor 59/59.
+  CORRECTION to ADR-076: in `golden-20261129T232004Z-after-federal-codes-main-retrieval` case gd2-006 failed with a
+  transient Windows socket error on the embedding call (empty hits), not a retrieval result; its gold is never
+  retrieved in any run, so recall and every rate stand, and the full run of ADR-076 retrieved it normally.
+  Fixed with it: `evals.run` now lists `errored_cases` in the report, prints them after the rates and exits 3
+  (`evals.run::errored`, test in `tests/evals/test_errored_cases.py`), so an errored case can no longer pass as a
+  miss unnoticed.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

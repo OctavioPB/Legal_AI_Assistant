@@ -67,7 +67,7 @@ _GLUED_ART = re.compile(
 # derogado DOF 27-08-1932 Artículo 341.- (Se deroga). ..." (109 times). A heading with its ".-"
 # right after a DOF date starts its own line. Measured: no other loaded text has this form.
 _GLUED_AFTER_DATE = re.compile(rf"(?<=\d{{2}}-\d{{2}}-\d{{4}})[ \t]+(?={_ART_HEAD}[ \t]*\.[ \t]*-)")
-# ADR-078: and once without any date or period: "Artículo 1192.- Se deroga Artículo 1193.- Se deroga".
+# ADR-078: and once with no date or period: "Artículo 1192.- Se deroga Artículo 1193.- Se deroga".
 # A heading with its ".-" right after "Se deroga" starts its own line. Measured: that one line, in
 # every loaded text.
 _GLUED_AFTER_REPEAL = re.compile(rf"(?<=Se deroga)[ \t]+(?={_ART_HEAD}[ \t]*\.[ \t]*-)", re.I)
