@@ -1781,6 +1781,29 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   exposed it is the overfitting ADR-033 refused for gd2-024. Pending: lawyer-written cross-lingual cases (>= 10, with
   terms of art) to measure A against B; the glossary itself written or reviewed by a lawyer.
 
+- ADR-080 (Proposed 2026-11-30, by Claude at the owner's question "¿qué tan viable es tener un modelo propietario?"):
+  A proprietary model, if any, is an open-weights model adapted on lawyer-reviewed public-law data, starting with a
+  small specialist (a fidelity checker), never a model trained from scratch and never on client documents.
+  Context: the owner asked whether the product should have its own model. Evidence already in the log: adapting the
+  embedder on 2 903 synthetic questions learned those questions and won nothing on the golden suites (ADR-046);
+  three rerankers lost to the dense baseline (ADR-014, 037, 047); the drafting model is swappable behind aliases
+  (ADR-003) because the system verifies the model (invariant 6), so a tuned model removes no check and could only
+  lower false refusals and regenerations (today 1/20 and 0.04 on the main suite, ADR-042). Options: (A) no own
+  model; (B) train from scratch (rejected: cost in the millions and no advantage, the validator is what carries
+  quality); (C) LoRA of the drafting model (Qwen3 4B fits the RTX 5060; gemma4 26B needs a rented GPU for hours,
+  estimated hundreds of USD, not quoted) on answers the validator accepted AND a lawyer approved; (D) small
+  specialists first: the fidelity checker of ADR-034/060 (the risk the validator cannot see: right citation,
+  wrong paraphrase), then applicability. Recommendation: data first (200-300 lawyer-written or graded cases, which
+  also serve ADR-032/035 whether or not anything is trained), then D, then C, each measured against its base with
+  the golden suites and kept only if no category gets worse. Rules if built: training data only from public law and
+  cases written for the purpose, with consent; never a firm's documents or conversations (a model trained on firm A's
+  file can repeat it to firm B, which no RLS policy can stop: it would break ADR-001/002's perimeter); weights pinned
+  like any model (ADR-014); licence terms (Qwen Apache-2.0, Gemma's terms) reviewed by a person before calling it
+  proprietary. Consequences: (+) the defensible assets stay the versioned corpus with its watcher, the validator and
+  the lawyer-graded data, and a tuned model adds to them; (−) nothing is trainable until lawyer time is spent; a tuned
+  drafting model is a model change (golden run, invariant 2). Pending: the owner's choice; lawyer authors and graders;
+  a cost quote for a rented GPU session if C is reached.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
