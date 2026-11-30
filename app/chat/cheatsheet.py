@@ -59,12 +59,14 @@ _LAB: dict[str, dict[str, Any]] = {
            "kind": {"chat": "consulta", "research": "investigación", "case": "caso"},
            "side": "Parte que represento", "facts": "Hechos", "claim": "Pretensión",
            "user": "Usuario", "assistant": "Asistente", "saved": "Fuentes guardadas en el asunto",
+           "links": "Vínculos del abogado entre documentos y ley",
            "material": "Material del asunto (no es fuente)",
            "now": "Mensaje actual:\nPrepara la hoja de puntos clave de este asunto."},
     "en": {"matter": "Matter", "ref": "Reference", "desc": "Description", "notes": "Matter notes",
            "conv": "Conversation", "kind": {"chat": "chat", "research": "research", "case": "case"},
            "side": "Side I represent", "facts": "Facts", "claim": "Claim", "user": "User",
            "assistant": "Assistant", "saved": "Sources saved in the matter",
+           "links": "The lawyer's links between documents and the law",
            "material": "Matter material (not a source)",
            "now": "Current message:\nPrepare the key-points sheet of this matter."},
 }  # fmt: skip
@@ -141,6 +143,21 @@ def collect(
             {"m": matter_id},
         ).scalars()
     )
+    # ADR-085: the lawyer's own links between the matter's documents and the law; both units become
+    # sources the sheet may cite, and the pair (with its note) is material, never a source itself
+    links = conn.execute(
+        text(
+            "SELECT l.document_cite_id, l.law_cite_id, coalesce(l.note, '') AS note, "
+            "coalesce(dc.citation_string, l.document_cite_id) AS doc, "
+            "coalesce(lc.citation_string, l.law_cite_id) AS law FROM matter_links l "
+            "LEFT JOIN chunks dc ON dc.cite_id = l.document_cite_id AND dc.matter_id = l.matter_id "
+            "LEFT JOIN chunks lc ON lc.cite_id = l.law_cite_id AND lc.matter_id IS NULL "
+            "WHERE l.matter_id = :m ORDER BY l.created_at LIMIT 20"
+        ),
+        {"m": matter_id},
+    ).all()
+    n_saved = len(saved)  # the count the sheet reports stays the saved sources only
+    saved += [i for r in links for i in (r.document_cite_id, r.law_cite_id) if i not in saved]
     head = [f"{lab['matter']}: {_clip(m.title, 200)}"]
     if m.client_ref:
         head.append(f"{lab['ref']}: {_clip(m.client_ref, 200)}")
@@ -148,6 +165,13 @@ def collect(
         head.append(f"{lab['desc']}: {_clip(m.description, 1500)}")
     if notes:
         head.append(lab["notes"] + ":\n" + "\n".join(f"- {_clip(n, 800)}" for n in notes))
+    if links:
+        pairs = (
+            f"- {_clip(r.doc, 200)} <-> {_clip(r.law, 200)}"
+            + (f": {_clip(r.note, 600)}" if r.note else "")
+            for r in links
+        )
+        head.append(lab["links"] + ":\n" + "\n".join(pairs))
     blocks: list[str] = []
     contexts: list[tuple[SessionContext, list[str]]] = []
     weight: Counter[str] = Counter(saved)
@@ -190,8 +214,8 @@ def collect(
             )
             lines.append(f"{lab[mm.role]}: {_clip(body, 1500)}")
         blocks.append("\n".join(lines))
-    if saved:
-        head.append(f"{lab['saved']}: {len(saved)}")
+    if n_saved:
+        head.append(f"{lab['saved']}: {n_saved}")
     budget = s.cheatsheet_material_chars
     kept: list[str] = []
     for b in ["\n".join(head), *blocks]:  # the matter first, then the newest conversations
@@ -210,7 +234,8 @@ def collect(
         counts={
             "conversations": len(convs),
             "notes": len(notes),
-            "saved_sources": len(saved),
+            "saved_sources": n_saved,
+            "links": len(links),
             "material_chars": sum(len(k) for k in kept),
         },
         cite_weight=weight,

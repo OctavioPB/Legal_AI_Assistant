@@ -103,12 +103,21 @@ class Settings(BaseSettings):
     # the code once (~2 700 requests for the Labor Code), later runs only the changed ones.
     leginfo_max_requests: int = 4_000
     # ADR-027: the legal news feed (fixed rules, no model)
-    news_feed_size: int = 30
+    news_feed_size: int = 30  # per country (ADR-082): Mexico and the United States each
     news_recent_days: int = 30  # reforms and index changes older than this are not news
     news_half_life_days: float = 7.0  # recency bonus halves every week
     news_min_press_terms: float = 1.0  # legal-term weight a general outlet's item needs
     news_excerpt_chars: int = 280  # the source's own summary, clipped
     news_max_per_source: int = 10  # no single source fills the feed (official index, SCJN)
+    # ADR-083: LAN mode (off unless `dev-up.ps1 -Lan` / `python -m app.lan serve` is started). Only
+    # the gateway listens on the network; it forwards to the web server on loopback.
+    # ADR-086: a matter's search returns at most this many hits (lexical, no model)
+    matter_search_max_hits: int = 50
+    lan_port: int = 3180
+    lan_web_url: str = "http://127.0.0.1:3100"  # the web server (`next start`), loopback only
+    lan_pairing_minutes: int = 10  # a pairing link works once, for this long
+    lan_device_days: int = 30  # a paired device pairs again after this
+    lan_devices_path: str = ".run/lan_devices.json"  # SHA-256 digests only; git-ignored
     # ADR-028: key-points sheet of a matter (its own cited sources only; one page)
     cheatsheet_conversations_max: int = 12  # newest conversations of the matter read
     cheatsheet_turns_per_conversation: int = 3  # last exchanges of each, in the USER turn

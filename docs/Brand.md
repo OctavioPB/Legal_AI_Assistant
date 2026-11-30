@@ -240,7 +240,9 @@ first), with the chip of §3.1; it opens the viewer of §3.5.
 Each question is a file (`article`): the label "Pregunta", the question (`h3`) and the full answer with its
 numbered list of sources. "Exportar PDF" uses the browser's print: the bar, history, composer and
 buttons are hidden; each citation keeps its `citation_string` plus a **note number** that corresponds to the list of sources
-(§4, Dossier); one file per page.
+(§4, Dossier); one file per page. Exporting first loads each answer's verification receipt (ADR-081, §11.3; the button
+says "Preparando las constancias…" meanwhile) and prints it at the end of its file, in small text above a thin rule,
+with "Lo que el código no verifica"; a receipt that cannot be loaded prints a line saying so, never nothing.
 
 ### 8.6 Argumentar (case and rounds)
 - **Case sheet:** `details` open by default, 3 px `--accent` left border; summary "Caso · {party}";
@@ -315,6 +317,12 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 ### 9.8 Noticias (ADR-027, 2026-11-17)
 - A "Noticias" entry at the end of the sidebar tools (§11.1), with a newspaper icon.
 - An `h1` header "Noticias", the explanation of how items are chosen (fixed rules, never the model) and "Actualizado: …".
+- **Country first** (ADR-082): a group "País" of two buttons with `aria-pressed`, "México (n)" and "Estados Unidos
+  (n)", in the same pressed style as the filters but heavier (3 px underline, 600); México by default; the choice
+  is kept in the link (`?pais=us`). Under it, one muted line saying what that country's feed holds. The kind filters,
+  the items and the "Fuentes" table show only the chosen country. United States titles and excerpts stay in English,
+  the source's own words, marked `lang="en"`; the counts in the buttons use the button's own text colour (a muted
+  count failed contrast).
 - Filters as buttons with `aria-pressed` (Todas · Cambios a la legislación · Tribunales · Prensa). The active one is
   marked with a border and an `--accent-ink` underline, never with pure `--accent` (§6).
 - Each item is a card (`--surface`, `--line` border, `--radius`):
@@ -363,7 +371,8 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 ### 9.7 The firm's documents (ADR-025, 2026-11-14)
 - An entry in the rail, under Herramientas, after Leyes. A tool page (§9): an upload form
   at the top, the list below.
-- Form: file, name (as it appears in citations), type (closed list), language, matter (if any) and
+- Form: file, name (as it appears in citations), type (closed list, in `optgroup`s by area of practice: General,
+  Laboral, Familiar y estado civil, Penal, Mercantil, Otros; ADR-084), language, matter (if any) and
   scope (closed catalog; by default the last scope used). Two sentences that are never omitted: who will see it
   (the whole firm / only the matter's members) and what is stored ("El archivo original no se guarda…").
   The button stays disabled without a file.
@@ -398,6 +407,9 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - When the article's regime contradicts the matter's, the card shows the notice style of §11.4 instead (`reform-notice`,
   ⚠ icon, `role=note`): which regime, that it differs from the matter's, and to check that it applies. Never a refusal,
   never colour alone; the regime name is the law's own chapter title.
+- The same notice, with its own text, marks a federal-matters-only code cited in a state session (ADR-054) and a
+  cited transitorio of a reform decree (ADR-077: it may set deadlines already passed). One notice per card: a regime
+  mismatch first, then federal scope, then transitorio.
 
 ### 9.10 Law as of a date (ADR-050, 2026-11-28)
 - The scope panel of a NEW conversation offers one optional date field, "Derecho vigente a la fecha (opcional)", a
@@ -468,6 +480,25 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
   the system's reason: only editorial notes changed, the text moved to another provision, or the cited text cannot
   be shown. Delete asks inline (§9.7).
 
+### 9.14 Vínculos con la ley y búsqueda en el asunto (ADR-085/086, 2026-11-30)
+- **Buscar en el asunto**, near the top of the matter page (`h3`, a `form role="search"`): one search field with a
+  visually hidden label that says everything it searches, a quiet "Buscar" button, and one muted sentence saying it
+  searches by words, without the model. Results in a numbered list of cards (§9.8 card style): a neutral badge of
+  the kind (Documento, Nota, Vínculo, Ley guardada o vinculada, Conversación), the title, the source's own words with
+  the matched words as `<mark>` in light gold (`--accent` at 22 % over `--surface`, like §11.4), and one action:
+  "Abrir el texto" (source viewer) or "Abrir la conversación". The count and "sin resultados" are announced
+  (`role=status`). Nothing in the results is generated.
+- **Vínculos con la ley**, after the saved sources (`h3`): one sentence saying what a link is and that it is the
+  lawyer's own (the assistant neither proposes nor validates it). Each link is a card: the document's unit as a chip,
+  "↔" (hidden from screen readers, which hear "vinculado con"), the law's unit as a verified chip (✓), the note, who
+  linked it and "Quitar". A law unit amended or repealed since shows the reform badge of §9.4 and "Ver el texto
+  vigente"; a deleted document says "Documento eliminado".
+- **The form** ("Vincular un documento con la ley", a quiet button that opens it in place): two `fieldset`s with
+  legends, "Del documento" (document, then its clause or paragraph, both selects from the matter's ready documents)
+  and "Con la ley" (law, article number with "Buscar artículo", then the article or fracción found), an optional note
+  (≤ 2 000 characters), "Guardar vínculo" (disabled until both units are chosen) and "Cancelar". A matter without
+  ready documents says so and links to Documentos. Errors are sentences in `role=alert`.
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.
@@ -537,6 +568,15 @@ the start page and inline citations; the rest of §8–§10 remains in force.
   green) and, if there are marks of §3, "· M párrafos de análisis propio, sin respaldo normativo". It counts only what
   the system verified; never "N of M claims" (the system does not know how many claims there are).
 - Actions under the answer: "Copiar con citas" (text + a numbered list of sources).
+- **Verification receipt** (ADR-081), under a stored answer: a quiet disclosure button "Cómo se verificó esta
+  respuesta" (`aria-expanded`), loaded when opened, in a panel with the verified-green left rule. Four short headed
+  lists, always in this order: what was checked when it answered (model, attempts, fragments retrieved, validated
+  by code); what code re-checks now ("✓ N de N citas existen en el corpus", "✓ N de N citas textuales aparecen
+  literalmente en el artículo citado"; ⚠ and no green when a count falls short); the status today of each cited
+  source (a source no longer in force uses the notice style of §11.4 and says what happened and where it leads);
+  and **"Lo que el código no verifica"** (faithfulness of paraphrase, applicability, completeness), shown every time,
+  never collapsed or omitted. "Copiar constancia" copies the same text. Never a score, a percentage or "verified
+  answer": the receipt states checks, not a verdict on the answer.
 - **Sources panel:** numbered cards (number in light gold, citation in `--primary` 600, an excerpt of the text in
   the legal serif, max 4 lines, and "Abrir texto completo"). Investigación keeps its list per file.
 

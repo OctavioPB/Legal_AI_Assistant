@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection, text
 
 from app.api.deps import PrincipalDep, StateDep
+from app.api.matter_work import Link, list_links
 from app.corpus.lineage import successions
 from app.corpus.regimes import CASE_REGIMES, case_regime_label
 from app.db.session import tenant_transaction
@@ -118,6 +119,7 @@ class MatterDetail(BaseModel):
     notes: list[Note]
     sources: list[SavedSource]
     reports: list[Report]
+    links: list[Link] = []  # ADR-085: units of the matter's documents tied to the law
 
 
 class Colleague(BaseModel):
@@ -272,6 +274,7 @@ def get_matter(matter_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> MatterDet
             {"m": matter_id},
         ).all()
         succ = successions(conn, [s.cite_id for s in sources])
+        links = list_links(conn, matter_id)
         reports = conn.execute(
             text(
                 "SELECT id, title, summary, created_at FROM verification_reports "
@@ -310,6 +313,7 @@ def get_matter(matter_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> MatterDet
             Report(id=r.id, title=r.title, summary=dict(r.summary), created_at=r.created_at)
             for r in reports
         ],
+        links=links,
     )
 
 

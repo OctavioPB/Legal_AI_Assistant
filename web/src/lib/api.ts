@@ -6,7 +6,7 @@ export interface Citation {
   citation_string: string;
   regime?: string | null; // ADR-031: the cited unit's legal regime (LFT)
   regime_label?: string | null;
-  applicability?: "special_regime" | "collective_regime" | "federal_scope" | null; // ADR-031 regime mismatch, ADR-054 federal-only code in a state session
+  applicability?: "special_regime" | "collective_regime" | "federal_scope" | "transitional" | null; // ADR-031 regime mismatch, ADR-054 federal-only code in a state session, ADR-077 transitorio
 }
 
 export interface ChatResult {
@@ -435,7 +435,35 @@ export interface MatterDetail {
   notes: { id: string; body: string; author: string; mine: boolean; created_at: string }[];
   sources: MatterSource[];
   reports: { id: string; title: string; summary: Record<string, number>; created_at: string }[];
+  links: MatterLink[]; // ADR-085
 }
+
+// ADR-085: a unit of one of the matter's documents tied by the lawyer to a unit of the law
+export interface MatterLink {
+  id: string;
+  document_cite_id: string;
+  document_citation: string | null; // null: the document was deleted since
+  document_title: string | null;
+  law_cite_id: string;
+  law_citation: string | null;
+  note: string;
+  created_by: string;
+  created_at: string;
+  change: ChangeKind | null; // the law side was amended, repealed or removed since
+  current_cite_id: string | null;
+  changed_on: string | null;
+}
+
+// ADR-086: one hit of the matter's search; matches in `snippet` are wrapped in  ... 
+export interface MatterSearchHit {
+  kind: "document" | "note" | "link" | "source" | "message";
+  title: string;
+  snippet: string;
+  cite_id: string | null;
+  conversation_id: string | null;
+  rank: number;
+}
+
 
 export interface Colleague {
   user_id: string;
@@ -447,6 +475,13 @@ const matterPath = (id: string) => `matters/${encodeURIComponent(id)}`;
 export const listMatters = () => json<Matter[]>("matters");
 export const getMatter = (id: string) => json<MatterDetail>(matterPath(id));
 export const listColleagues = () => json<Colleague[]>("matters/colleagues");
+export const createLink = async (matterId: string, body: { document_cite_id: string; law_cite_id: string; note: string }) =>
+  (await (await send(`${matterPath(matterId)}/links`, "POST", body)).json()) as MatterLink;
+export const deleteLink = async (matterId: string, linkId: string) => {
+  await send(`${matterPath(matterId)}/links/${encodeURIComponent(linkId)}`, "DELETE");
+};
+export const searchMatter = (matterId: string, q: string) =>
+  json<{ query: string; hits: MatterSearchHit[]; truncated: boolean }>(`${matterPath(matterId)}/search?q=${encodeURIComponent(q)}`);
 export interface RegimeOption {
   code: string;
   label: string | null; // the law's chapter name; null for ordinary and collective
@@ -555,7 +590,20 @@ export const deleteReport = async (id: string) => {
 };
 
 // ---- firm documents (ADR-025) ------------------------------------------------------------------
-export const FILE_KINDS = ["contrato", "escrito", "resolucion", "norma", "otro"] as const;
+// ADR-084: the closed catalog, grouped by area for the form (the API and migration 0024 hold the same list)
+export const FILE_KIND_GROUPS = {
+  general: ["contrato", "convenio", "escrito", "resolucion", "carta", "dictamen", "poder", "escritura", "comprobante"],
+  labor: ["carta_despido", "recibo_nomina", "finiquito", "renuncia", "acta_administrativa"],
+  family: ["acta_registro_civil"],
+  criminal: ["denuncia"],
+  commercial: ["titulo_credito", "estado_cuenta"],
+  other: ["norma", "otro"],
+} as const;
+export const FILE_KINDS = [
+  "contrato", "convenio", "escrito", "resolucion", "carta", "dictamen", "poder", "escritura", "comprobante",
+  "carta_despido", "recibo_nomina", "finiquito", "renuncia", "acta_administrativa",
+  "acta_registro_civil", "denuncia", "titulo_credito", "estado_cuenta", "norma", "otro",
+] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
@@ -616,7 +664,7 @@ export async function uploadFile(meta: NewFile, file: Blob): Promise<ClientFile>
 
 // ---- 6. reforms (ADR-017) ----------------------------------------------------------------------
 export interface Alert {
-  where: "conversation" | "matter_source" | "report";
+  where: "conversation" | "matter_source" | "matter_link" | "report"; // matter_link: ADR-085
   target_id: string;
   target_title: string;
   kind: Kind | null;
@@ -682,7 +730,8 @@ export const getReformDetail = (id: string) => json<LineageRow[]>(`reforms/${enc
 /** One item of the shared feed. Title and excerpt are the source's own words (never generated). */
 export interface NewsItem {
   id: string;
-  kind: "reform" | "new_law" | "recent_reform" | "court" | "press";
+  kind: "reform" | "new_law" | "recent_reform" | "rule" | "court" | "press";
+  country: NewsCountry; // ADR-082: the country the item is about
   title: string;
   url: string; // https:// (the source) or /reformas?c=... (inside the app)
   outlet: string;
@@ -695,10 +744,12 @@ export interface NewsItem {
   score: number;
 }
 
+export type NewsCountry = "MX" | "US";
+
 export interface NewsFeed {
   refreshed_at: string | null;
   items: NewsItem[];
-  sources: { source_id: string; outlet: string; official: boolean; checked_at: string | null; outcome: string | null }[];
+  sources: { source_id: string; outlet: string; official: boolean; country: NewsCountry; checked_at: string | null; outcome: string | null }[];
 }
 
 export const getNews = () => json<NewsFeed>("news");
@@ -771,3 +822,40 @@ export async function generateCheatsheet(
   }
   throw new ApiError(502, "stream_ended");
 }
+
+// ---- verification receipt of an answer (ADR-081) -----------------------------------------------
+export interface ReceiptUnit {
+  cite_id: string;
+  citation_string: string | null; // null: the unit no longer exists (a deleted firm document)
+  version_label: string | null;
+  valid_from: string | null;
+  valid_to: string | null;
+  current: boolean;
+  change: "amended" | "derogated" | "removed" | null;
+  successor: string | null;
+  successor_citation: string | null;
+  changed_on: string | null;
+}
+
+export interface Receipt {
+  request_id: string;
+  status: "answered" | "refused";
+  answered_at: string;
+  checked_at: string;
+  model_id: string | null;
+  attempts: number;
+  regenerations: number;
+  retrieved: number;
+  grounded: boolean | null;
+  refusal_reason: string | null;
+  citations: number;
+  citations_resolved: number;
+  sentences: number;
+  quotes: { text: string; cite_ids: string[]; verified: boolean }[];
+  quotes_verified: number;
+  units: ReceiptUnit[];
+  not_verified: ("faithfulness" | "applicability" | "completeness")[];
+}
+
+export const getReceipt = (convId: string, requestId: string) =>
+  json<Receipt>(`conversations/${encodeURIComponent(convId)}/receipts/${encodeURIComponent(requestId)}`);

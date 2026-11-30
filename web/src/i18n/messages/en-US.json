@@ -203,7 +203,8 @@
       "applicability": {
         "special_regime": "This article belongs to the special regime «{name}», not the one the matter declares. Check that it applies before relying on it.",
         "collective_regime": "This article is collective labour law («{name}») and the matter is an individual relationship. Check that it applies before relying on it.",
-        "federal_scope": "This code governs federal matters only (its article 1). In a matter of the common order of this jurisdiction the state's own code governs. Check that it applies before relying on it."
+        "federal_scope": "This code governs federal matters only (its article 1). In a matter of the common order of this jurisdiction the state's own code governs. Check that it applies before relying on it.",
+        "transitional": "This is a transitional article of a reform decree: it governs entry into force and the passage from one text to the next, and may set deadlines that have already passed. Check that it still applies before relying on it."
       }
     },
     "chat": {
@@ -235,7 +236,8 @@
       "question": "Question",
       "export": "Export PDF",
       "ex1": "What severance is owed to a worker for unjustified dismissal?",
-      "ex2": "What requirements must the employer's termination notice meet?"
+      "ex2": "What requirements must the employer's termination notice meet?",
+      "exportPreparing": "Preparing the receipts…"
     },
     "case": {
       "pageTitle": "Argue",
@@ -463,6 +465,56 @@
       "ordinary": "Ordinary individual employment",
       "collective": "Collective relations or strike",
       "special": "Special work: {name}"
+    },
+    "links": {
+      "title": "Links to the law",
+      "help": "Link a clause or paragraph of one of the matter's documents to the article of law that applies to it, with a note. It works in any area: a contract, a dismissal letter, a divorce agreement, a criminal complaint. The link is yours: the assistant neither proposes nor validates it.",
+      "none": "This matter has no links yet.",
+      "documentGone": "Document deleted",
+      "linkedTo": "linked to",
+      "reformed": "The linked article changed in a later reform.",
+      "openCurrent": "See the text in force",
+      "by": "Linked by {who}",
+      "remove": "Remove",
+      "add": "Link a document to the law",
+      "noFiles": "This matter has no ready documents.",
+      "uploadFirst": "Upload a document",
+      "cancel": "Cancel",
+      "fromDocument": "From the document",
+      "file": "Document",
+      "unit": "Clause or paragraph",
+      "choose": "Choose…",
+      "toLaw": "To the law",
+      "law": "Law or code",
+      "article": "Article",
+      "articlePlaceholder": "For example 47 or 47 bis",
+      "find": "Find article",
+      "lawUnit": "Article or subsection",
+      "articleNotFound": "That article was not found in the chosen law.",
+      "note": "Note (optional)",
+      "save": "Save link",
+      "notFound": "The document or the article is no longer available. Choose them again.",
+      "failed": "The link could not be saved. Please try again."
+    },
+    "search": {
+      "title": "Search the matter",
+      "label": "Search the matter's documents, notes, links, sources and conversations",
+      "placeholder": "Words to find, for example: penalty clause",
+      "go": "Search",
+      "help": "Searches by words (without the model) in this matter's documents, notes, links, saved sources and conversations. Use quotation marks for an exact phrase.",
+      "failed": "The search failed. Please try again.",
+      "none": "No results in this matter.",
+      "count": "{n, plural, =1 {# result} other {# results}}",
+      "open": "Open the text",
+      "openConversation": "Open the conversation",
+      "truncated": "There are more results: narrow the search.",
+      "kind": {
+        "document": "Document",
+        "note": "Note",
+        "link": "Link",
+        "source": "Saved or linked law",
+        "message": "Conversation"
+      }
     }
   },
   "laws": {
@@ -509,7 +561,8 @@
     "where": {
       "conversation": "Conversation",
       "matter_source": "Source saved in the matter",
-      "report": "Brief verification"
+      "report": "Brief verification",
+      "matter_link": "Link from a matter document"
     },
     "openCited": "Open what was cited",
     "openCurrent": "Open the current version",
@@ -656,9 +709,24 @@
     "docTitleHelp": "This is how it will appear in citations. Left empty, the file name is used.",
     "kind": "Document type",
     "kinds": {
-      "contrato": "Contract or agreement",
+      "contrato": "Contract",
+      "convenio": "Agreement (divorce, custody, support, settlement)",
       "escrito": "Brief (complaint, answer, motion)",
       "resolucion": "Ruling (judgment, order, award)",
+      "carta": "Letter, email or notice",
+      "dictamen": "Expert report",
+      "poder": "Power of attorney",
+      "escritura": "Deed or notarial record",
+      "comprobante": "Receipt, invoice or voucher",
+      "carta_despido": "Dismissal letter or notice",
+      "recibo_nomina": "Payslip",
+      "finiquito": "Final settlement or severance",
+      "renuncia": "Resignation",
+      "acta_administrativa": "Administrative record",
+      "acta_registro_civil": "Civil registry record (birth, marriage, death)",
+      "denuncia": "Criminal complaint",
+      "titulo_credito": "Negotiable instrument (promissory note, cheque, bill of exchange)",
+      "estado_cuenta": "Account statement",
       "norma": "Law, regulation or rule not loaded",
       "otro": "Other document"
     },
@@ -722,7 +790,15 @@
     "forceOcrHelp": "Tick this if the extracted text shows meaningless characters. Every page will be read as an image (a few seconds per page).",
     "ocrRead": "Pages read by OCR: {pages} (mean confidence {pct}%). Check the extracted text before relying on it.",
     "ocrExcluded": "Pages left out because they were read with very low quality: {pages}. The assistant will not see or cite them. Rescan them at 300 dpi or more and upload the document again.",
-    "amountMismatch": "Amounts whose figure and words disagree in {count} passage(s) of the document. It may be a reading error or one in the original: check the document before citing them."
+    "amountMismatch": "Amounts whose figure and words disagree in {count} passage(s) of the document. It may be a reading error or one in the original: check the document before citing them.",
+    "kindGroups": {
+      "general": "General",
+      "labor": "Labor",
+      "family": "Family and civil status",
+      "criminal": "Criminal",
+      "commercial": "Commercial",
+      "other": "Other"
+    }
   },
   "news": {
     "title": "News",
@@ -743,7 +819,8 @@
       "new_law": "New law",
       "recent_reform": "Recent reform",
       "court": "Supreme Court",
-      "press": "Press"
+      "press": "Press",
+      "rule": "Federal rule"
     },
     "official": "Official source",
     "seen": "seen on {date}",
@@ -763,6 +840,15 @@
       "blocked": "The source refused reading",
       "failed": "Error reading",
       "skipped": "Retried at the next check"
+    },
+    "country": {
+      "label": "Country",
+      "MX": "Mexico",
+      "US": "United States"
+    },
+    "countryHelp": {
+      "MX": "Loaded reforms, laws from the Chamber of Deputies' official index, Supreme Court press releases and legal press from Mexico. Items are shown in Spanish, in their source's own words.",
+      "US": "Rules and proposed rules of the Department of Labor and the EEOC (Federal Register), reforms of the loaded United States laws and legal press."
     }
   },
   "cheatsheet": {
@@ -885,5 +971,40 @@
       "llm_unavailable": "The model is not available right now.",
       "generic": "The note could not be drafted. Try again."
     }
+  },
+  "receipt": {
+    "open": "How this answer was verified",
+    "close": "Hide the receipt",
+    "title": "Verification receipt",
+    "loading": "Loading the receipt…",
+    "error": "The receipt could not be loaded. Please try again.",
+    "atAnswer": "When it answered ({date})",
+    "model": "Model: {model}",
+    "attempts": "{attempts, plural, =1 {# attempt} other {# attempts}} · {retrieved, plural, =1 {# fragment retrieved} other {# fragments retrieved}}",
+    "validated": "Validated by code: every citation belongs to what was retrieved for this question, and every sentence with legal content carries a citation or is marked as the assistant's own analysis.",
+    "refused": "The system did not answer; no model text was delivered.",
+    "now": "Checked again now ({date})",
+    "citations": "{ok} of {total} citations exist in the corpus",
+    "quotes": "{ok} of {total} verbatim quotations appear word for word in the cited article",
+    "noQuotes": "The answer contains no verbatim quotations",
+    "today": "Status today of each cited source",
+    "notVerified": "What code does not verify",
+    "review": "The lawyer reviews that before using the answer.",
+    "copy": "Copy receipt",
+    "copied": "Receipt copied",
+    "unit": {
+      "current": "in force, version {version}",
+      "currentSince": "in force, version {version}, since {date}",
+      "amended": "amended after the answer; text in force: {to}",
+      "derogated": "repealed after the answer",
+      "removed": "no longer in the corpus",
+      "notCurrent": "no longer the text in force"
+    },
+    "check": {
+      "faithfulness": "That each paraphrase says the same as its source.",
+      "applicability": "That the cited law applies to the facts of the case.",
+      "completeness": "That no other relevant law is missing."
+    },
+    "printMissing": "Verification receipt not available when exporting: open it in the app."
   }
 }

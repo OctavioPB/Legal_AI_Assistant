@@ -53,6 +53,7 @@ uv run celery -A app.workers worker -Q ingestion   # ingestion workers   [NOT BU
 
 uv run python -m app.doctor               # executable invariants: RLS/roles/extensions/versions/aliases (WS0.T09)
 "Iniciar Legal AI.cmd" / "Detener Legal AI.cmd"   # double-click launchers for non-technical users (wrap dev-up.ps1)
+powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1 -Lan; uv run python -m app.lan pair|devices|revoke <id>   # ADR-083: LAN mode (off by default), paired devices on the home network
 powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1 [-Status|-Stop [-All]]   # idempotent: tools, ports, compose, migrate, models+pins, doctor, seed, demo user, build, launch (WS0.T10; no .sh yet)
 uv run mypy app                           # strict typing
 uv run python -m app.prompts.composer verify       # prompt versions match their pinned hashes
@@ -65,6 +66,7 @@ uv run pytest tests/test_jurisdiction_predicate.py # property tests for the hard
 
 uv run python -m evals.run --suite golden [--tag x] [--retrieval-only] [--preflight-only]   # golden suite (required for prompt PRs); --compare A B; evals.review_sheet --run <id>
 uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retrieval-only]   # ADR-053: the four MX and three US states added 2026-11-28
+uv run python -m evals.run --file evals/golden/golden_federal_codes_v1.jsonl [--retrieval-only]   # ADR-076: CCOM, LGSM, LGTOC, CNPP, CNPCF
 PLANNER_WORKFLOWS='["conversar","dossier_builder"]' uv run python -m evals.run --file evals/golden/golden_multi_issue_v1.jsonl   # ADR-056: planner (off by default, not adopted)
 uv run python -I scripts/extract_us_statutes.py tx|fl|az <src> <out.txt>   # official Texas/Florida/Arizona HTML -> the US grammar's dump format (ADR-053)
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml

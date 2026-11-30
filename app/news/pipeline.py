@@ -56,6 +56,7 @@ class Candidate:
     first_seen_at: datetime | None = None
     score: float = 0.0
     terms: tuple[str, ...] = ()
+    country: str = "MX"  # ADR-082: the country the item is about
 
 
 @dataclass
@@ -83,7 +84,9 @@ def collect_internal(conn: Connection, s: Settings, now: datetime) -> list[Candi
     for r in conn.execute(
         text(
             "SELECT c.id, c.official_id, d.title, c.published_on, c.detected_at, c.counts, "
-            "c.new_version FROM corpus_changes c JOIN documents d ON d.id = c.new_document_id "
+            "c.new_version, j.country FROM corpus_changes c "
+            "JOIN documents d ON d.id = c.new_document_id "
+            "JOIN jurisdictions j ON j.id = d.jurisdiction_id "
             "WHERE c.detected_at >= :since ORDER BY c.detected_at DESC"
         ),
         {"since": since},
@@ -104,6 +107,7 @@ def collect_internal(conn: Connection, s: Settings, now: datetime) -> list[Candi
                     "version": r.new_version,
                     "official_url": official_url.get(r.official_id),
                 },
+                country="US" if r.country == "US" else "MX",
             )
         )
     src = BY_ID["dip_index"]
@@ -191,7 +195,7 @@ def score_all(cands: list[Candidate], s: Settings, now: datetime) -> list[Candid
     kept: list[Candidate] = []
     for c in cands:
         src = BY_ID[c.source_id]
-        terms, weight = legal_terms(f"{c.title} {c.excerpt}")
+        terms, weight = legal_terms(f"{c.title} {c.excerpt}", c.country)
         if src.needs_legal_terms and weight < s.news_min_press_terms:
             continue  # a general outlet's item that names no legal matter
         when = c.published_at or c.first_seen_at or now
@@ -204,14 +208,18 @@ def score_all(cands: list[Candidate], s: Settings, now: datetime) -> list[Candid
     best = dedupe(Scored(c.url, c.title, c.score, c.terms, c.source_id) for c in kept)
     feed: list[Candidate] = []
     per_source: dict[str, int] = {}
+    # ADR-082: each country has its own feed of `news_feed_size`, so one country never crowds
+    # out the other; the per-source cap is per source (and so per country) as before
+    per_country: dict[str, int] = {}
     for b in best:  # highest first; a source past its cap gives way to the next source
         c = by_url[b.key]
         if per_source.get(c.source_id, 0) >= s.news_max_per_source:
             continue
+        if per_country.get(c.country, 0) >= s.news_feed_size:
+            continue
         per_source[c.source_id] = per_source.get(c.source_id, 0) + 1
+        per_country[c.country] = per_country.get(c.country, 0) + 1
         feed.append(c)
-        if len(feed) == s.news_feed_size:
-            break
     return feed
 
 
@@ -219,7 +227,7 @@ def _current(conn: Connection) -> list[Candidate]:
     rows = conn.execute(
         text(
             "SELECT source_id, kind, title, url, outlet, published_at, excerpt, official, facts, "
-            "first_seen_at FROM news_items WHERE in_feed"
+            "first_seen_at, country FROM news_items WHERE in_feed"
         )
     ).all()
     return [
@@ -234,6 +242,7 @@ def _current(conn: Connection) -> list[Candidate]:
             r.official,
             dict(r.facts),
             r.first_seen_at,
+            country=r.country,
         )
         for r in rows
         if r.source_id in BY_ID  # a source removed from the registry leaves the feed
@@ -264,15 +273,16 @@ def write_feed(conn: Connection, feed: list[Candidate], now: datetime) -> int:
             text(
                 "INSERT INTO news_items (tenant_id, source_id, kind, title, url, outlet, "
                 "published_at, first_seen_at, excerpt, facts, terms, score, official, "
-                "refreshed_at, in_feed) "
+                "refreshed_at, in_feed, country) "
                 "VALUES (public_corpus_id(), :src, :kind, :title, :url, :outlet, :pub, :first, "
                 ":ex, "
-                "CAST(:facts AS jsonb), :terms, :score, :official, :now, true) "
+                "CAST(:facts AS jsonb), :terms, :score, :official, :now, true, :country) "
                 "ON CONFLICT (tenant_id, url) DO UPDATE SET source_id = EXCLUDED.source_id, "
                 "kind = EXCLUDED.kind, title = EXCLUDED.title, outlet = EXCLUDED.outlet, "
                 "published_at = EXCLUDED.published_at, excerpt = EXCLUDED.excerpt, "
                 "facts = EXCLUDED.facts, terms = EXCLUDED.terms, score = EXCLUDED.score, "
-                "official = EXCLUDED.official, refreshed_at = EXCLUDED.refreshed_at, in_feed = true"
+                "official = EXCLUDED.official, refreshed_at = EXCLUDED.refreshed_at, "
+                "in_feed = true, country = EXCLUDED.country"
             ),
             {
                 "src": c.source_id,
@@ -288,6 +298,7 @@ def write_feed(conn: Connection, feed: list[Candidate], now: datetime) -> int:
                 "score": c.score,
                 "official": c.official,
                 "now": now,
+                "country": c.country,
             },
         )
     return len(dropped)
@@ -329,6 +340,7 @@ def run(
                 i.published_at,
                 i.excerpt,
                 src.official,
+                country=src.country,
             )
             for i in items
         ]

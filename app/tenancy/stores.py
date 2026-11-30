@@ -44,6 +44,7 @@ POSTGRES_ERASE_ORDER: tuple[str, ...] = (
     "chunks",
     "doc_nodes",
     "documents",
+    "matter_links",
     "matter_sources",
     "matter_impact_notes",
     "matter_cheatsheets",

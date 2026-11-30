@@ -1676,6 +1676,311 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   canonical. Mutation check 16/16 with a new mutant (`bare-cites-any-bracket`); tests in
   `tests/validation/test_bare_cites.py`. Not claimed: significance (the impact runs are not repeatable case by case).
 
+- ADR-076 (Accepted 2026-11-29, decided by Claude under the owner's delegation, at the owner's request "descarga ley y
+  código mercantil, penal y familiar para México"): Five federal laws are approved from the official index and
+  loaded into the live generation, with one more Docling clean-up rule and their names in the citation grammar.
+  Context: the corpus held the CPF (substantive criminal law) and the CCF (federal civil and family law), but no
+  commercial law and no procedural code. Options: (A) approve from the Cámara de Diputados index (ADR-026) the
+  core laws of each field: Código de Comercio (CCOM), Ley General de Sociedades Mercantiles (LGSM), Ley General de
+  Títulos y Operaciones de Crédito (LGTOC), Código Nacional de Procedimientos Penales (CNPP) and Código Nacional de
+  Procedimientos Civiles y Familiares (CNPCF); (B) also the many special laws (banks, insurance, bankruptcy,
+  amparo); (C) state family codes (each state has its own; one state's would answer only that state). Decision: A.
+  Family law is substantively in the CCF and the state civil codes already loaded; the CNPCF (2023) is the national
+  procedure every state is moving to. Approved with `app.ingestion.discover approve DIP_FED:<key>`; the watcher
+  ingested each first version into generation 4 (same embedder, chunker version and thresholds; no existing chunk
+  changes). Built with it: (1) `_GLUED_AFTER_DATE` in `app/ingestion/parser.py`: the CCOM's repealed articles come
+  out of Docling as one paragraph ("Artículo 340.- (Se deroga). Artículo derogado DOF 27-08-1932 Artículo 341.-
+  ..."), 109 times; a heading with ".-" right after a DOF date starts its own line; no other loaded text has that
+  form (checked). (2) The five names and abbreviations (CCom, LGSM, LGTOC, CNPP, CNPCF) in `app/corpus/verify.py`,
+  so explicit references resolve (ADR-022) and the brief verifier names them (ADR-019); tests in
+  `tests/test_verify_federal_codes.py`, including one that the file holds no backspace byte (a shell heredoc put
+  ten there while writing it; caught before commit). Parse, articles found / printed: LGSM 273/273, LGTOC
+  435/435, CNPP 490/490, CNPCF 1 191/1 191, CCOM 1 499/1 500. Chunks: CCOM 2 148, LGSM 369, LGTOC 601, CNPP 745,
+  CNPCF 1 390. Evidence (generation 4): retrieval-only, main `golden-20261129T232004Z-after-federal-codes-main-
+  retrieval` recall 0.95, leakage 0, distractor rate 0.12 (unchanged; two cases' contexts changed, gold and gate
+  the same); states `...232030Z-...` 1.00 and temporal `...232041Z-...` 1.00 (unchanged); multi-issue
+  `...232057Z-...` recall 11/12 -> 10/12, issue recall 16/24 -> 15/24: mi1-007's gold fell to rank 4 behind LGTOC
+  arts. 408/412 (arrendamiento financiero, the same subject: a legitimate competitor). Full main run
+  `golden-20261129T234013Z-after-federal-codes-main-full` vs `golden-20261129T045942Z-adr054B-main-full-on`: 0 worse,
+  0 better, every rate equal. τ re-checked (`tau-20261129T232521Z`): AUC 0.935, at 0.58 covered answered 87.6 %
+  (unchanged), absent refused 78.8 % (was 80.3 %: 1 of 66 wordings now passes); 0.58 kept. New suite
+  `evals/golden/golden_federal_codes_v1.jsonl` (10 ai-draft cases): retrieval `golden-20261129T234054Z-federal-codes-
+  v1-retrieval` recall 8/9, leakage 0; full `golden-20261129T234515Z-federal-codes-v1-full`: 8 of 9 answered,
+  citation precision 1.00, gold cited 7/8 (gf1-006 cites CNPCF art. 661 instead of 655), gf1-009 (English
+  "promissory note") refused, its gold not retrieved (vocabulary: "pagaré"). FOUND BY READING: gf1-010 (minimum
+  capital of a bank, meant as a refusal because the Ley de Instituciones de Crédito is not loaded) was answered,
+  grounded and verbatim, from LGTOC `TRANS5-CUARTO`, a 2006 multi-law decree's transitorio about that very capital
+  with a 2007 deadline. The case was written wrong (the corpus does hold text on it), and the answer, though
+  faithful, applies a spent transitional rule: an applicability risk like ADR-031/054 that the validator cannot see.
+  The case is left as written for a lawyer to decide. Consequences: (+) commercial law and both national procedure
+  codes are searchable and citable by name; (−) all cases are ai-draft; transitorios of multi-law decrees inside
+  the LGTOC rank for unrelated banking questions; the LGSM and CCOM version dates come from their PDF headers
+  (2023-10-20, 2025-11-14), not the index dates (2025-12-26, 2026-02-18), and a person must confirm them (ADR-050);
+  CCOM art. 1193 stays glued to 1192 ("Se deroga" twice on one line); LGTOC art. 237 appears after 240 under its
+  own heading (harmless). Pending: lawyer review of the cases (gf1-010 above); the dates; whether spent
+  transitorios should carry a notice; the terms of use (ADR-053).
+
+- ADR-077 (Accepted 2026-11-29 in warning mode, decided by Claude under the owner's delegation): A cited transitorio
+  carries a notice that it is a transitional article of a reform decree; nothing is refused or re-ranked.
+  Context: ADR-076's gf1-010: the bank-capital question was answered, grounded and verbatim, from LGTOC
+  `TRANS5-CUARTO`, a 2006 decree's rule with a 2007 deadline. A transitorio governs entry into force and the passage
+  between texts; many are spent, and whether one still applies is a legal reading of dates and later reforms.
+  Options: (A) do nothing; (B) a notice on every cited transitorio, like ADR-031 D / ADR-054 D; (C) drop or demote
+  transitorios in retrieval (rejected: a decree's own list is the right source for "was art. X repealed?", golden
+  gd2-024, ADR-051/052); (D) decide "spent" by code from the deadlines in the text (rejected: dates in a transitorio
+  are often relative to entry into force or to other decrees; that is a lawyer's reading, not a parse). Decision: B.
+  `app/corpus/regimes.py::transitional` (a `-TRANS<n>` segment of the cite_id, the chunker's own token), checked in
+  `_citations`; `applicability = "transitional"`, one notice per citation (regime mismatch first, then federal
+  scope, then transitorio), text in both catalogs, Brand.md §9.8. Answers, citations, retrieval and the validator are
+  unchanged, so no golden run is needed (invariant 2). Evidence: over the delivered citations of every full golden
+  run of 2026-11-28/29 (292), exactly one is a transitorio, gf1-010's; test in `tests/test_regimes.py`.
+  Consequences: (+) the lawyer is told to check the one kind of unit most likely to be spent; (−) the notice also
+  shows on transitorios that still apply (e.g. a decree that repealed an article); it says "check", never "spent".
+  Pending: lawyer review of the wording; whether multi-law decree transitorios about ANOTHER law (gf1-010's is about
+  the Ley de Instituciones de Crédito) deserve a stronger notice.
+
+- ADR-078 (Accepted 2026-11-30, decided by Claude under the owner's delegation): The Código de Comercio's art. 1193,
+  glued to art. 1192, is separated by one more clean-up rule and enters as a new CCOM version through the inbox; no
+  generation flip. Closes ADR-076's "art. 1193 stays glued".
+  Context: Docling gives "Artículo 1192.- Se deroga Artículo 1193.- Se deroga" on one line, with no period or date,
+  so neither ADR-053's rule nor ADR-076's fires. Options: (A) leave it (art. 1193 is not citable as itself);
+  (B) the rule only, for the CCOM's next reform (rejected: an index rebuild re-parses every live law and requires its
+  text to hash to the stored checksum, ADR-006/068, so the stored CCOM would block rebuilds); (C) the rule plus the
+  ADR-063/067 route: the corrected text as a new version through the watcher's inbox. Decision: C.
+  `_GLUED_AFTER_REPEAL` (a heading with ".-" right after "Se deroga" starts its own line) matches that one line in
+  all 27 loaded and new texts. Verified before ingesting: the official PDF re-parsed today hashes to the stored
+  checksum once that one line break is removed, so the new text differs by exactly one newline. Watcher:
+  `CCOM 2025.11.14r175428`, unchanged 2 090, amended 1 (art. 1192), added 1 (art. 1193), 2 149 chunks; the retired
+  version keeps its rows (invariant 3) and is rebuilt from its own tree (ADR-068). Fixture tests for this rule and
+  ADR-076's (which had none) in `tests/ingestion/test_glued_repeals.py`. Evidence: the 4 eval references to
+  `CCOM-ART75` (lineage: unchanged) re-pointed; retrieval-only federal `golden-20261130T015625Z-after-ccom1193-
+  federal-retrieval` and main `golden-20261130T015653Z-after-ccom1193-main-retrieval`: every case the same units,
+  gate decision and gold rank as before, ignoring version suffixes. τ re-checked (`tau-20261130T015926Z`): identical
+  to ADR-076's (AUC 0.935; 87.6 % / 78.8 %), 0.58 kept, `config/retrieval.local.yaml` updated by hand; doctor 59/59.
+  CORRECTION to ADR-076: in `golden-20261129T232004Z-after-federal-codes-main-retrieval` case gd2-006 failed with a
+  transient Windows socket error on the embedding call (empty hits), not a retrieval result; its gold is never
+  retrieved in any run, so recall and every rate stand, and the full run of ADR-076 retrieved it normally.
+  Fixed with it: `evals.run` now lists `errored_cases` in the report, prints them after the rates and exits 3
+  (`evals.run::errored`, test in `tests/evals/test_errored_cases.py`), so an errored case can no longer pass as a
+  miss unnoticed.
+
+- ADR-079 (Proposed 2026-11-30, by Claude under the owner's delegation; not built on purpose): An English legal term
+  of art that the embedder maps to the wrong concept is bridged by a closed bilingual glossary that only ADDS a
+  lexical search, never by rewriting the query.
+  Context: ADR-076's gf1-009, "What must a promissory note contain under Mexican law?", is refused: LGTOC art. 170
+  ("El pagaré debe contener") is not retrieved. Measured (bge-m3, cosine to the stored vectors): art. 170 scores 0.503
+  for that question, 0.613 for the same question with "pagaré" in it, 0.679 in Spanish; above it rank CPEUM
+  `TRANS82-OCTAVO` (public debt, 0.607) and LGTOC art. 210 (corporate bonds, "obligaciones", 0.538): the embedder
+  reads "note" as a debt instrument. A vocabulary failure (eval-runner), not chunking or ranking. Options: (A) leave
+  it; (B) a closed glossary of English -> Spanish terms of art (promissory note -> pagaré, bill of exchange -> letra de
+  cambio, ...) whose Spanish term runs as one more lexical search that only fills remaining slots (ADR-009, rag.md:
+  translation on the lexical arm only), never touching the predicate; (C) model translation of the query (a model
+  call per question, and the same ADR-009 limits); (D) embedder adaptation (ADR-046, measured and rejected).
+  Recommendation: B, but NOT built now: the only evidence is one ai-draft case, the cross-lingual categories hold 1-3
+  cases per suite, so no measurement could tell a gain from noise, and building a lookup to rescue the case that
+  exposed it is the overfitting ADR-033 refused for gd2-024. Pending: lawyer-written cross-lingual cases (>= 10, with
+  terms of art) to measure A against B; the glossary itself written or reviewed by a lawyer.
+
+- ADR-080 (Proposed 2026-11-30, by Claude at the owner's question "¿qué tan viable es tener un modelo propietario?"):
+  A proprietary model, if any, is an open-weights model adapted on lawyer-reviewed public-law data, starting with a
+  small specialist (a fidelity checker), never a model trained from scratch and never on client documents.
+  Context: the owner asked whether the product should have its own model. Evidence already in the log: adapting the
+  embedder on 2 903 synthetic questions learned those questions and won nothing on the golden suites (ADR-046);
+  three rerankers lost to the dense baseline (ADR-014, 037, 047); the drafting model is swappable behind aliases
+  (ADR-003) because the system verifies the model (invariant 6), so a tuned model removes no check and could only
+  lower false refusals and regenerations (today 1/20 and 0.04 on the main suite, ADR-042). Options: (A) no own
+  model; (B) train from scratch (rejected: cost in the millions and no advantage, the validator is what carries
+  quality); (C) LoRA of the drafting model (Qwen3 4B fits the RTX 5060; gemma4 26B needs a rented GPU for hours,
+  estimated hundreds of USD, not quoted) on answers the validator accepted AND a lawyer approved; (D) small
+  specialists first: the fidelity checker of ADR-034/060 (the risk the validator cannot see: right citation,
+  wrong paraphrase), then applicability. Recommendation: data first (200-300 lawyer-written or graded cases, which
+  also serve ADR-032/035 whether or not anything is trained), then D, then C, each measured against its base with
+  the golden suites and kept only if no category gets worse. Rules if built: training data only from public law and
+  cases written for the purpose, with consent; never a firm's documents or conversations (a model trained on firm A's
+  file can repeat it to firm B, which no RLS policy can stop: it would break ADR-001/002's perimeter); weights pinned
+  like any model (ADR-014); licence terms (Qwen Apache-2.0, Gemma's terms) reviewed by a person before calling it
+  proprietary. Consequences: (+) the defensible assets stay the versioned corpus with its watcher, the validator and
+  the lawyer-graded data, and a tuned model adds to them; (−) nothing is trainable until lawyer time is spent; a tuned
+  drafting model is a model change (golden run, invariant 2). Pending: the owner's choice; lawyer authors and graders;
+  a cost quote for a rented GPU session if C is reached.
+
+- ADR-081 (Accepted 2026-11-30 for (1), decided by Claude under the owner's instruction to strengthen the app's core
+  advantage over the market; (2)-(4) Proposed): The core advantage is verification done by code and SHOWN: every
+  stored answer carries a verification receipt that anyone in the firm can open later, re-checked against the corpus
+  at the moment it is opened.
+  Context: the market sells verification as a claim. Stanford's study of the leading legal research tools (Magesh et
+  al., "Hallucination-Free?", 2024, later in the Journal of Empirical Legal Studies) measured Lexis+ AI and
+  Westlaw's AI tools hallucinating in 17-33 % of queries, counting a real citation that does not support its claim as
+  a hallucination, while vendors advertised "hallucination-free" linked citations without published evidence. A
+  search of the Mexican market (2026-11-30) found no comparable product with Mexican federal and state law,
+  per-unit reform tracking and published verification. This project's differentiators are, in order of how hard they
+  are to copy: (a) verification by code (citation in the retrieved set, verbatim quotation, coverage, decree lists,
+  system-written refusal; invariant 6); (b) the versioned corpus with its reform watcher, lineage and "law as of a
+  date" (ADR-017/050); (c) the hard jurisdiction pre-filter for Mexican states and municipalities; (d) local,
+  private deployment with RLS (ADR-014, ADR-001/002). The lawyer sees only a "✓ N citas comprobadas" strip, so (a)
+  and (b) are invisible at the moment they matter: when an answer is reused days later, possibly after a reform.
+  Options: (1) a per-answer receipt: what was checked when it answered, what code re-checks NOW, the status today of
+  each cited unit, and what code does NOT verify, said every time; (2) a public, reproducible benchmark of the
+  contract in the Stanford style on lawyer-written cases (needs ADR-035's lawyers); (3) the fidelity checker of
+  ADR-034/060, which closes the exact gap the Stanford study counts (needs a model download and lawyer labels);
+  (4) answers re-verified automatically after a reform, beyond today's alerts (needs (1) first). Decision: build (1)
+  now; (2)-(4) stay Proposed in that order of value, each blocked on lawyer time or a download.
+  Built: `app/chat/receipt.py`, `GET /conversations/{id}/receipts/{request_id}` (read under the conversation's RLS:
+  author or matter member; another firm, a colleague outside the matter and an unknown request are 404). Recorded:
+  attempts, regenerations, fragments retrieved, final verdict and resolved model, from the audit row of that request.
+  Re-checked now: every cited unit still resolves (cite_ids are immutable, invariant 3), and every quotation of at
+  least `validator_quote_min_words` words appears verbatim (folded) in the WHOLE article or transitorio
+  (`doc_nodes.full_text`) of a unit cited in its own sentence. The article contains the fragment the validator
+  checked, so a delivered answer cannot fail by construction; a failure would mean the stored text changed and is
+  shown, never hidden. Status today: version, validity and, when not current, the lineage's change and successor
+  (`successions`). Not verified, always listed: faithfulness of paraphrase, applicability, completeness. Page:
+  "Cómo se verificó esta respuesta" under every stored answer (Conversar, Investigación, Argumentar), "Copiar
+  constancia", Brand.md §11.3. No migration, no model call, no change to answers, retrieval or the validator (no
+  golden run, invariant 2). Evidence: on every stored assistant message (21: 19 answered, 2 refused) 54/54
+  citations resolve and 9/9 quotations re-verify; on the 78 distinct answers of every full golden run, 38/38
+  quotations re-verify against their articles; tests `tests/test_receipt.py` (the quote rule including a quotation
+  whose text exists only in a source NOT cited in its sentence, RLS, a unit reformed after the answer showing
+  "amended" and its successor) and `web/tests/receipt.test.ts`. Consequences: (+) the advantage is visible and
+  checkable by the lawyer, and the receipt states its own limits, which is what a "hallucination-free" claim does
+  not; (−) the receipt proves provenance and currency, not that the answer is right (said in it); it reads the audit
+  row, so its "recorded" half follows the firm's audit retention (ADR-013); it is a page action, not yet part of a
+  printed or exported dossier. Pending: (2) lawyer-written benchmark cases; (3) ADR-034's download and ADR-035's
+  labels; (4) design; the receipt in the PDF/print of a dossier.
+  2026-11-30, the print (decided by Claude under the owner's delegation): Investigación's "Exportar PDF" loads each
+  answered file's receipt before printing and prints it at the end of the file (`ReceiptPrint`, Brand.md §8.5); a
+  receipt that fails to load prints "not available", never nothing. Browser checks (e2e/browser.mjs): the receipt
+  panel under a stored answer (an amended source shown as a notice naming the text in force; axe clean with the
+  panel open, which first found a disallowed `role="note"` on a list item and skipped heading levels, both fixed),
+  and the export (receipts fetched, one print, receipt visible in print media, the screen button hidden); 148/148.
+
+- ADR-082 (Accepted 2026-11-30, at the owner's request "divide la sección de noticias en México y USA"; sources and
+  rules decided by Claude under the owner's delegation): The news feed is split by country, each with its own size,
+  and gains three United States sources read under ADR-027's rules. Amends ADR-027 (sources, feed size) and ADR-017 (a)
+  (the network list grows by three hosts).
+  Context: every news source was Mexican except the reform watcher's own items, which already included reforms of the
+  loaded US laws (California, Texas, Florida, Arizona) mixed with Mexican news. Options: (A) a country filter on the
+  page only (the US side would be nearly empty: no US source); (B) a country on every item, separate feeds, and US
+  sources chosen like ADR-027's (official first, press with legal terms, the source's own words); (C) also US court
+  listings (no feed found that code may read). Decision: B. (1) `news_items.country` (migration 0023, closed list MX /
+  US; existing rows default MX and the next run rewrites them) and a `rule` kind; a source has a country, and a
+  reform takes the country of its law's jurisdiction. (2) Sources, each checked live on 2026-11-30 (robots.txt,
+  https, RSS parsed by the real reader): the Federal Register's rules and proposed rules of the Department of Labor
+  and the EEOC (official, weight 2.5, the employment law the US corpus holds; the unfiltered agency feeds were mostly
+  paperwork notices), SCOTUSblog (legal press, 1.5), Courthouse News Service (general legal press, 1.0, legal terms
+  required). Left out the same day: the Department of Labor newsroom (403), the NLRB (robots.txt did not answer), the
+  EEOC and uscourts.gov feeds (empty), California DIR (404). (3) An English term catalog (`TERMS_US`, same weights and
+  cap) scores US items. (4) `news_feed_size` (30) is per country, so neither country crowds out the other; dedupe and
+  the per-source cap are unchanged. (5) `GET /news?country=MX|US` (both without it, each item says its country); the
+  page has a "País" selector (México by default, `?pais=us` in the link) and shows only that country's items and
+  sources; English titles and excerpts are marked `lang="en"` (Brand.md §9.8). No model is involved (ADR-027).
+  Evidence: tests in `tests/test_news.py` (US items filed and scored with English terms, a non-legal general-press item
+  dropped, a reform of a US law is US news, one country never crowds out the other, the API filter and its sources,
+  a 422 for another country) with fixtures in `tests/fixtures/news/`; browser checks (selector, the US feed alone,
+  `lang="en"`, the link, axe in both themes, which first caught a muted count failing contrast): 155/155. Live run:
+  Mexico 30 items, United States 21 (Federal Register 10, SCOTUSblog 10, the Arizona labor reform 1); Courthouse News
+  0 of 10 that day, all international news, filtered as designed. Consequences: (+) a US lawyer sees US news only,
+  and Mexican lawyers keep a feed of 30; (−) three more hosts read daily, also by the canary (ADR-029); press terms of
+  use are the firm's to review (ADR-027); a US item in English is shown in English. Pending: a person reviews the terms
+  of use of the three new sources; US court sources if a readable official feed appears; state sources for CA, TX,
+  FL, AZ one at a time.
+
+- ADR-083 (Accepted 2026-11-30, at the owner's request to share the app with other devices on his network "with the
+  same method as Library-RAG"; the gateway design decided by Claude under the owner's delegation): LAN mode, off by
+  default: one gateway on the home network, for paired devices, in front of a web server and an API that stay on
+  loopback. Amends ADR-014's "nothing listens outside 127.0.0.1" while LAN mode is on.
+  Context: Library-RAG's ADR-035 lets phones use its web UI: off by default; only loopback and private addresses
+  answered; the Host header checked (DNS rebinding); a device gets in only through a one-time pairing link shown on the
+  PC (128-bit code, minutes), which yields a token in an HttpOnly, SameSite=Strict cookie, stored as SHA-256 only;
+  devices listed and revocable; cross-site POSTs refused; a QR code in the terminal. Library-RAG has one Python
+  server that sees each socket's address. Here the page is Next.js in front of FastAPI, and Next reports the client
+  through `X-Forwarded-For`, which a device on the network could set to 127.0.0.1 and skip pairing. Options: (A) the
+  same rules inside Next's proxy (spoofable client address, as above); (B) bind `next start` to 0.0.0.0 and rely on
+  the login alone (rejected: a privileged-data product would answer every device on the network); (C) a separate
+  gateway that decides from the socket's address and forwards to the web server on loopback. Decision: C, with
+  Library-RAG's rules. `app/lan/access.py` (pure rules + the device store: codes and devices as SHA-256 digests in one
+  JSON file the operator's command and the gateway share), `app/lan/gateway.py` (Starlette + httpx, uvicorn without
+  proxy headers; every request and response streamed, so answers (server-sent events) and 25 MB uploads pass; hop-by-hop
+  headers dropped; the real client address replaces any X-Forwarded-For; the device cookie removed before forwarding;
+  the original Host kept so the web server builds links for the LAN address; the web server's address must be
+  loopback or the gateway refuses to start), `python -m app.lan serve|pair|devices|revoke` (QR with `segno`, pure
+  Python, BSD, checked: no network code), `dev-up.ps1 -Lan [-LanPort 3180]` (starts it after the web server, prints a
+  pairing QR; `-Stop` closes it; `-Status` lists it). Settings `lan_port`, `lan_web_url`, `lan_pairing_minutes` (10),
+  `lan_device_days` (30), `lan_devices_path`. Unlike Library-RAG, which has no accounts, a paired device still signs in:
+  pairing opens the door to the login page only. The API, Postgres, Redis and Ollama keep their loopback-only check.
+  Evidence: 12 tests in `tests/test_lan.py` (who gets through; a phone claiming 127.0.0.1 by header refused; pairing
+  once; only digests on disk; revocation at once across processes; expiry; Host, cookie, client address and the
+  client's own Accept-Encoding forwarded as they should be; server-sent events streamed; a cross-site POST refused; the
+  web server must be loopback; its absence said). Live on this PC through its LAN address (192.168.100.12:3180): an
+  unpaired request, a spoofed X-Forwarded-For and a foreign Host refused (403); pairing redeemed once (303 to /login);
+  the login page byte-identical to direct access; signing in with an account, `/api/v1/me` and the pages answered;
+  revocation ended access at once; the API's port 8000 unreachable from the network. Found live and fixed: printing the
+  QR crashed when the output was piped in cp1252 (now UTF-8); httpx added its own `Accept-Encoding`, so the web server
+  compressed responses the client had not asked for (now only the client's headers are forwarded; a test fails without
+  the fix). Consequences: (+) the app on a phone or tablet at home, with nothing moved off the PC and two locks
+  (pairing, then the account); (−) plain HTTP on the network, acceptable on the owner's private network and not on a
+  shared one (docs/LOCAL_DEMO.md says so); Windows may ask once to allow Python on private networks; one more process.
+  Pending: HTTPS on the LAN (a local certificate) if the app is used beyond a private network; a page on the PC that
+  lists and revokes devices (today the command does it).
+
+### A matter's documents, tied to the law (ADR-084 to ADR-086, 2026-11-30, at the owner's request)
+The owner asked whether cases and dossiers let a lawyer keep and search information and tie it to the law ("el
+contrato de trabajo, la carta de despido, etc. en casos laborales"), and then: "haz la b junto con la a y c ... puede
+aplicar también a familiar, penal o cualquiera". What existed: matters (ADR-018) holding conversations, notes, saved
+law units and the firm's documents (ADR-025: read, chunked, embedded, searched with the law inside the matter's
+conversations and cited by clause); what was missing: document types beyond five general ones, a link the lawyer
+states between a document and the law, and a search that is not a question to the model. Built as one change:
+migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.tsx`, Brand.md §9.14.
+
+- ADR-084 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A firm's document has a type from a
+  closed catalog that covers every area of practice. Options: (A) keep the five general types; (B) free-text types
+  (rejected: a type is a filter and a label, and free text in a closed field breaks both); (C) a closed catalog grouped
+  by area. Decision: C, 20 types: general (contrato, convenio, escrito, resolución, carta, dictamen, poder, escritura,
+  comprobante), labour (carta de despido, recibo de nómina, finiquito, renuncia, acta administrativa), family and civil
+  status (acta del Registro Civil; divorce, custody and support agreements are `convenio`), criminal (denuncia o
+  querella), commercial (título de crédito, estado de cuenta), and `norma`, `otro`. The API's `Kind`, the CHECK of
+  migration 0024, the gateway's allow-list and the page's list hold the same values (a test compares the API with the
+  migration and the page). Only `norma` changes how a document is read (statute grammar, ADR-025 (5)); every other type
+  is a label: no chunk, embedding, prompt or retrieval change. Existing documents keep their type. Pending: a lawyer's
+  review of the catalog (missing types are added the same way).
+- ADR-085 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A member ties a unit of one of the
+  matter's documents to a unit of the law, with a note; the link is the lawyer's statement, never the model's.
+  Options: (A) keep the relation only inside answers that cite both (it cannot be fixed, listed or reused);
+  (B) explicit links; (C) links proposed by the model (rejected for now: a proposed link is a legal judgement, i.e. an
+  applicability claim the validator cannot check, ADR-031/060). Decision: B. `matter_links` (tenant-private + the
+  RESTRICTIVE `matter_child` template: as visible as its matter; cascades with it; in the isolation registry, the
+  isolation seed and the erase order); it holds ids and the note, never texts. `POST /matters/{id}/links` accepts only a
+  unit of a document OF THAT MATTER (a lawyer in two matters cannot tie client A's contract into matter B, ADR-025 (4))
+  and a public law unit (not navigation; a `CF-` id is refused); the same pair again rewrites its note (the app role
+  holds UPDATE on `note` only); `DELETE` by any member, like saved sources; deleting a document deletes its links. The
+  matter detail lists links with both names and, from the reform lineage, whether the law side was amended, repealed or
+  removed and where it leads; a reform of a linked unit raises a reform alert (`where = "matter_link"`, ADR-017 e). The
+  key-points sheet (ADR-028) reads the links as material ("Vínculos del abogado...") and both units as sources it may
+  cite (the material of a matter without links is unchanged byte for byte). Page: "Vínculos con la ley" (Brand.md
+  §9.14): the form picks a document, its clause or paragraph, a law, the article (the navigator's own `find`/`node`) and
+  the article or fracción. Works in any area: nothing in it is labour-specific. Pending: model-proposed links as an
+  advisory role (ADR-060), only with measured agreement with lawyers; a link from a document to another document.
+- ADR-086 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A matter is searched by words, without
+  the model, across its documents, notes, links, kept law and conversations. Options: (A) only by asking in a
+  conversation (a model call, the τ gate, and no way to find a phrase); (B) semantic search with the embedder (scores
+  need a threshold of their own, and exact phrases are what a lawyer looks for here); (C) Postgres full text with the
+  corpus's own `legal_es` / `legal_en` configurations (accents and case folded, both languages, quoted phrases).
+  Decision: C. `GET /matters/{id}/search?q=` (2-200 characters) reads, under the caller's RLS with the user anchor:
+  the matter's document units (their stored `fts`), the law it saved or linked, its notes, link notes, and the
+  questions and DELIVERED answers of its conversations (never a refused attempt). Ranked by `ts_rank_cd`, at most
+  `matter_search_max_hits` (50), with `ts_headline` snippets whose matches are wrapped in two control characters the
+  page turns into `<mark>` and renders as text (no HTML from the database ever reaches the page). Another matter's
+  documents are never searched (tested). Page: "Buscar en el asunto" (Brand.md §9.14). Not built: search across all
+  of a firm's matters (a different scope, to be decided on its own).
+  Evidence for the three: 7 tests in `tests/test_matter_work.py` (the catalog equal in API, migration and page; a
+  dismissal letter uploaded with its type and an unknown type refused; a clause linked, listed with both names, its note
+  rewritten, removed with its file; only this matter's document and a real public law unit linkable, a colleague
+  outside the matter and another firm get 404 for read, write and delete; a reform of the linked unit raises a
+  `matter_link` alert and marks the link; the key-points sheet's material and sources include the link; the search
+  finds documents, notes, links and conversations, marks matches, never finds another matter's document, is 404 for a
+  colleague and refuses a one-character query); isolation tests 68/68 with the new table; browser checks 162/162 (the
+  links, the search with its marks and no control character on the page, the grouped types; axe on the matter page
+  with results and on both pages in both themes).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

@@ -23,7 +23,7 @@ const PAGE_OF = { chat: "conversar", research: "investigacion", case: "argumenta
 
 export function alertHref(a: Alert): string {
   if (a.where === "conversation" && a.kind) return `/${PAGE_OF[a.kind]}?c=${a.target_id}`;
-  if (a.where === "matter_source") return `/asuntos?m=${a.target_id}`;
+  if (a.where === "matter_source" || a.where === "matter_link") return `/asuntos?m=${a.target_id}`;
   return a.matter_id ? `/asuntos?m=${a.matter_id}` : "/verificar";
 }
 

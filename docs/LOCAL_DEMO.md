@@ -71,6 +71,29 @@ Open http://127.0.0.1:3100 and sign in as `demo` / `owner@demo.local`.
 `INSECURE_LOCAL=1` only removes the `Secure` attribute from the session cookie, which is needed if you do not use HTTPS;
 do not use it outside your machine. The cookie remains `httpOnly` and `SameSite=Strict`.
 
+## On a phone or tablet at home (LAN mode, ADR-083)
+
+Off by default. To use the app from another device on the same **private** network (home or office Wi-Fi, never a
+public or shared one):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Lan   # also starts the gateway on :3180 and prints a QR
+uv run python -m app.lan pair            # another device: a new QR / link, valid once for 10 minutes
+uv run python -m app.lan devices         # paired devices
+uv run python -m app.lan revoke <id>     # that device loses access at once
+```
+
+1. Scan the QR with the phone's camera (or open the link it prints). The device is paired for 30 days.
+2. Sign in with your account, as on the PC. Pairing only opens the door to the sign-in page.
+
+How it stays private: only the gateway listens on the network; the API, the web server, Postgres, Redis and the models
+stay on `127.0.0.1`. The gateway answers only private addresses, decides by the connection's real address (a header
+cannot claim to be this PC), refuses unknown host names and cross-site requests, and keeps only SHA-256 digests of the
+pairing codes and device tokens (`.run/lan_devices.json`, git-ignored). Traffic on the network is plain HTTP: acceptable
+on your own private network, not on a shared one. Windows may ask once to allow Python on private networks; if the
+phone cannot connect, check that the PC's network is marked **Private** in Windows settings. If the PC's address
+changes (DHCP), paired devices keep their pairing and only need the new address.
+
 ## The three pages (ADR-016)
 - **Conversar** (`/conversar`): questions and follow-ups. Each message is searched as it is written; the sources already
   cited in the conversation remain available for the follow-up and the model sees the last turns.

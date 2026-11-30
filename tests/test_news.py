@@ -29,6 +29,12 @@ FIX = Path(__file__).parent / "fixtures" / "news"
 SCJN = (FIX / "scjn_comunicados.htm").read_bytes()
 NEXOS = (FIX / "nexos_feed.xml").read_bytes()
 JORNADA = (FIX / "jornada_politica.xml").read_bytes()
+# ADR-082: the United States feeds
+US_FEEDS = {
+    "fedreg_labor": (FIX / "fedreg_labor.xml").read_bytes(),
+    "scotusblog": (FIX / "scotusblog.xml").read_bytes(),
+    "courthousenews": (FIX / "courthousenews.xml").read_bytes(),
+}
 NOW = datetime(2026, 11, 17, 18, 0, tzinfo=UTC)
 S = WATCH_SETTINGS
 
@@ -47,7 +53,8 @@ def robots(source_id: str) -> str:
 
 def fetcher(**over: FetchResult) -> FakeFetcher:
     routes: dict[str, FetchResult | list[FetchResult]] = {}
-    for sid, body in (("scjn", SCJN), ("juego_corte", NEXOS), ("jornada_politica", JORNADA)):
+    feeds = (("scjn", SCJN), ("juego_corte", NEXOS), ("jornada_politica", JORNADA))
+    for sid, body in feeds + tuple(US_FEEDS.items()):
         routes[robots(sid)] = FetchResult(404)
         routes[url(sid)] = over.get(sid, ok(body))
     routes[robots("elfinanciero")] = FetchResult(404)
@@ -179,7 +186,9 @@ def test_a_run_builds_the_feed_and_records_every_source(ingestor_engine: Engine)
     checks = {r.official_id: r.outcome for r in q(ingestor_engine,
               "SELECT official_id, outcome FROM source_checks")}  # fmt: skip
     assert checks == {"news:scjn": "collected", "news:juego_corte": "collected",
-                      "news:jornada_politica": "blocked", "news:elfinanciero": "failed"}  # fmt: skip
+                      "news:jornada_politica": "blocked", "news:elfinanciero": "failed",
+                      "news:fedreg_labor": "collected", "news:scotusblog": "collected",
+                      "news:courthousenews": "collected"}  # fmt: skip
     assert sum(1 for c in f.calls if c[1] == url("jornada_politica")) == 1, "never retried"
     rows = q(ingestor_engine, "SELECT title, terms, official, in_feed FROM news_items")
     assert len(rows) == len(rep.feed) and all(r.in_feed for r in rows)
@@ -194,7 +203,10 @@ def test_the_feed_keeps_the_best_n_retires_the_rest_and_remembers_first_seen(
     pipeline.run(ingestor_engine, fetcher(), small, now=NOW, out=io.StringIO())
     first = {r.url: r.first_seen_at for r in q(ingestor_engine,
              "SELECT url, first_seen_at FROM news_items WHERE in_feed")}  # fmt: skip
-    assert len(first) == 3
+    per_country = {r.country: r.n for r in q(ingestor_engine, "SELECT country, count(*) AS n "
+                   "FROM news_items WHERE in_feed GROUP BY country")}  # fmt: skip
+    assert per_country == {"MX": 3, "US": 3}, "ADR-082: the size is per country"
+    assert len(first) == 6
     later = NOW + timedelta(days=1)
     rep = pipeline.run(ingestor_engine, fetcher(), small, now=later, out=io.StringIO())
     again = {r.url: r.first_seen_at for r in q(ingestor_engine,
@@ -202,7 +214,7 @@ def test_the_feed_keeps_the_best_n_retires_the_rest_and_remembers_first_seen(
     for u in set(first) & set(again):
         assert again[u] == first[u], "an item keeps the day it was first seen"
     total = q(ingestor_engine, "SELECT count(*) AS n FROM news_items")[0].n
-    assert len(again) == 3 and total >= 3 and rep.added + len(set(first) & set(again)) == 3
+    assert len(again) == 6 and total >= 6 and rep.added + len(set(first) & set(again)) == 6
     # nothing new and everything 304: the feed stays as it is
     f = fetcher(scjn=FetchResult(304), juego_corte=FetchResult(304),
                 jornada_politica=FetchResult(304))  # fmt: skip
@@ -244,6 +256,7 @@ def test_lawyers_read_the_feed_and_nothing_writes_it_from_the_web(world, ingesto
     assert empty["items"] == [] and empty["refreshed_at"] is None
     assert {s["source_id"] for s in empty["sources"]} == {
         "scjn", "juego_corte", "elfinanciero", "jornada_politica",
+        "fedreg_labor", "scotusblog", "courthousenews",
     }  # fmt: skip
     pipeline.run(ingestor_engine, fetcher(), S, now=datetime.now(UTC), out=io.StringIO())
     got = client.get("/news", headers=h).json()
@@ -257,3 +270,68 @@ def test_lawyers_read_the_feed_and_nothing_writes_it_from_the_web(world, ingesto
     assert set(paths["/news"]) == {"get"} and not any(p.startswith("/news/") for p in paths)
     checks = client.get("/reforms", headers=h).json()["checks"]
     assert all(not c["official_id"].startswith("news:") for c in checks), "press is not a law"
+
+
+# ── ADR-082: the feed is split by country ───────────────────────────────────────────────────────
+def test_us_items_are_filed_under_the_us_and_scored_with_english_terms(
+    ingestor_engine: Engine,
+) -> None:
+    rep = pipeline.run(ingestor_engine, fetcher(), S, now=NOW, out=io.StringIO())
+    us = [c for c in rep.feed if c.country == "US"]
+    assert {c.source_id for c in us} == {"fedreg_labor", "scotusblog", "courthousenews"}
+    assert all(c.country == "MX" for c in rep.feed if c.source_id in {"scjn", "juego_corte"})
+    rule = next(c for c in us if c.source_id == "fedreg_labor")
+    assert rule.kind == "rule" and rule.official and "rule" in rule.terms
+    titles = {c.title for c in us}
+    assert "Appeals court revives class action over unpaid wages" in titles
+    assert "Swedish parliament votes in center-right government" not in titles, "not legal news"
+    stored = {r.url: r.country for r in q(ingestor_engine, "SELECT url, country FROM news_items")}
+    assert stored[rule.url] == "US"
+
+
+def test_one_country_never_crowds_out_the_other() -> None:
+    def cand(title: str, i: int, country: str, sid: str) -> pipeline.Candidate:
+        return pipeline.Candidate(sid, "court", title, f"https://x.example/{country}/{i}", "x",
+                                  NOW, "", True, country=country)  # fmt: skip
+
+    # distinct titles: the same story from two outlets is deduplicated on purpose (ADR-027)
+    many_mx = [cand(f"Sentencia de la Suprema Corte {i:03d} en amparo", i, "MX", "scjn")
+               for i in range(10)]  # fmt: skip
+    one_us = [cand("Justices rule on overtime for salaried workers", 0, "US", "scotusblog")]
+    small = S.model_copy(update={"news_feed_size": 3, "news_max_per_source": 10})
+    feed = pipeline.score_all(many_mx + one_us, small, NOW)
+    assert sum(c.country == "MX" for c in feed) == 3 and sum(c.country == "US" for c in feed) == 1
+
+
+def test_a_reform_of_a_us_law_is_us_news(ingestor_engine: Engine, corpus) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    from tests.helpers import seed_lineage
+
+    seed_lineage(
+        ingestor_engine, PUBLIC_CORPUS_TENANT_ID, "Ley LAB", "US-CA-LAB-S1-v1", "US-CA-LAB-S1-v2"
+    )
+    with tenant_transaction(ingestor_engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
+        got = [
+            c for c in pipeline.collect_internal(conn, S, datetime.now(UTC)) if c.kind == "reform"
+        ]
+    assert got and all(c.country == "US" for c in got)
+
+
+def test_the_api_filters_by_country_and_lists_that_country_s_sources(
+    world,  # noqa: F811
+    ingestor_engine,
+) -> None:  # type: ignore[no-untyped-def]
+    client, *_ = world
+    h = auth(client)
+    pipeline.run(ingestor_engine, fetcher(), S, now=datetime.now(UTC), out=io.StringIO())
+    us = client.get("/news?country=US", headers=h).json()
+    assert us["items"] and all(i["country"] == "US" for i in us["items"])
+    assert {s["source_id"] for s in us["sources"]} == {
+        "fedreg_labor",
+        "scotusblog",
+        "courthousenews",
+    }
+    mx = client.get("/news?country=MX", headers=h).json()
+    assert mx["items"] and all(i["country"] == "MX" for i in mx["items"])
+    both = client.get("/news", headers=h).json()
+    assert {i["country"] for i in both["items"]} == {"MX", "US"}
+    assert client.get("/news?country=ES", headers=h).status_code == 422

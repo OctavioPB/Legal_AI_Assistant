@@ -24,7 +24,7 @@ router = APIRouter(prefix="/reforms")
 
 
 class Alert(BaseModel):
-    where: Literal["conversation", "matter_source", "report"]
+    where: Literal["conversation", "matter_source", "matter_link", "report"]
     target_id: uuid.UUID
     target_title: str
     kind: str | None  # conversation kind (chat / research / case)
@@ -123,6 +123,15 @@ def alerts(p: PrincipalDep, st: StateDep) -> list[Alert]:
             ),
             {"since": since},
         ).all()
+        # ADR-085: the law side of a link from one of the matter's documents
+        lnk = conn.execute(
+            text(
+                "SELECT DISTINCT l.matter_id AS id, m.title, l.matter_id, l.law_cite_id AS cite_id "
+                f"FROM matter_links l JOIN matters m ON m.id = l.matter_id "
+                f"WHERE l.law_cite_id IN ({_CHANGED})"
+            ),
+            {"since": since},
+        ).all()
         rep = conn.execute(
             text(
                 "SELECT DISTINCT r.id, r.title, r.matter_id, cid AS cite_id "
@@ -133,7 +142,7 @@ def alerts(p: PrincipalDep, st: StateDep) -> list[Alert]:
             ),
             {"since": since},
         ).all()
-        succ = successions(conn, {r.cite_id for r in [*conv, *src, *rep]})
+        succ = successions(conn, {r.cite_id for r in [*conv, *src, *lnk, *rep]})
     out: list[Alert] = []
 
     def add(where: Any, r: Any, kind: str | None) -> None:
@@ -159,6 +168,8 @@ def alerts(p: PrincipalDep, st: StateDep) -> list[Alert]:
         add("conversation", r, r.kind)
     for r in src:
         add("matter_source", r, None)
+    for r in lnk:
+        add("matter_link", r, None)
     for r in rep:
         add("report", r, None)
     out.sort(key=lambda a: (a.published_on or date.min, a.target_title, a.cite_id), reverse=True)

@@ -25,7 +25,8 @@
 - User anchor (ADR-018): the same `set_config` call binds `app.user_id` (`tenant_transaction(...,
   user_id=)`); `app_user_id()` is NULL when unset. RESTRICTIVE templates stack on `private`: `personal`
   (author OR member of the row's matter: conversations, verification_reports), `matter_root` (matters: creator
-  or member), `matter_child` (notes, saved sources: as visible as the matter), `message` (as visible as the
+  or member), `matter_child` (notes, saved sources, links to the law (ADR-085), key-points sheets, impact notes: as visible as the
+  matter), `message` (as visible as the
   conversation). `matter_members` stays plain `private` (a policy reading `matters` back would recurse); the API
   lists members only of visible matters. Unanchored = zero rows on these tables (isolation test). The registry
   lists every kind of a table.

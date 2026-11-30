@@ -98,7 +98,7 @@ export function AssistantMessage({
   numbers?: Map<string, number>;
 }) {
   if (message.status === "refused") return <RefusalCard reason={message.refusal_reason} />;
-  return <AnswerView text={body ?? message.content} citations={message.citations} onOpen={onOpen} compact numbers={numbers} />;
+  return <AnswerView text={body ?? message.content} citations={message.citations} onOpen={onOpen} compact numbers={numbers} requestId={message.request_id} />;
 }
 
 export function UserMessage({ text, label }: { text: string; label: string }) {

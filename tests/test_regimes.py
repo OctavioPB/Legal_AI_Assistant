@@ -206,3 +206,38 @@ def test_a_matter_declares_its_regime_from_the_closed_list(firm) -> None:  # typ
     assert kept["labor_regime"] == "lft:ordinaria"  # not sent: unchanged
     cleared = client.patch(f"/matters/{m['id']}", json={"labor_regime": ""}, headers=ana).json()
     assert cleared["labor_regime"] is None
+
+
+def test_a_cited_transitorio_carries_the_transitional_notice() -> None:
+    """ADR-077: golden gf1-010 (bank minimum capital) was answered, verbatim, from LGTOC
+    TRANS5-CUARTO, a 2006 decree's transitorio with a 2007 deadline. Shown, never refused."""
+    import uuid
+
+    from app.chat.service import _citations
+    from app.corpus.regimes import transitional
+    from app.rag.context import SessionContext
+    from app.rag.pipeline import Retrieval
+
+    trans = "MX-FED-LGTOC-TRANS5-CUARTO-v2024.03.26"
+    dated = "MX-FED-LFT-TRANS13-PRIMERO-v2026.11"
+    art = "MX-FED-LGTOC-ART170-v2024.03.26"
+    ccf_trans = "MX-FED-CCF-TRANS2-PRIMERO-v2026.11"
+    assert transitional(trans) and transitional(dated) and transitional(ccf_trans)
+    assert not transitional(art)
+    assert not transitional("MX-NL-CCNL-ART1-v2026.11")
+    assert not transitional("US-CA-LAB-S201-v2026.11")
+    assert not transitional("MX-FED-X-ART1-TRANSPORTE-v1")  # only the transitorio segment
+
+    r = Retrieval(
+        refusal=None, semantic_ids=(), lexical_ids=(), fragments=(),
+        hits=(_hit(trans, ""), _hit(art, ""), _hit(ccf_trans, "")),
+    )  # fmt: skip
+    got = {c.cite_id: c.applicability for c in _citations(r, (trans, art, ccf_trans))}
+    assert got == {trans: "transitional", art: None, ccf_trans: "transitional"}
+    # in a state session the federal-only notice wins: one notice per citation, the stronger one
+    t = uuid.uuid4()
+    bc = SessionContext(
+        tenant_id=t, jurisdiction_id=1, country="MX", level="state", state_code="BC"
+    )
+    got = {c.cite_id: c.applicability for c in _citations(r, (trans, ccf_trans), None, bc)}
+    assert got == {trans: "transitional", ccf_trans: "federal_scope"}

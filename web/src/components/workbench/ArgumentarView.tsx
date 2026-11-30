@@ -15,6 +15,7 @@ import { DEFAULT_SCOPE, loadScope, ScopePicker, ScopeSummary, type Scope } from 
 import { Workbench } from "./Workbench";
 import { MatterPicker, useInitialMatter, useMatters } from "./MatterPicker";
 import { isRemote, ModelPicker, useModels } from "./ModelPicker";
+import { ConversationIdContext } from "@/components/ReceiptPanel";
 
 const CASE_MAX = 8000;
 // The server's bound (settings.debate_max_rounds, ADR-058); the server enforces it.
@@ -277,6 +278,7 @@ export function ArgumentarView() {
   const sources = conversationSources(w.messages);
   const numbers = sourceNumbers(sources);
   return (
+    <ConversationIdContext.Provider value={w.conversation?.id ?? null}>
     <Workbench
       title={t("pageTitle")}
       failed={failed}
@@ -392,5 +394,6 @@ export function ArgumentarView() {
       )}
       <SourceViewer citeId={viewing} onClose={() => setViewing(null)} />
     </Workbench>
+    </ConversationIdContext.Provider>
   );
 }

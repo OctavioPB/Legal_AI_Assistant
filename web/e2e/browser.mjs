@@ -41,12 +41,29 @@ const CASE_ID = "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f";
 const CASE_CONV = { id: CASE_ID, kind: "case", title: "Despido sin aviso", language: "es", jurisdiction_id: 1, persona: "labor",
   include_historical: false, case: { side: "actor", facts: "La trabajadora fue despedida sin aviso escrito.", claim: "Reinstalación" },
   created_at: "2026-11-28T20:00:00Z", updated_at: "2026-11-28T20:03:00Z", message_count: 4, matter_id: null, mine: true, model_profile: "gemma", as_of: null };
-const msg = (seq, role, action, content, status, round, citations = []) => ({ seq, role, action, content, status, refusal_reason: status === "refused" ? "retrieval.below_threshold" : null,
-  citations, request_id: null, created_at: "2026-11-28T20:01:00Z", debate_round: round });
+const msg = (seq, role, action, content, status, round, citations = [], request_id = null) => ({ seq, role, action, content, status, refusal_reason: status === "refused" ? "retrieval.below_threshold" : null,
+  citations, request_id, created_at: "2026-11-28T20:01:00Z", debate_round: round });
+// ADR-081: the verification receipt of round 1's attack; the cited unit was amended after the answer
+const RECEIPT_RID = "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2918";
+const RECEIPT = { request_id: RECEIPT_RID, status: "answered", answered_at: "2026-11-28T20:01:00Z", checked_at: "2026-11-30T10:00:00Z", model_id: "gemma4:26b-a4b-it-qat",
+  attempts: 1, regenerations: 0, retrieved: 5, grounded: true, refusal_reason: null, citations: 1, citations_resolved: 1, sentences: 1,
+  quotes: [], quotes_verified: 0, not_verified: ["faithfulness", "applicability", "completeness"],
+  units: [{ cite_id: "MX-FED-LFT-ART47-FRACXV-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. XV", version_label: "2026.10.01", valid_from: "2026-10-01", valid_to: null,
+    current: false, change: "amended", successor: "MX-FED-LFT-ART47-FRACXV-v2026.12.01", successor_citation: "Ley Federal del Trabajo, art. 47, fracc. XV (2026.12.01)", changed_on: "2026-12-01" }] };
+// ADR-081: a research file whose "Exportar PDF" prints each answer's receipt
+const RESEARCH_ID = "5b4a3928-1706-4f5e-9d8c-7b6a59483726";
+const RESEARCH_RID = "2a3b4c5d-6e7f-4801-9a2b-3c4d5e6f7081";
+const RESEARCH_DETAIL = { conversation: { ...{ id: RESEARCH_ID, kind: "research", title: "Rescisión", language: "es", jurisdiction_id: 1, persona: "labor",
+  include_historical: false, case: null, created_at: "2026-11-28T20:00:00Z", updated_at: "2026-11-28T20:03:00Z", message_count: 2, matter_id: null, mine: true, model_profile: "gemma", as_of: null } },
+  messages: [
+    { seq: 1, role: "user", action: "research", content: "¿Cuándo puede rescindir el patrón?", status: null, refusal_reason: null, citations: [], request_id: null, created_at: "2026-11-28T20:01:00Z", debate_round: null },
+    { seq: 2, role: "assistant", action: "research", content: "La falta de probidad es causa de rescisión [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].", status: "answered", refusal_reason: null,
+      citations: [{ cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II" }], request_id: RESEARCH_RID, created_at: "2026-11-28T20:02:00Z", debate_round: null },
+  ] };
 const CASE_CITE = [{ cite_id: "MX-FED-LFT-ART47-FRACXV-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. XV" }];
 const CASE_DETAIL = { conversation: CASE_CONV, messages: [
   msg(1, "user", "attack", "El despido fue injustificado: no hubo aviso por escrito.", null, null),
-  msg(2, "assistant", "attack", "La falta de aviso escrito no basta por sí sola [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
+  msg(2, "assistant", "attack", "La falta de aviso escrito no basta por sí sola [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE, RECEIPT_RID),
   msg(3, "assistant", "strengthen", "La falta de aviso escrito presume injustificado el despido [cite: MX-FED-LFT-ART47-FRACXV-v2026.10.01].", "answered", 1, CASE_CITE),
   msg(4, "assistant", "attack", "<insuficiente>retrieval.below_threshold</insuficiente>", "refused", 2),
 ] };
@@ -68,6 +85,9 @@ const STUBS = {
   "compare/runs": [RUN],
   [`conversations/${CASE_ID}`]: CASE_DETAIL,
   [`conversations/${CASE_ID}/debate`]: CASE_DEBATE,
+  [`conversations/${CASE_ID}/receipts/${RECEIPT_RID}`]: RECEIPT,
+  [`conversations/${RESEARCH_ID}`]: RESEARCH_DETAIL,
+  [`conversations/${RESEARCH_ID}/receipts/${RESEARCH_RID}`]: { ...RECEIPT, request_id: RESEARCH_RID, units: [{ ...RECEIPT.units[0], cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", current: true, change: null, successor: null, successor_citation: null, changed_on: null }] },
   [`compare/runs/${RUN_ID}`]: RUN,
   // features 1, 2, 5, 6 (Brand.md 9): enough for every tool page to render its real states
   laws: [{ official_id: "LFT", title: "Ley Federal del Trabajo", doc_type: "ley", language: "es", version_label: "2026.10.01", valid_from: "2026-10-01", jurisdiction_id: 1, jurisdiction_es: "Federal (México)", jurisdiction_en: "Federal (Mexico)", last_reform: "2026-10-01" },
@@ -94,7 +114,15 @@ const STUBS = {
     members: [{ user_id: "u1", display_name: "E2E", email: "e2e@demo.local", role: "owner" }, { user_id: "u3", display_name: "Lucía", email: "lucia@demo.local", role: "member" }],
     notes: [{ id: "n1", body: "Audiencia el 3 de diciembre.", author: "E2E", mine: true, created_at: "2026-11-08T10:00:00Z" }],
     sources: [{ id: "s1", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", note: "", added_by: "E2E", added_at: "2026-11-08T10:00:00Z", change: "amended", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
-    reports: [] },
+    reports: [],
+    // ADR-085: a paragraph of the dismissal letter linked to the article it invokes, amended since
+    links: [{ id: "l1", document_cite_id: "CF-DCARTA0001-S2", document_citation: "«Carta de despido», párr. 2", document_title: "Carta de despido",
+      law_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", law_citation: "Ley Federal del Trabajo, art. 47, fracc. II", note: "La carta invoca falta de probidad.",
+      created_by: "E2E", created_at: "2026-11-30T10:00:00Z", change: "amended", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", changed_on: "2026-10-01" }] },
+  // ADR-086: the matter's search (the stub ignores the query)
+  "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/search": { query: "probidad", truncated: false, hits: [
+    { kind: "document", title: "Carta de despido", snippet: "se rescinde la relación por faltas de probidad durante sus labores", cite_id: "CF-DCARTA0001-S2", conversation_id: null, rank: 0.4 },
+    { kind: "link", title: "", snippet: "La carta invoca falta de probidad.", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", conversation_id: null, rank: 0.2 }] },
   "verify/reports": [],
   // ADR-025 (Brand.md 9.7): one file of a matter ready, one being processed, one that failed
   files: [
@@ -109,12 +137,16 @@ const STUBS = {
     checks: [{ official_id: "LFT", checked_at: "2026-11-08T09:00:00Z", outcome: "ingested", http_status: 200, detail: null }, { official_id: "CC_NL", checked_at: "2026-11-08T09:00:00Z", outcome: "skipped", http_status: null, detail: "inbox" }] },
   // ADR-027: the shared legal news feed (sample data)
   news: { refreshed_at: "2026-11-17T09:00:00Z", items: [
-    { id: "n1", kind: "court", title: "La Suprema Corte resuelve un amparo en revisión [ejemplo]", url: "https://www.internet2.scjn.gob.mx/red2/comunicados/comunicado.asp?id=1", outlet: "Suprema Corte de Justicia de la Nación · Comunicado 1", official: true, published_at: null, first_seen_at: "2026-11-17T09:00:00Z", excerpt: null, terms: ["Suprema Corte", "amparo"], facts: {}, score: 6.5 },
-    { id: "n2", kind: "reform", title: "Ley Federal del Trabajo", url: "/reformas?c=c1", outlet: "Vigilante de reformas", official: true, published_at: "2026-10-01T12:00:00Z", first_seen_at: "2026-11-08T09:00:00Z", excerpt: null, terms: ["ley"], facts: { counts: { amended: 2, added: 2 } }, score: 5.1 },
-    { id: "n3", kind: "press", title: "Decidirá la Corte si atrae un litigio [ejemplo]", url: "https://www.jornada.com.mx/ejemplo", outlet: "La Jornada", official: false, published_at: "2026-11-16T08:00:00Z", first_seen_at: "2026-11-17T09:00:00Z", excerpt: "Extracto publicado por la fuente. [texto de ejemplo]", terms: ["Suprema Corte", "juicio"], facts: {}, score: 4.2 },
+    { id: "n1", country: "MX", kind: "court", title: "La Suprema Corte resuelve un amparo en revisión [ejemplo]", url: "https://www.internet2.scjn.gob.mx/red2/comunicados/comunicado.asp?id=1", outlet: "Suprema Corte de Justicia de la Nación · Comunicado 1", official: true, published_at: null, first_seen_at: "2026-11-17T09:00:00Z", excerpt: null, terms: ["Suprema Corte", "amparo"], facts: {}, score: 6.5 },
+    { id: "n2", country: "MX", kind: "reform", title: "Ley Federal del Trabajo", url: "/reformas?c=c1", outlet: "Vigilante de reformas", official: true, published_at: "2026-10-01T12:00:00Z", first_seen_at: "2026-11-08T09:00:00Z", excerpt: null, terms: ["ley"], facts: { counts: { amended: 2, added: 2 } }, score: 5.1 },
+    { id: "n3", country: "MX", kind: "press", title: "Decidirá la Corte si atrae un litigio [ejemplo]", url: "https://www.jornada.com.mx/ejemplo", outlet: "La Jornada", official: false, published_at: "2026-11-16T08:00:00Z", first_seen_at: "2026-11-17T09:00:00Z", excerpt: "Extracto publicado por la fuente. [texto de ejemplo]", terms: ["Suprema Corte", "juicio"], facts: {}, score: 4.2 },
+    // ADR-082: the United States feed
+    { id: "n4", country: "US", kind: "rule", title: "Employee or Independent Contractor Status Under the FLSA [example]", url: "https://www.federalregister.gov/documents/example", outlet: "Federal Register", official: true, published_at: "2026-11-23T05:00:00Z", first_seen_at: "2026-11-24T09:00:00Z", excerpt: "This final rule rescinds the analysis for determining employee status. [example]", terms: ["rule", "employment law"], facts: {}, score: 6.0 },
+    { id: "n5", country: "US", kind: "press", title: "Justices hear argument on overtime exemption [example]", url: "https://www.scotusblog.com/example", outlet: "SCOTUSblog", official: false, published_at: "2026-11-16T15:00:00Z", first_seen_at: "2026-11-17T09:00:00Z", excerpt: null, terms: ["Supreme Court"], facts: {}, score: 4.0 },
   ], sources: [
-    { source_id: "scjn", outlet: "Suprema Corte de Justicia de la Nación", official: true, checked_at: "2026-11-17T09:00:00Z", outcome: "collected" },
-    { source_id: "jornada_politica", outlet: "La Jornada", official: false, checked_at: "2026-11-17T09:00:00Z", outcome: "blocked" },
+    { source_id: "fedreg_labor", outlet: "Federal Register", official: true, country: "US", checked_at: "2026-11-24T09:00:00Z", outcome: "collected" },
+    { source_id: "scjn", outlet: "Suprema Corte de Justicia de la Nación", official: true, country: "MX", checked_at: "2026-11-17T09:00:00Z", outcome: "collected" },
+    { source_id: "jornada_politica", outlet: "La Jornada", official: false, country: "MX", checked_at: "2026-11-17T09:00:00Z", outcome: "blocked" },
   ] },
   // ADR-028: the key-points sheet of the sample matter
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/cheatsheets": [{"id":"5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b","matter_id":"0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b","created_at":"2026-11-17T10:00:00Z","created_by_name":"Ana","language":"es","model_profile":"gemma","status":"answered","content":"## PUNTOS CLAVE\n- La falta de probidad u honradez del trabajador es causa de rescisión sin responsabilidad para el patrón [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n- El trabajador puede pedir la reinstalación o la indemnización de tres meses de salario [cite: MX-FED-LFT-ART48-v2026.10.01].\n- La causa debe acreditarse con hechos concretos ocurridos durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## RIESGOS\n- La contraparte sostendrá que el despido fue injustificado y pedirá la reinstalación [cite: MX-FED-LFT-ART48-v2026.10.01].\n- [razonamiento estratégico] No hay constancia escrita del aviso de rescisión entregado al trabajador.\n## PREGUNTAS PARA EL CLIENTE\n- [razonamiento estratégico] ¿En qué fecha exacta ocurrió la falta y quién la presenció?\n- [razonamiento estratégico] ¿Se entregó al trabajador el aviso por escrito con la causa del despido?\n- [razonamiento estratégico] ¿Existen registros de asistencia, correos o videos de ese día?\n## TEMAS A REVISAR\n- [razonamiento estratégico] Confirmar el plazo de prescripción para la acción del trabajador.\n- [razonamiento estratégico] Reunir recibos de nómina y el contrato individual de trabajo.","citations":[{"cite_id":"MX-FED-LFT-ART47-FRACII-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 47, fracc. II"},{"cite_id":"MX-FED-LFT-ART48-v2026.10.01","citation_string":"Ley Federal del Trabajo, art. 48"}],"material":{"conversations":2,"notes":1,"saved_sources":1,"sources":2,"material_chars":3000}}],
@@ -259,6 +291,19 @@ check("an external news link opens without a referrer", (await page.locator('.ne
 await page.getByRole("button", { name: "Prensa" }).click();
 check("the news filter shows only the chosen kind", (await page.locator(".news-item").count()) === 1);
 check("a refused news source is said in words", (await page.locator("table.checks").innerText()).includes("La fuente rechazó la lectura"));
+// ADR-082: Mexico and the United States are separate feeds
+const countries = page.getByRole("group", { name: "País" });
+check("Noticias opens on Mexico, and each country says how many items it has", (await countries.getByRole("button", { pressed: true }).innerText()).startsWith("México") && (await countries.innerText()).includes("Estados Unidos (2)"));
+check("the Mexican feed lists no United States source", !(await page.locator("table.checks").innerText()).includes("Federal Register"));
+await page.getByRole("button", { name: "Todas" }).click();
+await countries.getByRole("button", { name: /Estados Unidos/ }).click();
+check("the United States feed shows only its items, and the link remembers it", (await page.locator(".news-item").count()) === 2 && page.url().endsWith("/noticias?pais=us") && (await page.locator(".news-list").innerText()).includes("Regla federal"));
+check("an English title and summary are marked as English", (await page.locator('.news-item h2[lang="en"]').count()) === 2 && (await page.locator('.news-excerpt[lang="en"]').count()) === 1);
+check("the United States feed lists only its own sources", (await page.locator("table.checks tbody tr").count()) === 1 && (await page.locator("table.checks").innerText()).includes("Federal Register"));
+await axe("Noticias, United States feed");
+await page.goto(`${BASE}/noticias?pais=us`);
+await page.locator(".news-list").waitFor();
+check("a link to the United States feed opens it", (await page.getByRole("group", { name: "País" }).getByRole("button", { pressed: true }).innerText()).startsWith("Estados Unidos"));
 await page.goto(`${BASE}/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);
 await page.locator(".sheet-latest").waitFor();
 check("a matter offers its key-points sheet and links the latest one", (await page.locator(".sheet-section").innerText()).includes("Generar hoja de puntos clave") && (await page.getByRole("link", { name: "Abrir para imprimir o guardar en PDF" }).count()) === 1);
@@ -450,6 +495,22 @@ await page.locator(".impact-note").first().getByRole("button", { name: "Eliminar
 check("Asuntos: deleting an impact note asks first", (await page.locator(".impact-note").first().innerText()).includes("¿Eliminar esta nota de impacto?"));
 await page.locator(".impact-note").first().getByRole("button", { name: "Conservar" }).click();
 
+// ---- links to the law and the matter's search (ADR-085/086, Brand.md 9.14) ----------------------------
+const links = await page.locator("section", { has: page.locator("#matter-links") }).innerText();
+check("Asuntos: a document's paragraph is shown linked to its article, with the lawyer's note", links.includes("«Carta de despido», párr. 2") && links.includes("Ley Federal del Trabajo, art. 47, fracc. II") && links.includes("La carta invoca falta de probidad."));
+check("Asuntos: a linked article amended since says so and opens the text in force", links.includes("El artículo vinculado cambió") && (await page.getByRole("button", { name: "Ver el texto vigente" }).count()) >= 1);
+await page.getByRole("searchbox", { name: "Buscar en los documentos, notas, vínculos, fuentes y conversaciones del asunto" }).fill("probidad");
+await page.getByRole("button", { name: "Buscar", exact: true }).click();
+await page.locator(".search-hits").waitFor();
+check("Asuntos: the search lists each hit with its kind and marks the words found", (await page.locator(".search-hit").count()) === 2 && (await page.locator(".search-snippet mark").first().innerText()) === "probidad" && (await page.locator(".search-hits").innerText()).includes("Vínculo"));
+check("Asuntos: no control character reaches the page", !(await page.locator(".search-hits").innerText()).match(/[]/));
+await axe("a matter with its links and search results");
+await page.goto(`${BASE}/documentos`);
+await page.locator(".file-list").waitFor();
+const groups = await page.locator("select optgroup").evaluateAll((g) => g.map((x) => x.label));
+check("Documentos: the document types are grouped by area of practice", ["General", "Laboral", "Familiar y estado civil", "Penal", "Mercantil"].every((g) => groups.includes(g)));
+check("Documentos: a dismissal letter has its own type", (await page.locator('select option[value="carta_despido"]').count()) === 1);
+
 // ---- automatic debate rounds (ADR-058, Brand.md 9.12) ----------------------------------------------
 await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);
 await page.locator(".thread").waitFor();
@@ -459,6 +520,32 @@ check("Argumentar: round 2's attack says it attacks round 1's strengthened argum
 check("Argumentar: the user's argument appears once, as theirs", (await page.locator(".turn-user").count()) === 1);
 const note = await page.locator(".tool-page, main").first().innerText();
 check("Argumentar: a debate that stopped says after how many rounds and which step had no support", note.includes("El debate se detuvo tras 1 de 2 rondas.") && note.includes("La ronda 2 (Ataque de la contraparte) no tuvo respaldo"));
+// ADR-081 (Brand.md 11.3): the verification receipt opens under a stored answer
+const openReceipt = page.getByRole("button", { name: "Cómo se verificó esta respuesta" });
+check("Receipt: only answers with a stored request offer it", (await openReceipt.count()) === 1);
+await openReceipt.click();
+const receipt = page.locator(".receipt-panel");
+await receipt.getByText("Lo que el código no verifica").waitFor();
+const rtext = await receipt.innerText();
+check("Receipt: it opens, says what code re-checks now and what it does NOT verify", (await page.getByRole("button", { name: "Ocultar la constancia" }).getAttribute("aria-expanded")) === "true" && rtext.includes("1 de 1 citas existen en el corpus") && rtext.includes("Que cada paráfrasis diga lo mismo que su fuente."));
+check("Receipt: a source amended after the answer is a notice naming the text in force", (await receipt.locator(".reform-notice").innerText()).includes("reformado después de la respuesta; texto vigente: Ley Federal del Trabajo, art. 47, fracc. XV (2026.12.01)"));
+await axe("a case with its verification receipt open");
+// ADR-081 (Brand.md 8.5): "Exportar PDF" fetches each answer's receipt and prints it after its dossier
+await page.goto(`${BASE}/investigacion?c=${RESEARCH_ID}`);
+await page.locator(".dossier").first().waitFor();
+await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed += 1; }; });
+check("Export: the receipt is not on screen before exporting", (await page.locator(".receipt-print").count()) === 0);
+await page.getByRole("button", { name: "Exportar PDF" }).click();
+await page.waitForFunction(() => window.__printed === 1, null, { timeout: 10_000 }).catch(() => {});
+await page.emulateMedia({ media: "print" });
+const printed = page.locator(".receipt-print");
+check("Export: printing waits for the receipts, then prints once", (await page.evaluate(() => window.__printed)) === 1 && (await printed.count()) === 1);
+const ptext = (await printed.isVisible()) ? await printed.innerText() : "";
+check("Export: the printed dossier ends with its receipt, including what code does not verify", ptext.includes("Constancia de verificación") && ptext.includes("1 de 1 citas existen en el corpus") && ptext.includes("Que la norma citada aplique a los hechos del caso."));
+check("Export: the on-screen receipt button is not printed", !(await page.getByRole("button", { name: "Cómo se verificó esta respuesta" }).isVisible()));
+await page.emulateMedia({ media: "screen" });
+await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);
+await page.locator(".thread").waitFor();
 check("Argumentar: the debate starts from the same argument box, with its rounds", (await page.getByRole("button", { name: "Debatir", exact: true }).count()) === 1 && (await page.getByLabel("Número de rondas", { exact: true }).count()) === 1);
 
 // ---- comparison runs (ADR-061, Brand.md 9.11) ---------------------------------------------------

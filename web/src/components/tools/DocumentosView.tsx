@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ApiError, deleteFile, FILE_KINDS, getFileText, listFiles, MAX_FILE_BYTES, uploadFile, type ClientFile, type FileKind, type FileUnit } from "@/lib/api";
+import { ApiError, deleteFile, FILE_KIND_GROUPS, getFileText, listFiles, MAX_FILE_BYTES, uploadFile, type ClientFile, type FileKind, type FileUnit } from "@/lib/api";
 import { useDateTime } from "@/lib/format";
 import { countries, label, municipalitiesOf, resolve, select, statesOf, type Selection } from "@/lib/jurisdiction";
 import { useCatalogs } from "@/lib/useWorkbench";
@@ -133,10 +133,14 @@ export function DocumentosView() {
           <div className="field">
             <label htmlFor={ids.kind}>{t("kind")}</label>
             <select id={ids.kind} value={kind} onChange={(e) => setKind(e.target.value as FileKind)}>
-              {FILE_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`kinds.${k}`)}
-                </option>
+              {(Object.keys(FILE_KIND_GROUPS) as (keyof typeof FILE_KIND_GROUPS)[]).map((g) => (
+                <optgroup key={g} label={t(`kindGroups.${g}`)}>
+                  {FILE_KIND_GROUPS[g].map((k) => (
+                    <option key={k} value={k}>
+                      {t(`kinds.${k}`)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

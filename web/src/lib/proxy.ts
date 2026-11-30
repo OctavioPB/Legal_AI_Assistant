@@ -65,8 +65,9 @@ export const ALLOWED: Route[] = [
   r("GET", `matters/${UUID_RE}`),
   r("PATCH", `matters/${UUID_RE}`),
   r("DELETE", `matters/${UUID_RE}`),
-  r("POST", `matters/${UUID_RE}/(members|notes|sources)`),
-  r("DELETE", `matters/${UUID_RE}/(members|notes|sources)/${UUID_RE}`),
+  r("POST", `matters/${UUID_RE}/(members|notes|sources|links)`), // links: ADR-085
+  r("DELETE", `matters/${UUID_RE}/(members|notes|sources|links)/${UUID_RE}`),
+  r("GET", `matters/${UUID_RE}/search`, { query: { q: text(200) } }), // ADR-086
   // ADR-028: the key-points sheet of a matter (members only, enforced by RLS)
   r("GET", `matters/${UUID_RE}/cheatsheets`),
   r("GET", `matters/${UUID_RE}/cheatsheets/${UUID_RE}`),
@@ -88,7 +89,11 @@ export const ALLOWED: Route[] = [
     body: "file",
     query: {
       title: text(200),
-      kind: oneOf("contrato", "escrito", "resolucion", "norma", "otro"),
+      kind: oneOf(
+        "contrato", "convenio", "escrito", "resolucion", "carta", "dictamen", "poder", "escritura", "comprobante",
+        "carta_despido", "recibo_nomina", "finiquito", "renuncia", "acta_administrativa",
+        "acta_registro_civil", "denuncia", "titulo_credito", "estado_cuenta", "norma", "otro",
+      ), // ADR-084
       language: oneOf("es", "en"),
       jurisdiction_id: digits,
       matter_id: uuid,

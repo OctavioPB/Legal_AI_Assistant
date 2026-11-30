@@ -301,6 +301,14 @@ def seed_product_rows(app_engine: Engine, tenant: uuid.UUID) -> tuple[uuid.UUID,
             ),
             {"t": tenant, "m": matter, "u": user},
         )
+        conn.execute(  # ADR-085: a link from a unit of the matter's file to the law
+            text(
+                "INSERT INTO matter_links (tenant_id, matter_id, document_cite_id, law_cite_id, "
+                "note, created_by) VALUES (:t, :m, 'CF-EXP-0001-ART47', 'MX-FED-LFT-ART47-v1', "
+                "'Nota privilegiada', :u)"
+            ),
+            {"t": tenant, "m": matter, "u": user},
+        )
         conn.execute(  # ADR-061: a background pipeline run filed under the matter
             text(
                 "INSERT INTO pipeline_runs (tenant_id, user_id, matter_id, kind, request) "

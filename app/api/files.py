@@ -54,7 +54,22 @@ from app.orchestration.resilient import ProviderError
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/files")
 
-Kind = Literal["contrato", "escrito", "resolucion", "norma", "otro"]
+# ADR-084: a closed catalog for every area of practice (migration 0024 holds the same list). A type
+# names what a document IS; only `norma` changes how it is read (statute grammar, ADR-025 (5)).
+Kind = Literal[
+    # general
+    "contrato", "convenio", "escrito", "resolucion", "carta", "dictamen", "poder", "escritura",
+    "comprobante",
+    # labour
+    "carta_despido", "recibo_nomina", "finiquito", "renuncia", "acta_administrativa",
+    # family and civil status
+    "acta_registro_civil",
+    # criminal
+    "denuncia",
+    # commercial
+    "titulo_credito", "estado_cuenta",
+    "norma", "otro",
+]  # fmt: skip
 TITLE_MAX = 200
 TEXT_UNITS_MAX = 3000
 
@@ -234,6 +249,14 @@ def delete_file(file_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> Response:
         if out.status == "processing":
             raise HTTPException(status.HTTP_409_CONFLICT, "still processing")
         if row.document_id is not None:  # cascades to doc_nodes, chunks and this row
+            # ADR-085: links from this document's units to the law go with it
+            conn.execute(
+                text(
+                    "DELETE FROM matter_links WHERE document_cite_id IN "
+                    "(SELECT cite_id FROM chunks WHERE document_id = :d)"
+                ),
+                {"d": row.document_id},
+            )
             conn.execute(text("DELETE FROM documents WHERE id = :d"), {"d": row.document_id})
         conn.execute(text("DELETE FROM client_files WHERE id = :id"), {"id": file_id})
         _audit(conn, p.tenant_id, p.user_id, {"action": "delete", "file_id": str(file_id)}, {})

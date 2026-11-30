@@ -14,6 +14,7 @@ import { Workbench } from "./Workbench";
 import { MatterPicker, useInitialMatter, useMatters } from "./MatterPicker";
 import { ModelPicker, useModels } from "./ModelPicker";
 import type { ModelKey } from "@/lib/api";
+import { ConversationIdContext } from "@/components/ReceiptPanel";
 
 /** Conversar (ADR-016): short answers, follow-ups that keep the conversation's sources. */
 export function ConversarView() {
@@ -59,6 +60,7 @@ export function ConversarView() {
   const sources = conversationSources(w.messages);
   const numbers = sourceNumbers(sources);
   return (
+    <ConversationIdContext.Provider value={w.conversation?.id ?? null}>
     <Workbench
       title={t("title")}
       failed={failed}
@@ -124,5 +126,6 @@ export function ConversarView() {
       )}
       <SourceViewer citeId={viewing} onClose={() => setViewing(null)} />
     </Workbench>
+    </ConversationIdContext.Provider>
   );
 }
