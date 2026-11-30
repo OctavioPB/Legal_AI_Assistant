@@ -2044,6 +2044,36 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   todos mis asuntos" on the Asuntos list. Evidence: a test with two of Ana's matters, a colleague's own matter and
   another firm: Ana finds only hers (with their names), the colleague only his, the other firm nothing.
 
+- ADR-091 (Accepted 2026-11-30, at the owner's request to check that conversations, dossiers and research keep the
+  conversation's context between turns; decided by Claude under the owner's delegation): Investigación builds on its
+  earlier turns like Conversar and Argumentar; and a newest turn longer than the history limit is clipped, never
+  dropped with all the history.
+  Context: ADR-016 (c) gives each follow-up the last `conversation_history_turns` exchanges in the USER turn (clipped
+  to `conversation_history_chars`, never in the system prompt) and carries the ids already cited, after the current
+  hits. The code skipped both for Investigación ("a dossier answers its own question"), a choice never recorded in an
+  ADR. Measured live (gemma4:26b, real corpus, temporary conversations deleted afterwards): Conversar, 3 turns ("¿Y en
+  qué plazo debe entregarle el aviso por escrito?", "¿Qué pasa si no lo entrega?") answered from LFT art. 47 carried
+  from turn 1; Argumentar, 2 rounds, round 2 ("¿Y si el patrón dice que sí lo entregó...?") answered from art. 47's
+  presumption; Investigación, "¿Y qué pasa si no entrega el aviso?" after a dossier on the grounds of rescission was
+  answered from procedural notification rules of other laws (LFT 744 Bis, CNPCF 283, CCom 1253), the dismissal lost.
+  Options: (A) keep it and say on the page that each question stands alone; (B) the same history and carry as the
+  other workspaces; each question stays its own dossier on the page and in the PDF. Decision: B (`_request_for`).
+  The first question of a conversation still reaches the model byte for byte as written, so the golden suites (first
+  questions only) are unchanged by construction: no golden run. Also fixed (found by reading `user_turn`): when the
+  newest turn alone was longer than the 6 000-character limit, the loop stopped before keeping anything and the
+  follow-up lost ALL history; now that turn is clipped (stored answers today: max 3 269 characters, so it had not
+  happened yet). Live after the change: "¿Qué establece el artículo 47 ... sobre el aviso de rescisión?" then "¿Y qué
+  pasa si el patrón no lo entrega?" answered from art. 47 ("La falta de aviso ... presumirá la separación no
+  justificada"). Seen on the way, not caused by this change and left as is: the dossier's first attempt on the
+  grounds-of-rescission question cites 8 ids not offered and its regeneration passed once and failed three times
+  after a restart (the runtime is not deterministic across its prompt cache, as ADR-070 saw); a system refusal, never
+  a wrong answer. Evidence: `test_a_research_follow_up_builds_on_the_questions_before_it` (history in the user turn,
+  never in the system prompt, sources carried) and the clip case in
+  `test_the_user_turn_keeps_the_newest_history_within_its_limits` (fails without the fix). Retrieval still searches
+  each follow-up as written (ADR-009), and the τ gate reads only the current question's hits: an elliptical follow-up
+  whose own words find nothing is refused, by design (invariant 4). Pending: golden cases of follow-ups (a category
+  `follow_up`, lawyer-reviewed) to measure that last risk.
+
 - ADR-041 closed for this machine 2026-11-30: `OLLAMA_MAX_LOADED_MODELS=3` is set as a user variable, so Ollama keeps
   both models loaded however it starts (tray or launcher); the launcher keeps warning on a machine without it.
 
