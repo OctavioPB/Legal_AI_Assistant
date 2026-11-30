@@ -21,8 +21,10 @@ from app.api.deps import AppState, WorkerJobs
 from app.api.files import router as files_router
 from app.api.firm_users import router as firm_users_router
 from app.api.impact import router as impact_router
+from app.api.lan import router as lan_router
 from app.api.laws import router as laws_router
 from app.api.matter_work import router as matter_work_router
+from app.api.matter_work import search_router as matters_search_router
 from app.api.matters import router as matters_router
 from app.api.models import register_model_errors
 from app.api.models import router as models_router
@@ -181,7 +183,8 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(conversations_router)
     for r in (matters_router, laws_router, verify_router, reforms_router, models_router,
               files_router, news_router, cheatsheets_router, compare_router,
-              impact_router, firm_users_router, matter_work_router):  # fmt: skip
+              impact_router, firm_users_router, matter_work_router, lan_router,
+              matters_search_router):  # fmt: skip
         app.include_router(r)
     register_errors(app)
     register_model_errors(app)

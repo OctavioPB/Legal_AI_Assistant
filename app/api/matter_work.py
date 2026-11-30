@@ -21,6 +21,7 @@ from app.corpus.lineage import successions
 from app.db.session import tenant_transaction
 
 router = APIRouter(prefix="/matters")
+search_router = APIRouter(prefix="/matters-search")  # not under /matters/{id}: ADR-090
 
 _CITE = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
 
@@ -160,6 +161,9 @@ class SearchHit(BaseModel):
     snippet: str  # the source's own words; matches wrapped in \u0001 ... \u0002
     cite_id: str | None = None  # document and law units: open them in the source viewer
     conversation_id: uuid.UUID | None = None
+    matter_id: uuid.UUID | None = None  # ADR-090: the matter it belongs to
+    matter_title: str | None = None  # filled when the search spans every matter
+    conversation_kind: Literal["chat", "research", "case"] | None = None
     rank: float
 
 
@@ -179,9 +183,14 @@ _TSQ = f"({_q('legal_es')} || {_q('legal_en')})"
 _DOC_TSV = "to_tsvector('legal_es', {col}) || to_tsvector('legal_en', {col})"
 
 
-def search_matter(conn: Connection, matter_id: uuid.UUID, query: str, limit: int) -> SearchResult:
-    """Every kind of thing the matter holds, ranked by Postgres full text; read under RLS."""
-    q = {"q": query, "m": matter_id, "n": limit + 1}
+def search_matter(
+    conn: Connection, matter_id: uuid.UUID | None, query: str, limit: int
+) -> SearchResult:
+    """Every kind of thing the matter holds, ranked by Postgres full text; read under RLS.
+    `matter_id=None` (ADR-090): every matter the caller can see, which RLS decides (creator or
+    member, ADR-018): `matters` is read under the same anchor, so no other matter can enter."""
+    q: dict[str, Any] = {"q": query, "m": matter_id, "n": limit + 1}
+    scope = "= :m" if matter_id is not None else "IN (SELECT id FROM matters)"
     hits: list[SearchHit] = []
 
     def run(sql: str, kind: HitKind, **extra: Any) -> None:
@@ -191,6 +200,8 @@ def search_matter(conn: Connection, matter_id: uuid.UUID, query: str, limit: int
                     kind=kind, title=r.title or "", snippet=r.snippet or "", rank=float(r.rank),
                     cite_id=getattr(r, "cite_id", None),
                     conversation_id=getattr(r, "conversation_id", None),
+                    matter_id=r.matter_id,
+                    conversation_kind=getattr(r, "conversation_kind", None),
                 )
             )  # fmt: skip
 
@@ -206,44 +217,65 @@ def search_matter(conn: Connection, matter_id: uuid.UUID, query: str, limit: int
 
     # the matter's documents: their units' own full-text column (ADR-025)
     run(
-        f"SELECT f.title, c.cite_id, {unit} AS rank "
+        f"SELECT f.title, c.cite_id, c.matter_id, {unit} AS rank "
         f"FROM chunks c JOIN client_files f ON f.document_id = c.document_id, {x} "
-        "WHERE c.matter_id = :m AND NOT c.is_navigation AND c.fts @@ x.q "
+        f"WHERE c.matter_id {scope} AND NOT c.is_navigation AND c.fts @@ x.q "
         "ORDER BY rank DESC, c.cite_id LIMIT :n",
         "document",
     )
     # the law the matter keeps: saved sources and the law side of its links
     run(
-        f"SELECT c.citation_string AS title, c.cite_id, {unit} AS rank FROM chunks c, {x} "
-        "WHERE c.cite_id IN (SELECT cite_id FROM matter_sources WHERE matter_id = :m "
-        "UNION SELECT law_cite_id FROM matter_links WHERE matter_id = :m) "
-        "AND c.matter_id IS NULL AND c.fts @@ x.q ORDER BY rank DESC, c.cite_id LIMIT :n",
+        f"SELECT c.citation_string AS title, c.cite_id, k.matter_id, {unit} AS rank FROM chunks c "
+        f"JOIN (SELECT cite_id, matter_id FROM matter_sources WHERE matter_id {scope} "
+        f"UNION SELECT law_cite_id, matter_id FROM matter_links WHERE matter_id {scope}) k "
+        f"ON k.cite_id = c.cite_id, {x} "
+        "WHERE c.matter_id IS NULL AND c.fts @@ x.q ORDER BY rank DESC, c.cite_id LIMIT :n",
         "source",
     )
     # notes, link notes and the matter's conversations (questions and delivered answers)
     head, rank = free("n.body")
     run(
-        f"SELECT '' AS title, {head}, {rank} matter_notes n, {x} WHERE n.matter_id = :m "
+        f"SELECT '' AS title, n.matter_id, {head}, {rank} matter_notes n, {x} "
+        f"WHERE n.matter_id {scope} "
         f"AND ({_DOC_TSV.format(col='n.body')}) @@ x.q ORDER BY rank DESC LIMIT :n",
         "note",
     )
     head, rank = free("l.note")
     run(
-        f"SELECT l.law_cite_id AS cite_id, '' AS title, {head}, {rank} matter_links l, {x} "
-        "WHERE l.matter_id = :m AND l.note IS NOT NULL "
+        f"SELECT l.law_cite_id AS cite_id, '' AS title, l.matter_id, {head}, {rank} "
+        f"matter_links l, {x} WHERE l.matter_id {scope} AND l.note IS NOT NULL "
         f"AND ({_DOC_TSV.format(col='l.note')}) @@ x.q ORDER BY rank DESC LIMIT :n",
         "link",
     )
     head, rank = free("ms.content")
     run(
-        f"SELECT cv.title, cv.id AS conversation_id, {head}, {rank} messages ms "
+        "SELECT cv.title, cv.id AS conversation_id, cv.kind AS conversation_kind, cv.matter_id, "
+        f"{head}, {rank} messages ms "
         f"JOIN conversations cv ON cv.id = ms.conversation_id, {x} "
-        "WHERE cv.matter_id = :m AND (ms.role = 'user' OR ms.status = 'answered') "
+        f"WHERE cv.matter_id {scope} AND (ms.role = 'user' OR ms.status = 'answered') "
         f"AND ({_DOC_TSV.format(col='ms.content')}) @@ x.q ORDER BY rank DESC LIMIT :n",
         "message",
     )
     hits.sort(key=lambda h: (-h.rank, h.kind, h.title, h.cite_id or ""))
+    if matter_id is None and hits:  # say which matter each hit belongs to
+        rows = conn.execute(
+            text("SELECT id, title FROM matters WHERE id = ANY(:ids)"),
+            {"ids": list({h.matter_id for h in hits if h.matter_id})},
+        ).all()
+        names = {r.id: r.title for r in rows}
+        hits = [h.model_copy(update={"matter_title": names.get(h.matter_id)}) for h in hits]
     return SearchResult(query=query, hits=hits[:limit], truncated=len(hits) > limit)
+
+
+@search_router.get("/search", response_model=SearchResult)
+def search_all(
+    p: PrincipalDep,
+    st: StateDep,
+    q: str = Query(min_length=2, max_length=200),
+) -> SearchResult:
+    """ADR-090: every matter the caller can see, in one search."""
+    with tenant_transaction(st.engine, p.tenant_id, user_id=p.user_id) as conn:
+        return search_matter(conn, None, q.strip(), st.settings.matter_search_max_hits)
 
 
 @router.get("/{matter_id}/search", response_model=SearchResult)

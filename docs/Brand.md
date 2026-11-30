@@ -499,6 +499,29 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
   (≤ 2 000 characters), "Guardar vínculo" (disabled until both units are chosen) and "Cancelar". A matter without
   ready documents says so and links to Documentos. Errors are sentences in `role=alert`.
 
+- **Buscar en todos mis asuntos** (ADR-090), on the Asuntos list above the list (`h2`): the same search, over every
+  matter the user created or belongs to; each hit says "en «{asunto}»" and offers "Abrir el asunto".
+
+### 9.15 Dispositivos en la red local (ADR-088, 2026-11-30)
+- Reached from "Ajustes" › "Administración del despacho" (the administrator only). A tool page: `h1`, one sentence
+  on what pairing is and that each person still signs in.
+- "Estado": "Modo red local encendido. Dirección en la red: `http://…`" or, off, one muted sentence with the command
+  that turns it on. "Emparejar un dispositivo" (primary, disabled when off) shows the QR as an image (alt text says
+  what it is) on its own white quiet zone in both themes, the link as text and "Sirve una sola vez, hasta …".
+- "Dispositivos emparejados": name, seen, expires, "Quitar", which asks first in words ("Pierde el acceso al
+  instante") with "Quitar" / "Conservar". One muted line: plain HTTP, private network only.
+- Opened from a phone, the page says it only works on the PC (notice style), and the API refuses it anyway.
+
+### 9.16 Usuarios del despacho (ADR-089, 2026-11-30)
+- Reached from "Ajustes" › "Administración del despacho". `h1`, one sentence: the administrator adds members, only
+  the provider changes the administrator. One line with the plan and seats ("2 de 10 lugares ocupados") or "sin
+  límite de lugares".
+- Each user: name, email, a role badge (Administrador / Miembro), "Deshabilitado" in the warning badge when so; a
+  member offers "Deshabilitar" or "Habilitar" and "Nueva contraseña"; the administrator's row offers nothing.
+- "Dar de alta un miembro": name, email, language; disabled when no seat is left (said in words).
+- A new password is shown ONCE in a notice box (`role=status`) with "Cópiela ahora y entréguela en persona: no se
+  vuelve a mostrar ni se envía por correo". Errors are sentences (no seats, email taken).
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.

@@ -209,3 +209,27 @@ def test_a_matter_is_searched_across_its_documents_notes_links_and_conversations
         client.get(f"/matters/{m}/search", params={"q": "pena"}, headers=mario).status_code == 404
     )
     assert client.get(f"/matters/{m}/search", params={"q": "a"}, headers=ana).status_code == 422
+
+
+def test_one_search_spans_every_matter_the_user_can_see_and_no_other(firm) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
+    """ADR-090: the scope is what RLS shows (creator or member), never a colleague's own matter."""
+    client, _, j, *_ = firm
+    ana, mario = auth(client), auth(client, "firm-a", "mario@a.mx")
+    m1, m2 = matter(client, ana, "Uno"), matter(client, ana, "Dos")
+    _file(client, ana, j, m1)
+    _file(client, ana, j, m2, LETTER, "carta_despido", "Carta")
+    theirs = matter(client, mario, "De Mario")
+    _file(client, mario, j, theirs, LETTER, "carta_despido", "Carta de Mario")
+    hits = client.get("/matters-search/search", params={"q": "probidad"}, headers=ana).json()[
+        "hits"
+    ]
+    assert {(h["kind"], h["matter_title"]) for h in hits} == {("document", "Dos")}
+    both = client.get("/matters-search/search", params={"q": "contrato OR probidad"}, headers=ana)
+    assert {h["matter_title"] for h in both.json()["hits"]} == {"Uno", "Dos"}
+    own = client.get("/matters-search/search", params={"q": "probidad"}, headers=mario).json()
+    assert {h["matter_title"] for h in own["hits"]} == {"De Mario"}
+    bruno = auth(client, "firm-b", "bruno@b.mx")
+    assert (
+        client.get("/matters-search/search", params={"q": "probidad"}, headers=bruno).json()["hits"]
+        == []
+    )

@@ -293,17 +293,18 @@ export function MatterSearch({
   conversations,
   onView,
 }: {
-  matterId: string;
+  matterId: string | null; // ADR-090: null = every matter the user can see
   conversations: Conversation[];
-  onView: (citeId: string) => void;
+  onView?: (citeId: string) => void;
 }) {
   const t = useTranslations("matters.search");
+  const all = matterId === null;
   const inputId = useId();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<MatterSearchHit[] | null>(null);
   const [truncated, setTruncated] = useState(false);
   const [failed, setFailed] = useState(false);
-  const kindOf = new Map(conversations.map((c) => [c.id, c.kind]));
+  const kindOf = new Map<string, Conversation["kind"]>(conversations.map((c) => [c.id, c.kind]));
   const run = async () => {
     setFailed(false);
     try {
@@ -316,7 +317,7 @@ export function MatterSearch({
   };
   return (
     <section aria-labelledby="matter-search">
-      <h3 id="matter-search">{t("title")}</h3>
+      {all ? <h2 id="matter-search">{t("allTitle")}</h2> : <h3 id="matter-search">{t("title")}</h3>}
       <form
         role="search"
         className="matter-search"
@@ -326,14 +327,14 @@ export function MatterSearch({
         }}
       >
         <label htmlFor={inputId} className="sr-only">
-          {t("label")}
+          {t(all ? "allLabel" : "label")}
         </label>
         <input id={inputId} type="search" value={q} maxLength={200} onChange={(e) => setQ(e.target.value)} placeholder={t("placeholder")} />
         <button type="submit" className="button button-quiet" disabled={q.trim().length < 2}>
           {t("go")}
         </button>
       </form>
-      <p className="small muted">{t("help")}</p>
+      <p className="small muted">{t(all ? "allHelp" : "help")}</p>
       {failed && (
         <p className="form-status" role="alert">
           {t("failed")}
@@ -348,19 +349,25 @@ export function MatterSearch({
               <p className="small muted">{t("count", { n: hits.length })}</p>
               <ol className="search-hits">
                 {hits.map((h, i) => {
-                  const conv = h.conversation_id ? kindOf.get(h.conversation_id) : undefined;
+                  const conv = h.conversation_kind ?? (h.conversation_id ? kindOf.get(h.conversation_id) : undefined);
                   return (
                     <li key={`${h.kind}-${i}`} className="search-hit">
                       <p className="small">
                         <span className="badge">{t(`kind.${h.kind}`)}</span> {h.title}
+                        {all && h.matter_title && <span className="muted"> · {t("inMatter", { matter: h.matter_title })}</span>}
                       </p>
                       <p className="search-snippet">
                         <Marked text={h.snippet} />
                       </p>
-                      {h.cite_id && (
+                      {h.cite_id && onView && (
                         <button type="button" className="button button-quiet" onClick={() => onView(h.cite_id!)}>
                           {t("open")}
                         </button>
+                      )}
+                      {all && h.matter_id && (
+                        <Link className="button button-quiet" href={`/asuntos?m=${h.matter_id}`}>
+                          {t("openMatter")}
+                        </Link>
                       )}
                       {h.conversation_id && conv && (
                         <Link className="button button-quiet" href={`/${PAGE_OF[conv]}?c=${h.conversation_id}`}>

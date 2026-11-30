@@ -2012,6 +2012,38 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   `tests/ingestion/test_glued_divisions.py` (the real lines, the units and breadcrumbs they produce, and what must stay
   untouched). Pending: a note-prefix catalogue for "SE SUSPENDE LA VIGENCIA" (art. 2372) measured on its own.
 
+- ADR-088 (Accepted 2026-11-30, decided by Claude under the owner's delegation): LAN devices are managed from the
+  web by the firm administrator, at this PC only. Closes ADR-083's "a page on the PC". Options: (A) keep the command
+  only; (B) a page any administrator can use from any device (rejected: a phone on the network could pair more
+  devices, which Library-RAG forbids by serving pairing to loopback only); (C) a page that works only at the PC.
+  Decision: C. The web server listens on loopback, so a request reaching it either came from this PC or through the
+  LAN gateway; the gateway now marks everything it forwards (`x-legalai-gateway: 1`, a client's own value dropped),
+  and the web's API route tells the API `x-legalai-origin: pc | lan` on its own request (the browser's headers are
+  never forwarded). `app/api/lan.py`: `GET /lan/devices` (gateway on or off, its address, the devices),
+  `POST /lan/pair` (a one-time code as link and QR SVG from `segno`; refused while the gateway is off), `DELETE
+  /lan/devices/{id}`; firm administrator AND `pc` required, otherwise 403 `lan_pc_only` (a missing or odd value is
+  refused). Same device store as the gateway and the command (SHA-256 digests). Page `/dispositivos` (Brand.md §9.15),
+  linked from "Ajustes" › "Administración del despacho". Evidence: `tests/test_lan_api.py` (member refused; admin
+  without, with `lan` or with a malformed origin refused; pairing refused while off; code works once; removal ends
+  access; a phone cannot pair) and `tests/test_lan.py` (the gateway's mark replaces a client's); browser checks.
+- ADR-089 (Accepted 2026-11-30, decided by Claude under the owner's delegation): The firm administrator's users page.
+  Closes ADR-074's "the web page for it". `/usuarios` (Brand.md §9.16) over the existing API (`GET/POST /firm/users`,
+  `.../disable|enable|reset-password`, administrator only, under the firm's RLS): seats of the plan, users with role
+  and status, add a member, disable / enable, new password. A password is shown once on the page to hand over in
+  person (no mail provider yet); the administrator's own row offers no action (one administrator per firm, ADR-072;
+  replacing it stays the operator's command). Errors are catalog keys (`seats_exhausted`, `email_taken`, ...). The
+  gateway allow-list gained these routes only. Evidence: the 14 API tests of ADR-071-074; browser checks (seats,
+  roles, members only disableable, the one-time password, axe light and dark).
+- ADR-090 (Accepted 2026-11-30, decided by Claude under the owner's delegation): One search over every matter the user
+  can see. Closes ADR-086's "search across all of a firm's matters". Options for the scope: (A) every matter of the
+  firm (rejected: a matter is private to its members, ADR-018); (B) the matters RLS shows the user (creator or member);
+  (C) also the firm's documents without a matter (left out: not matter work, and the conversations search them).
+  Decision: B. `search_matter(conn, None, ...)` replaces "this matter" by `IN (SELECT id FROM matters)`, read under the
+  same anchor, so RLS alone decides; every hit carries its matter and, across matters, its title.
+  `GET /matters-search/search?q=` (outside `/matters/{id}` so it never meets that route's UUID path). Page: "Buscar en
+  todos mis asuntos" on the Asuntos list. Evidence: a test with two of Ana's matters, a colleague's own matter and
+  another firm: Ana finds only hers (with their names), the colleague only his, the other firm nothing.
+
 - ADR-041 closed for this machine 2026-11-30: `OLLAMA_MAX_LOADED_MODELS=3` is set as a user variable, so Ollama keeps
   both models loaded however it starts (tray or launcher); the launcher keeps warning on a machine without it.
 

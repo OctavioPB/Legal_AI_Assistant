@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { AdminLinks } from "./AdminLinks";
 import { LanguageToggle } from "./LanguageToggle";
 import { ModelPolicy } from "./ModelPolicy";
 import type { Theme } from "@/lib/theme";
@@ -133,6 +134,7 @@ export function Header({ initialTheme }: { initialTheme: Theme }) {
           <ThemeToggle initialTheme={initialTheme} />
         </section>
         {signedIn && opened && <ModelPolicy />}
+        {signedIn && opened && <AdminLinks />}
         {signedIn && (
           <section className="settings-group" aria-labelledby="settings-session">
             <h3 id="settings-session">{t("settings.session")}</h3>

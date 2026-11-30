@@ -38,7 +38,7 @@ from app.settings import Settings
 _HOP = {
     "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer",
     "transfer-encoding", "upgrade", "host", "x-forwarded-for", "x-forwarded-host",
-    "x-forwarded-proto", "x-forwarded-port", "x-real-ip", "forwarded",
+    "x-forwarded-proto", "x-forwarded-port", "x-real-ip", "forwarded", "x-legalai-gateway",
 }  # fmt: skip
 
 _PAGES = {
@@ -141,6 +141,8 @@ def build_app(
         if cookies:
             headers.append(("cookie", "; ".join(cookies)))
         headers += [("host", request.headers.get("host", "")), ("x-forwarded-for", client_ip)]
+        # ADR-088: the web tells the API that this request came through the LAN (never a client)
+        headers.append(("x-legalai-gateway", "1"))
         url = upstream + request.url.path + (f"?{request.url.query}" if request.url.query else "")
         req = client.build_request(request.method, url, headers=headers, content=_body(request))
         try:

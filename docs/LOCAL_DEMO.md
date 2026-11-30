@@ -83,6 +83,9 @@ uv run python -m app.lan devices         # paired devices
 uv run python -m app.lan revoke <id>     # that device loses access at once
 ```
 
+The firm administrator can do the same from the web, on this PC only: "Ajustes" › "Dispositivos en la red local" lists
+the devices, shows a pairing QR and removes a device (a phone that opens that page is refused).
+
 1. Scan the QR with the phone's camera (or open the link it prints). The device is paired for 30 days.
 2. Sign in with your account, as on the PC. Pairing only opens the door to the sign-in page.
 

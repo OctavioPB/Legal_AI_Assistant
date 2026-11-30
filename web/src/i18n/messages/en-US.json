@@ -514,7 +514,12 @@
         "link": "Link",
         "source": "Saved or linked law",
         "message": "Conversation"
-      }
+      },
+      "allTitle": "Search all my matters",
+      "allLabel": "Search the documents, notes, links, sources and conversations of all your matters",
+      "allHelp": "Searches by words (without the model) in every matter you created or belong to; never in other colleagues' matters. Use quotation marks for an exact phrase.",
+      "inMatter": "in “{matter}”",
+      "openMatter": "Open the matter"
     }
   },
   "laws": {
@@ -696,7 +701,12 @@
     "allowRemoteHelp": "When on, whoever starts a conversation with Claude sends their questions, the history and the retrieved fragments to Anthropic. Gemma and Qwen stay on this machine. When turned off, conversations with Claude can no longer continue.",
     "remoteNotConfigured": "This server has no Anthropic key configured: Claude is unavailable even if allowed.",
     "adminOnly": "Only a firm administrator can change this.",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "admin": {
+      "title": "Firm administration",
+      "users": "The firm's users",
+      "devices": "Devices on the home network"
+    }
   },
   "files": {
     "title": "Firm documents",
@@ -1006,5 +1016,60 @@
       "completeness": "That no other relevant law is missing."
     },
     "printMissing": "Verification receipt not available when exporting: open it in the app."
+  },
+  "devices": {
+    "title": "Devices on the home network",
+    "intro": "Phones and tablets on your private network that may open the app running on this computer. Each device is paired once with a QR code, and each person still signs in with their account.",
+    "pcOnly": "This page only works on the computer that runs the app: a device on the network cannot pair or remove devices.",
+    "adminOnly": "Only the firm's administrator can manage devices.",
+    "loadError": "The devices could not be loaded. Please try again.",
+    "status": "Status",
+    "on": "LAN mode is on. Address on the network:",
+    "off": "LAN mode is off. To turn it on, start the app with dev-up.ps1 -Lan.",
+    "pair": "Pair a device",
+    "pairFailed": "The code could not be created. Please try again.",
+    "qrAlt": "QR code to pair a device",
+    "scan": "Scan the code with the device's camera or open:",
+    "once": "It works once, until {when}.",
+    "devices": "Paired devices",
+    "none": "No device is paired.",
+    "seen": "seen {when}",
+    "expires": "expires {when}",
+    "confirm": "Remove this device? It loses access at once.",
+    "remove": "Remove",
+    "keep": "Keep",
+    "help": "A device pairs again when it expires. Traffic on the network is not encrypted: use it only on your private network."
+  },
+  "firmUsers": {
+    "title": "The firm's users",
+    "intro": "The people who can sign in to the app with this firm's account. As the administrator you add members; only the provider changes the administrator.",
+    "adminOnly": "Only the firm's administrator can manage users.",
+    "loadError": "The users could not be loaded. Please try again.",
+    "passwordFor": "Password for {email}:",
+    "passwordOnce": "Copy it now and hand it over in person: it is not shown again or emailed.",
+    "unlimited": "{active, plural, =1 {# active user} other {# active users}}, no seat limit.",
+    "seats": "Plan {plan}: {active} of {seats} seats taken ({available} available).",
+    "list": "Users",
+    "role": {
+      "admin": "Administrator",
+      "member": "Member"
+    },
+    "disabled": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable",
+    "reset": "New password",
+    "adminHelp": "Disabling a user ends their sessions at once and frees their seat; their work is kept. A new password also ends their sessions.",
+    "add": "Add a member",
+    "name": "Name",
+    "email": "Email",
+    "language": "Language",
+    "create": "Add",
+    "errors": {
+      "seats_exhausted": "There are no seats left in the firm's plan.",
+      "email_taken": "A user with that email already exists.",
+      "admin_cannot_be_disabled": "The administrator cannot be disabled here.",
+      "user_not_found": "That user no longer exists.",
+      "failed": "The action could not be completed. Please try again."
+    }
   }
 }

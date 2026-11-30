@@ -68,6 +68,15 @@ export const ALLOWED: Route[] = [
   r("POST", `matters/${UUID_RE}/(members|notes|sources|links)`), // links: ADR-085
   r("DELETE", `matters/${UUID_RE}/(members|notes|sources|links)/${UUID_RE}`),
   r("GET", `matters/${UUID_RE}/search`, { query: { q: text(200) } }), // ADR-086
+  r("GET", "matters-search/search", { query: { q: text(200) } }), // ADR-090: every visible matter
+  // ADR-088: LAN devices (the API also refuses any request that did not come from this PC)
+  r("GET", "lan/devices"),
+  r("POST", "lan/pair"),
+  r("DELETE", "lan/devices/[0-9a-f]{12}"),
+  // ADR-074/089: the firm administrator's users
+  r("GET", "firm/users"),
+  r("POST", "firm/users"),
+  r("POST", "firm/users/[A-Za-z0-9._%+-]{1,120}@[A-Za-z0-9.-]{1,120}/(disable|enable|reset-password)"),
   // ADR-028: the key-points sheet of a matter (members only, enforced by RLS)
   r("GET", `matters/${UUID_RE}/cheatsheets`),
   r("GET", `matters/${UUID_RE}/cheatsheets/${UUID_RE}`),

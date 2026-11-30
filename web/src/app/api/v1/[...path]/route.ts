@@ -45,6 +45,9 @@ async function forward(request: Request, ctx: { params: Promise<{ path: string[]
         authorization: `Bearer ${token}`,
         "content-type": BODY_TYPE[kind],
         accept: route.stream ? "text/event-stream" : "application/json",
+        // ADR-088: this server listens on loopback; only the LAN gateway sets x-legalai-gateway, so a
+        // request without it was made at this PC. The API reads this, never the browser's headers.
+        "x-legalai-origin": request.headers.get("x-legalai-gateway") ? "lan" : "pc",
       },
       body: body || undefined,
       cache: "no-store",
