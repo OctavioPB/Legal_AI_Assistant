@@ -17,6 +17,12 @@
      segundo plano (este mismo script con -WatchReforms). Con -ScheduleReforms queda además una tarea
      diaria de Windows (03:00, solo este usuario, sin permisos de administrador).
 
+  -Lan (ADR-083, apagado por defecto): además lanza la pasarela de red local en :3180 para usar la app
+  desde un teléfono o tableta de la misma red privada. Solo la pasarela escucha en la red; API, web,
+  base de datos y modelos siguen en 127.0.0.1. Cada dispositivo se empareja una vez escaneando un QR
+  (python -m app.lan pair) y cada persona sigue iniciando sesión con su cuenta. Windows puede pedir
+  permiso para que Python acepte conexiones en redes privadas.
+
   -WatchReforms: revisa las fuentes oficiales y carga las reformas. Única pieza que usa la red, y solo
   hacia las URL oficiales de app/ingestion/corpus.py. Si Docker u Ollama no están disponibles, lo
   anota y termina sin error (se reintenta en la siguiente ejecución). Log: .run\watch-AAAAMMDD.log
@@ -25,6 +31,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1            # preparar y lanzar (pregunta antes de descargar)
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Yes       # sin preguntas
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Status    # qué está corriendo
+  powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Lan       # también en la red local (QR para emparejar)
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Stop      # cerrar API y web
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Stop -All # además Docker y Ollama
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -ScheduleReforms    # revisión diaria de reformas
@@ -47,8 +54,10 @@ param(
     [switch]$WatchReforms,      # solo revisa las fuentes oficiales y carga reformas (tarea diaria / arranque)
     [double]$IfStaleHours = 20, # con -WatchReforms: solo si la última revisión es más vieja (0 = siempre)
     [switch]$DryRun,            # con -WatchReforms: solo comparar; no escribe nada
+    [switch]$Lan,               # ADR-083: también en la red local, para dispositivos emparejados
     [int]$ApiPort = 8000,
-    [int]$WebPort = 3100
+    [int]$WebPort = 3100,
+    [int]$LanPort = 3180
 )
 
 Set-StrictMode -Version Latest
@@ -281,6 +290,10 @@ function Show-Status {
         @{ n = "API"; p = $ApiPort; ok = { Test-Http "http://127.0.0.1:$ApiPort/health" } },
         @{ n = "Web"; p = $WebPort; ok = { Test-Http "http://127.0.0.1:$WebPort/login" } }
     )
+    # ADR-083: the LAN gateway only when it is running (it is off by default)
+    if (@(Get-Listener $LanPort).Count -gt 0) {
+        $rows += @{ n = "Red local"; p = $LanPort; ok = { Test-Http "http://127.0.0.1:$LanPort/login" } }
+    }
     foreach ($r in $rows) {
         $up = & $r.ok
         $addr = (@(Get-Listener $r.p) | ForEach-Object { "$($_.Address)" }) -join ", "
@@ -296,7 +309,7 @@ function Show-Status {
 function Stop-App {
     Write-Step "Cerrando la aplicación"
     $saved = Read-Pids
-    foreach ($port in @($ApiPort, $WebPort)) {
+    foreach ($port in @($ApiPort, $WebPort, $LanPort)) {
         foreach ($l in @(Get-Listener $port)) {
             if (Test-OurProcess $l) { Stop-Tree $l.Pid; Write-Ok "puerto $port cerrado (PID $($l.Pid))" }
             else { Write-Warn2 "puerto $port lo usa otro programa ($($l.Name)); no se toca" }
@@ -514,10 +527,28 @@ Write-Ok "web en http://127.0.0.1:$WebPort"
 Assert-LoopbackOnly $ApiPort "API" | Out-Null
 Assert-LoopbackOnly $WebPort "Web" | Out-Null
 
+# ADR-083: the LAN gateway, only with -Lan; it is the ONLY listener on the network
+$lanPid = $null
+if ($Lan) {
+    $lanPid = Start-Detached -Exe $Python -Cwd $Root -ArgList @("-m", "app.lan", "serve") `
+        -EnvVars @{ PYTHONIOENCODING = "utf-8"; LAN_PORT = "$LanPort"; LAN_WEB_URL = "http://127.0.0.1:$WebPort" } `
+        -Out (Join-Path $RunDir "lan.log") -Err (Join-Path $RunDir "lan.err.log")
+    if (Wait-Http "http://127.0.0.1:$LanPort/login" 30 "red local") {
+        Write-Ok "red local en el puerto $LanPort (solo dispositivos emparejados de la red privada)"
+        $env:LAN_PORT = "$LanPort"; $env:PYTHONIOENCODING = "utf-8"
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8  # the QR is drawn with block characters
+        & $Python -m app.lan pair
+        Remove-Item Env:LAN_PORT, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+    } else {
+        Get-Content (Join-Path $RunDir "lan.err.log") -Tail 10 -ErrorAction SilentlyContinue
+        Write-Warn2 "la red local no respondió; la app sigue disponible en este equipo ($RunDir\lan.err.log)"
+    }
+}
+
 $prev = Read-Pids
 $ollamaPid = $startedOllama
 if (-not $ollamaPid -and $prev -and $prev.PSObject.Properties.Name -contains "ollama") { $ollamaPid = $prev.ollama }
-Save-Pids @{ api = $apiPid; web = $webPid; ollama = $ollamaPid; started = (Get-Date).ToString("s") }
+Save-Pids @{ api = $apiPid; web = $webPid; lan = $lanPid; ollama = $ollamaPid; started = (Get-Date).ToString("s") }
 
 if (-not $NoReformCheck) {
     # ADR-017: en segundo plano y solo si la última revisión es vieja; no retrasa el arranque.
@@ -536,4 +567,6 @@ Write-Host "  Logs:         $RunDir"
 Write-Host "  Cerrar:       doble clic en `"Detener Legal AI.cmd`" (o dev-up.ps1 -Stop [-All])"
 Write-Host "  Una respuesta tarda 1.5-4 min con el modelo de 26B; un tema fuera del corpus se rechaza en ~3 s."
 if (-not (Test-ReformTask)) { Write-Host "  Reformas:     para revisarlas cada día: dev-up.ps1 -ScheduleReforms" }
+if ($Lan) { Write-Host "  Red local:    otro dispositivo: uv run python -m app.lan pair · lista: devices · quitar: revoke <id>" }
+else { Write-Host "  Red local:    apagada (para teléfonos y tabletas de su red: dev-up.ps1 -Lan)" }
 if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$WebPort" }

@@ -53,6 +53,7 @@ uv run celery -A app.workers worker -Q ingestion   # ingestion workers   [NOT BU
 
 uv run python -m app.doctor               # executable invariants: RLS/roles/extensions/versions/aliases (WS0.T09)
 "Iniciar Legal AI.cmd" / "Detener Legal AI.cmd"   # double-click launchers for non-technical users (wrap dev-up.ps1)
+powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1 -Lan; uv run python -m app.lan pair|devices|revoke <id>   # ADR-083: LAN mode (off by default), paired devices on the home network
 powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1 [-Status|-Stop [-All]]   # idempotent: tools, ports, compose, migrate, models+pins, doctor, seed, demo user, build, launch (WS0.T10; no .sh yet)
 uv run mypy app                           # strict typing
 uv run python -m app.prompts.composer verify       # prompt versions match their pinned hashes

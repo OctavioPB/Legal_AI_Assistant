@@ -19,6 +19,8 @@ dependencies = [
     "pypdfium2>=5.15",
     "pillow>=12",
     "lxml>=6.1",
+    "httpx>=0.28.1",
+    "segno>=1.6",
 ]
 
 [dependency-groups]

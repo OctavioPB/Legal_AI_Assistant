@@ -1884,6 +1884,44 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   of use of the three new sources; US court sources if a readable official feed appears; state sources for CA, TX,
   FL, AZ one at a time.
 
+- ADR-083 (Accepted 2026-11-30, at the owner's request to share the app with other devices on his network "with the
+  same method as Library-RAG"; the gateway design decided by Claude under the owner's delegation): LAN mode, off by
+  default: one gateway on the home network, for paired devices, in front of a web server and an API that stay on
+  loopback. Amends ADR-014's "nothing listens outside 127.0.0.1" while LAN mode is on.
+  Context: Library-RAG's ADR-035 lets phones use its web UI: off by default; only loopback and private addresses
+  answered; the Host header checked (DNS rebinding); a device gets in only through a one-time pairing link shown on the
+  PC (128-bit code, minutes), which yields a token in an HttpOnly, SameSite=Strict cookie, stored as SHA-256 only;
+  devices listed and revocable; cross-site POSTs refused; a QR code in the terminal. Library-RAG has one Python
+  server that sees each socket's address. Here the page is Next.js in front of FastAPI, and Next reports the client
+  through `X-Forwarded-For`, which a device on the network could set to 127.0.0.1 and skip pairing. Options: (A) the
+  same rules inside Next's proxy (spoofable client address, as above); (B) bind `next start` to 0.0.0.0 and rely on
+  the login alone (rejected: a privileged-data product would answer every device on the network); (C) a separate
+  gateway that decides from the socket's address and forwards to the web server on loopback. Decision: C, with
+  Library-RAG's rules. `app/lan/access.py` (pure rules + the device store: codes and devices as SHA-256 digests in one
+  JSON file the operator's command and the gateway share), `app/lan/gateway.py` (Starlette + httpx, uvicorn without
+  proxy headers; every request and response streamed, so answers (server-sent events) and 25 MB uploads pass; hop-by-hop
+  headers dropped; the real client address replaces any X-Forwarded-For; the device cookie removed before forwarding;
+  the original Host kept so the web server builds links for the LAN address; the web server's address must be
+  loopback or the gateway refuses to start), `python -m app.lan serve|pair|devices|revoke` (QR with `segno`, pure
+  Python, BSD, checked: no network code), `dev-up.ps1 -Lan [-LanPort 3180]` (starts it after the web server, prints a
+  pairing QR; `-Stop` closes it; `-Status` lists it). Settings `lan_port`, `lan_web_url`, `lan_pairing_minutes` (10),
+  `lan_device_days` (30), `lan_devices_path`. Unlike Library-RAG, which has no accounts, a paired device still signs in:
+  pairing opens the door to the login page only. The API, Postgres, Redis and Ollama keep their loopback-only check.
+  Evidence: 12 tests in `tests/test_lan.py` (who gets through; a phone claiming 127.0.0.1 by header refused; pairing
+  once; only digests on disk; revocation at once across processes; expiry; Host, cookie, client address and the
+  client's own Accept-Encoding forwarded as they should be; server-sent events streamed; a cross-site POST refused; the
+  web server must be loopback; its absence said). Live on this PC through its LAN address (192.168.100.12:3180): an
+  unpaired request, a spoofed X-Forwarded-For and a foreign Host refused (403); pairing redeemed once (303 to /login);
+  the login page byte-identical to direct access; signing in with an account, `/api/v1/me` and the pages answered;
+  revocation ended access at once; the API's port 8000 unreachable from the network. Found live and fixed: printing the
+  QR crashed when the output was piped in cp1252 (now UTF-8); httpx added its own `Accept-Encoding`, so the web server
+  compressed responses the client had not asked for (now only the client's headers are forwarded; a test fails without
+  the fix). Consequences: (+) the app on a phone or tablet at home, with nothing moved off the PC and two locks
+  (pairing, then the account); (−) plain HTTP on the network, acceptable on the owner's private network and not on a
+  shared one (docs/LOCAL_DEMO.md says so); Windows may ask once to allow Python on private networks; one more process.
+  Pending: HTTPS on the LAN (a local certificate) if the app is used beyond a private network; a page on the PC that
+  lists and revokes devices (today the command does it).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
