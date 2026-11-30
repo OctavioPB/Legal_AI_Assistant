@@ -114,7 +114,15 @@ const STUBS = {
     members: [{ user_id: "u1", display_name: "E2E", email: "e2e@demo.local", role: "owner" }, { user_id: "u3", display_name: "Lucía", email: "lucia@demo.local", role: "member" }],
     notes: [{ id: "n1", body: "Audiencia el 3 de diciembre.", author: "E2E", mine: true, created_at: "2026-11-08T10:00:00Z" }],
     sources: [{ id: "s1", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", note: "", added_by: "E2E", added_at: "2026-11-08T10:00:00Z", change: "amended", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
-    reports: [] },
+    reports: [],
+    // ADR-085: a paragraph of the dismissal letter linked to the article it invokes, amended since
+    links: [{ id: "l1", document_cite_id: "CF-DCARTA0001-S2", document_citation: "«Carta de despido», párr. 2", document_title: "Carta de despido",
+      law_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", law_citation: "Ley Federal del Trabajo, art. 47, fracc. II", note: "La carta invoca falta de probidad.",
+      created_by: "E2E", created_at: "2026-11-30T10:00:00Z", change: "amended", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", changed_on: "2026-10-01" }] },
+  // ADR-086: the matter's search (the stub ignores the query)
+  "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/search": { query: "probidad", truncated: false, hits: [
+    { kind: "document", title: "Carta de despido", snippet: "se rescinde la relación por faltas de probidad durante sus labores", cite_id: "CF-DCARTA0001-S2", conversation_id: null, rank: 0.4 },
+    { kind: "link", title: "", snippet: "La carta invoca falta de probidad.", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", conversation_id: null, rank: 0.2 }] },
   "verify/reports": [],
   // ADR-025 (Brand.md 9.7): one file of a matter ready, one being processed, one that failed
   files: [
@@ -486,6 +494,22 @@ check("Asuntos: an impact note says it is the assistant's draft and cites the cu
 await page.locator(".impact-note").first().getByRole("button", { name: "Eliminar" }).click();
 check("Asuntos: deleting an impact note asks first", (await page.locator(".impact-note").first().innerText()).includes("¿Eliminar esta nota de impacto?"));
 await page.locator(".impact-note").first().getByRole("button", { name: "Conservar" }).click();
+
+// ---- links to the law and the matter's search (ADR-085/086, Brand.md 9.14) ----------------------------
+const links = await page.locator("section", { has: page.locator("#matter-links") }).innerText();
+check("Asuntos: a document's paragraph is shown linked to its article, with the lawyer's note", links.includes("«Carta de despido», párr. 2") && links.includes("Ley Federal del Trabajo, art. 47, fracc. II") && links.includes("La carta invoca falta de probidad."));
+check("Asuntos: a linked article amended since says so and opens the text in force", links.includes("El artículo vinculado cambió") && (await page.getByRole("button", { name: "Ver el texto vigente" }).count()) >= 1);
+await page.getByRole("searchbox", { name: "Buscar en los documentos, notas, vínculos, fuentes y conversaciones del asunto" }).fill("probidad");
+await page.getByRole("button", { name: "Buscar", exact: true }).click();
+await page.locator(".search-hits").waitFor();
+check("Asuntos: the search lists each hit with its kind and marks the words found", (await page.locator(".search-hit").count()) === 2 && (await page.locator(".search-snippet mark").first().innerText()) === "probidad" && (await page.locator(".search-hits").innerText()).includes("Vínculo"));
+check("Asuntos: no control character reaches the page", !(await page.locator(".search-hits").innerText()).match(/[]/));
+await axe("a matter with its links and search results");
+await page.goto(`${BASE}/documentos`);
+await page.locator(".file-list").waitFor();
+const groups = await page.locator("select optgroup").evaluateAll((g) => g.map((x) => x.label));
+check("Documentos: the document types are grouped by area of practice", ["General", "Laboral", "Familiar y estado civil", "Penal", "Mercantil"].every((g) => groups.includes(g)));
+check("Documentos: a dismissal letter has its own type", (await page.locator('select option[value="carta_despido"]').count()) === 1);
 
 // ---- automatic debate rounds (ADR-058, Brand.md 9.12) ----------------------------------------------
 await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);

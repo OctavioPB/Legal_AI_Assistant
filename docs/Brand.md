@@ -371,7 +371,8 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 ### 9.7 The firm's documents (ADR-025, 2026-11-14)
 - An entry in the rail, under Herramientas, after Leyes. A tool page (§9): an upload form
   at the top, the list below.
-- Form: file, name (as it appears in citations), type (closed list), language, matter (if any) and
+- Form: file, name (as it appears in citations), type (closed list, in `optgroup`s by area of practice: General,
+  Laboral, Familiar y estado civil, Penal, Mercantil, Otros; ADR-084), language, matter (if any) and
   scope (closed catalog; by default the last scope used). Two sentences that are never omitted: who will see it
   (the whole firm / only the matter's members) and what is stored ("El archivo original no se guarda…").
   The button stays disabled without a file.
@@ -478,6 +479,25 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
   del abogado." Then the note as an answer (§11.3, its headings and numbered sources) or the Refusal of §3.2 with
   the system's reason: only editorial notes changed, the text moved to another provision, or the cited text cannot
   be shown. Delete asks inline (§9.7).
+
+### 9.14 Vínculos con la ley y búsqueda en el asunto (ADR-085/086, 2026-11-30)
+- **Buscar en el asunto**, near the top of the matter page (`h3`, a `form role="search"`): one search field with a
+  visually hidden label that says everything it searches, a quiet "Buscar" button, and one muted sentence saying it
+  searches by words, without the model. Results in a numbered list of cards (§9.8 card style): a neutral badge of
+  the kind (Documento, Nota, Vínculo, Ley guardada o vinculada, Conversación), the title, the source's own words with
+  the matched words as `<mark>` in light gold (`--accent` at 22 % over `--surface`, like §11.4), and one action:
+  "Abrir el texto" (source viewer) or "Abrir la conversación". The count and "sin resultados" are announced
+  (`role=status`). Nothing in the results is generated.
+- **Vínculos con la ley**, after the saved sources (`h3`): one sentence saying what a link is and that it is the
+  lawyer's own (the assistant neither proposes nor validates it). Each link is a card: the document's unit as a chip,
+  "↔" (hidden from screen readers, which hear "vinculado con"), the law's unit as a verified chip (✓), the note, who
+  linked it and "Quitar". A law unit amended or repealed since shows the reform badge of §9.4 and "Ver el texto
+  vigente"; a deleted document says "Documento eliminado".
+- **The form** ("Vincular un documento con la ley", a quiet button that opens it in place): two `fieldset`s with
+  legends, "Del documento" (document, then its clause or paragraph, both selects from the matter's ready documents)
+  and "Con la ley" (law, article number with "Buscar artículo", then the article or fracción found), an optional note
+  (≤ 2 000 characters), "Guardar vínculo" (disabled until both units are chosen) and "Cancelar". A matter without
+  ready documents says so and links to Documentos. Errors are sentences in `role=alert`.
 
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 

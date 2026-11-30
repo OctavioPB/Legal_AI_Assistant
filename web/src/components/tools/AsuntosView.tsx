@@ -28,6 +28,7 @@ import { useDateTime } from "@/lib/format";
 import { SourceViewer } from "../SourceViewer";
 import { CheatsheetSection } from "./Cheatsheet";
 import { ImpactSection } from "./ImpactNotes";
+import { MatterLinks, MatterSearch } from "./MatterWork";
 
 const PAGE_OF: Record<Conversation["kind"], string> = { chat: "conversar", research: "investigacion", case: "argumentar" };
 
@@ -295,6 +296,8 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
         )}
       </header>
 
+      <MatterSearch matterId={id} conversations={convs} onView={setViewing} />
+
       <section aria-labelledby="matter-work">
         <h3 id="matter-work">{t("work")}</h3>
         {d.matter.status === "open" && (
@@ -390,6 +393,8 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
         )}
         <p className="small muted">{t("sourcesHelp")}</p>
       </section>
+
+      <MatterLinks matterId={id} links={d.links ?? []} open={d.matter.status === "open"} onChanged={() => void load()} onView={setViewing} />
 
       <section aria-labelledby="matter-notes">
         <h3 id="matter-notes">{t("notes")}</h3>

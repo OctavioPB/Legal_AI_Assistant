@@ -1922,6 +1922,65 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   Pending: HTTPS on the LAN (a local certificate) if the app is used beyond a private network; a page on the PC that
   lists and revokes devices (today the command does it).
 
+### A matter's documents, tied to the law (ADR-084 to ADR-086, 2026-11-30, at the owner's request)
+The owner asked whether cases and dossiers let a lawyer keep and search information and tie it to the law ("el
+contrato de trabajo, la carta de despido, etc. en casos laborales"), and then: "haz la b junto con la a y c ... puede
+aplicar también a familiar, penal o cualquiera". What existed: matters (ADR-018) holding conversations, notes, saved
+law units and the firm's documents (ADR-025: read, chunked, embedded, searched with the law inside the matter's
+conversations and cited by clause); what was missing: document types beyond five general ones, a link the lawyer
+states between a document and the law, and a search that is not a question to the model. Built as one change:
+migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.tsx`, Brand.md §9.14.
+
+- ADR-084 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A firm's document has a type from a
+  closed catalog that covers every area of practice. Options: (A) keep the five general types; (B) free-text types
+  (rejected: a type is a filter and a label, and free text in a closed field breaks both); (C) a closed catalog grouped
+  by area. Decision: C, 20 types: general (contrato, convenio, escrito, resolución, carta, dictamen, poder, escritura,
+  comprobante), labour (carta de despido, recibo de nómina, finiquito, renuncia, acta administrativa), family and civil
+  status (acta del Registro Civil; divorce, custody and support agreements are `convenio`), criminal (denuncia o
+  querella), commercial (título de crédito, estado de cuenta), and `norma`, `otro`. The API's `Kind`, the CHECK of
+  migration 0024, the gateway's allow-list and the page's list hold the same values (a test compares the API with the
+  migration and the page). Only `norma` changes how a document is read (statute grammar, ADR-025 (5)); every other type
+  is a label: no chunk, embedding, prompt or retrieval change. Existing documents keep their type. Pending: a lawyer's
+  review of the catalog (missing types are added the same way).
+- ADR-085 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A member ties a unit of one of the
+  matter's documents to a unit of the law, with a note; the link is the lawyer's statement, never the model's.
+  Options: (A) keep the relation only inside answers that cite both (it cannot be fixed, listed or reused);
+  (B) explicit links; (C) links proposed by the model (rejected for now: a proposed link is a legal judgement, i.e. an
+  applicability claim the validator cannot check, ADR-031/060). Decision: B. `matter_links` (tenant-private + the
+  RESTRICTIVE `matter_child` template: as visible as its matter; cascades with it; in the isolation registry, the
+  isolation seed and the erase order); it holds ids and the note, never texts. `POST /matters/{id}/links` accepts only a
+  unit of a document OF THAT MATTER (a lawyer in two matters cannot tie client A's contract into matter B, ADR-025 (4))
+  and a public law unit (not navigation; a `CF-` id is refused); the same pair again rewrites its note (the app role
+  holds UPDATE on `note` only); `DELETE` by any member, like saved sources; deleting a document deletes its links. The
+  matter detail lists links with both names and, from the reform lineage, whether the law side was amended, repealed or
+  removed and where it leads; a reform of a linked unit raises a reform alert (`where = "matter_link"`, ADR-017 e). The
+  key-points sheet (ADR-028) reads the links as material ("Vínculos del abogado...") and both units as sources it may
+  cite (the material of a matter without links is unchanged byte for byte). Page: "Vínculos con la ley" (Brand.md
+  §9.14): the form picks a document, its clause or paragraph, a law, the article (the navigator's own `find`/`node`) and
+  the article or fracción. Works in any area: nothing in it is labour-specific. Pending: model-proposed links as an
+  advisory role (ADR-060), only with measured agreement with lawyers; a link from a document to another document.
+- ADR-086 (Accepted 2026-11-30, decided by Claude under the owner's delegation): A matter is searched by words, without
+  the model, across its documents, notes, links, kept law and conversations. Options: (A) only by asking in a
+  conversation (a model call, the τ gate, and no way to find a phrase); (B) semantic search with the embedder (scores
+  need a threshold of their own, and exact phrases are what a lawyer looks for here); (C) Postgres full text with the
+  corpus's own `legal_es` / `legal_en` configurations (accents and case folded, both languages, quoted phrases).
+  Decision: C. `GET /matters/{id}/search?q=` (2-200 characters) reads, under the caller's RLS with the user anchor:
+  the matter's document units (their stored `fts`), the law it saved or linked, its notes, link notes, and the
+  questions and DELIVERED answers of its conversations (never a refused attempt). Ranked by `ts_rank_cd`, at most
+  `matter_search_max_hits` (50), with `ts_headline` snippets whose matches are wrapped in two control characters the
+  page turns into `<mark>` and renders as text (no HTML from the database ever reaches the page). Another matter's
+  documents are never searched (tested). Page: "Buscar en el asunto" (Brand.md §9.14). Not built: search across all
+  of a firm's matters (a different scope, to be decided on its own).
+  Evidence for the three: 7 tests in `tests/test_matter_work.py` (the catalog equal in API, migration and page; a
+  dismissal letter uploaded with its type and an unknown type refused; a clause linked, listed with both names, its note
+  rewritten, removed with its file; only this matter's document and a real public law unit linkable, a colleague
+  outside the matter and another firm get 404 for read, write and delete; a reform of the linked unit raises a
+  `matter_link` alert and marks the link; the key-points sheet's material and sources include the link; the search
+  finds documents, notes, links and conversations, marks matches, never finds another matter's document, is 404 for a
+  colleague and refuses a one-character query); isolation tests 68/68 with the new table; browser checks 162/162 (the
+  links, the search with its marks and no control character on the page, the grouped types; axe on the matter page
+  with results and on both pages in both themes).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

@@ -465,6 +465,56 @@
       "ordinary": "Relación individual ordinaria",
       "collective": "Relaciones colectivas o huelga",
       "special": "Trabajo especial: {name}"
+    },
+    "links": {
+      "title": "Vínculos con la ley",
+      "help": "Ligue una cláusula o párrafo de un documento del asunto con el artículo de la ley que le aplica, con una nota. Sirve en cualquier materia: un contrato, una carta de despido, un convenio de divorcio, una denuncia. El vínculo es suyo: el asistente no lo propone ni lo valida.",
+      "none": "Este asunto aún no tiene vínculos.",
+      "documentGone": "Documento eliminado",
+      "linkedTo": "vinculado con",
+      "reformed": "El artículo vinculado cambió por una reforma posterior.",
+      "openCurrent": "Ver el texto vigente",
+      "by": "Vinculado por {who}",
+      "remove": "Quitar",
+      "add": "Vincular un documento con la ley",
+      "noFiles": "Este asunto no tiene documentos listos.",
+      "uploadFirst": "Subir un documento",
+      "cancel": "Cancelar",
+      "fromDocument": "Del documento",
+      "file": "Documento",
+      "unit": "Cláusula o párrafo",
+      "choose": "Elija…",
+      "toLaw": "Con la ley",
+      "law": "Ley o código",
+      "article": "Artículo",
+      "articlePlaceholder": "Por ejemplo 47 o 47 bis",
+      "find": "Buscar artículo",
+      "lawUnit": "Artículo o fracción",
+      "articleNotFound": "No se encontró ese artículo en la ley elegida.",
+      "note": "Nota (opcional)",
+      "save": "Guardar vínculo",
+      "notFound": "El documento o el artículo ya no están disponibles. Vuelva a elegirlos.",
+      "failed": "No fue posible guardar el vínculo. Intente de nuevo."
+    },
+    "search": {
+      "title": "Buscar en el asunto",
+      "label": "Buscar en los documentos, notas, vínculos, fuentes y conversaciones del asunto",
+      "placeholder": "Palabras a buscar, por ejemplo: pena convencional",
+      "go": "Buscar",
+      "help": "Busca por palabras (sin el modelo) en los documentos, notas, vínculos, fuentes guardadas y conversaciones de este asunto. Use comillas para una frase exacta.",
+      "failed": "No fue posible buscar. Intente de nuevo.",
+      "none": "Sin resultados en este asunto.",
+      "count": "{n, plural, =1 {# resultado} other {# resultados}}",
+      "open": "Abrir el texto",
+      "openConversation": "Abrir la conversación",
+      "truncated": "Hay más resultados: precise la búsqueda.",
+      "kind": {
+        "document": "Documento",
+        "note": "Nota",
+        "link": "Vínculo",
+        "source": "Ley guardada o vinculada",
+        "message": "Conversación"
+      }
     }
   },
   "laws": {
@@ -511,7 +561,8 @@
     "where": {
       "conversation": "Conversación",
       "matter_source": "Fuente guardada en el asunto",
-      "report": "Verificación de escrito"
+      "report": "Verificación de escrito",
+      "matter_link": "Vínculo de un documento del asunto"
     },
     "openCited": "Abrir lo citado",
     "openCurrent": "Abrir la versión vigente",
@@ -658,9 +709,24 @@
     "docTitleHelp": "Así aparecerá en las citas. Si lo deja vacío se usa el nombre del archivo.",
     "kind": "Tipo de documento",
     "kinds": {
-      "contrato": "Contrato o convenio",
+      "contrato": "Contrato",
+      "convenio": "Convenio (divorcio, custodia, pensión, transacción)",
       "escrito": "Escrito (demanda, contestación, promoción)",
       "resolucion": "Resolución (sentencia, acuerdo, laudo)",
+      "carta": "Carta, correo o notificación",
+      "dictamen": "Dictamen o peritaje",
+      "poder": "Poder",
+      "escritura": "Escritura o acta notarial",
+      "comprobante": "Comprobante, factura o recibo",
+      "carta_despido": "Carta o aviso de despido",
+      "recibo_nomina": "Recibo de nómina",
+      "finiquito": "Finiquito o liquidación",
+      "renuncia": "Renuncia",
+      "acta_administrativa": "Acta administrativa",
+      "acta_registro_civil": "Acta del Registro Civil (nacimiento, matrimonio, defunción)",
+      "denuncia": "Denuncia o querella",
+      "titulo_credito": "Título de crédito (pagaré, cheque, letra de cambio)",
+      "estado_cuenta": "Estado de cuenta",
       "norma": "Ley, reglamento o norma no cargada",
       "otro": "Otro documento"
     },
@@ -724,7 +790,15 @@
     "forceOcrHelp": "Márquelo si al ver el texto extraído aparecen letras sin sentido. Todas las páginas se leerán como imagen (unos segundos por página).",
     "ocrRead": "Páginas leídas por OCR: {pages} (confianza media {pct} %). Revise el texto extraído antes de confiar en él.",
     "ocrExcluded": "Páginas omitidas por su baja calidad de lectura: {pages}. El asistente no las verá ni las citará. Escanéelas de nuevo a 300 ppp o más y vuelva a subir el documento.",
-    "amountMismatch": "Importes que no coinciden entre la cifra y la letra en {count} fragmento(s) del documento. Puede ser un error de lectura o del original: revise el documento antes de citarlos."
+    "amountMismatch": "Importes que no coinciden entre la cifra y la letra en {count} fragmento(s) del documento. Puede ser un error de lectura o del original: revise el documento antes de citarlos.",
+    "kindGroups": {
+      "general": "General",
+      "labor": "Laboral",
+      "family": "Familiar y estado civil",
+      "criminal": "Penal",
+      "commercial": "Mercantil",
+      "other": "Otros"
+    }
   },
   "news": {
     "title": "Noticias",

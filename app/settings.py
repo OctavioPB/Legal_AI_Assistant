@@ -111,6 +111,8 @@ class Settings(BaseSettings):
     news_max_per_source: int = 10  # no single source fills the feed (official index, SCJN)
     # ADR-083: LAN mode (off unless `dev-up.ps1 -Lan` / `python -m app.lan serve` is started). Only
     # the gateway listens on the network; it forwards to the web server on loopback.
+    # ADR-086: a matter's search returns at most this many hits (lexical, no model)
+    matter_search_max_hits: int = 50
     lan_port: int = 3180
     lan_web_url: str = "http://127.0.0.1:3100"  # the web server (`next start`), loopback only
     lan_pairing_minutes: int = 10  # a pairing link works once, for this long
