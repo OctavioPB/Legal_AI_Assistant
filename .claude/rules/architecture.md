@@ -1764,6 +1764,23 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   (`evals.run::errored`, test in `tests/evals/test_errored_cases.py`), so an errored case can no longer pass as a
   miss unnoticed.
 
+- ADR-079 (Proposed 2026-11-30, by Claude under the owner's delegation; not built on purpose): An English legal term
+  of art that the embedder maps to the wrong concept is bridged by a closed bilingual glossary that only ADDS a
+  lexical search, never by rewriting the query.
+  Context: ADR-076's gf1-009, "What must a promissory note contain under Mexican law?", is refused: LGTOC art. 170
+  ("El pagaré debe contener") is not retrieved. Measured (bge-m3, cosine to the stored vectors): art. 170 scores 0.503
+  for that question, 0.613 for the same question with "pagaré" in it, 0.679 in Spanish; above it rank CPEUM
+  `TRANS82-OCTAVO` (public debt, 0.607) and LGTOC art. 210 (corporate bonds, "obligaciones", 0.538): the embedder
+  reads "note" as a debt instrument. A vocabulary failure (eval-runner), not chunking or ranking. Options: (A) leave
+  it; (B) a closed glossary of English -> Spanish terms of art (promissory note -> pagaré, bill of exchange -> letra de
+  cambio, ...) whose Spanish term runs as one more lexical search that only fills remaining slots (ADR-009, rag.md:
+  translation on the lexical arm only), never touching the predicate; (C) model translation of the query (a model
+  call per question, and the same ADR-009 limits); (D) embedder adaptation (ADR-046, measured and rejected).
+  Recommendation: B, but NOT built now: the only evidence is one ai-draft case, the cross-lingual categories hold 1-3
+  cases per suite, so no measurement could tell a gain from noise, and building a lookup to rescue the case that
+  exposed it is the overfitting ADR-033 refused for gd2-024. Pending: lawyer-written cross-lingual cases (>= 10, with
+  terms of art) to measure A against B; the glossary itself written or reviewed by a lawyer.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
