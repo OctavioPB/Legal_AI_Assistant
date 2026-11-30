@@ -127,6 +127,16 @@ def federal_scope(cite_id: str, country: str, level: str) -> bool:
     )
 
 
+_TRANSITORIO = re.compile(r"-TRANS\d*(?:-|$)")
+
+
+def transitional(cite_id: str) -> bool:
+    """ADR-077: a transitorio unit of a reform decree. It governs the passage from one text to the
+    next (entry into force, deadlines, the regime of pending matters), so it can be spent: golden
+    gf1-010 was answered, verbatim, from a 2006 decree's transitorio with a 2007 deadline."""
+    return bool(_TRANSITORIO.search(cite_id))
+
+
 def case_regime_label(code: str) -> str | None:
     """The law's name for a matter's declared regime (None for ordinary or collective)."""
     if code.startswith("lft:especial:"):

@@ -203,7 +203,8 @@
       "applicability": {
         "special_regime": "Este artículo pertenece al régimen especial «{name}», distinto del que indicó el asunto. Compruebe que aplica antes de usarlo.",
         "collective_regime": "Este artículo es de derecho colectivo («{name}») y el asunto es de una relación individual. Compruebe que aplica antes de usarlo.",
-        "federal_scope": "Este código rige solo en asuntos del orden federal (su artículo 1). En un asunto del orden común de esta jurisdicción rige el código del estado. Compruebe que aplica antes de usarlo."
+        "federal_scope": "Este código rige solo en asuntos del orden federal (su artículo 1). En un asunto del orden común de esta jurisdicción rige el código del estado. Compruebe que aplica antes de usarlo.",
+        "transitional": "Es un artículo transitorio de un decreto de reforma: regula la entrada en vigor y el paso de un texto a otro, y puede fijar plazos que ya vencieron. Compruebe que sigue aplicando antes de usarlo."
       }
     },
     "chat": {

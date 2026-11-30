@@ -1720,6 +1720,25 @@ it bought (`docs/BUSINESS-PLAN.md`, `docs/DEPLOYMENT-PLAN.md`, both local and gi
   own heading (harmless). Pending: lawyer review of the cases (gf1-010 above); the dates; whether spent
   transitorios should carry a notice; the terms of use (ADR-053).
 
+- ADR-077 (Accepted 2026-11-29 in warning mode, decided by Claude under the owner's delegation): A cited transitorio
+  carries a notice that it is a transitional article of a reform decree; nothing is refused or re-ranked.
+  Context: ADR-076's gf1-010: the bank-capital question was answered, grounded and verbatim, from LGTOC
+  `TRANS5-CUARTO`, a 2006 decree's rule with a 2007 deadline. A transitorio governs entry into force and the passage
+  between texts; many are spent, and whether one still applies is a legal reading of dates and later reforms.
+  Options: (A) do nothing; (B) a notice on every cited transitorio, like ADR-031 D / ADR-054 D; (C) drop or demote
+  transitorios in retrieval (rejected: a decree's own list is the right source for "was art. X repealed?", golden
+  gd2-024, ADR-051/052); (D) decide "spent" by code from the deadlines in the text (rejected: dates in a transitorio
+  are often relative to entry into force or to other decrees; that is a lawyer's reading, not a parse). Decision: B.
+  `app/corpus/regimes.py::transitional` (a `-TRANS<n>` segment of the cite_id, the chunker's own token), checked in
+  `_citations`; `applicability = "transitional"`, one notice per citation (regime mismatch first, then federal
+  scope, then transitorio), text in both catalogs, Brand.md §9.8. Answers, citations, retrieval and the validator are
+  unchanged, so no golden run is needed (invariant 2). Evidence: over the delivered citations of every full golden
+  run of 2026-11-28/29 (292), exactly one is a transitorio, gf1-010's; test in `tests/test_regimes.py`.
+  Consequences: (+) the lawyer is told to check the one kind of unit most likely to be spent; (−) the notice also
+  shows on transitorios that still apply (e.g. a decree that repealed an article); it says "check", never "spent".
+  Pending: lawyer review of the wording; whether multi-law decree transitorios about ANOTHER law (gf1-010's is about
+  the Ley de Instituciones de Crédito) deserve a stronger notice.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

@@ -398,6 +398,9 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - When the article's regime contradicts the matter's, the card shows the notice style of §11.4 instead (`reform-notice`,
   ⚠ icon, `role=note`): which regime, that it differs from the matter's, and to check that it applies. Never a refusal,
   never colour alone; the regime name is the law's own chapter title.
+- The same notice, with its own text, marks a federal-matters-only code cited in a state session (ADR-054) and a
+  cited transitorio of a reform decree (ADR-077: it may set deadlines already passed). One notice per card: a regime
+  mismatch first, then federal scope, then transitorio.
 
 ### 9.10 Law as of a date (ADR-050, 2026-11-28)
 - The scope panel of a NEW conversation offers one optional date field, "Derecho vigente a la fecha (opcional)", a

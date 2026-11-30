@@ -6,7 +6,7 @@ export interface Citation {
   citation_string: string;
   regime?: string | null; // ADR-031: the cited unit's legal regime (LFT)
   regime_label?: string | null;
-  applicability?: "special_regime" | "collective_regime" | "federal_scope" | null; // ADR-031 regime mismatch, ADR-054 federal-only code in a state session
+  applicability?: "special_regime" | "collective_regime" | "federal_scope" | "transitional" | null; // ADR-031 regime mismatch, ADR-054 federal-only code in a state session, ADR-077 transitorio
 }
 
 export interface ChatResult {

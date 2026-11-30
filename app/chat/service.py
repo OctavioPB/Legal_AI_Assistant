@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import Connection, text
 
 from app.agents.planner import planned
-from app.corpus.regimes import CASE_REGIMES, federal_scope, mismatch, regime_of
+from app.corpus.regimes import CASE_REGIMES, federal_scope, mismatch, regime_of, transitional
 from app.ingestion.chunker import CHUNKER_VERSION
 from app.ingestion.tokens import TokenCounter
 from app.observability.trace import TracedAttempt, TracedHit, Tracer, TraceRecord
@@ -113,7 +113,10 @@ class Citation(BaseModel):
     regime: str | None = None
     regime_label: str | None = None
     # ADR-054: `federal_scope` = a federal-matters-only code (CCF, CPF) cited in a state session.
-    applicability: Literal["special_regime", "collective_regime", "federal_scope"] | None = None
+    # ADR-077: `transitional` = a transitorio of a reform decree (may be spent). First match wins.
+    applicability: (
+        Literal["special_regime", "collective_regime", "federal_scope", "transitional"] | None
+    ) = None
 
 
 class Issue(BaseModel):
@@ -251,7 +254,9 @@ def _citations(
                 citation_string=names[c],
                 regime=reg.code if reg else None,
                 regime_label=reg.label if reg else None,
-                applicability=mismatch(reg, case) or ("federal_scope" if scope else None),
+                applicability=mismatch(reg, case)
+                or ("federal_scope" if scope else None)
+                or ("transitional" if transitional(c) else None),
             )
         )
     return tuple(out)
