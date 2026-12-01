@@ -13,7 +13,7 @@ from app.ops.tripwires import TRIPWIRES, Tripwire, collect_metrics, declared_thr
 from app.validation.audit import write_audit
 from tests import helpers
 
-ADR_LOG = Path(__file__).parents[1] / ".claude" / "rules" / "architecture.md"
+ADR_LOG = Path(__file__).parents[1] / "docs" / "engineering" / "architecture.md"
 ZERO = {
     "chunks_total": 0, "chunks_exceeding_window": 0, "live_generations": 1,
     "regeneration_rate_max_alias": 0.0, "refusal_rate_max_alias": 0.0,

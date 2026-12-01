@@ -4,7 +4,7 @@
 [![ETL canary](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml)
 [![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
 [![Academic review](https://img.shields.io/badge/review-3rd%20edition%20PDF-C8982A)](docs/Thesis-v3.pdf)
-[![Architecture decisions](https://img.shields.io/badge/ADRs-94-003366)](.claude/rules/architecture.md)
+[![Architecture decisions](https://img.shields.io/badge/ADRs-94-003366)](docs/engineering/architecture.md)
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](app/main.py)
@@ -258,7 +258,7 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 The demo corpus is statutes, each loaded with its legal structure: 33 documents and about 41,200 current
 retrieval units. The first eight laws came with the demo; seven state codes were added on 2026-11-28
-([ADR-053](.claude/rules/architecture.md)); five federal codes (ADR-076) and thirteen federal laws of four more branches
+([ADR-053](docs/engineering/architecture.md)); five federal codes (ADR-076) and thirteen federal laws of four more branches
 (ADR-092) on 2026-11-29 and 30, each approved by the operator from the Chamber of Deputies' official index and fetched by
 the reform watcher. Sources without a fixed official file are brought through the inbox
 ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
@@ -280,7 +280,7 @@ the reform watcher. Sources without a fixed official file are brought through th
 | United States, Nevada | nothing: the official site refuses automated downloads (403); a Nevada session is refused |
 
 Selecting Monterrey searches Monterrey, Nuevo León and the federation, and nothing from any other
-state ([.claude/rules/jurisdictions.md](.claude/rules/jurisdictions.md)). Case law is not loaded.
+state ([docs/engineering/jurisdictions.md](docs/engineering/jurisdictions.md)). Case law is not loaded.
 
 ## Architecture
 
@@ -310,7 +310,7 @@ The order is fixed: the predicate runs before vector search, the validator after
 | Decision | Reason | Record |
 |---|---|---|
 | One PostgreSQL holds rows, vectors and full text | A second store is a second isolation boundary to keep in sync | ADR-001 |
-| Chunks follow legal structure, not token windows | The citation unit (fracción) and the context unit (article) are different on purpose | `rules/rag.md` |
+| Chunks follow legal structure, not token windows | The citation unit (fracción) and the context unit (article) are different on purpose | `docs/engineering/rag.md` |
 | Hybrid search | "art. 123 apartado B" is a lexical signal that embeddings blur | ADR-022 |
 | Refusal is a system action | Asked to decline in its own words, a model explains and then answers anyway | ADR-007 |
 | The demo is fully local | Privileged material does not leave the machine | ADR-014 |
@@ -320,7 +320,7 @@ The order is fixed: the predicate runs before vector search, the validator after
 | A citation to a decree must match what the decree's list says | A real decree can be cited for a change it did not make; code reads its list of reformed, added and repealed articles | ADR-051 |
 
 All 94 decisions, with the options considered and the measurements behind them, are in
-[.claude/rules/architecture.md](.claude/rules/architecture.md). The full design is in
+[docs/engineering/architecture.md](docs/engineering/architecture.md). The full design is in
 [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md), which opens with
 a table of where the build departs from it.
 
@@ -442,13 +442,13 @@ browser checks on every pull request. A daily read-only canary
 | [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The first edition in Spanish |
 | [docs/PITCH.md](docs/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
 | [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
-| [.claude/rules/architecture.md](.claude/rules/architecture.md) | Component map and the append-only log of the 94 architecture decisions (ADR) |
-| [.claude/CLAUDE.md](.claude/CLAUDE.md) | The non-negotiable invariants, every command, and the per-session workflow |
-| [.claude/rules/rag.md](.claude/rules/rag.md) | Chunker rules, retrieval defaults, and the citation validator specification |
-| [.claude/rules/multi-tenancy.md](.claude/rules/multi-tenancy.md) | Row-level-security policies, roles, anchors and the tenant isolation test |
-| [.claude/rules/jurisdictions.md](.claude/rules/jurisdictions.md) | Jurisdiction catalog semantics and the predicate builder contract |
-| [.claude/rules/prompts.md](.claude/rules/prompts.md) | Prompt layers, versioning, pinning and injection rules |
-| [.claude/rules/style.md](.claude/rules/style.md) | Code, test and i18n conventions |
+| [docs/engineering/architecture.md](docs/engineering/architecture.md) | Component map and the append-only log of the 94 architecture decisions (ADR) |
+| [docs/engineering/DEVELOPMENT.md](docs/engineering/DEVELOPMENT.md) | The non-negotiable invariants, every command, and the per-session workflow |
+| [docs/engineering/rag.md](docs/engineering/rag.md) | Chunker rules, retrieval defaults, and the citation validator specification |
+| [docs/engineering/multi-tenancy.md](docs/engineering/multi-tenancy.md) | Row-level-security policies, roles, anchors and the tenant isolation test |
+| [docs/engineering/jurisdictions.md](docs/engineering/jurisdictions.md) | Jurisdiction catalog semantics and the predicate builder contract |
+| [docs/engineering/prompts.md](docs/engineering/prompts.md) | Prompt layers, versioning, pinning and injection rules |
+| [docs/engineering/style.md](docs/engineering/style.md) | Code, test and i18n conventions |
 | [docs/PLAN.md](docs/PLAN.md) | Workstreams and tasks from zero to demo, with a dated log of what was done |
 | [docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md) | The end-to-end labor case and how a lawyer reviews it |
 | [evals/e2e/README.md](evals/e2e/README.md) | How to run an end-to-end case and build the review packet |
@@ -458,8 +458,12 @@ browser checks on every pull request. A daily read-only canary
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Techniques proposed to close the review's weaknesses (applicability, faithfulness, calibrated refusal, statistics, retrieval, value study) to improve speed and precision, and to retrieve the law as of a date, with sources and ADR-031 to ADR-050 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Future work in three horizons, and the anti-roadmap of what will not be built |
 | [docs/lessons-from-library-rag.md](docs/lessons-from-library-rag.md) | Lessons imported from the sibling project, and what was deliberately not imported |
-| [.claude/skills/](.claude/skills/) | Working procedures: eval runner, prompt lab, decision records, legal chunking |
+| [docs/engineering/procedures/](docs/engineering/procedures/) | Working procedures: eval runner, prompt lab, decision records, legal chunking, onboarding a jurisdiction, running the golden suite |
 | [LICENSE](LICENSE) | Proprietary, all rights reserved |
+
+The engineering rules, the decision log and the procedures live in `docs/engineering/`. A coding agent's own
+`.claude/` folder is local and not versioned; `python scripts/sync_agent_docs.py` copies these files into it
+(`--check` reports a stale copy).
 
 All documents are in English, except the Spanish edition of the review. Spanish legal terms of art (artículo, fracción, apartado, asunto, tesis), the
 labels of the interface and the text of the fictional case are kept in Spanish, because that is what the product

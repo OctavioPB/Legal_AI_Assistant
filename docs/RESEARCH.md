@@ -7,7 +7,7 @@ that it worked.
 
 The document has three rounds: §1–§9 (what the system cannot yet prove), §10–§19 (performance and precision, with a
 baseline measured on the demo machine) and §20 (the law as of a date). Each technique was written as a **proposal**
-with its own ADR (ADR-031 to ADR-050 in [.claude/rules/architecture.md](../.claude/rules/architecture.md)). The
+with its own ADR (ADR-031 to ADR-050 in [docs/engineering/architecture.md](engineering/architecture.md)). The
 project's rules apply to all of them: the owner chooses before implementation, a golden run is recorded before and
 after any change to prompts, the chunker, embeddings, retrieval or routing, and the system verifies the model, never
 the reverse (invariant 6). What has been built since is listed below; the sections keep the text as proposed.

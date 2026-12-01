@@ -1,6 +1,6 @@
 """Prompt composer (WS4.T02): five layers, versions pinned in `manifest.yaml`.
 
-core -> workflow -> persona -> session -> fragments (rules/prompts.md).
+core -> workflow -> persona -> session -> fragments (docs/engineering/prompts.md).
 
 Safety properties, all executable:
 - templates are read-only inputs: the manifest pins every file's sha256, and loading a file whose

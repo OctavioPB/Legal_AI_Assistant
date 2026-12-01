@@ -29,7 +29,7 @@
   concretely: `Embedder`, `Reranker`, `LLMClient` (LiteLLM-backed), `ObjectStore`.
 - No magic values in code: τ, k values, RRF k, context budget, chunk thresholds, validator retries
   and model aliases live in typed settings (pydantic-settings), overridable per environment.
-  A threshold that changes chunks/vectors is also stored with the data (CLAUDE.md invariant 5).
+  A threshold that changes chunks/vectors is also stored with the data (DEVELOPMENT.md invariant 5).
 - Settings are validated at startup, not at first use: for each alias, `context_budget +
   max_answer_tokens ≤ model context window`; every LLM call has its own `*_max_tokens`
   (validator regeneration, utility tasks, translation); `rerank_top ≤ rrf_top ≤ arm_top`.
@@ -1458,7 +1458,7 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   rarely matches (ADR-022 measured the OR variant and rejected it); on these AI-drafted cases fusion inherits the
   semantic ranking and the rerank re-sorts the same pool (as ADR-048 found for convex fusion). Options weighed:
   (A) drop the lexical arm; (B) drop the rerank ordering; (C) keep both and record. Decision: C. The lexical arm costs
-  < 0.1 s, the hybrid search is an architectural choice of CLAUDE.md for legal identifiers that embeddings blur, and
+  < 0.1 s, the hybrid search is an architectural choice of DEVELOPMENT.md for legal identifiers that embeddings blur, and
   25 + 25 AI-drafted cases cannot show what it is for: lawyer-written queries with exact terms ("art. 123 apartado
   B", "§ 1983") are where it should matter. The rerank stays because it lowers the distractor rate (0.16 -> 0.12)
   and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever

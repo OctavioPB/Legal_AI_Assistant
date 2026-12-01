@@ -133,4 +133,4 @@ software. The citation validator as a service is sellable on its own.
   human review; a judge must measure its agreement with lawyers before it blocks anything.
 - **No** letting the model write the refusal or "explain what is missing" in its own words.
 - **No** relaxing the refusal to "seem more useful": `<insuficiente>` is a product contract
-  (invariant #4 in CLAUDE.md).
+  (invariant #4 in docs/engineering/DEVELOPMENT.md).

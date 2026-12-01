@@ -2,7 +2,8 @@
 
 `DenseReranker` embeds the query and each candidate and scores by cosine similarity. It is the
 no-extra-download baseline; a cross-encoder replaces it ONLY if the golden suite shows it earns its
-place (CLAUDE.md: measure each piece; Library-RAG's CPU reranker was 20x slower for no recall gain).
+place (DEVELOPMENT.md: measure each piece; Library-RAG's CPU reranker was 20x slower for no
+recall gain).
 """
 
 from __future__ import annotations
