@@ -135,7 +135,7 @@ describe("Brand.md conformance", () => {
         ["--text", "--bg"], ["--text", "--surface"], ["--text-muted", "--surface"],
         ["--primary", "--bg"], ["--accent-ink", "--bg"], ["--on-primary", "--primary"],
         ["--verified-fg", "--verified-bg"], ["--reasoning-fg", "--reasoning-bg"],
-        ["--unsupported-fg", "--unsupported-bg"],
+        ["--unsupported-fg", "--unsupported-bg"], ["--opponent", "--surface"],
       ]; // prettier-ignore
       for (const [fg, bg] of text) expect(contrast(t[fg], t[bg]), `${theme} ${fg}/${bg}`).toBeGreaterThanOrEqual(4.5);
       for (const [fg, bg] of [["--border", "--bg"], ["--focus", "--bg"]]) {

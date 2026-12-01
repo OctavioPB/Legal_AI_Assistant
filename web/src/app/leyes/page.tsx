@@ -1,5 +1,11 @@
+import { SectionTabs } from "@/components/SectionTabs";
 import { LeyesView } from "@/components/tools/LeyesView";
 
 export default function Page() {
-  return <LeyesView />;
+  return (
+    <>
+      <SectionTabs group="biblioteca" />
+      <LeyesView />
+    </>
+  );
 }

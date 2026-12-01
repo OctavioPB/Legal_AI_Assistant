@@ -76,7 +76,7 @@ function RoundAnswer({ message, onOpen, numbers }: { message: Message; onOpen: (
       {kind && (
         <section className="closing-panel" aria-labelledby={titleId}>
           <h3 id={titleId}>{t(kind === "vulnerabilities" ? "vulnerabilities" : "reinforce")}</h3>
-          <AnswerView text={split.list} citations={message.citations} onOpen={onOpen} compact numbers={numbers} />
+          <AnswerView text={split.list} citations={message.citations} onOpen={onOpen} compact margin numbers={numbers} />
         </section>
       )}
     </div>
@@ -92,6 +92,19 @@ function DebateNote({ run, onStop, stopping }: { run: DebateRun; onStop: () => v
     const step = run.progress.action === "strengthen" ? tc("strengthenTitle") : tc("attackTitle");
     return (
       <div className="running debate-note">
+        {/* Brand.md 12.6: the rounds as a row (done ✓ / in progress / pending), shape and text, never colour alone */}
+        <ol className="debate-rounds" aria-hidden="true">
+          {Array.from({ length: run.rounds }, (_, i) => i + 1).map((n) => {
+            const done = run.cells.filter((c) => c.round === n).length === 2 && run.cells.filter((c) => c.round === n).every((c) => c.status === "answered");
+            const state = done ? "done" : n === r ? "now" : "pending";
+            return (
+              <li key={n} data-state={state}>
+                {t("roundChip", { n })}
+                {state === "done" ? " ✓" : state === "now" ? " …" : ""}
+              </li>
+            );
+          })}
+        </ol>
         <p role="status">{run.status === "queued" ? t("queued") : r ? t("working", { n: r, total: run.rounds, step }) : t("starting")}</p>
         <p className="small muted">{stopping ? t("stopping") : t("background")}</p>
         <button type="button" className="button button-quiet" onClick={onStop} disabled={stopping}>

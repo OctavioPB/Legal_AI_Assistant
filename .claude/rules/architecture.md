@@ -2136,6 +2136,69 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   of the 21 cases, of gd2-017/018's corrections and of probe set v2; the version dates (ADR-050); the terms of use
   (ADR-053); the caput glue measured on its own (gb1-002).
 
+- ADR-093 (Accepted 2026-11-30 for phase 1, chosen by the product owner from the final proposal "Mesa del despacho"
+  with the seal removed; phase 2 Proposed): The interface is rebuilt around the lawyer's own work (the matter), reads
+  answers as a memorandum with its sources in the margin, and asks in plain language; nothing already built is
+  removed. Supersedes the navigation of Brand.md §11.1 and the start page of §11.2; the rest of §3-§11 stays.
+  Context: the owner asked for a review "of every page and element" because lawyers are not tech-savvy and judge
+  by the first impression; the pitch can fail on the interface even with this engine. Audit of the 15 pages,
+  desktop and phone, with the real app (2026-11-30): (1) the login says nothing about the product; (2) technical
+  words are on screen ("Gemma 4 · 26B", "2025.11.14r224727", "respondió 15 % de las preguntas con fuente");
+  (3) eleven menu entries, and asking anything needs scope, matter and model choices plus the difference between
+  Conversar, Investigación and Argumentar; (4) the product's advantage is barely visible: citation numbers are 12 px
+  and pale, the receipt is one more button; (5) defects: the rail stops at the fold, the floating composer covers
+  answers, the matter select overflows the page, the matters search field is unstyled, the phone menu is cut;
+  (6) forms come before the lawyer's work (Asuntos, Documentos), and Leyes opens half empty; (7) research and
+  sparring answers read as running text, the opposing counsel and the lawyer's own argument look alike.
+  Principles applied: the aesthetic-usability effect (what looks finished is trusted, which is the pitch risk),
+  the profession's mental model (case file, memorandum, footnote), Hick's law and progressive disclosure (fewer
+  visible choices, defaults that work), provenance at the point of the claim, inverted pyramid (conclusion first).
+  Options (three synthetic prototypes, then a combination, all in the owner's artifacts): (A) "Expediente": the
+  matter as the unit of work, four menu entries; (B) "Memorándum": the answer as a letterhead memorandum with
+  margin sources, a command bar, a gazette-like bulletin; (C) "Guiado": plain-language situations, steps,
+  "En resumen" and "¿Por qué confiar?"; (D) the combination "Mesa del despacho". Decision: D, with the verification
+  seal ("3/3 citas verificadas") removed at the owner's request: verification is carried by the strip "✓ N de N
+  citas comprobadas · ¿Por qué confiar?", which opens the existing receipt (ADR-081).
+  Phase 1, built now, interface only (no prompt, retrieval, validator or model change, so no golden run,
+  invariant 2): (1) entry page with the value proposition beside the sign-in form; (2) navigation of five entries
+  (Inicio, Mis asuntos, Boletín with the count of reform alerts, Biblioteca, Revisar un escrito) plus Ajustes,
+  a search-or-ask bar (Ctrl K) at the top of every page; Conversar, Investigación and Argumentar stay as pages,
+  reached from the start page, the matter and the bar; (3) start page: the one box with "Respuesta breve ·
+  Investigación a fondo · Preparar un caso", scope, matter and model folded under "Más opciones", six
+  plain-language situations, the matters as folders and recent work; (4) answers: the sources of each answer in
+  its margin (number, citation, excerpt, notices), the verification strip merged with the receipt toggle, a
+  composer that no longer floats over the thread; the assistant's text stays in sans and the statute text in serif
+  (Brand.md §10: "what the law says" vs "what the assistant explains" stays distinguishable); (5) the matter as
+  a case file: a cover and divider tabs (Consultas with search, Documentos, Ley citada y vínculos, Notas, Hoja clave
+  e impacto, Personas); the matters list before the creation form; (6) Argumentar: the opposing counsel and the
+  lawyer's argument in two distinct voices, the debate rounds as a progress row; (7) Boletín: reforms and news on
+  one page, each reform's "Antes / Ahora"; Biblioteca: Leyes, Documentos del despacho and Comparar as tabs;
+  (8) plain words for the models ("Preciso · en este equipo", "Rápido · en este equipo", "Claude · externo") with
+  the measurements in Ajustes, not at the moment of asking; dates instead of raw version labels; (9) the
+  defects of the audit. Every feature keeps its place (the inventory of the final proposal, 41 rows).
+  Phase 2, Proposed (each changes model output or adds a format, so each is measured on its own): "En resumen" at
+  the top of an answer (a new prompt version; golden before/after, false refusal and citation precision must not
+  move); "Descargar Word" (a new export path; today PDF by print).
+  Consequences: (+) the advantage (verification, reform watch) is what the eye meets first; fewer decisions before
+  the first answer; (−) the largest interface change since v3: the browser checks (e2e/browser.mjs) and Brand.md
+  §11-§12 change with it; routes and API are unchanged, so links and data keep working. Pending: a session with
+  practising lawyers on the new interface (ADR-039's study can use it); phase 2.
+  Phase 1 built 2026-11-30 (branch feat/ui-v4): the five-entry rail with the Boletín count, the command bar (Ctrl K;
+  laws by code or title, "art 47 LFT" opens Leyes at that article through a new `?art=` parameter, the user's matters,
+  the actions; tested in `web/tests/command.test.ts`), section tabs for Boletín and Biblioteca, the entry page, the
+  start page (renamed modes, "Más opciones", six situations, matters as folders), the memorandum answer (margin notes
+  from a shared `SourceNote`, the strip that opens the receipt, the composer in the page flow, the conversation-wide
+  panel from 90 rem), the matter's cover and tabs, the matters list before its form, the documents list before its
+  form, the opposing counsel's voice (`--opponent`, measured 8.42 / 7.65) and the debate's rounds row, plain engine
+  names with the measurement in Ajustes, dates instead of version labels in Leyes and the Boletín. Browser checks
+  185/185 (12 new). Two corrections of the audit above: the rail does not stop at the fold and the composer does not
+  cover answers in a real window; both were artefacts of full-page screenshots of sticky elements (the composer moved
+  into the page flow anyway, as §12.4 says). FOUND WHILE BUILDING, and fixed in its own commit: the same-origin
+  gateway had no route for six calls the page already made (the receipt of ADR-081, the debate of ADR-058, the
+  background comparisons of ADR-057/061, impact notes of ADR-059, the regimes list of ADR-031), so those features
+  answered 404 in the real app while the browser checks, which stub the API, passed; `web/tests/proxy-coverage.test.ts`
+  now checks every call in `lib/api.ts` against the allow-list.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
