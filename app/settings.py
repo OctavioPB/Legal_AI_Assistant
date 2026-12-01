@@ -113,6 +113,9 @@ class Settings(BaseSettings):
     # the gateway listens on the network; it forwards to the web server on loopback.
     # ADR-086: a matter's search returns at most this many hits (lexical, no model)
     matter_search_max_hits: int = 50
+    # ADR-094: the page asks to review 1 stored answer in this many (the same answers for every
+    # reviewer)
+    review_sample_every: int = 5
     lan_port: int = 3180
     lan_web_url: str = "http://127.0.0.1:3100"  # the web server (`next start`), loopback only
     lan_pairing_minutes: int = 10  # a pairing link works once, for this long
@@ -213,6 +216,8 @@ class Settings(BaseSettings):
             raise ValueError(
                 "need pipeline_max_active_per_user >= 1 and 1 <= pipeline_runs_listed <= 100"
             )
+        if not 1 <= self.review_sample_every <= 100:
+            raise ValueError("need 1 <= review_sample_every <= 100 (ADR-094)")
         if not 2 <= self.compare_max_jurisdictions <= 8 or self.pipeline_max_seconds < 30:
             raise ValueError(
                 "need 2 <= compare_max_jurisdictions <= 8 and pipeline_max_seconds >= 30"

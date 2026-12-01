@@ -8,6 +8,7 @@ import { listAlerts } from "@/lib/api";
 import { AdminLinks } from "./AdminLinks";
 import { LanguageToggle } from "./LanguageToggle";
 import { ModelPolicy } from "./ModelPolicy";
+import { ReviewsDownload } from "./ReviewsDownload";
 import type { Theme } from "@/lib/theme";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -137,6 +138,7 @@ export function Header({ initialTheme }: { initialTheme: Theme }) {
         </section>
         {signedIn && opened && <ModelPolicy />}
         {signedIn && opened && <AdminLinks />}
+        {signedIn && opened && <ReviewsDownload />}
         {signedIn && (
           <section className="settings-group" aria-labelledby="settings-session">
             <h3 id="settings-session">{t("settings.session")}</h3>

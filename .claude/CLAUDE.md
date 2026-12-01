@@ -76,6 +76,7 @@ uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpu
 uv run python -m app.orchestration.pins [--check]  # (re)pin the local models from the Ollama runtime / detect drift
 uv run python -m app.ingestion.rebuild status|build [--note T]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
 uv run python -m app.demo                          # demo firm + user (random password shown once -> .demo-credentials)
+uv run python -m evals.reviews summary|agreement|candidates ana.json=lawyer:ana [luis.json=lawyer:luis] [--out f.jsonl]   # ADR-094: lawyers' grades, downloaded by each lawyer from Ajustes
 uv run python -m app.accounts create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|reset-password|suspend|activate|offboard ...   # ADR-071: the operator's account command (one admin per firm, seats per plan)
 uv run python -m evals.calibrate_tau [--reranker cross] [--write]   # calibrate the refusal threshold from the probe sets (also sweeps the m-fragment gate, ADR-007; records the index generation)
 TYPED_RECORDS_WORKFLOWS='[]' uv run python -m evals.run --suite golden --tag x   # ADR-033: typed records are the default for Dossier Builder on local clients; '[]' measures free text

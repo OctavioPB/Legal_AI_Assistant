@@ -695,3 +695,18 @@ verification seal**: the strip of §12.4 carries verification. It replaces §11.
   model. The trace and audit keep the real ids.
 - A law's version is shown by its date ("vigente desde 13 nov 2026"), never by its raw label; the label stays in
   tooltips and the viewer's identifier line.
+
+### 12.8 A lawyer grades an answer (ADR-094, 2026-11-30)
+- Under each stored answer, after "Copiar con citas", a quiet button "Calificar esta respuesta" (`aria-expanded`). An
+  answer of the random sample shows, above it, one line in the notice style with a ◆: "Le pedimos calificar esta
+  respuesta: es parte de una muestra al azar…". Once graded the button says "Cambiar mi calificación" and a muted
+  "Usted ya la calificó."
+- The form: one sentence on privacy, three `fieldset`s with a `legend` (the question) and three radio pills each
+  ("Sí", "En parte", "No": text, never colour alone; the chosen pill in `--primary-soft`), an optional note
+  (≤ 2 000), one sentence saying the grade changes neither the answer nor the checks, "Guardar calificación"
+  (disabled until the three questions are answered) and "Cancelar". "Calificación guardada." is announced
+  (`role=status`).
+- Never a score, stars or a percentage on the answer: the grades are evidence for measurement, not a rating shown
+  to others.
+- Ajustes › "Sus calificaciones": one sentence and "Descargar mis calificaciones" (a JSON file named
+  `calificaciones-<fecha>.json`); "Aún no ha calificado ninguna respuesta." when there is none.

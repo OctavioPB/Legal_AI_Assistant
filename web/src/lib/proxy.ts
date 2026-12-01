@@ -57,6 +57,9 @@ export const ALLOWED: Route[] = [
   // allow-listed here, so the page got 404 (the browser checks stub the API and could not see it).
   // tests/proxy-coverage.test.ts now fails when a call in lib/api.ts has no route.
   r("GET", `conversations/${UUID_RE}/receipts/${UUID_RE}`), // ADR-081: the verification receipt
+  r("GET", `conversations/${UUID_RE}/reviews/${UUID_RE}`), // ADR-094: a lawyer's review of an answer
+  r("POST", `conversations/${UUID_RE}/reviews/${UUID_RE}`),
+  r("GET", "reviews/mine"), // ADR-094: the caller's own reviews, to download
   r("GET", `conversations/${UUID_RE}/debate`), // ADR-058: the automatic debate
   r("POST", `conversations/${UUID_RE}/debate`),
   r("POST", `conversations/${UUID_RE}/debate/cancel`),

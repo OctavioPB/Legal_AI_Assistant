@@ -30,6 +30,7 @@ from app.api.models import register_model_errors
 from app.api.models import router as models_router
 from app.api.news import router as news_router
 from app.api.reforms import router as reforms_router
+from app.api.reviews import router as reviews_router
 from app.api.routes import register_errors, router
 from app.api.verify import router as verify_router
 from app.chat.service import ChatDeps
@@ -184,7 +185,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     for r in (matters_router, laws_router, verify_router, reforms_router, models_router,
               files_router, news_router, cheatsheets_router, compare_router,
               impact_router, firm_users_router, matter_work_router, lan_router,
-              matters_search_router):  # fmt: skip
+              matters_search_router, reviews_router):  # fmt: skip
         app.include_router(r)
     register_errors(app)
     register_model_errors(app)

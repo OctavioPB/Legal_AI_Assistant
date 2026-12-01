@@ -162,7 +162,13 @@ const STUBS = {
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/impact": [{ id: "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", created_at: "2026-11-28T21:00:00Z", created_by_name: "Ana", language: "es", model_profile: "gemma", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", change: "amended", published_on: "2026-10-01", status: "answered", content: "## QUÉ CAMBIÓ\n- La fracción II ahora exige que la falta ocurra durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Revise si la conducta atribuida ocurrió durante la jornada.", refusal_reason: null, citations: [{ cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II" }] }],
   "reforms/alerts": [{ where: "matter_source", target_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", target_title: "Pérez vs. ACME", kind: null, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", change: "amended", published_on: "2026-10-01", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
 };
+// ADR-094: the case's answer is in the review sample and not graded yet; the research answer was graded
+const REVIEWED = { faithful: "yes", applicable: "yes", complete: "partial", note: "Falta el art. 48.", updated_at: "2026-11-30T10:00:00Z" };
+STUBS[`conversations/${CASE_ID}/reviews/${RECEIPT_RID}`] = { review: null, invited: true };
+STUBS[`conversations/${RESEARCH_ID}/reviews/${RESEARCH_RID}`] = { review: REVIEWED, invited: false };
+STUBS["reviews/mine"] = [];
 const POSTS = {
+  [`conversations/${CASE_ID}/reviews/${RECEIPT_RID}`]: { review: { ...REVIEWED, complete: "no", note: "" }, invited: true },
   "lan/pair": { link: "http://192.168.1.10:3180/pair?code=EXAMPLEcode", expires: "2026-11-30T12:10:00Z", qr_svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#111"/></svg>' },
   "firm/users": { user: { id: "u3", email: "lucia@demo.local", display_name: "Lucía", role: "member", status: "active", preferred_language: "es-MX" }, password: "Ejemplo-Contrasena-1" },
   verify: { report_id: "r1", title: "Demanda", summary: { total: 3, vigente: 1, no_vigente: 1, fuera_del_corpus: 1, quote_coincide: 1 }, text: null, warnings: [], findings: [
@@ -609,6 +615,18 @@ const rtext = await receipt.innerText();
 check("Receipt: it opens, says what code re-checks now and what it does NOT verify", (await openReceipt.getAttribute("aria-expanded")) === "true" && rtext.includes("1 de 1 citas existen en el corpus") && rtext.includes("Que cada paráfrasis diga lo mismo que su fuente."));
 check("Receipt: a source amended after the answer is a notice naming the text in force", (await receipt.locator(".reform-notice").innerText()).includes("reformado después de la respuesta; texto vigente: Ley Federal del Trabajo, art. 47, fracc. XV (2026.12.01)"));
 await axe("a case with its verification receipt open");
+// ADR-094 (Brand.md 12.8): an answer of the random sample asks the lawyer to grade it; three closed questions
+check("Review: an answer in the sample asks to be graded", (await page.locator(".review-invite").innerText()).includes("muestra al azar"));
+await page.getByRole("button", { name: "Calificar esta respuesta" }).click();
+check("Review: three closed questions, each Sí / En parte / No", (await page.locator(".review-question").count()) === 3 && (await page.locator(".review-question").first().getByRole("radio").count()) === 3);
+check("Review: it cannot be saved until every question is answered", await page.getByRole("button", { name: "Guardar calificación" }).isDisabled());
+await page.getByRole("group", { name: /dice lo mismo/ }).getByLabel("Sí").check();
+await page.getByRole("group", { name: /aplica a los hechos/ }).getByLabel("Sí").check();
+await page.getByRole("group", { name: /completa/ }).getByLabel("No").check();
+await axe("an answer with its review form open");
+await page.getByRole("button", { name: "Guardar calificación" }).click();
+await page.getByText("Calificación guardada.").waitFor();
+check("Review: saving says so and offers to change it", (await page.getByRole("button", { name: "Cambiar mi calificación" }).count()) === 1);
 // ADR-081 (Brand.md 8.5): "Exportar PDF" fetches each answer's receipt and prints it after its dossier
 await page.goto(`${BASE}/investigacion?c=${RESEARCH_ID}`);
 await page.locator(".dossier").first().waitFor();

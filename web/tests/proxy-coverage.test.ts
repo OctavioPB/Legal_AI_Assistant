@@ -11,6 +11,7 @@ const HELPERS: Record<string, string> = {
   matterPath: `matters/${U}`,
   sheetsPath: `matters/${U}/cheatsheets`,
   impactPath: `matters/${U}/impact`,
+  reviewPath: `conversations/${U}/reviews/${U}`,
 };
 
 function calls(src: string): { method: string; path: string; raw: string }[] {

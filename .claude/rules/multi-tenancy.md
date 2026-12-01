@@ -27,7 +27,7 @@
   (author OR member of the row's matter: conversations, verification_reports), `matter_root` (matters: creator
   or member), `matter_child` (notes, saved sources, links to the law (ADR-085), key-points sheets, impact notes: as visible as the
   matter), `message` (as visible as the
-  conversation). `matter_members` stays plain `private` (a policy reading `matters` back would recurse); the API
+  conversation: messages, and lawyers' reviews of answers (ADR-094)). `matter_members` stays plain `private` (a policy reading `matters` back would recurse); the API
   lists members only of visible matters. Unanchored = zero rows on these tables (isolation test). The registry
   lists every kind of a table.
 - Matter scope (ADR-025): `matter_scoped` (RESTRICTIVE, `matter_id IS NULL OR app_matter_visible(matter_id)`)
