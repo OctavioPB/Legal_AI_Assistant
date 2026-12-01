@@ -2077,6 +2077,65 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
 - ADR-041 closed for this machine 2026-11-30: `OLLAMA_MAX_LOADED_MODELS=3` is set as a user variable, so Ollama keeps
   both models loaded however it starts (tray or launcher); the launcher keeps warning on a machine without it.
 
+- ADR-092 (Accepted 2026-11-30, decided by Claude under the owner's delegation, at the owner's request "agregaremos
+  leyes y códigos de las ramas Procesal, Inmigración, Fiscal o Tributario, Electoral y evalúa la aplicación"):
+  Thirteen federal laws of four new branches are approved from the official index and loaded into the live
+  generation; the grammar reads two more heading and citation forms; the probe and golden sets follow the corpus.
+  Context: the corpus held no amparo, administrative procedure, immigration, tax or electoral law, and the probe set
+  v1 used three of those subjects (amparo, visas, ISR) as ABSENT topics. Options: (A) the core federal law of each
+  branch, from the Cámara de Diputados index as in ADR-076; (B) also secondary laws and regulations (Ley Aduanera,
+  Ley del Seguro Social, Reglamentos); (C) state tax and electoral laws (one state's would serve only that state).
+  Decision: A. Procedural: Ley de Amparo (LAMP), Ley Federal de Procedimiento Contencioso Administrativo (LFPCA), Ley
+  Federal de Procedimiento Administrativo (LFPA) (the civil and criminal national codes came with ADR-076).
+  Immigration: Ley de Migración (LMIGRA), Ley sobre Refugiados, Protección Complementaria y Asilo Político (LRPCAP),
+  Ley de Nacionalidad (LNAC). Tax: Código Fiscal de la Federación (CFF), Ley del Impuesto sobre la Renta (LISR), Ley
+  del Impuesto al Valor Agregado (LIVA). Electoral: Ley General de Instituciones y Procedimientos Electorales (LGIPE),
+  Ley General del Sistema de Medios de Impugnación en Materia Electoral (LGSMIME), Ley General de Partidos Políticos
+  (LGPP), Ley General en Materia de Delitos Electorales (LGMDE). Same embedder, chunker version and thresholds
+  (invariant 5); no existing chunk changes. Built with it: (1) `discover approve --code`: the index keys "53" and
+  "LGMDE_200521" would give the codes L53 and LGMDE200521; the operator names LNAC and LGMDE (same rule as a derived
+  code, `[A-Z][A-Z0-9]{1,15}`, clash checks unchanged). (2) `LEGAL_DOMAINS` gains `electoral` and `immigration`.
+  (3) The MX grammar accepts a bare "Artículo N" alone on its line: the LGSMIME prints its headings that way and
+  parsed to ZERO articles (now 112/112). Every other loaded and new text parses node for node identically (27
+  texts compared; Jalisco's 10 such lines sit inside transitorios, where the rule does not apply). (4) The citation
+  grammar (brief verifier and explicit-reference resolver, ADR-019/022) names the 13 laws with their usual
+  abbreviations, reads "2o.-A" (the LIVA's own form, read as art. 2 before) and no longer ends a sentence at an
+  ordinal's period ("artículo 1o. de la Ley Federal del Trabajo" lost its law: pre-existing). Parse, articles
+  found / printed: every law complete, no numbering gap (LAMP 271, LFPCA 79, LFPA 96, LMIGRA 162, LRPCAP 76, LNAC 37,
+  CFF 263, LISR 215, LIVA 43, LGIPE 535, LGSMIME 112, LGPP 97, LGMDE 26 distinct article numbers). Chunks: LAMP 536,
+  LFPCA 336, LFPA 165, LMIGRA 321, LRPCAP 129, LNAC 65, CFF 1 588, LISR 1 054, LIVA 443, LGIPE 1 263, LGSMIME 251,
+  LGPP 319, LGMDE 133 (6 603 in all).
+  Evaluation. New suite `evals/golden/golden_branches_v1.jsonl` (21 ai-draft cases: 4-5 per branch with
+  same-branch distractors, 2 exact identifiers, 2 cross-lingual, 2 refusals). Retrieval-only
+  (`golden-20261201T004241Z-adr092-branches-retrieval-2oA`): recall 16/19 [60-97 %], leakage 0, both refusals refused
+  by the gate; misses: gb1-002 (amparo indirecto: art. 107's caput is one line, "El amparo indirecto procede:",
+  the fracciones that answer carry no lead-in, the pending caput glue of rag.md), gb1-009 (cross-lingual
+  "refugee", vocabulary), gb1-016 (the 4-day electoral deadline, LGSMIME art. 8, out-ranked by other procedural
+  deadlines: ranking). Full run (`golden-20261201T005918Z-adr092-branches-full`, gemma4:26b): 18 of 19 answered (false refusal 1/19, gb1-002, model declined), refusals 2/2, citation precision 67/67 [95-100 %], gold cited 16/18, regenerations 1/21, leakage 0. FOUND BY READING: gb1-009 and gb1-016 are grounded but partial: the refugee answer uses the Ley de Migración's definition and the exclusions (LRPCAP art. 27), not art. 13; the electoral one gives the special 4-day deadline of the juicio de inconformidad (art. 55), not the general rule of art. 8. Faithful to their sources, incomplete for a lawyer: the validator cannot see completeness. Regression, retrieval-only, case by case ignoring version suffixes
+  against the previous runs: states, temporal, multi-issue and federal suites keep every gold rank and gate
+  decision (mi1-007's gold now at rank 3, was missed); main suite: gd2-013 and gd2-017 gain units of the new laws
+  in their context (gd2-017, suspension in amparo, gold CPEUM 107 rank 1 -> 3 behind Ley de Amparo articles that
+  answer the same question), and gd2-018 now passes the gate. FOUND BY THE RUN: gd2-018 ("tasa del ISR para
+  personas morales") and three probe topics were written as absent while the LISR, the Ley de Amparo and the Ley
+  de Migración were not loaded; they are stale, not system errors. gd2-018 re-pointed to LISR art. 9 (answer),
+  gd2-017's criterion "the Ley de Amparo is not loaded" dropped; probe set v2 (`evals/probes/tau_probes_v2.json`)
+  moves the three topics to covered with their gold and adds three absent ones (customs, telecommunications,
+  fisheries). Full main run (`golden-20261201T013119Z-after-adr092-main-full` vs `golden-20261129T234013Z-after-federal-codes-main-full`): 0 cases worse; gd2-017 still answered, now citing CPEUM 107 fracc. X with Ley de Amparo arts. 148, 162, 168, 190; gd2-018 answered from LISR art. 9; false refusal 1/21 (gd2-013, as before), refusal accuracy 4/4, citation precision 1.00, leakage 0. τ: on v1's 57 wordings whose topics are still absent, refused at 0.58 77.2 %
+  -> 75.4 % (one wording; `tau-20261130T174509Z` vs `tau-20261201T004735Z`), covered answered 87.7 % unchanged; v2
+  (`tau-20261201T004519Z`, 90 covered / 66 absent): AUC 0.914, at 0.58 87.8 % covered answered / 71.2 % absent
+  refused, candidate 0.62. 0.58 kept (record updated by hand); doctor 60/60. The absent v2 wordings that pass are
+  mostly the new telecommunications topic, scored against CPF transitorios of a 2014 multi-law telecom decree, and
+  two near the new laws (customs -> Ley de Amparo art. 129 fracc. X, which names customs; social security dues ->
+  LISR art. 93): the gate is a first filter (ADR-036), the validator still has to ground the answer.
+  Consequences: (+) four branches searchable and citable by name; (−) all cases ai-draft; the LISR loaded is the
+  compilation "Última Reforma DOF 01-04-2024" while the index marks a reform of 13/11/2026 "En actualización": tax
+  answers on income tax do not reflect it until the PDF changes, when the watcher ingests it as a new version; the
+  LGPP's PDF says 02-03-2023 while the index adds an SCJN ruling of 24/11/2023 whose effect on the text a person
+  must read; the LGSMIME "recovers validity" after the SCJN invalidated the 2023 LGMIME (not loaded); the probe
+  substring match counts "LISR-ART9" also on art. 93 (a looseness of the probe gold, noted). Pending: lawyer review
+  of the 21 cases, of gd2-017/018's corrections and of probe set v2; the version dates (ADR-050); the terms of use
+  (ADR-053); the caput glue measured on its own (gb1-002).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
