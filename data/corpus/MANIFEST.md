@@ -59,3 +59,32 @@ Aprobadas del índice oficial «Leyes Federales Vigentes» de la Cámara de Dipu
 
 El derecho familiar sustantivo ya estaba en el Código Civil Federal y en los códigos civiles estatales; el CNPCF
 es el procedimiento nacional. Revisión pendiente por una persona: las fechas de versión y los términos de uso.
+
+## Ampliación 2026-11-30: ramas procesal, migratoria, fiscal y electoral (ADR-092)
+
+Mismo origen y reglas que la ampliación de ADR-076. Las claves 53 y LGMDE_200521 del índice se aprobaron con
+`--code LNAC` y `--code LGMDE` (el código del cite_id no sale del nombre del archivo cuando éste es un número o
+lleva una fecha).
+
+| Rama | Clave | Ley | Versión (encabezado del PDF) | Fragmentos |
+|---|---|---|---|---|
+| Procesal | LAMP | Ley de Amparo | 2025.10.16 | 536 |
+| Procesal | LFPCA | Ley Federal de Procedimiento Contencioso Administrativo | 2026.06.09 | 336 |
+| Procesal | LFPA | Ley Federal de Procedimiento Administrativo | 2025.11.14 | 165 |
+| Migratoria | LMIGRA | Ley de Migración | 2026.01.15 | 321 |
+| Migratoria | LRPCAP | Ley sobre Refugiados, Protección Complementaria y Asilo Político | 2022.02.18 | 129 |
+| Migratoria | LNAC | Ley de Nacionalidad | 2012.04.23 | 65 |
+| Fiscal | CFF | Código Fiscal de la Federación | 2026.04.09 | 1 588 |
+| Fiscal | LISR | Ley del Impuesto sobre la Renta | 2024.04.01 (el índice dice 13/11/2026 «En actualización») | 1 054 |
+| Fiscal | LIVA | Ley del Impuesto al Valor Agregado | 2021.11.12 | 443 |
+| Electoral | LGIPE | Ley General de Instituciones y Procedimientos Electorales | 2026.06.02 | 1 263 |
+| Electoral | LGSMIME | Ley General del Sistema de Medios de Impugnación en Materia Electoral | 2025.11.14 | 251 |
+| Electoral | LGPP | Ley General de Partidos Políticos | 2023.03.02 (el índice añade una sentencia de la SCJN de 24/11/2023) | 319 |
+| Electoral | LGMDE | Ley General en Materia de Delitos Electorales | 2021.05.20 | 133 |
+
+**LISR:** el PDF publicado aún es la compilación de 2024; la Cámara marca la ley «En actualización» por una
+reforma del DOF de 13/11/2026. Cuando el PDF cambie, el vigilante lo ingiere como versión nueva. Hasta entonces
+las respuestas fiscales sobre el impuesto sobre la renta no reflejan esa reforma.
+**LGSMIME / LGMIME:** la LGMIME de 2023 fue invalidada por la SCJN y no se cargó; la LGSMIME «recupera vigencia».
+Revisión pendiente por una persona: las fechas de versión, el alcance de las sentencias de la SCJN y los términos
+de uso.
