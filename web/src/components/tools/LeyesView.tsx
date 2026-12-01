@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   ApiError,
@@ -36,6 +36,8 @@ function writeParams(law: string | null, path: string | null) {
 export function LeyesView() {
   const t = useTranslations("laws");
   const locale = useLocale();
+  const format = useFormatter();
+  const day = (iso: string) => format.dateTime(new Date(`${iso.slice(0, 10)}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
   const [laws, setLaws] = useState<Law[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [law, setLaw] = useState<string | null>(null);
@@ -127,8 +129,8 @@ export function LeyesView() {
             {current && (
               <p className="small muted" title={current.version_label ?? undefined}>
                 {/* Brand.md 12.7: the version by its date; the raw label stays in the tooltip */}
-                {current.valid_from ? t("inForceSince", { date: current.valid_from }) : t("version", { version: current.version_label ?? "—" })}
-                {current.last_reform && <> · {t("lastReform", { date: current.last_reform })}</>}
+                {current.valid_from ? t("inForceSince", { date: day(current.valid_from) }) : t("version")}
+                {current.last_reform && <> · {t("lastReform", { date: day(current.last_reform) })}</>}
               </p>
             )}
             <form

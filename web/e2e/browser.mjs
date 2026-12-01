@@ -277,7 +277,7 @@ check("a new case can be kept in a matter (optional)", (await page.getByLabel("A
 await nav.getByRole("link", { name: "Biblioteca" }).click();
 await page.waitForURL(/\/leyes/);
 await page.locator(".toc").first().waitFor();
-check("Leyes lists the loaded laws and the last recorded amendment", (await page.locator(".laws-nav").innerText()).includes("2026-10-01"));
+check("Leyes lists the loaded laws and the last recorded amendment, as dates in words (Brand.md 12.7)", (await page.locator(".laws-nav").innerText()).includes("Vigente desde el 1 de octubre de 2026") && (await page.locator(".laws-nav").innerText()).includes("1 de octubre de 2026") && !(await page.locator(".laws-nav").innerText()).includes("2026.10.01"));
 await page.locator(".toc summary", { hasText: "TITULO SEGUNDO" }).click();
 await page.locator(".toc summary", { hasText: "CAPITULO IV" }).click();
 await page.locator(".toc-leaf", { hasText: "Artículo 47" }).click();

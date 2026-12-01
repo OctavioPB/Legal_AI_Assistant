@@ -598,7 +598,7 @@
     "empty": "No hay leyes cargadas.",
     "structure": "Estructura de la ley",
     "law": "Ley",
-    "version": "Versión cargada el {version}",
+    "version": "La fuente no indica desde cuándo rige esta versión",
     "lastReform": "última reforma registrada: {date}",
     "find": "Ir al artículo",
     "findPlaceholder": "Por ejemplo: 47 o 50 Bis",

@@ -322,7 +322,8 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - A "Noticias" entry at the end of the sidebar tools (§11.1), with a newspaper icon.
 - An `h1` header "Noticias", the explanation of how items are chosen (fixed rules, never the model) and "Actualizado: …".
 - **Country first** (ADR-082): a group "País" of two buttons with `aria-pressed`, "México (n)" and "Estados Unidos
-  (n)", in the same pressed style as the filters but heavier (3 px underline, 600); México by default; the choice
+  (n)", the chosen one a filled primary button with a 3 px underline, the other a quiet button
+  (two filled buttons did not say which was chosen); México by default; the choice
   is kept in the link (`?pais=us`). Under it, one muted line saying what that country's feed holds. The kind filters,
   the items and the "Fuentes" table show only the chosen country. United States titles and excerpts stay in English,
   the source's own words, marked `lang="en"`; the counts in the buttons use the button's own text colour (a muted
@@ -694,7 +695,8 @@ verification seal**: the strip of §12.4 carries verification. It replaces §11.
   (claude). The measurement line of §9.6 moves to Ajustes › "Motores de IA"; the picker says one plain sentence per
   model. The trace and audit keep the real ids.
 - A law's version is shown by its date ("vigente desde 13 nov 2026"), never by its raw label; the label stays in
-  tooltips and the viewer's identifier line.
+  tooltips and the viewer's identifier line. A version whose start date is unknown says so ("La fuente no indica desde cuándo rige
+  esta versión"), never the label instead.
 
 ### 12.8 A lawyer grades an answer (ADR-094, 2026-11-30)
 - Under each stored answer, after "Copiar con citas", a quiet button "Calificar esta respuesta" (`aria-expanded`). An
