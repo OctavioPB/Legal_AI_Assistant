@@ -36,7 +36,9 @@ from app.rag.rerank import DenseReranker
 from app.settings import get_settings
 
 ROOT = Path(__file__).resolve().parents[1]
-PROBES = Path(__file__).with_name("probes") / "tau_probes_v1.json"
+PROBES = (
+    Path(__file__).with_name("probes") / "tau_probes_v2.json"
+)  # ADR-092: v2 moves three topics now loaded to covered
 OUT = ROOT / "config" / "retrieval.local.yaml"
 SESSIONS = {
     "fed": ("MX", "federal", None, None, "es"),

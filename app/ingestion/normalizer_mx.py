@@ -45,7 +45,9 @@ _HEADING = re.compile(
 _ARTICLE = re.compile(
     r"^Art(?:[ií]culo|\.)\s*(?P<num>\d+)(?:\s*[º°o]\.?)?"
     r"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:Bis|Ter|Qu[aá]ter|Quintus|Sexies)(?:\s+[IVXLC]+\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
-    r"\s*[.\-–—]+\s*(?P<rest>.*)$",
+    # ADR-092: the LGSMIME prints "Artículo 1" alone on its line, with no ".-"; a bare heading is
+    # accepted only when nothing else is on the line (no loaded text outside transitorios has one)
+    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|\s*(?P<bare>))$",
     re.IGNORECASE,
 )
 _TRANS_HEAD = re.compile(r"^TRANSITORIOS?\s*:?\s*$", re.IGNORECASE)
@@ -409,7 +411,7 @@ def parse(src: str) -> list[Node]:
             node.end = node.own_end = end
             add(node, _RANK["articulo"])
             node.touch(end, own=True)
-            node.has_text = _live(m["rest"])
+            node.has_text = _live(m["rest"] or "")
             _flags(node, stripped)
             continue
 
