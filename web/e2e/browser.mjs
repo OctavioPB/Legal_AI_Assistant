@@ -119,6 +119,13 @@ const STUBS = {
     links: [{ id: "l1", document_cite_id: "CF-DCARTA0001-S2", document_citation: "«Carta de despido», párr. 2", document_title: "Carta de despido",
       law_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", law_citation: "Ley Federal del Trabajo, art. 47, fracc. II", note: "La carta invoca falta de probidad.",
       created_by: "E2E", created_at: "2026-11-30T10:00:00Z", change: "amended", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", changed_on: "2026-10-01" }] },
+  // ADR-088: LAN devices, ADR-089: the firm's users, ADR-090: one search over every matter
+  "lan/devices": { enabled: true, url: "http://192.168.1.10:3180", devices: [{ id: "a1b2c3d4e5f6", name: "iPhone", created: "2026-11-30T10:00:00Z", last_seen: "2026-11-30T11:00:00Z", expires: "2026-12-30T10:00:00Z" }] },
+  "firm/users": { plan: "despacho", seats: 10, active: 2, available: 8, users: [
+    { id: "u1", email: "e2e@demo.local", display_name: "E2E", role: "admin", status: "active", preferred_language: "es-MX" },
+    { id: "u2", email: "mario@demo.local", display_name: "Mario", role: "member", status: "active", preferred_language: "es-MX" }] },
+  "matters-search/search": { query: "probidad", truncated: false, hits: [
+    { kind: "document", title: "Carta de despido", snippet: "faltas de probidad", cite_id: "CF-DCARTA0001-S2", conversation_id: null, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", matter_title: "Pérez vs. ACME", conversation_kind: null, rank: 0.4 }] },
   // ADR-086: the matter's search (the stub ignores the query)
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/search": { query: "probidad", truncated: false, hits: [
     { kind: "document", title: "Carta de despido", snippet: "se rescinde la relación por faltas de probidad durante sus labores", cite_id: "CF-DCARTA0001-S2", conversation_id: null, rank: 0.4 },
@@ -156,6 +163,8 @@ const STUBS = {
   "reforms/alerts": [{ where: "matter_source", target_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", target_title: "Pérez vs. ACME", kind: null, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", change: "amended", published_on: "2026-10-01", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
 };
 const POSTS = {
+  "lan/pair": { link: "http://192.168.1.10:3180/pair?code=EXAMPLEcode", expires: "2026-11-30T12:10:00Z", qr_svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#111"/></svg>' },
+  "firm/users": { user: { id: "u3", email: "lucia@demo.local", display_name: "Lucía", role: "member", status: "active", preferred_language: "es-MX" }, password: "Ejemplo-Contrasena-1" },
   verify: { report_id: "r1", title: "Demanda", summary: { total: 3, vigente: 1, no_vigente: 1, fuera_del_corpus: 1, quote_coincide: 1 }, text: null, warnings: [], findings: [
     { ref: "art. 47, fracc. II, Ley Federal del Trabajo", official_id: "LFT", status: "vigente", quote: "coincide", cite_ids: ["MX-FED-LFT-ART47-FRACII-v2026.10.01"], citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", reform: null, span: [17, 37], inferred: false },
     { ref: "art. 49, Ley Federal del Trabajo", official_id: "LFT", status: "no_vigente", quote: null, cite_ids: [], citation_string: null, reform: { change: "removed", published_on: "2026-10-01" }, span: [120, 131], inferred: true },
@@ -469,7 +478,7 @@ for (const p of ["conversar", "investigacion", "argumentar"]) {
   await axe(`${p} (dark)`);
   await pick("Claro");
 }
-for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`argumentar?c=${CASE_ID}`, ".thread"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
+for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-title"], ["verificar", ".verify-form"], ["comparar", ".compare-form"], [`argumentar?c=${CASE_ID}`, ".thread"], [`comparar?run=${RUN_ID}`, "#compare-result"], ["documentos", ".file-list"], ["asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", "#matter-title"], ["reformas", ".alert-list"], ["noticias", ".news-list"], ["dispositivos", "#lan-devices"], ["usuarios", "#firm-users-list"], ["asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b", ".sheet"]]) {
   await page.goto(`${BASE}/${p}`);
   await page.locator(ready).waitFor();
   await axe(`${p.split("?")[0]} (light)`);
@@ -505,6 +514,38 @@ await page.locator(".search-hits").waitFor();
 check("Asuntos: the search lists each hit with its kind and marks the words found", (await page.locator(".search-hit").count()) === 2 && (await page.locator(".search-snippet mark").first().innerText()) === "probidad" && (await page.locator(".search-hits").innerText()).includes("Vínculo"));
 check("Asuntos: no control character reaches the page", !(await page.locator(".search-hits").innerText()).match(/[]/));
 await axe("a matter with its links and search results");
+
+// ---- the administrator's pages and one search over every matter (ADR-088/089/090) ------------------
+await page.goto(`${BASE}/asuntos`);
+await page.getByRole("searchbox", { name: "Buscar en los documentos, notas, vínculos, fuentes y conversaciones de todos sus asuntos" }).fill("probidad");
+await page.getByRole("button", { name: "Buscar", exact: true }).click();
+await page.locator(".search-hits").waitFor();
+check("Asuntos: one search over every matter says which matter each hit is in and opens it", (await page.locator(".search-hits").innerText()).includes("en «Pérez vs. ACME»") && (await page.getByRole("link", { name: "Abrir el asunto" }).count()) === 1);
+await page.route("**/api/v1/me", (route) => route.fulfill({ json: { email: "e2e@demo.local", display_name: "E2E", role: "admin", preferred_language: "es-MX" } }));
+await page.goto(`${BASE}/conversar`);
+await page.getByRole("button", { name: "Ajustes" }).click();
+await page.getByRole("link", { name: "Usuarios del despacho" }).waitFor();
+check("Ajustes: the administrator sees the firm's administration pages", (await page.getByRole("link", { name: "Dispositivos en la red local" }).count()) === 1);
+await page.unroute("**/api/v1/me");
+await page.keyboard.press("Escape");
+await page.goto(`${BASE}/dispositivos`);
+await page.locator("#lan-devices").waitFor();
+const lan = await page.locator(".tool-page").innerText();
+check("Dispositivos: LAN mode's address and the paired devices are listed", lan.includes("http://192.168.1.10:3180") && lan.includes("iPhone"));
+await page.getByRole("button", { name: "Emparejar un dispositivo" }).click();
+await page.getByRole("img", { name: "Código QR para emparejar un dispositivo" }).waitFor();
+check("Dispositivos: pairing shows a QR and a link that works once", (await page.locator(".pairing").innerText()).includes("Sirve una sola vez"));
+await page.getByRole("button", { name: "Quitar" }).click();
+check("Dispositivos: removing a device asks first", (await page.locator(".tool-page").innerText()).includes("¿Quitar este dispositivo?"));
+await page.goto(`${BASE}/usuarios`);
+await page.locator("#firm-users-list").waitFor();
+const users = await page.locator(".tool-page").innerText();
+check("Usuarios: the plan's seats and each user's role are shown; only members can be disabled", users.includes("2 de 10 lugares ocupados") && (await page.getByRole("button", { name: "Deshabilitar" }).count()) === 1);
+await page.getByLabel("Nombre").fill("Lucía");
+await page.getByLabel("Correo").fill("lucia@demo.local");
+await page.getByRole("button", { name: "Dar de alta", exact: true }).click();
+await page.locator(".password-once").waitFor();
+check("Usuarios: a new member's password is shown once, to hand over in person", (await page.locator(".password-once").innerText()).includes("Ejemplo-Contrasena-1") && (await page.locator(".password-once").innerText()).includes("no se vuelve a mostrar"));
 await page.goto(`${BASE}/documentos`);
 await page.locator(".file-list").waitFor();
 const groups = await page.locator("select optgroup").evaluateAll((g) => g.map((x) => x.label));

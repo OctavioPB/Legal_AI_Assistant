@@ -52,8 +52,14 @@ class ApprovedLaw:
 
 # ADR-076: the five federal laws approved from the Cámara de Diputados index on 2026-11-29.
 APPROVED: dict[str, ApprovedLaw] = {
-    k: ApprovedLaw("MX", "FED", k) for k in ("CCOM", "LGSM", "LGTOC", "CNPP", "CNPCF")
-}
+    k: ApprovedLaw("MX", "FED", k)
+    for k in (
+        "CCOM", "LGSM", "LGTOC", "CNPP", "CNPCF",
+        # ADR-092: procedural, immigration, tax and electoral law (2026-11-30)
+        "LAMP", "LFPCA", "LFPA", "LMIGRA", "LRPCAP", "LNAC", "CFF", "LISR", "LIVA",
+        "LGIPE", "LGSMIME", "LGPP", "LGMDE",
+    )
+}  # fmt: skip
 
 
 def _grammar(official_id: str) -> str:
@@ -122,7 +128,8 @@ _LAWS: tuple[LawName, ...] = (
     ),
     # Known by name, not loaded: reported as outside the corpus, never guessed.
     LawName(None, r"ley\s+del\s+seguro\s+social|\blss\b", "Ley del Seguro Social"),
-    LawName(None, r"ley\s+de\s+amparo", "Ley de Amparo"),
+    # ADR-092: loaded since 2026-11-30 (was known by name only)
+    LawName("LAMP", r"ley\s+de\s+amparo", "Ley de Amparo"),
     # Approved from the official federal index on 2026-11-29 (ADR-026, ADR-076): loaded laws now.
     LawName(
         "CNPP",
@@ -160,8 +167,58 @@ _LAWS: tuple[LawName, ...] = (
         "Ley del INFONAVIT",
     ),
     LawName("CCOM", r"codigo\s+de\s+comercio|\bccom\b", "Código de Comercio"),
+    # ADR-092: procedural, immigration, tax and electoral law, approved from the official index
     LawName(
-        None, r"codigo\s+fiscal\s+de\s+la\s+federacion|\bcff\b", "Código Fiscal de la Federación"
+        "CFF", r"codigo\s+fiscal\s+de\s+la\s+federacion|\bcff\b", "Código Fiscal de la Federación"
+    ),
+    LawName(
+        "LFPCA",
+        r"ley\s+federal\s+de\s+procedimiento\s+contencioso\s+administrativo|\blfpca\b",
+        "Ley Federal de Procedimiento Contencioso Administrativo",
+    ),
+    LawName(
+        "LFPA",
+        r"ley\s+federal\s+de\s+procedimiento\s+administrativo|\blfpa\b",
+        "Ley Federal de Procedimiento Administrativo",
+    ),
+    LawName("LMIGRA", r"ley\s+de\s+migracion", "Ley de Migración"),
+    LawName(
+        "LRPCAP",
+        r"ley\s+sobre\s+refugiados(?:\s*,\s*proteccion\s+complementaria\s+y\s+asilo\s+politico)?"
+        r"|\blrpcap\b",
+        "Ley sobre Refugiados, Protección Complementaria y Asilo Político",
+    ),
+    LawName("LNAC", r"ley\s+de\s+nacionalidad", "Ley de Nacionalidad"),
+    LawName(
+        "LISR",
+        r"ley\s+del\s+impuesto\s+sobre\s+la\s+renta|\blisr\b",
+        "Ley del Impuesto sobre la Renta",
+    ),
+    LawName(
+        "LIVA",
+        r"ley\s+del\s+impuesto\s+al\s+valor\s+agregado|\bliva\b",
+        "Ley del Impuesto al Valor Agregado",
+    ),
+    LawName(
+        "LGIPE",
+        r"ley\s+general\s+de\s+instituciones\s+y\s+procedimientos\s+electorales|\blgipe\b",
+        "Ley General de Instituciones y Procedimientos Electorales",
+    ),
+    LawName(
+        "LGSMIME",
+        r"ley\s+general\s+del\s+sistema\s+de\s+medios\s+de\s+impugnacion\s+en\s+materia\s+electoral"
+        r"|\blgsmime\b",
+        "Ley General del Sistema de Medios de Impugnación en Materia Electoral",
+    ),
+    LawName(
+        "LGPP",
+        r"ley\s+general\s+de\s+partidos\s+politicos|\blgpp\b",
+        "Ley General de Partidos Políticos",
+    ),
+    LawName(
+        "LGMDE",
+        r"ley\s+general\s+en\s+materia\s+de\s+delitos\s+electorales|\blgmde\b",
+        "Ley General en Materia de Delitos Electorales",
     ),
 )
 _AMBIGUOUS = re.compile(r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+nuevo))")
@@ -172,9 +229,12 @@ _ANAPHORA = re.compile(
     r"|(?:de\s+la\s+)?ley\s+de\s+la\s+materia"
 )
 
-# "47", "47o" (47º folded), "47 bis", "15-C", "153A". A spaced single letter is NOT a suffix ("47 a
-# la").
-_NUM = r"\d{1,4}(?:o\b)?(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
+# "47", "47o" (47º folded), "47 bis", "15-C", "153A", "2o.-A" (ADR-092: the LIVA's own form). A
+# spaced single letter is NOT a suffix ("47 a la").
+_NUM = (
+    r"\d{1,4}(?:o\b\.?)?"
+    r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
+)
 _ROMAN = r"[ivxlc]{1,7}"
 _ART = re.compile(
     rf"\bart(?:iculos?|s?\.)\s*(?P<nums>{_NUM}(?:\s*(?:,|y|e|al|a)\s*{_NUM})*)"
@@ -265,7 +325,7 @@ class Ref(BaseModel):
 
 
 def _norm_article(raw: str) -> str:
-    m = re.match(r"(\d+)(?:o\b)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
+    m = re.match(r"(\d+)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
     if not m:
         return raw.upper()
     return m.group(1) + (m.group(2) or "").upper()
@@ -289,7 +349,7 @@ def _split_list(raw: str, item: str) -> list[str]:
 
 _ABBREV = re.compile(
     r"(?:\b(?:arts?|fracc?|fr|cal|lab|sec|n[uú]m|no|p|pp|inc|lic|dr|dra|sr|sra|"
-    r"[a-z])|\d)\.$",
+    r"[a-z])|\d|\do)\.$",  # "\do": an ordinal ("art. 1o. de la LIVA", ADR-092) ends no sentence
     re.IGNORECASE,
 )
 

@@ -373,23 +373,24 @@ def delete_conversation(conv_id: uuid.UUID, p: PrincipalDep, st: StateDep) -> Re
 
 def _request_for(row: Any, msgs: list[MessageOut], body: MessageIn) -> ChatRequest:
     workflow = ACTIONS[row.kind][body.action]
-    history: tuple[Turn, ...] = ()
-    carry: tuple[str, ...] = ()
-    if row.kind != "research":  # a dossier answers its own question; chat and cases build on turns
-        turns: list[Turn] = []
-        for m in msgs:
-            if m.role == "user":
-                turns.append(Turn(role="user", content=m.content))
-            elif m.status == "answered":  # a refusal carries no content worth showing the model
-                turns.append(Turn(role="assistant", content=m.content))
-        history = tuple(turns)
-        seen: list[str] = []
-        for m in reversed(msgs):  # newest first, so the carry limit keeps the recent sources
-            for c in m.citations:
-                cid = c["cite_id"]
-                if cid and cid not in seen:
-                    seen.append(cid)
-        carry = tuple(seen)
+    # ADR-091: every workspace builds on its turns, Investigación included. A follow-up dossier
+    # ("¿y qué pasa si no entrega el aviso?") means nothing without the question before it; measured
+    # live, it was answered from procedural notification rules of other laws. The first question of
+    # a conversation still goes to the model byte for byte as written (no history yet).
+    turns: list[Turn] = []
+    for m in msgs:
+        if m.role == "user":
+            turns.append(Turn(role="user", content=m.content))
+        elif m.status == "answered":  # a refusal carries no content worth showing the model
+            turns.append(Turn(role="assistant", content=m.content))
+    history = tuple(turns)
+    seen: list[str] = []
+    for m in reversed(msgs):  # newest first, so the carry limit keeps the recent sources
+        for c in m.citations:
+            cid = c["cite_id"]
+            if cid and cid not in seen:
+                seen.append(cid)
+    carry = tuple(seen)
     case = (
         CaseBrief(side=row.case_side, facts=row.case_facts, claim=row.case_claim or "")
         if row.kind == "case"

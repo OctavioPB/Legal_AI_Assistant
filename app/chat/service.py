@@ -287,6 +287,8 @@ def user_turn(req: ChatRequest, language: str, settings: Settings) -> str:
     for t in reversed(turns):
         line = f"{lab[t.role]}: {t.content}"
         if len(line) > budget:
+            if not kept:  # the newest turn alone is longer: keep its start, never lose all context
+                kept.append(line[: max(budget - 1, 0)] + "…")
             break
         kept.append(line)
         budget -= len(line)

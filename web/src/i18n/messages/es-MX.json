@@ -514,7 +514,12 @@
         "link": "Vínculo",
         "source": "Ley guardada o vinculada",
         "message": "Conversación"
-      }
+      },
+      "allTitle": "Buscar en todos mis asuntos",
+      "allLabel": "Buscar en los documentos, notas, vínculos, fuentes y conversaciones de todos sus asuntos",
+      "allHelp": "Busca por palabras (sin el modelo) en todos los asuntos que usted creó o de los que es miembro; nunca en los de otros colegas. Use comillas para una frase exacta.",
+      "inMatter": "en «{matter}»",
+      "openMatter": "Abrir el asunto"
     }
   },
   "laws": {
@@ -696,7 +701,12 @@
     "allowRemoteHelp": "Al activarlo, quien inicie una conversación con Claude envía a Anthropic sus preguntas, el historial y los fragmentos recuperados. Gemma y Qwen siguen en este equipo. Al desactivarlo, las conversaciones con Claude ya no pueden continuar.",
     "remoteNotConfigured": "Este servidor no tiene una clave de Anthropic configurada: Claude no está disponible aunque se permita.",
     "adminOnly": "Solo un administrador del despacho puede cambiarlo.",
-    "saved": "Guardado."
+    "saved": "Guardado.",
+    "admin": {
+      "title": "Administración del despacho",
+      "users": "Usuarios del despacho",
+      "devices": "Dispositivos en la red local"
+    }
   },
   "files": {
     "title": "Documentos del despacho",
@@ -1006,5 +1016,60 @@
       "completeness": "Que no falte otra norma relevante."
     },
     "printMissing": "Constancia de verificación no disponible al exportar: ábrala en la aplicación."
+  },
+  "devices": {
+    "title": "Dispositivos en la red local",
+    "intro": "Teléfonos y tabletas de su red privada que pueden abrir la aplicación de este equipo. Cada dispositivo se empareja una vez con un código QR y cada persona sigue iniciando sesión con su cuenta.",
+    "pcOnly": "Esta página solo funciona en el equipo donde corre la aplicación: un dispositivo de la red no puede emparejar ni quitar dispositivos.",
+    "adminOnly": "Solo el administrador del despacho puede administrar los dispositivos.",
+    "loadError": "No fue posible cargar los dispositivos. Intente de nuevo.",
+    "status": "Estado",
+    "on": "Modo red local encendido. Dirección en la red:",
+    "off": "El modo red local está apagado. Para encenderlo, inicie la aplicación con dev-up.ps1 -Lan.",
+    "pair": "Emparejar un dispositivo",
+    "pairFailed": "No fue posible crear el código. Intente de nuevo.",
+    "qrAlt": "Código QR para emparejar un dispositivo",
+    "scan": "Escanee el código con la cámara del dispositivo o abra:",
+    "once": "Sirve una sola vez, hasta {when}.",
+    "devices": "Dispositivos emparejados",
+    "none": "No hay dispositivos emparejados.",
+    "seen": "visto {when}",
+    "expires": "vence {when}",
+    "confirm": "¿Quitar este dispositivo? Pierde el acceso al instante.",
+    "remove": "Quitar",
+    "keep": "Conservar",
+    "help": "Un dispositivo vuelve a emparejarse cuando vence. El tráfico en la red va sin cifrar: úselo solo en su red privada."
+  },
+  "firmUsers": {
+    "title": "Usuarios del despacho",
+    "intro": "Las personas que pueden entrar a la aplicación con cuenta de este despacho. Usted, como administrador, da de alta a los miembros; el administrador solo lo cambia el proveedor.",
+    "adminOnly": "Solo el administrador del despacho puede administrar los usuarios.",
+    "loadError": "No fue posible cargar los usuarios. Intente de nuevo.",
+    "passwordFor": "Contraseña de {email}:",
+    "passwordOnce": "Cópiela ahora y entréguela en persona: no se vuelve a mostrar ni se envía por correo.",
+    "unlimited": "{active, plural, =1 {# usuario activo} other {# usuarios activos}}, sin límite de lugares.",
+    "seats": "Plan {plan}: {active} de {seats} lugares ocupados ({available} disponibles).",
+    "list": "Usuarios",
+    "role": {
+      "admin": "Administrador",
+      "member": "Miembro"
+    },
+    "disabled": "Deshabilitado",
+    "disable": "Deshabilitar",
+    "enable": "Habilitar",
+    "reset": "Nueva contraseña",
+    "adminHelp": "Deshabilitar a un usuario cierra sus sesiones al instante y libera su lugar; su trabajo se conserva. Una contraseña nueva también cierra sus sesiones.",
+    "add": "Dar de alta un miembro",
+    "name": "Nombre",
+    "email": "Correo",
+    "language": "Idioma",
+    "create": "Dar de alta",
+    "errors": {
+      "seats_exhausted": "No hay lugares disponibles en el plan del despacho.",
+      "email_taken": "Ya existe un usuario con ese correo.",
+      "admin_cannot_be_disabled": "El administrador no se puede deshabilitar desde aquí.",
+      "user_not_found": "Ese usuario ya no existe.",
+      "failed": "No fue posible completar la acción. Intente de nuevo."
+    }
   }
 }

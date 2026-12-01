@@ -81,6 +81,7 @@ export function AsuntosView() {
       ) : (
         <>
           <NewMatter onCreated={(m) => { refresh(); show(m.id); }} />
+          {matters && matters.length > 0 && <MatterSearch matterId={null} conversations={[]} />}
           <section aria-labelledby="matters-list">
             <h2 id="matters-list">{t("list")}</h2>
             {matters && matters.length === 0 && <p className="small muted">{t("empty")}</p>}

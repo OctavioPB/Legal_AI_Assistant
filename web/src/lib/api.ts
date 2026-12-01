@@ -461,6 +461,9 @@ export interface MatterSearchHit {
   snippet: string;
   cite_id: string | null;
   conversation_id: string | null;
+  matter_id: string | null;
+  matter_title: string | null; // ADR-090: filled when the search spans every matter
+  conversation_kind: Kind | null;
   rank: number;
 }
 
@@ -480,8 +483,11 @@ export const createLink = async (matterId: string, body: { document_cite_id: str
 export const deleteLink = async (matterId: string, linkId: string) => {
   await send(`${matterPath(matterId)}/links/${encodeURIComponent(linkId)}`, "DELETE");
 };
-export const searchMatter = (matterId: string, q: string) =>
-  json<{ query: string; hits: MatterSearchHit[]; truncated: boolean }>(`${matterPath(matterId)}/search?q=${encodeURIComponent(q)}`);
+// ADR-090: `matterId` null = every matter the user can see
+export const searchMatter = (matterId: string | null, q: string) =>
+  json<{ query: string; hits: MatterSearchHit[]; truncated: boolean }>(
+    `${matterId === null ? "matters-search" : matterPath(matterId)}/search?q=${encodeURIComponent(q)}`,
+  );
 export interface RegimeOption {
   code: string;
   label: string | null; // the law's chapter name; null for ordinary and collective
@@ -859,3 +865,45 @@ export interface Receipt {
 
 export const getReceipt = (convId: string, requestId: string) =>
   json<Receipt>(`conversations/${encodeURIComponent(convId)}/receipts/${encodeURIComponent(requestId)}`);
+
+// ---- LAN devices (ADR-088): only the firm administrator, at this PC ---------------------------------
+export interface LanDevice {
+  id: string;
+  name: string;
+  created: string;
+  last_seen: string;
+  expires: string;
+}
+export interface LanState {
+  enabled: boolean;
+  url: string | null;
+  devices: LanDevice[];
+}
+export const getLanDevices = () => json<LanState>("lan/devices");
+export const pairLanDevice = async () =>
+  (await (await send("lan/pair", "POST")).json()) as { link: string; expires: string; qr_svg: string };
+export const revokeLanDevice = async (id: string) => {
+  await send(`lan/devices/${encodeURIComponent(id)}`, "DELETE");
+};
+
+// ---- the firm's users (ADR-074/089): only the firm administrator ------------------------------------
+export interface FirmUser {
+  id: string;
+  email: string;
+  display_name: string;
+  role: "admin" | "member";
+  status: "active" | "disabled";
+  preferred_language: string;
+}
+export interface FirmUsers {
+  plan: string | null;
+  seats: number | null;
+  active: number;
+  available: number | null;
+  users: FirmUser[];
+}
+export const getFirmUsers = () => json<FirmUsers>("firm/users");
+export const addFirmUser = async (body: { email: string; display_name: string; preferred_language: "es-MX" | "en-US" }) =>
+  (await (await send("firm/users", "POST", body)).json()) as { user: FirmUser; password: string };
+export const setFirmUser = async (email: string, action: "disable" | "enable" | "reset-password") =>
+  (await (await send(`firm/users/${encodeURIComponent(email)}/${action}`, "POST")).json()) as FirmUser | { user: FirmUser; password: string };

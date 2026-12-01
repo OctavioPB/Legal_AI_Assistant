@@ -1981,6 +1981,161 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   links, the search with its marks and no control character on the page, the grouped types; axe on the matter page
   with results and on both pages in both themes).
 
+- ADR-087 (Accepted 2026-11-30, decided by Claude under the owner's delegation): Divisions and articles that Docling
+  glued on one line are split by three more clean-up rules, and the three state codes that had them enter as new
+  versions through the inbox. Closes ADR-067's "CAPITULO XVI ... Art. 635" item.
+  Context: in the stored Nuevo León Civil Code a chapter and its first article share a line ("CAPITULO XVI DEL ESTADO
+  DE INTERDICCION Art. 635.- ..."), a title and a chapter follow an article's last sentence ("... lo eran. TITULO
+  DECIMO ... CAPITULO I DE LA EMANCIPACION Art. 641.- ...") and an article follows the previous one's reform notes
+  ("Art. 642.- (DEROGADO, ...) (REFORMADO, ...) Art. 643.- ..."); arts. 635, 641 and 643 were not units of their own,
+  and art. 640 carried the next title. Options: (A) leave it; (B) the rules for future parses only; (C) the rules plus
+  the ADR-063/067/078 route (corrected text as a new version; a cite_id's text never changes). Decision: C.
+  `split_glued_divisions` in `app/ingestion/parser.py`: (1) an UPPER-CASE division with its numeral (LIBRO, TÍTULO,
+  CAPÍTULO, SECCIÓN + Roman or ordinal word) after a sentence end starts its own line; (2) on a division's line, a
+  later division or an article heading with ".-" starts its own line; (3) on a line that opens with an article
+  heading, a later heading right after ")" starts its own line (a line that opens with a note keeps it, ADR-053).
+  Mixed-case prose and cross-references (no ".-") are untouched. Measured on all 31 loaded and source texts: only
+  Nuevo León (48 lines), Baja California (3: "... OBLIGACIONES. CAPITULO I DEL PAGO", "TÍTULO DÉCIMO ... CAPÍTULO
+  ÚNICO" twice) and Jalisco (2: "de edad. TÍTULO SEPTIMO", "TÍTULO SEXTO CAPÍTULO I ...") change, every change a correct
+  split; each corrected text equals its stored text ignoring whitespace. Their stored versions came from text files,
+  so index rebuilds were never blocked (ADR-068), but the live data needed the fix. Watcher: `CC_NL 2026.01.16r093615`
+  (unchanged 3 108, amended 15, added 34: arts. 635, 641, 643, 1476-1488 and others now citable as themselves; removed
+  2: a loose reform-note paragraph and the art. 2372 paragraph, whose text now sits under Título Sexto instead of
+  Quinto; art. 2372 itself stays a paragraph because its note, "SE SUSPENDE LA VIGENCIA", is not one the grammar
+  strips), `CC_BC 2026.11.30` (unchanged 3 128, amended 1, 35 breadcrumbs corrected), `CC_JAL 2026.11.30` (unchanged
+  3 368, amended 1, 53 breadcrumbs corrected). Baja California and Jalisco print no reform date, so their new
+  versions have none (the label is the load date, as ADR-067). 13 eval ids re-pointed where the lineage says
+  unchanged. Evidence: retrieval-only `golden-20261130T174139Z-after-adr087-main-retrieval`, `...174204Z-...-states-`,
+  `...174215Z-...-temporal-`, `...174233Z-...-multi-retrieval` vs the previous runs, ignoring version suffixes: states,
+  temporal and multi-issue identical case by case; main identical except gd2-012 (Nuevo León), gold still rank 1, one
+  other NL unit in its context; τ re-checked (`tau-20261130T174509Z`, unchanged, 0.58 kept); doctor 60/60; 4 tests in
+  `tests/ingestion/test_glued_divisions.py` (the real lines, the units and breadcrumbs they produce, and what must stay
+  untouched). Pending: a note-prefix catalogue for "SE SUSPENDE LA VIGENCIA" (art. 2372) measured on its own.
+
+- ADR-088 (Accepted 2026-11-30, decided by Claude under the owner's delegation): LAN devices are managed from the
+  web by the firm administrator, at this PC only. Closes ADR-083's "a page on the PC". Options: (A) keep the command
+  only; (B) a page any administrator can use from any device (rejected: a phone on the network could pair more
+  devices, which Library-RAG forbids by serving pairing to loopback only); (C) a page that works only at the PC.
+  Decision: C. The web server listens on loopback, so a request reaching it either came from this PC or through the
+  LAN gateway; the gateway now marks everything it forwards (`x-legalai-gateway: 1`, a client's own value dropped),
+  and the web's API route tells the API `x-legalai-origin: pc | lan` on its own request (the browser's headers are
+  never forwarded). `app/api/lan.py`: `GET /lan/devices` (gateway on or off, its address, the devices),
+  `POST /lan/pair` (a one-time code as link and QR SVG from `segno`; refused while the gateway is off), `DELETE
+  /lan/devices/{id}`; firm administrator AND `pc` required, otherwise 403 `lan_pc_only` (a missing or odd value is
+  refused). Same device store as the gateway and the command (SHA-256 digests). Page `/dispositivos` (Brand.md §9.15),
+  linked from "Ajustes" › "Administración del despacho". Evidence: `tests/test_lan_api.py` (member refused; admin
+  without, with `lan` or with a malformed origin refused; pairing refused while off; code works once; removal ends
+  access; a phone cannot pair) and `tests/test_lan.py` (the gateway's mark replaces a client's); browser checks.
+- ADR-089 (Accepted 2026-11-30, decided by Claude under the owner's delegation): The firm administrator's users page.
+  Closes ADR-074's "the web page for it". `/usuarios` (Brand.md §9.16) over the existing API (`GET/POST /firm/users`,
+  `.../disable|enable|reset-password`, administrator only, under the firm's RLS): seats of the plan, users with role
+  and status, add a member, disable / enable, new password. A password is shown once on the page to hand over in
+  person (no mail provider yet); the administrator's own row offers no action (one administrator per firm, ADR-072;
+  replacing it stays the operator's command). Errors are catalog keys (`seats_exhausted`, `email_taken`, ...). The
+  gateway allow-list gained these routes only. Evidence: the 14 API tests of ADR-071-074; browser checks (seats,
+  roles, members only disableable, the one-time password, axe light and dark).
+- ADR-090 (Accepted 2026-11-30, decided by Claude under the owner's delegation): One search over every matter the user
+  can see. Closes ADR-086's "search across all of a firm's matters". Options for the scope: (A) every matter of the
+  firm (rejected: a matter is private to its members, ADR-018); (B) the matters RLS shows the user (creator or member);
+  (C) also the firm's documents without a matter (left out: not matter work, and the conversations search them).
+  Decision: B. `search_matter(conn, None, ...)` replaces "this matter" by `IN (SELECT id FROM matters)`, read under the
+  same anchor, so RLS alone decides; every hit carries its matter and, across matters, its title.
+  `GET /matters-search/search?q=` (outside `/matters/{id}` so it never meets that route's UUID path). Page: "Buscar en
+  todos mis asuntos" on the Asuntos list. Evidence: a test with two of Ana's matters, a colleague's own matter and
+  another firm: Ana finds only hers (with their names), the colleague only his, the other firm nothing.
+
+- ADR-091 (Accepted 2026-11-30, at the owner's request to check that conversations, dossiers and research keep the
+  conversation's context between turns; decided by Claude under the owner's delegation): Investigación builds on its
+  earlier turns like Conversar and Argumentar; and a newest turn longer than the history limit is clipped, never
+  dropped with all the history.
+  Context: ADR-016 (c) gives each follow-up the last `conversation_history_turns` exchanges in the USER turn (clipped
+  to `conversation_history_chars`, never in the system prompt) and carries the ids already cited, after the current
+  hits. The code skipped both for Investigación ("a dossier answers its own question"), a choice never recorded in an
+  ADR. Measured live (gemma4:26b, real corpus, temporary conversations deleted afterwards): Conversar, 3 turns ("¿Y en
+  qué plazo debe entregarle el aviso por escrito?", "¿Qué pasa si no lo entrega?") answered from LFT art. 47 carried
+  from turn 1; Argumentar, 2 rounds, round 2 ("¿Y si el patrón dice que sí lo entregó...?") answered from art. 47's
+  presumption; Investigación, "¿Y qué pasa si no entrega el aviso?" after a dossier on the grounds of rescission was
+  answered from procedural notification rules of other laws (LFT 744 Bis, CNPCF 283, CCom 1253), the dismissal lost.
+  Options: (A) keep it and say on the page that each question stands alone; (B) the same history and carry as the
+  other workspaces; each question stays its own dossier on the page and in the PDF. Decision: B (`_request_for`).
+  The first question of a conversation still reaches the model byte for byte as written, so the golden suites (first
+  questions only) are unchanged by construction: no golden run. Also fixed (found by reading `user_turn`): when the
+  newest turn alone was longer than the 6 000-character limit, the loop stopped before keeping anything and the
+  follow-up lost ALL history; now that turn is clipped (stored answers today: max 3 269 characters, so it had not
+  happened yet). Live after the change: "¿Qué establece el artículo 47 ... sobre el aviso de rescisión?" then "¿Y qué
+  pasa si el patrón no lo entrega?" answered from art. 47 ("La falta de aviso ... presumirá la separación no
+  justificada"). Seen on the way, not caused by this change and left as is: the dossier's first attempt on the
+  grounds-of-rescission question cites 8 ids not offered and its regeneration passed once and failed three times
+  after a restart (the runtime is not deterministic across its prompt cache, as ADR-070 saw); a system refusal, never
+  a wrong answer. Evidence: `test_a_research_follow_up_builds_on_the_questions_before_it` (history in the user turn,
+  never in the system prompt, sources carried) and the clip case in
+  `test_the_user_turn_keeps_the_newest_history_within_its_limits` (fails without the fix). Retrieval still searches
+  each follow-up as written (ADR-009), and the τ gate reads only the current question's hits: an elliptical follow-up
+  whose own words find nothing is refused, by design (invariant 4). Pending: golden cases of follow-ups (a category
+  `follow_up`, lawyer-reviewed) to measure that last risk.
+
+- ADR-041 closed for this machine 2026-11-30: `OLLAMA_MAX_LOADED_MODELS=3` is set as a user variable, so Ollama keeps
+  both models loaded however it starts (tray or launcher); the launcher keeps warning on a machine without it.
+
+- ADR-092 (Accepted 2026-11-30, decided by Claude under the owner's delegation, at the owner's request "agregaremos
+  leyes y códigos de las ramas Procesal, Inmigración, Fiscal o Tributario, Electoral y evalúa la aplicación"):
+  Thirteen federal laws of four new branches are approved from the official index and loaded into the live
+  generation; the grammar reads two more heading and citation forms; the probe and golden sets follow the corpus.
+  Context: the corpus held no amparo, administrative procedure, immigration, tax or electoral law, and the probe set
+  v1 used three of those subjects (amparo, visas, ISR) as ABSENT topics. Options: (A) the core federal law of each
+  branch, from the Cámara de Diputados index as in ADR-076; (B) also secondary laws and regulations (Ley Aduanera,
+  Ley del Seguro Social, Reglamentos); (C) state tax and electoral laws (one state's would serve only that state).
+  Decision: A. Procedural: Ley de Amparo (LAMP), Ley Federal de Procedimiento Contencioso Administrativo (LFPCA), Ley
+  Federal de Procedimiento Administrativo (LFPA) (the civil and criminal national codes came with ADR-076).
+  Immigration: Ley de Migración (LMIGRA), Ley sobre Refugiados, Protección Complementaria y Asilo Político (LRPCAP),
+  Ley de Nacionalidad (LNAC). Tax: Código Fiscal de la Federación (CFF), Ley del Impuesto sobre la Renta (LISR), Ley
+  del Impuesto al Valor Agregado (LIVA). Electoral: Ley General de Instituciones y Procedimientos Electorales (LGIPE),
+  Ley General del Sistema de Medios de Impugnación en Materia Electoral (LGSMIME), Ley General de Partidos Políticos
+  (LGPP), Ley General en Materia de Delitos Electorales (LGMDE). Same embedder, chunker version and thresholds
+  (invariant 5); no existing chunk changes. Built with it: (1) `discover approve --code`: the index keys "53" and
+  "LGMDE_200521" would give the codes L53 and LGMDE200521; the operator names LNAC and LGMDE (same rule as a derived
+  code, `[A-Z][A-Z0-9]{1,15}`, clash checks unchanged). (2) `LEGAL_DOMAINS` gains `electoral` and `immigration`.
+  (3) The MX grammar accepts a bare "Artículo N" alone on its line: the LGSMIME prints its headings that way and
+  parsed to ZERO articles (now 112/112). Every other loaded and new text parses node for node identically (27
+  texts compared; Jalisco's 10 such lines sit inside transitorios, where the rule does not apply). (4) The citation
+  grammar (brief verifier and explicit-reference resolver, ADR-019/022) names the 13 laws with their usual
+  abbreviations, reads "2o.-A" (the LIVA's own form, read as art. 2 before) and no longer ends a sentence at an
+  ordinal's period ("artículo 1o. de la Ley Federal del Trabajo" lost its law: pre-existing). Parse, articles
+  found / printed: every law complete, no numbering gap (LAMP 271, LFPCA 79, LFPA 96, LMIGRA 162, LRPCAP 76, LNAC 37,
+  CFF 263, LISR 215, LIVA 43, LGIPE 535, LGSMIME 112, LGPP 97, LGMDE 26 distinct article numbers). Chunks: LAMP 536,
+  LFPCA 336, LFPA 165, LMIGRA 321, LRPCAP 129, LNAC 65, CFF 1 588, LISR 1 054, LIVA 443, LGIPE 1 263, LGSMIME 251,
+  LGPP 319, LGMDE 133 (6 603 in all).
+  Evaluation. New suite `evals/golden/golden_branches_v1.jsonl` (21 ai-draft cases: 4-5 per branch with
+  same-branch distractors, 2 exact identifiers, 2 cross-lingual, 2 refusals). Retrieval-only
+  (`golden-20261201T004241Z-adr092-branches-retrieval-2oA`): recall 16/19 [60-97 %], leakage 0, both refusals refused
+  by the gate; misses: gb1-002 (amparo indirecto: art. 107's caput is one line, "El amparo indirecto procede:",
+  the fracciones that answer carry no lead-in, the pending caput glue of rag.md), gb1-009 (cross-lingual
+  "refugee", vocabulary), gb1-016 (the 4-day electoral deadline, LGSMIME art. 8, out-ranked by other procedural
+  deadlines: ranking). Full run (`golden-20261201T005918Z-adr092-branches-full`, gemma4:26b): 18 of 19 answered (false refusal 1/19, gb1-002, model declined), refusals 2/2, citation precision 67/67 [95-100 %], gold cited 16/18, regenerations 1/21, leakage 0. FOUND BY READING: gb1-009 and gb1-016 are grounded but partial: the refugee answer uses the Ley de Migración's definition and the exclusions (LRPCAP art. 27), not art. 13; the electoral one gives the special 4-day deadline of the juicio de inconformidad (art. 55), not the general rule of art. 8. Faithful to their sources, incomplete for a lawyer: the validator cannot see completeness. Regression, retrieval-only, case by case ignoring version suffixes
+  against the previous runs: states, temporal, multi-issue and federal suites keep every gold rank and gate
+  decision (mi1-007's gold now at rank 3, was missed); main suite: gd2-013 and gd2-017 gain units of the new laws
+  in their context (gd2-017, suspension in amparo, gold CPEUM 107 rank 1 -> 3 behind Ley de Amparo articles that
+  answer the same question), and gd2-018 now passes the gate. FOUND BY THE RUN: gd2-018 ("tasa del ISR para
+  personas morales") and three probe topics were written as absent while the LISR, the Ley de Amparo and the Ley
+  de Migración were not loaded; they are stale, not system errors. gd2-018 re-pointed to LISR art. 9 (answer),
+  gd2-017's criterion "the Ley de Amparo is not loaded" dropped; probe set v2 (`evals/probes/tau_probes_v2.json`)
+  moves the three topics to covered with their gold and adds three absent ones (customs, telecommunications,
+  fisheries). Full main run (`golden-20261201T013119Z-after-adr092-main-full` vs `golden-20261129T234013Z-after-federal-codes-main-full`): 0 cases worse; gd2-017 still answered, now citing CPEUM 107 fracc. X with Ley de Amparo arts. 148, 162, 168, 190; gd2-018 answered from LISR art. 9; false refusal 1/21 (gd2-013, as before), refusal accuracy 4/4, citation precision 1.00, leakage 0. τ: on v1's 57 wordings whose topics are still absent, refused at 0.58 77.2 %
+  -> 75.4 % (one wording; `tau-20261130T174509Z` vs `tau-20261201T004735Z`), covered answered 87.7 % unchanged; v2
+  (`tau-20261201T004519Z`, 90 covered / 66 absent): AUC 0.914, at 0.58 87.8 % covered answered / 71.2 % absent
+  refused, candidate 0.62. 0.58 kept (record updated by hand); doctor 60/60. The absent v2 wordings that pass are
+  mostly the new telecommunications topic, scored against CPF transitorios of a 2014 multi-law telecom decree, and
+  two near the new laws (customs -> Ley de Amparo art. 129 fracc. X, which names customs; social security dues ->
+  LISR art. 93): the gate is a first filter (ADR-036), the validator still has to ground the answer.
+  Consequences: (+) four branches searchable and citable by name; (−) all cases ai-draft; the LISR loaded is the
+  compilation "Última Reforma DOF 01-04-2024" while the index marks a reform of 13/11/2026 "En actualización": tax
+  answers on income tax do not reflect it until the PDF changes, when the watcher ingests it as a new version; the
+  LGPP's PDF says 02-03-2023 while the index adds an SCJN ruling of 24/11/2023 whose effect on the text a person
+  must read; the LGSMIME "recovers validity" after the SCJN invalidated the 2023 LGMIME (not loaded); the probe
+  substring match counts "LISR-ART9" also on art. 93 (a looseness of the probe gold, noted). Pending: lawyer review
+  of the 21 cases, of gd2-017/018's corrections and of probe set v2; the version dates (ADR-050); the terms of use
+  (ADR-053); the caput glue measured on its own (gb1-002).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

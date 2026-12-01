@@ -151,7 +151,8 @@ CORPUS: tuple[CorpusDoc, ...] = (
 # The closed catalog of legal domains a source may be filed under: the domains of the corpus and of
 # the personas' soft boost (0001_jurisdictions.PERSONAS), plus a few common ones of federal law.
 LEGAL_DOMAINS: tuple[str, ...] = (
-    "administrative", "civil", "constitutional", "corporate", "criminal", "environmental",
-    "family", "finance", "fiscal", "labor", "procedural", "social_security",
-)  # fmt: skip
+    "administrative", "civil", "constitutional", "corporate", "criminal", "electoral",
+    "environmental", "family", "finance", "fiscal", "immigration", "labor", "procedural",
+    "social_security",
+)  # electoral, immigration: ADR-092  # fmt: skip
 BY_KEY = {d.key: d for d in CORPUS}

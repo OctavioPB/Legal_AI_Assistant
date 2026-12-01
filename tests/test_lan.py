@@ -97,6 +97,7 @@ async def _echo(request: httpx.Request) -> httpx.Response:
         "host": request.headers.get("host"), "xff": request.headers.get("x-forwarded-for"),
         "cookie": request.headers.get("cookie"), "body": body,
         "accept_encoding": request.headers.get("accept-encoding"),
+        "gateway": request.headers.get_list("x-legalai-gateway"),
     }).encode()  # fmt: skip
     # a stream, as from the network (`json=` would pre-read the body, which no real response does)
     return httpx.Response(200, stream=httpx.ByteStream(echoed), headers={
@@ -134,7 +135,12 @@ def test_pairing_then_the_app_through_the_gateway(tmp_path: Path) -> None:
     assert cookie.startswith(f"{COOKIE}=") and "HttpOnly" in cookie and "SameSite=strict" in cookie
     assert client.get(f"/pair?code={code}").status_code == 403, "a code works once"
     client.cookies.set("legalai_session", "s1")
-    got = client.get("/investigacion?c=1", headers={"X-Forwarded-For": "1.2.3.4"}).json()
+    got = client.get(
+        "/investigacion?c=1", headers={"X-Forwarded-For": "1.2.3.4", "x-legalai-gateway": "0"}
+    ).json()
+    assert got["gateway"] == ["1"], (
+        "ADR-088: only the gateway marks a request as coming from the LAN"
+    )
     assert got["path"] == "/investigacion" and got["query"] == "c=1"
     assert got["host"] == f"{LOCAL}:{PORT}", "the web server builds its links for this address"
     assert got["xff"] == PHONE, "the real client address replaces whatever was sent"

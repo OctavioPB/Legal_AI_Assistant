@@ -71,6 +71,42 @@ _GLUED_AFTER_DATE = re.compile(rf"(?<=\d{{2}}-\d{{2}}-\d{{4}})[ \t]+(?={_ART_HEA
 # A heading with its ".-" right after "Se deroga" starts its own line. Measured: that one line, in
 # every loaded text.
 _GLUED_AFTER_REPEAL = re.compile(rf"(?<=Se deroga)[ \t]+(?={_ART_HEAD}[ \t]*\.[ \t]*-)", re.I)
+# ADR-087: Nuevo León's Civil Code also comes out of Docling with a division and its first article
+# on one line ("CAPITULO XVI DEL ESTADO DE INTERDICCION Art. 635.- Son nulos ..."), a title and a
+# chapter glued after an article's last sentence ("... lo eran. TITULO DECIMO DE LA EMANCIPACIÓN ...
+# CAPITULO I DE LA EMANCIPACION Art. 641.- ...") and an article glued after the previous one's notes
+# ("Art. 642.- (DEROGADO, ...) (REFORMADO, ...) Art. 643.- El emancipado ..."). Three narrow rules,
+# all on UPPER-CASE divisions with their numeral (a cross-reference in prose is mixed case) and on
+# headings with their ".-" (a cross-reference has none):
+_DIVISION = (
+    r"(?:LIBRO|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N)[ \t]+(?:[IVXLCDM]+|PRIMER[OA]?|SEGUND[OA]|"
+    r"TERCER[OA]?|CUART[OA]|QUINT[OA]|SEXT[OA]|S[EÉ]PTIM[OA]|OCTAV[OA]|NOVEN[OA]|D[EÉ]CIM[OA]|"
+    r"UND[EÉ]CIM[OA]|DUOD[EÉ]CIM[OA]|[UÚ]NIC[OA])\b"
+)
+_ANY_ART = rf"(?:{_ART_HEAD}|ART[IÍ]CULO[ \t]*\d+\w*)[ \t]*\.[ \t]*-"
+# (1) a division after a sentence end starts its own line
+_GLUED_DIVISION = re.compile(rf"(?<=[.;:])[ \t]+(?={_DIVISION})")
+# (2) on a division's line, a later division or an article heading starts its own line
+_DIVISION_LINE = re.compile(rf"^{_DIVISION}")
+_INSIDE_DIVISION = re.compile(rf"(?<=[A-ZÁÉÍÓÚÑ])[ \t]+(?={_DIVISION}|{_ANY_ART})")
+# (3) on an article's line, an article heading after a closing parenthesis starts its own line
+# (a line that OPENS with a note, "(REFORMADO, ...) Art. 2o.-", is a note on its own heading)
+_ARTICLE_LINE = re.compile(rf"^{_ANY_ART}")
+_AFTER_NOTE = re.compile(rf"(?<=\))[ \t]+(?={_ANY_ART})")
+
+
+def split_glued_divisions(text: str) -> str:
+    """ADR-087's three rules; a no-op on a text without those forms."""
+    text = _GLUED_DIVISION.sub("\n", text)
+    out: list[str] = []
+    for line in text.split("\n"):
+        if _DIVISION_LINE.match(line):
+            line = _INSIDE_DIVISION.sub("\n", line)
+        out.extend(
+            _AFTER_NOTE.sub("\n", part) if _ARTICLE_LINE.match(part) else part
+            for part in line.split("\n")
+        )
+    return "\n".join(out)
 
 
 _SEPARATOR_ROW = re.compile(r"^\|?[\s:|-]+\|?$")
@@ -142,6 +178,7 @@ def clean_docling_text_with_report(raw: str, *, pages: int | None = None) -> tup
     text = _GLUED_ART.sub("\n", text)
     text = _GLUED_AFTER_DATE.sub("\n", text)
     text = _GLUED_AFTER_REPEAL.sub("\n", text)
+    text = split_glued_divisions(text)
     return strip_running_headers(text, pages=pages)
 
 

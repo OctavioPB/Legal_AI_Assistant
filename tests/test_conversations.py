@@ -91,14 +91,23 @@ def test_the_first_message_is_sent_to_the_model_exactly_as_written(world) -> Non
     assert llm.calls[-1]["user"] == "artículo 47 rescisión probidad"
 
 
-def test_a_research_answers_each_question_on_its_own(world) -> None:  # type: ignore[no-untyped-def]
+def test_a_research_follow_up_builds_on_the_questions_before_it(world) -> None:  # type: ignore[no-untyped-def]
+    """ADR-091 (was: each question on its own). The first dossier is the question as written; a
+    follow-up sees the earlier questions and answers in the USER turn and carries their sources."""
     client, _, llm, corpus, *_ = world
     h = auth(client)
     conv = create(client, h, corpus, kind="research")
-    send(client, h, conv["id"], "artículo 47 rescisión probidad", "research")
+    first = send(client, h, conv["id"], "artículo 47 rescisión probidad", "research")[-1][1]
+    assert llm.calls[-1]["user"] == "artículo 47 rescisión probidad"
+    cited = first["messages"][1]["citations"][0]["cite_id"]
     send(client, h, conv["id"], "reinstalación ante la Junta", "research")
-    assert llm.calls[-1]["user"] == "reinstalación ante la Junta"
-    assert llm.calls[-1]["alias"] == "drafting-primary"
+    call = llm.calls[-1]
+    assert call["alias"] == "drafting-primary"
+    assert "Conversación previa (no es fuente)" in call["user"]
+    assert "artículo 47 rescisión probidad" in call["user"]
+    assert call["user"].rstrip().endswith("reinstalación ante la Junta")
+    assert "artículo 47 rescisión" not in call["system"], "free text never enters the system prompt"
+    assert cited in call["system"], "the earlier dossier's sources are carried into the context"
 
 
 def test_a_case_round_carries_the_case_and_uses_the_right_workflow(world) -> None:  # type: ignore[no-untyped-def]
@@ -253,6 +262,14 @@ def test_the_user_turn_keeps_the_newest_history_within_its_limits() -> None:
     clipped = user_turn(ChatRequest(query="q", persona="labor", workflow="conversar",
                                     history=hist), "es", tight)  # fmt: skip
     assert "mensaje-9" in clipped and "mensaje-0" not in clipped  # newest survive the clip
+    # a newest answer longer than the whole limit is clipped, never dropped with all the history
+    long_answer = (
+        Turn(role="user", content="¿causas?"),
+        Turn(role="assistant", content="Art. 47 " * 50),
+    )
+    kept = user_turn(ChatRequest(query="¿y el plazo?", persona="labor", workflow="conversar",
+                                 history=long_answer), "es", tight)  # fmt: skip
+    assert "Art. 47" in kept and "…" in kept and kept.endswith("Mensaje actual:\n¿y el plazo?")
     huge = "x" * 50_000
     case = user_turn(ChatRequest(query="arg", persona="labor", workflow="adversarial",
                                  case=CaseBrief(side="defensa", facts=huge)), "en", Settings())  # fmt: skip

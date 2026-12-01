@@ -1,12 +1,12 @@
 tau: 0.58
-calibration_run: tau-20261130T015926Z
-calibrated_on: '20261130'
+calibration_run: tau-20261201T004519Z
+calibrated_on: '20261201'
 embedder:
   model: bge-m3
   revision: '790764642607'
 reranker: bge-m3-dense-cosine
-absent_refused: 0.788
-covered_answered: 0.876
-n_covered: 81
+absent_refused: 0.712
+covered_answered: 0.878
+n_covered: 90
 n_absent: 66
-caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the five federal laws (ADR-076) and the CCOM re-parse (ADR-078)
+caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the NL, BC and JAL re-parse (ADR-087); probe set v2 after the procedural, immigration, tax and electoral laws (ADR-092), where v1's topics still absent refused 77.2% -> 75.4% (1 of 57 wordings), covered unchanged, so 0.58 is kept

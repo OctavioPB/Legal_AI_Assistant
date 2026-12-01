@@ -137,6 +137,9 @@ def watched_sources(conn: Connection) -> tuple[CorpusDoc, ...]:
     return CORPUS + approved_sources(conn)
 
 
+_CODE = re.compile(r"[A-Z][A-Z0-9]{1,15}")
+
+
 def code_for(entry_key: str) -> str:
     """cite_id code segment from the official file name: letters and digits, upper case, never
     starting with a digit ("LGAg" -> "LGAG", "LSInt_300519" -> "LSINT300519", "79" -> "L79")."""
@@ -178,6 +181,7 @@ def approve(
     domains: Iterable[str],
     by: str,
     doc_type: str | None = None,
+    code: str | None = None,
 ) -> CorpusDoc:
     spec = INDEXES.get(index_id)
     if spec is None:
@@ -197,7 +201,11 @@ def approve(
             f"the title does not say whether it is a ley, código or reglamento: "
             f"pass --doc-type ({', '.join(DOC_TYPES)})"
         )
-    code = code_for(key)
+    # ADR-092: an official file name that makes a poor code ("53" for the Ley de Nacionalidad) is
+    # replaced by the operator, under the same rule as a derived one and the same clash checks
+    if code is not None and not _CODE.fullmatch(code):
+        raise DecisionError("--code: an upper-case letter, then 1-15 upper-case letters or digits")
+    code = code or code_for(key)
     country = spec.jurisdiction[0]
     if any(d.source_url == row.url for d in CORPUS):
         raise DecisionError(f"{row.url} is already watched")
@@ -286,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     ok.add_argument("--domain", required=True, help="comma-separated: " + ",".join(LEGAL_DOMAINS))
     ok.add_argument("--by", required=True, help="who approves it")
     ok.add_argument("--doc-type", choices=DOC_TYPES)
+    ok.add_argument("--code", help="cite_id code instead of the one from the file name (ADR-092)")
     no = sub.add_parser("dismiss", help="do not load a law the index lists")
     no.add_argument("ref")
     no.add_argument("--by", required=True)
@@ -298,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
             index_id, key = _split(a.ref)
             if a.cmd == "approve":
                 d = approve(conn, index_id, key, domains=a.domain.split(","), by=a.by,
-                            doc_type=a.doc_type)  # fmt: skip
+                            doc_type=a.doc_type, code=a.code)  # fmt: skip
                 sys.stdout.write(
                     f"approved {d.key}: {d.title} ({d.doc_type}, {', '.join(d.legal_domain)})\n"
                     "the next watcher run downloads and ingests it "
