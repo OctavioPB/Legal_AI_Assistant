@@ -418,7 +418,7 @@ if (-not (Test-Http "$OllamaUrl/api/version")) {
     Write-Warn2 "Ollama no responde: iniciando 'ollama serve' en segundo plano..."
     New-Item -ItemType Directory -Force $RunDir | Out-Null
     $startedOllama = Start-Detached -Exe (Get-Command ollama).Source -ArgList @("serve") -Cwd $Root `
-        -EnvVars @{ OLLAMA_HOST = "127.0.0.1:11434"; OLLAMA_MAX_LOADED_MODELS = "3" } `
+        -EnvVars @{ OLLAMA_HOST = "127.0.0.1:11434"; OLLAMA_MAX_LOADED_MODELS = "3"; OLLAMA_CONTEXT_LENGTH = "8192" } `
         -Out (Join-Path $RunDir "ollama.log") -Err (Join-Path $RunDir "ollama.err.log")
     if (-not (Wait-Http "$OllamaUrl/api/version" 60 "Ollama")) { Fail "Ollama no arrancó; revisa $RunDir\ollama.err.log" }
 }

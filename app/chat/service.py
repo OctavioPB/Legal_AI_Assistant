@@ -115,7 +115,14 @@ class Citation(BaseModel):
     # ADR-054: `federal_scope` = a federal-matters-only code (CCF, CPF) cited in a state session.
     # ADR-077: `transitional` = a transitorio of a reform decree (may be spent). First match wins.
     applicability: (
-        Literal["special_regime", "collective_regime", "federal_scope", "transitional"] | None
+        Literal[
+            "special_regime",
+            "collective_regime",
+            "federal_scope",
+            "federal_scope_us",
+            "transitional",
+        ]
+        | None
     ) = None
 
 
@@ -255,7 +262,15 @@ def _citations(
                 regime=reg.code if reg else None,
                 regime_label=reg.label if reg else None,
                 applicability=mismatch(reg, case)
-                or ("federal_scope" if scope else None)
+                or (
+                    (
+                        "federal_scope_us"
+                        if ctx is not None and ctx.country == "US"
+                        else "federal_scope"
+                    )
+                    if scope
+                    else None
+                )
                 or ("transitional" if transitional(c) else None),
             )
         )

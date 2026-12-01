@@ -30,6 +30,10 @@
   A law it cannot name from the closed catalog is reported as not loaded / not identified, never guessed.
 - A catalog row may have no sources (Nevada, migration 0018: its official site refuses automated downloads,
   ADR-053). A session there is refused for lack of sources; nothing from another state is offered instead.
+  Mexico City is the same since ADR-095: the Consejería's robots.txt disallows the folder of its codes and the
+  Congress' host fails its TLS check. A CDMX session sees federal law only.
+- Mérida (migration 0026, ADR-095) is the first municipality outside Nuevo León with sources: a Mérida session
+  stacks Mérida, Yucatán and the federation.
 - Matter scope (ADR-025) lives in the same predicate: a chunk that belongs to a matter is searched only by a
   session of that matter (`SessionContext.matter_id`, taken from the conversation, never from text). A firm
   document is filed under a catalog jurisdiction and stacks like any other source.

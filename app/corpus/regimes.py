@@ -115,13 +115,19 @@ def mismatch(cited: Regime | None, case_regime: str | None) -> Reason | None:
 # municipal session (which stacks federal law by design) a civil or criminal question of the common
 # order is governed by the state's own code, so a citation of these two is flagged, never refused.
 # The Ley Federal del Trabajo and the Constitution are NOT here: they govern every state.
-FEDERAL_SCOPE_CODES: tuple[str, ...] = ("MX-FED-CCF-", "MX-FED-CPF-")
+# ADR-095: in a US state session, the federal crimes title and the federal rules of procedure and
+# evidence govern federal crimes and federal courts only; the state's own code governs the rest.
+FEDERAL_SCOPE_CODES: tuple[str, ...] = (
+    "MX-FED-CCF-", "MX-FED-CPF-",
+    "US-FED-USC18-", "US-FED-FRCRP-", "US-FED-FRCP-", "US-FED-FRE-",
+)  # fmt: skip
 
 
 def federal_scope(cite_id: str, country: str, level: str) -> bool:
-    """A federal-matters-only code cited in a Mexican state or municipal session."""
+    """A federal-matters-only code cited in a state or municipal session of its own country."""
     return (
-        country == "MX"
+        country in ("MX", "US")
+        and cite_id.startswith(f"{country}-FED-")
         and level in ("state", "municipal")
         and cite_id.startswith(FEDERAL_SCOPE_CODES)
     )

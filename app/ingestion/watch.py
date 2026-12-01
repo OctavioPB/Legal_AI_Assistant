@@ -108,6 +108,20 @@ class Outcome:
     counts: dict[str, int] = field(default_factory=dict)
 
 
+# ADR-095, read only when none of the forms above matches: the headers of the State of Mexico
+# ("Última reforma POGG 09 de noviembre de 2026"), Baja California Sur ("Última reforma publicada
+# BOGE 08-09-2026"), Zacatecas ("Última Reforma POG 18-07-2026", "Última actualización 16-09-2026"),
+# Yucatán ("Última reforma D.O. 28-julio-2026", "Última Reforma: 07-junio-2022") and Mérida ("Última
+# reforma publicada en Gaceta Municipal el 29 de diciembre de 2025"); same line, never a guess.
+_REFORM_DATE_STATE = re.compile(
+    r"[ÚU]ltima\s+(?:reforma|actualizaci[óo]n)(?:\s+publicada)?"
+    r"(?:\s+en\s+(?:el|la)\s+Gaceta\s+Municipal)?\s*:?\s*(?:POGG|POG|BOGE|D\.\s?O\.)?\s*[:.]?\s*"
+    r"(?:el\s+)?(\d{1,2})(?:\s+de\s+|\s*[-/]\s*)(" + "|".join(_MONTHS) + r"|\d{1,2})"
+    r"(?:\s+de\s+|\s*[-/]\s*)(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -120,6 +134,10 @@ def published_on(text_: str) -> date | None:
         w = _REFORM_DATE_WORDS.search(head)
         if w:
             return date(int(w.group(3)), _MONTHS[w.group(2).lower()], int(w.group(1)))
+        s = _REFORM_DATE_STATE.search(head)
+        if s:
+            mon = s.group(2).lower()
+            return date(int(s.group(3)), _MONTHS.get(mon) or int(mon), int(s.group(1)))
     except ValueError:
         return None
     return None

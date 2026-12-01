@@ -16,6 +16,11 @@ from app.orchestration.ollama import DEFAULT_URL, model_digest
 from app.orchestration.resilient import ProviderError
 
 BATCH = 32
+# ADR-095: an embedding is computed in one physical batch, and Ollama's default (2 048 tokens)
+# refused longer inputs with 413 although the model and `embedder_window` take 8 192. Raising the
+# batch to the window leaves every vector bit-identical (checked on stored chunks up to 1 987
+# tokens).
+NUM_BATCH = 8192
 
 
 class OllamaEmbedder:
@@ -40,7 +45,13 @@ class OllamaEmbedder:
         for attempt in range(self._retries):
             try:
                 res = self._http.post(
-                    "/api/embed", json={"model": self.model, "input": texts, "truncate": False}
+                    "/api/embed",
+                    json={
+                        "model": self.model,
+                        "input": texts,
+                        "truncate": False,
+                        "options": {"num_batch": NUM_BATCH, "num_ctx": NUM_BATCH},
+                    },
                 )
                 if res.status_code >= 500:
                     raise ProviderError(f"ollama {res.status_code}: {res.text[:160]}")

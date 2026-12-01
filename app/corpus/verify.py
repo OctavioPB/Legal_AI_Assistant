@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, text
 
 from app.corpus.lineage import successions
+from app.corpus.verify_ext import US_LABELS, US_LAWS, florida_doc, mx_state_laws, us_unit
 from app.ingestion.corpus import BY_KEY
 from app.validation.validator import _ELLIPSIS, fold_words
 
@@ -83,7 +84,7 @@ _LAWS: tuple[LawName, ...] = (
         r"constitucion\s+politica\s+de\s+los\s+estados\s+unidos\s+mexicanos|\bcpeum\b"
         r"|constitucion\s+(?:politica\s+)?federal|carta\s+magna"
         r"|\bconstitucion\b(?!\s+(?:politica\s+)?(?:del|de\s+la|para|de)\s+(?:estado|ciudad|nuevo|baja|"
-        r"jalisco|california|guanajuato|michoacan))",
+        r"jalisco|california|guanajuato|michoacan|aguascalientes|queretaro|zacatecas|yucatan))",
         "Constitución Política de los Estados Unidos Mexicanos",
     ),
     LawName(
@@ -221,7 +222,13 @@ _LAWS: tuple[LawName, ...] = (
         "Ley General en Materia de Delitos Electorales",
     ),
 )
-_AMBIGUOUS = re.compile(r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+nuevo))")
+# ADR-095: the state codes loaded on 2026-12-01, named with their state, go first: a specific name
+# ("Código Civil de Zacatecas") is never read as a bare or federal one
+_LAWS = tuple(LawName(k, pat, label) for k, pat, label in mx_state_laws()) + _LAWS
+_AMBIGUOUS = re.compile(
+    r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+(?:nuevo|aguascalientes|queretaro|zacatecas|"
+    r"yucatan|baja)))"
+)
 _ANY_LAW = re.compile("|".join(f"(?:{law.pattern})" for law in _LAWS))
 _ANAPHORA = re.compile(
     r"(?:de\s+la\s+|del\s+)?(?:citad[ao]|mism[ao]|referid[ao]|invocad[ao]|dich[ao])\s+"
@@ -232,7 +239,7 @@ _ANAPHORA = re.compile(
 # "47", "47o" (47º folded), "47 bis", "15-C", "153A", "2o.-A" (ADR-092: the LIVA's own form). A
 # spaced single letter is NOT a suffix ("47 a la").
 _NUM = (
-    r"\d{1,4}(?:o\b\.?)?"
+    r"\d{1,4}(?:\.\d{1,4}(?=\W|$))?(?:o\b\.?)?"  # ADR-095: "2.345" (State of Mexico)
     r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
 )
 _ROMAN = r"[ivxlc]{1,7}"
@@ -274,8 +281,9 @@ _US_LAWS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
         "FL_LABOR",
         "Florida Statutes",
         rf"(?:fla\.?\s*stat\.?(?:\s+ann\.?)?|florida\s+statutes)\s*,?\s*{_SEC}"
-        rf"(?P<sec>\d{{3}}\.\d{{2,4}}){_SUBS}",
-        rf"{_SEC}(?P<sec2>\d{{3}}\.\d{{2,4}}){_SUBS2}\s*,\s*"
+        # ADR-095: one- and two-digit chapters too (ch. 61 dissolution of marriage, ch. 90 evidence)
+        rf"(?P<sec>\d{{1,3}}\.\d{{2,4}}){_SUBS}",
+        rf"{_SEC}(?P<sec2>\d{{1,3}}\.\d{{2,4}}){_SUBS2}\s*,\s*"
         rf"(?:fla\.\s*stat\.?|f\.\s*s\.|florida\s+statutes)",
     ),
     _us(
@@ -320,15 +328,22 @@ class Ref(BaseModel):
     fraccion: str | None = None
     inciso: str | None = None
     us_subs: tuple[str, ...] = ()
+    # ADR-095: a US unit that is not a "§" section (a rule, a constitutional provision, a Texas
+    # article): its cite token and how it is written
+    us_token: str | None = None
+    display: str | None = None
     span: tuple[int, int]
     quotes: tuple[str, ...] = ()
 
 
 def _norm_article(raw: str) -> str:
-    m = re.match(r"(\d+)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
+    m = re.match(
+        r"(\d+(?:\.\d+)?)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip()
+    )
     if not m:
         return raw.upper()
-    return m.group(1) + (m.group(2) or "").upper()
+    # the parser's own token: "2.345" -> 2P345 (normalizer_mx, ADR-095)
+    return m.group(1).replace(".", "P") + (m.group(2) or "").upper()
 
 
 def _split_list(raw: str, item: str) -> list[str]:
@@ -471,7 +486,8 @@ def extract(brief: str) -> list[Ref]:
                 if len(refs) >= MAX_REFS:
                     return refs
     taken: list[tuple[int, int]] = []
-    for official_id, label, rx in _US_LAWS:
+    extra = tuple((k, US_LABELS[k], re.compile(p)) for k, p in US_LAWS if k in US_LABELS)
+    for official_id, label, rx in _US_LAWS + extra:
         for m in rx.finditer(folded):
             if any(a < m.end() and m.start() < b for a, b in taken):
                 continue  # already read as another state's reference
@@ -480,13 +496,20 @@ def extract(brief: str) -> list[Ref]:
             sec = groups.get("sec") or groups.get("sec2")
             marks = groups.get("subs") or groups.get("subs2") or ""
             subs = re.findall(r"\(([a-z0-9]{1,4})\)", marks)
+            oid, lab = official_id, label
+            if oid == "FL_LABOR" and sec:  # one numbering, several loaded documents (ADR-095)
+                oid = florida_doc(sec) or oid
+                lab = BY_KEY[oid].title if oid in BY_KEY else lab
+            unit = us_unit(oid, groups)
             refs.append(
                 Ref(
-                    official_id=official_id,
-                    law_label=label,
+                    official_id=oid,
+                    law_label=lab,
                     resolution="named",
-                    article=sec,
+                    article=unit[0] if unit else sec,
                     us_subs=tuple(subs),
+                    us_token=unit[0] if unit else None,
+                    display=unit[1] if unit else None,
                     span=(m.start(), m.end()),
                     quotes=quotes_for(sentence_of(m.start())),
                 )
@@ -501,10 +524,16 @@ def stem(ref: Ref) -> str | None:
         return None
     d = BY_KEY.get(ref.official_id) or APPROVED[ref.official_id]
     base = f"{d.country}-{d.scope}-{d.code}"
+    if d.grammar == "us" and ref.us_token:
+        s = f"{base}-{ref.us_token}"
+        for sub in ref.us_subs:
+            s += f"-SUB{sub.upper()}"
+        return s
     if d.grammar == "us":
         # the parser's own token rule (normalizer_us): "1102.5" -> 1102P5, "23-363" -> 23363
         s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', ref.article.replace('.', 'P')).upper()}"
-        for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, len(ref.us_subs))]:
+        depth = 1 if ref.official_id.startswith("FL_") else len(ref.us_subs)
+        for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, depth)]:
             s += f"-SUB{sub.upper()}"
         return s
     s = f"{base}-ART{ref.article}"
@@ -533,7 +562,9 @@ class Finding(BaseModel):
 
 def human_ref(ref: Ref) -> str:
     parts: list[str] = []
-    if ref.article:
+    if ref.display:
+        parts.append(ref.display + "".join(f"({s})" for s in ref.us_subs))
+    elif ref.article:
         parts.append(
             ("§ " if ref.official_id and _grammar(ref.official_id) == "us" else "art. ")
             + ref.article

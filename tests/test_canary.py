@@ -36,9 +36,18 @@ ROBOTS = {
     "https://www.congresobc.gob.mx/robots.txt", "https://congreso-gto.s3.amazonaws.com/robots.txt",
     "https://congresoweb.congresojal.gob.mx/robots.txt",
     "https://www.congresogto.gob.mx/robots.txt",  # ADR-066: Guanajuato's listing page
+    # ADR-095: Aguascalientes, State of Mexico, Querétaro, Zacatecas
+    "https://congresoags.gob.mx/robots.txt", "https://legislacion.edomex.gob.mx/robots.txt",
+    "https://site.legislaturaqueretaro.gob.mx/robots.txt", "https://www.congresozac.gob.mx/robots.txt",
 }  # fmt: skip
 GTO = BY_KEY["CC_GTO"]
-INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+# ADR-095: Baja California Sur (Word), Yucatán (prepared), Mérida and every new US source are inbox-only
+ADR095_INBOX = {
+    k for k in BY_KEY
+    if k.endswith(("_BCS", "_YUC", "_MER"))
+    or (k.startswith(("US_", "CA_", "TX_", "FL_")) and k not in ("CA_LABOR_CODE", "TX_LABOR_CODE", "FL_LABOR"))
+}  # fmt: skip
+INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"} | ADR095_INBOX
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
@@ -153,11 +162,11 @@ def test_the_report_puts_problems_first_and_counts_them() -> None:
         ).values()
     )
     text = report(checks, datetime(2026, 11, 18, 10, 23, tzinfo=UTC))
-    assert "**1 de 19 fuentes con problemas.**" in text
+    assert f"**1 de {len(CORPUS) + 4} fuentes con problemas.**" in text
     rows = [ln for ln in text.splitlines() if ln.startswith("| `")]
     assert rows[0].startswith("| `CPF`") and "bloqueada" in rows[0]
     clean = report(list(run(fetcher()).values()), datetime(2026, 11, 18, tzinfo=UTC))
-    assert "Las 19 fuentes responden y se leen bien." in clean
+    assert f"Las {len(CORPUS) + 4} fuentes responden y se leen bien." in clean
 
 
 def test_the_canary_speaks_with_the_watchers_user_agent() -> None:

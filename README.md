@@ -256,12 +256,11 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, each loaded with its legal structure: 33 documents and about 41,200 current
-retrieval units. The first eight laws came with the demo; seven state codes were added on 2026-11-28
-([ADR-053](docs/engineering/architecture.md)); five federal codes (ADR-076) and thirteen federal laws of four more branches
-(ADR-092) on 2026-11-29 and 30, each approved by the operator from the Chamber of Deputies' official index and fetched by
-the reform watcher. Sources without a fixed official file are brought through the inbox
-([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
+The demo corpus is statutes, each loaded with its legal structure: 117 documents. The first eight laws came with the
+demo; seven state codes were added on 2026-11-28 ([ADR-053](docs/engineering/architecture.md)); five federal codes
+(ADR-076) and thirteen federal laws of four more branches (ADR-092) on 2026-11-29 and 30; on 2026-12-01 six more Mexican
+states, Yucatán and Mérida by branch, and US federal and state law for every branch the Mexican corpus covers (ADR-095).
+Sources without a fixed official file are brought through the inbox ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
 |---|---|
@@ -271,12 +270,16 @@ the reform watcher. Sources without a fixed official file are brought through th
 | Mexico, federal: immigration | Ley de Migración, Ley sobre Refugiados, Protección Complementaria y Asilo Político, Ley de Nacionalidad |
 | Mexico, federal: tax | Código Fiscal de la Federación, Ley del Impuesto sobre la Renta, Ley del Impuesto al Valor Agregado |
 | Mexico, federal: electoral | LGIPE, Ley General del Sistema de Medios de Impugnación en Materia Electoral, Ley General de Partidos Políticos, Ley General en Materia de Delitos Electorales |
+| Mexico, Aguascalientes / Estado de México / Querétaro / Baja California Sur / Zacatecas / Yucatán (states) | each state's Constitución, Código Civil (and Código Familiar in Zacatecas and Yucatán), Código Penal, Código de Procedimientos Civiles, Código Fiscal (Financiero in the State of Mexico), electoral code or law and, except Aguascalientes, its administrative procedure code or law |
 | Mexico, Nuevo León / Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |
-| United States, California | Labor Code |
-| United States, Texas | Labor Code, Title 2 (Protection of Laborers) |
-| United States, Florida | Florida Statutes ch. 448, 450 and 760 (labor regulations, child labor, civil rights) |
-| United States, Arizona | Arizona Revised Statutes 23-350 to 23-381 (wages, minimum wage, earned paid sick time) |
+| Mexico, Mérida (municipal) | Bando de Policía y Gobierno, Reglamento de Construcciones |
+| Mexico, Ciudad de México | nothing: the Consejería's robots.txt disallows its codes' folder and the Congress' host fails its TLS check; a CDMX session sees federal law only |
+| United States, federal | Constitution; U.S. Code Title 8 ch. 12 (immigration), Title 18 Part I (crimes), Title 26 Subtitle A (income taxes), Title 29 (NLRA, FLSA), Title 42 ch. 21 (§§ 1981-1996, Title VII), Title 52 (elections), APA (5 U.S.C. §§ 551-559, 701-706); Federal Rules of Civil and Criminal Procedure and of Evidence |
+| United States, California | Constitution; Civil, Family, Penal, Civil Procedure, Commercial, Elections and Labor codes; Revenue and Taxation Code (sales and use, personal income, corporation taxes); Government Code's APA |
+| United States, Texas | Constitution; Penal, Family, Civil Practice and Remedies, Business and Commerce, Election and Tax codes; Code of Criminal Procedure; Labor Code Title 2 |
+| United States, Florida | Constitution; Florida Statutes by branch: civil, family, crimes, criminal procedure, civil procedure and evidence, commercial, taxation, elections, administrative procedure, immigration enforcement, labor |
+| United States, Arizona | Arizona Revised Statutes 23-350 to 23-381 (wages, minimum wage, earned paid sick time); the robots.txt asks 120 s per page, so more is read slowly (ADR-095) |
 | United States, Nevada | nothing: the official site refuses automated downloads (403); a Nevada session is refused |
 
 Selecting Monterrey searches Monterrey, Nuevo León and the federation, and nothing from any other

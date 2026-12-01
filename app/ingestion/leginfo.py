@@ -120,7 +120,9 @@ class Extraction:
 
 
 def _natural(s: str) -> list[Any]:
-    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s.strip(".")) if t]
+    # (0, number) / (1, text): a code whose section labels put a letter where another has a number
+    # (the Civil, Penal and Civil Procedure codes) still sorts; same-kind comparisons are unchanged
+    return [(0, int(t)) if t.isdigit() else (1, t) for t in re.split(r"(\d+)", s.strip(".")) if t]
 
 
 def _clean(v: str) -> str | None:

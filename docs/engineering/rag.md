@@ -33,6 +33,18 @@
 - US states other than California are converted to the California dump format by `scripts/extract_us_statutes.py`,
   which puts on their own line only the subdivision levels the US grammar types correctly (Texas nests like
   California; Florida's (1)/(a)/1. keeps only (1) as a unit; Arizona's sections are whole units).
+- ADR-095: the United States Code (USLM XML) is converted by `scripts/extract_uscode.py` (subsection, paragraph,
+  subparagraph and clause on their own line; deeper levels joined; notes dropped); the US grammar also reads
+  "§ 2000e-2", "Rule 4.", "Art. 1.01." (Texas Code of Criminal Procedure) and constitutions as "Art. I, § 8." /
+  "Amend. XIV, § 1." / "Art. V." (a section number repeats in every article, so it carries its article). The MX grammar
+  reads book-numbered articles, "Artículo 2.345.-" (State of Mexico). Per-source preparation that only removes front
+  matter or restores a heading word lives in `scripts/prep_mx_state_text.py` (Baja California Sur, Yucatán, Querétaro)
+  and is listed in MANIFEST.md; every rule was checked to leave every loaded text's parse identical.
+- Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
+  input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
+  `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
+  starts. Not a threshold change: vectors of stored chunks (up to 1 987 tokens) were checked bit-identical. An input
+  over 8 192 still fails loudly, never truncated.
 - Navigation chunks (índice, tabla de contenidos, lists of articles) get `is_navigation=true` and
   are excluded at query time. They list every heading of the code and out-rank the articles they
   point to.

@@ -88,3 +88,35 @@ las respuestas fiscales sobre el impuesto sobre la renta no reflejan esa reforma
 **LGSMIME / LGMIME:** la LGMIME de 2023 fue invalidada por la SCJN y no se cargó; la LGSMIME «recupera vigencia».
 Revisión pendiente por una persona: las fechas de versión, el alcance de las sentencias de la SCJN y los términos
 de uso.
+
+## Ampliación 2026-12-01: seis estados, Mérida y todas las ramas en EE. UU. (ADR-095)
+
+Descargadas de las fuentes oficiales con las reglas de siempre (una petición por archivo, User-Agent genérico,
+robots.txt respetado, ningún bloqueo evadido). Revisión pendiente por una persona: los términos de uso de cada
+sitio y las fechas de vigencia. Ramas por estado: constitución, civil (y familiar donde va aparte), penal,
+procedimientos civiles, fiscal, electoral y procedimiento administrativo.
+
+| Entidad | Sitio oficial | Formato | Notas |
+|---|---|---|---|
+| Aguascalientes | congresoags.gob.mx, `agenda_legislativa/leyes/descargarPdf/<id>` | PDF | 6 leyes (sin ley de procedimiento administrativo propia en el listado) |
+| Estado de México | legislacion.edomex.gob.mx, `files/pdf/{cod,ley}/vig/*.pdf` | PDF | numeración por libro («Artículo 2.345»): la gramática la lee (ADR-095) |
+| Querétaro | site.legislaturaqueretaro.gob.mx/CloudPLQ/InvEst (enlazado desde legislaturaqueretaro.gob.mx, que solo responde por http) | PDF | cada PDF abre con una «Ficha genealógica»; sin fecha de última reforma legible |
+| Baja California Sur | cbcs.gob.mx/LEYES-BCS/*.doc | Word 97 | convertidos con LibreOffice a texto; la Constitución imprime «1o.-» sin la palabra «Artículo»: `scripts/prep_mx_state_text.py bare-articles` la restituye (189 encabezados) |
+| Zacatecas | congresozac.gob.mx/65/ley&cual=<id>&tipo=pdf | PDF | incluye el Código Familiar |
+| Yucatán | congresoyucatan.gob.mx/storage/... | PDF y RTF | cada archivo trae el decreto de expedición, su exposición de motivos y a veces un índice antes del texto vigente: `prep_mx_state_text.py yucatan` los quita (no son ley); el Código de Procedimientos Civiles en PDF es un escaneo y se tomó el RTF oficial |
+| Mérida (municipal) | portalciudadano.merida.gob.mx/regulaciones_archivos/<id>/... | PDF | Bando de Policía y Gobierno, Reglamento de Construcciones; www.merida.gob.mx responde con un desafío anti-bots: no se usó |
+
+**Ciudad de México no se cargó.** El robots.txt de data.consejeria.cdmx.gob.mx prohíbe `/images/`, donde están
+los PDF de los códigos, y congresocdmx.gob.mx falla su verificación TLS (su robots.txt no se puede leer). Se
+registra y no se evade; una persona puede traer los códigos a `data/corpus/inbox/`.
+
+### Estados Unidos
+
+| Jurisdicción | Fuente oficial | Extracción |
+|---|---|---|
+| Federal: Constitución | archives.gov/founding-docs (tres transcripciones; Crawl-delay 10 respetado) | `scripts/extract_us_constitution.py` |
+| Federal: U.S. Code y reglas | uscode.house.gov, release point 119-149 (23 nov 2026), USLM XML: títulos 5 (APA), 8 cap. 12 (INA), 18 parte I, 18a (FRCrP), 26 subtítulo A, 28a (FRCP, FRE), 29 (NLRA, FLSA), 42 cap. 21 (§§ 1981-1996, Título VII), 52 | `scripts/extract_uscode.py` |
+| California | volcado oficial `pubinfo_2025.zip` (1.3 GB, una petición, borrado tras extraer): CONS, CIV, FAM, PEN, CCP, COM, ELEC, RTC (§§ 6001-7176, 17001-19802, 23001-25141), GOV (§§ 11340-11529, APA) | `scripts/extract_ca_code.py [--sections]`, `scripts/extract_ca_constitution.py` |
+| Texas | tcss.legis.texas.gov/resources/Zips: CN, PE, FA, CP, BC, EL, TX, CR | `scripts/extract_us_statutes.py tx --prefix` |
+| Florida | leg.state.fl.us, un capítulo por página (53 capítulos) y la Constitución en una página | `extract_us_statutes.py fl`, `scripts/extract_fl_constitution.py` |
+| Arizona | azleg.gov, una página por sección, `Crawl-delay: 120` respetado | selección acotada (Declaración de Derechos y secciones centrales por rama): los títulos completos tomarían días |

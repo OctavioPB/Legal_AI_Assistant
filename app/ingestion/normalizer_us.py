@@ -25,7 +25,17 @@ _HEADING = re.compile(
 )
 # "§ 1102.5", "§ 61.0031" (Texas), "§ 448.110" (Florida), "§ 23-361.01" (Arizona: title-section).
 # The hyphen was added for Arizona; California's parse is identical with or without it (checked).
-_SECTION = re.compile(r"^§\s*(?P<num>\d+(?:[.-]\d+)*[A-Za-z]?)\.?\s*(?P<rest>.*)$")
+# ADR-095: the United States Code numbers sections with letters inside ("§ 2000e-2", "§ 1324a") and
+# the federal rules are "Rule 4.", "Rule 5.1."; a constitution's sections repeat their numbers in
+# every article, so they carry it: "Art. I, § 8.", "Amend. XIV, § 1." (Texas: "Art. 1, § 3."), and
+# an article or amendment without sections is one unit: "Art. V.", "Amend. I."; Texas' Code of
+# Criminal Procedure numbers articles, "Art. 1.01.". Every loaded state text parses identically.
+_PRE = r"(?:Art|Amend)\.\s+(?:[IVXLC]+[A-Z]?|\d+[A-Za-z]?)"  # California: "Art. XIIIA"
+_SECTION = re.compile(
+    rf"^(?:(?P<pre>{_PRE}),\s+)?(?P<kind>§|Rule|Art\.(?=\s*\d+[A-Za-z]*\.\d))\s*"
+    r"(?P<num>\d+[A-Za-z]*(?:[.-]\d+[A-Za-z]*)*)\.?\s*(?P<rest>.*)$"
+)
+_WHOLE = re.compile(rf"^(?P<pre>{_PRE})\.\s+(?P<rest>.*)$")
 _SUB = re.compile(r"^\((?P<tok>[A-Za-z]{1,4}|\d{1,3})\)")
 _ROMAN_LOWER = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
 _DEROGA = re.compile(r"\b(?:repealed|inoperative)\b", re.IGNORECASE)
@@ -117,11 +127,25 @@ def parse(src: str) -> list[Node]:
             chain = new_chain
             return
         m = _SECTION.match(s)
-        if m:
-            num = m["num"]
+        whole = None if m else _WHOLE.match(s)
+        if m or whole:
             lead = len(text) - len(text.lstrip())
+            if m:
+                num = m["num"]
+                word, prefix = {"Rule": ("Rule", "RULE"), "Art.": ("Art.", "ART")}.get(
+                    m["kind"], ("§", "SEC")
+                )
+                label = f"{word} {num}"
+                token = prefix + _ident(num.replace(".", "P")).upper()
+                if m["pre"]:
+                    label = f"{m['pre']}, {label}"
+                    token = _ident(m["pre"]).upper() + token
+            else:
+                assert whole is not None
+                m = whole
+                label, token = whole["pre"], _ident(whole["pre"]).upper()
             node = new(
-                "articulo", f"§ {num}", "SEC" + _ident(num.replace(".", "P")).upper(),
+                "articulo", label, token,
                 start + lead, start + lead + len(s[: len(s) - len(m["rest"])].rstrip()), 5,
             )  # fmt: skip
             rest = m["rest"]

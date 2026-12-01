@@ -1,0 +1,1703 @@
+{
+ "run_id": "golden-20261201T210654Z-adr095-states-full",
+ "ts": "20261201T210654Z",
+ "tag": "adr095-states-full",
+ "commit": "615acdc",
+ "dirty": true,
+ "suite": "golden_states_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "c201ec230e38b71c901f3f931fc4a2ed169caf960b64314f01ada7d496bbe20e",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 4,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 4
+ },
+ "n_cases": 25,
+ "n_by_category": {
+  "jurisdiction_isolation": 8,
+  "exact_identifier": 6,
+  "refusal_required": 4,
+  "statutory_lookup": 5,
+  "cross_lingual": 2
+ },
+ "summary": {
+  "overall": {
+   "n": 25,
+   "recall_at_k": 0.9524,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.75,
+   "refusal_accuracy": 0.75,
+   "false_refusal": 0.0476,
+   "citation_precision": 1.0,
+   "gold_citation": 0.9,
+   "regeneration_rate": 0.08,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.2084,
+   "char_recall_at_k": 0.8439,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 5,
+    "recall_at_k": 0.8,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.8,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2017,
+    "char_recall_at_k": 0.6462,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 6,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.3781,
+    "char_recall_at_k": 0.8758,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 8,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.125,
+    "citation_precision": 1.0,
+    "gold_citation": 0.8571,
+    "regeneration_rate": 0.25,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1151,
+    "char_recall_at_k": 0.9046,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 4,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.75,
+    "refusal_accuracy": 0.75,
+    "false_refusal": null,
+    "citation_precision": 1.0,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 2,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0896,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 20,
+    "n": 21,
+    "rate": 0.9524,
+    "lower": 0.7618,
+    "upper": 0.9988
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1372
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1372
+   },
+   "gate_refusal_on_refuse": {
+    "k": 3,
+    "n": 4,
+    "rate": 0.75,
+    "lower": 0.1941,
+    "upper": 0.9937
+   },
+   "refusal_accuracy": {
+    "k": 3,
+    "n": 4,
+    "rate": 0.75,
+    "lower": 0.1941,
+    "upper": 0.9937
+   },
+   "false_refusal": {
+    "k": 1,
+    "n": 21,
+    "rate": 0.0476,
+    "lower": 0.0012,
+    "upper": 0.2382
+   },
+   "citation_precision": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "lower": 0.8843,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 18,
+    "n": 20,
+    "rate": 0.9,
+    "lower": 0.683,
+    "upper": 0.9877
+   },
+   "regeneration_rate": {
+    "k": 2,
+    "n": 25,
+    "rate": 0.08,
+    "lower": 0.0098,
+    "upper": 0.2603
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 21,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1611
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8,
+     "lower": 0.2836,
+     "upper": 0.9949
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "citation_precision": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "lower": 0.7354,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8,
+     "lower": 0.2836,
+     "upper": 0.9949
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "citation_precision": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lower": 0.6306,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 8,
+     "rate": 0.125,
+     "lower": 0.0032,
+     "upper": 0.5265
+    },
+    "citation_precision": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0,
+     "lower": 0.6637,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 6,
+     "n": 7,
+     "rate": 0.8571,
+     "lower": 0.4213,
+     "upper": 0.9964
+    },
+    "regeneration_rate": {
+     "k": 2,
+     "n": 8,
+     "rate": 0.25,
+     "lower": 0.0319,
+     "upper": 0.6509
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "gate_refusal_on_refuse": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "lower": 0.1941,
+     "upper": 0.9937
+    },
+    "refusal_accuracy": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "lower": 0.1941,
+     "upper": 0.9937
+    },
+    "false_refusal": null,
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "citation_precision": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 25,
+  "latency": {
+   "retrieval_p50": 4.08,
+   "retrieval_p95": 6.97,
+   "total_p50": 22.12,
+   "total_p95": 43.36
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "gs1-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BC-CCBC-ART2272-v2026.11.30",
+    "MX-BC-CCBC-ART2283-v2026.11.30",
+    "MX-BC-CCBC-ART2326BIS-v2026.11.30",
+    "MX-BC-CCBC-ART2273-v2026.11.30",
+    "MX-BC-CCBC-ART2359-v2026.11.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-BC-CCBC-ART2272-v2026.11.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.967999999999847,
+   "total_s": 40.53099999999995,
+   "request_id": "70d3d440-4269-47bb-b300-c1db9520b207",
+   "error": null,
+   "query": "¿Cuándo existe un contrato de arrendamiento?",
+   "answer": "Existe arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-BC-CCBC-ART2272-v2026.11.30].",
+   "char_precision": 0.10883116883116883,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-BC-CCBC-ART2272-v2026.11.30": [
+     "ARTICULO 2272.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación; y de veinte años para las fincas destinadas al comercio o al ejercicio de una industria.\n\nPárrafo Reformado Artículo Reformado"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GTO-CCGTO-ART1899-v2025.12",
+    "MX-GTO-CCGTO-ART1910-v2025.12",
+    "MX-GTO-CCGTO-ART1992-v2025.12",
+    "MX-GTO-CCGTO-ART1908-v2025.12",
+    "MX-GTO-CCGTO-ART1909-v2025.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GTO-CCGTO-ART1899-v2025.12",
+    "MX-GTO-CCGTO-ART1908-v2025.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.17199999999957,
+   "total_s": 21.54699999999957,
+   "request_id": "ca309210-7834-4ca4-9065-4c2bcb86b13d",
+   "error": null,
+   "query": "¿Cuándo existe un contrato de arrendamiento?",
+   "answer": "Existe arrendamiento cuando las dos partes contratantes se obligan recíprocamente: una, a conceder el uso o goce temporal de una cosa, y la otra a pagar por ese uso o goce un precio cierto [cite: MX-GTO-CCGTO-ART1899-v2025.12].\n\n[análisis propio] Es importante considerar que, de acuerdo con la legislación aplicable, los contratos de arrendamiento deben celebrarse por escrito [cite: MX-GTO-CCGTO-ART1908-v2025.12].",
+   "char_precision": 0.07582755966127791,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GTO-CCGTO-ART1899-v2025.12": [
+     "Art. 1899. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente: una, a conceder el uso o goce temporal de una cosa, y la otra a pagar por ese uso o goce un precio cierto."
+    ],
+    "MX-GTO-CCGTO-ART1908-v2025.12": [
+     "Art. 1908. Los contratos de arrendamiento deben celebrarse por escrito."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CCMICH-ART1559-v2022.09",
+    "MX-MICH-CCMICH-ART1570-v2022.09",
+    "MX-MICH-CCMICH-ART1639-v2022.09",
+    "MX-MICH-CCMICH-ART1656-v2022.09",
+    "MX-MICH-CCMICH-ART1621-v2022.09"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CCMICH-ART1559-v2022.09"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.453000000000429,
+   "total_s": 13.015000000000327,
+   "request_id": "ce918d2f-6bf6-42ff-b380-f70e42b8f811",
+   "error": null,
+   "query": "¿Cuándo existe un contrato de arrendamiento?",
+   "answer": "Existe arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto [cite: MX-MICH-CCMICH-ART1559-v2022.09].",
+   "char_precision": 0.20749871597329225,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CCMICH-ART1559-v2022.09": [
+     "Artículo 1559. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación; de quince para las fincas destinadas al comercio y veinte para las fincas destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-004",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CCJAL-ART1391-v2026.11.30",
+    "MX-JAL-CCJAL-ART1394BIS-v2026.11.30",
+    "MX-JAL-CCJAL-ART1394-v2026.11.30",
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727",
+    "MX-FED-CCF-ART1916BIS-v2025.11.14r224727"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727",
+    "MX-JAL-CCJAL-ART1391-v2026.11.30",
+    "MX-FED-CCF-ART1916-FRACI-v2025.11.14r224727"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.563000000000102,
+   "total_s": 22.125,
+   "request_id": "b94ebaea-bf50-4fa4-b0b9-da46f633f300",
+   "error": null,
+   "query": "¿Qué se entiende por daño moral?",
+   "answer": "Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás [cite: MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727]. Asimismo, la violación de cualesquiera de los derechos de personalidad produce el daño moral, el cual es independiente del daño material [cite: MX-JAL-CCJAL-ART1391-v2026.11.30].\n\nSe presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas [cite: MX-FED-CCF-ART1916-FRACI-v2025.11.14r224727].",
+   "char_precision": 0.08883202339608846,
+   "char_recall": 0.7308270676691729,
+   "cited_texts": {
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727": [
+     "Artículo 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nPárrafo reformado DOF 10-01-1994\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme a los artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\nPárrafo reformado DOF 10-01-1994\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiere tenido la difusión original.\n\nEstarán sujetos a la reparación del daño moral de acuerdo a lo establecido por este ordenamiento y, por lo tanto, las conductas descritas se considerarán como hechos ilícitos:",
+     "Artículo 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nPárrafo reformado DOF 10-01-1994\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme a los artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\nPárrafo reformado DOF 10-01-1994\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiere tenido la difusión original.\n\nEstarán sujetos a la reparación del daño moral de acuerdo a lo establecido por este ordenamiento y, por lo tanto, las conductas descritas se considerarán como hechos ilícitos:\n\nI. El que comunique a una o más personas la imputación que se hace a otra persona física o moral, de un hecho cierto o falso, determinado o indeterminado, que pueda causarle deshonra, descrédito, perjuicio, o exponerlo al desprecio de alguien;\nII. El que impute a otro un hecho determinado y calificado como delito por la ley, si este hecho es falso, o es inocente la persona a quien se imputa;\nIII. El que presente denuncias o querellas calumniosas, entendiéndose por tales aquellas en que su autor imputa un delito a persona determinada, sabiendo que ésta es inocente o que aquél no se ha cometido, y\nIV. Al que ofenda el honor, ataque la vida privada o la imagen propia de una persona.\n\nPárrafo con fracciones adicionado DOF 13-04-2007\n\nLa reparación del daño moral con relación al párrafo e incisos anteriores deberá contener la obligación de la rectificación o respuesta de la información difundida en el mismo medio donde fue publicada y con el mismo espacio y la misma circulación o audiencia a que fue dirigida la información original, esto sin menoscabo de lo establecido en el párrafo quinto del presente artículo.\n\nPárrafo adicionado DOF 13-04-2007\n\nLa reproducción fiel de información no da lugar al daño moral, aun en los casos en que la información reproducida no sea correcta y pueda dañar el honor de alguna persona, pues no constituye una responsabilidad para el que difunde dicha información, siempre y cuando se cite la fuente de donde se obtuvo.\n\nPárrafo adicionado DOF 13-04-2007 Artículo reformado DOF 31-12-1982"
+    ],
+    "MX-JAL-CCJAL-ART1391-v2026.11.30": [
+     "Artículo 1391.- La violación de cualesquiera de los derechos de personalidad produce el daño moral, que es independiente del daño material. El responsable del mismo tendrá la obligación de repararlo mediante una indemnización pecuniaria.\n\nNo se considerará daño moral el causado por el ejercicio de los derechos de opinión, crítica, expresión e información, cuando se realice en los términos y con las limitaciones que establece la Constitución Política de los Estados Unidos Mexicanos."
+    ],
+    "MX-FED-CCF-ART1916-FRACI-v2025.11.14r224727": [
+     "Artículo 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nPárrafo reformado DOF 10-01-1994\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme a los artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\nPárrafo reformado DOF 10-01-1994\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiere tenido la difusión original.\n\nEstarán sujetos a la reparación del daño moral de acuerdo a lo establecido por este ordenamiento y, por lo tanto, las conductas descritas se considerarán como hechos ilícitos:\n\nI. El que comunique a una o más personas la imputación que se hace a otra persona física o moral, de un hecho cierto o falso, determinado o indeterminado, que pueda causarle deshonra, descrédito, perjuicio, o exponerlo al desprecio de alguien;\nII. El que impute a otro un hecho determinado y calificado como delito por la ley, si este hecho es falso, o es inocente la persona a quien se imputa;\nIII. El que presente denuncias o querellas calumniosas, entendiéndose por tales aquellas en que su autor imputa un delito a persona determinada, sabiendo que ésta es inocente o que aquél no se ha cometido, y\nIV. Al que ofenda el honor, ataque la vida privada o la imagen propia de una persona.\n\nPárrafo con fracciones adicionado DOF 13-04-2007\n\nLa reparación del daño moral con relación al párrafo e incisos anteriores deberá contener la obligación de la rectificación o respuesta de la información difundida en el mismo medio donde fue publicada y con el mismo espacio y la misma circulación o audiencia a que fue dirigida la información original, esto sin menoscabo de lo establecido en el párrafo quinto del presente artículo.\n\nPárrafo adicionado DOF 13-04-2007\n\nLa reproducción fiel de información no da lugar al daño moral, aun en los casos en que la información reproducida no sea correcta y pueda dañar el honor de alguna persona, pues no constituye una responsabilidad para el que difunde dicha información, siempre y cuando se cite la fuente de donde se obtuvo.\n\nPárrafo adicionado DOF 13-04-2007 Artículo reformado DOF 31-12-1982"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-005",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CCMICH-ART1082-v2022.09",
+    "MX-MICH-CCMICH-ART1083-v2022.09",
+    "MX-MICH-CCMICH-ART1273-v2022.09",
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727",
+    "MX-FED-CCF-ART1916BIS-v2025.11.14r224727"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727",
+    "MX-MICH-CCMICH-ART1082-v2022.09"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.719000000000051,
+   "total_s": 18.359999999999673,
+   "request_id": "f1e999c0-5025-4373-9cae-d26f15ca0364",
+   "error": null,
+   "query": "¿Qué se entiende por daño moral?",
+   "answer": "En el ámbito federal, por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás [cite: MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727].\n\nPor su parte, en el Estado de Michoacán, la definición comprende la afectación que una persona sufre en sus afectos, creencias, honor, reputación, vida privada, y apariencia física, o bien en la consideración que de ella hagan los demás [cite: MX-MICH-CCMICH-ART1082-v2022.09].",
+   "char_precision": 0.3332727272727273,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727": [
+     "Artículo 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nPárrafo reformado DOF 10-01-1994\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme a los artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\nPárrafo reformado DOF 10-01-1994\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiere tenido la difusión original.\n\nEstarán sujetos a la reparación del daño moral de acuerdo a lo establecido por este ordenamiento y, por lo tanto, las conductas descritas se considerarán como hechos ilícitos:",
+     "Artículo 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspecto físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nPárrafo reformado DOF 10-01-1994\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme a los artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\nPárrafo reformado DOF 10-01-1994\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiere tenido la difusión original.\n\nEstarán sujetos a la reparación del daño moral de acuerdo a lo establecido por este ordenamiento y, por lo tanto, las conductas descritas se considerarán como hechos ilícitos:\n\nI. El que comunique a una o más personas la imputación que se hace a otra persona física o moral, de un hecho cierto o falso, determinado o indeterminado, que pueda causarle deshonra, descrédito, perjuicio, o exponerlo al desprecio de alguien;\nII. El que impute a otro un hecho determinado y calificado como delito por la ley, si este hecho es falso, o es inocente la persona a quien se imputa;\nIII. El que presente denuncias o querellas calumniosas, entendiéndose por tales aquellas en que su autor imputa un delito a persona determinada, sabiendo que ésta es inocente o que aquél no se ha cometido, y\nIV. Al que ofenda el honor, ataque la vida privada o la imagen propia de una persona.\n\nPárrafo con fracciones adicionado DOF 13-04-2007\n\nLa reparación del daño moral con relación al párrafo e incisos anteriores deberá contener la obligación de la rectificación o respuesta de la información difundida en el mismo medio donde fue publicada y con el mismo espacio y la misma circulación o audiencia a que fue dirigida la información original, esto sin menoscabo de lo establecido en el párrafo quinto del presente artículo.\n\nPárrafo adicionado DOF 13-04-2007\n\nLa reproducción fiel de información no da lugar al daño moral, aun en los casos en que la información reproducida no sea correcta y pueda dañar el honor de alguna persona, pues no constituye una responsabilidad para el que difunde dicha información, siempre y cuando se cite la fuente de donde se obtuvo.\n\nPárrafo adicionado DOF 13-04-2007 Artículo reformado DOF 31-12-1982"
+    ],
+    "MX-MICH-CCMICH-ART1082-v2022.09": [
+     "Artículo 1082. Por daño moral se entiende la afectación que una persona sufre en sus afectos, creencias, honor, reputación, vida privada, y apariencia física, o bien en la consideración que de ella hagan los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme al artículo 1079, así como el Estado y sus servidores públicos, conforme a los artículos 1094 y 1095, todos ellos del presente Código.\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\nEl monto de la indemnización lo determinará el Juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\nCuando el daño moral haya afectado a la víctima en su decoro, honor, reputación o consideración, el Juez ordenará, a petición de ésta y con cargo al responsable, la publicación de un extracto de la sentencia que refleje adecuadamente la naturaleza y alcance de la misma, a través de los medios informativos que considere convenientes. En los casos en que el daño derive de un acto que haya tenido difusión en los medios informativos, el Juez ordenará que los mismos den publicidad al extracto de la sentencia, con la misma relevancia que hubiera tenido la difusión original."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-006",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BC-CCBC-ART2122-v2026.11.30",
+    "MX-BC-CCBC-TRANS29-UNICO-v2026.11.30",
+    "MX-BC-CCBC-ART1-v2026.11.30",
+    "MX-BC-CCBC-TRANS15-PRIMERO-P1-v2026.11.30",
+    "MX-BC-CCBC-TRANS19-UNICO-v2026.11.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-BC-CCBC-ART2122-v2026.11.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.8280000000004293,
+   "total_s": 15.75,
+   "request_id": "bad0675f-7bb1-4843-be4f-d70458ebeb9a",
+   "error": null,
+   "query": "¿Qué dispone el artículo 2122 del Código Civil para el Estado de Baja California?",
+   "answer": "El artículo 2122 establece que \"Habrá compraventa cuando uno de los contratantes se obliga a transferir la propiedad de una cosa o de un derecho, y el otro a su vez se obliga a pagar por ellos un precio cierto y en dinero\" [cite: MX-BC-CCBC-ART2122-v2026.11.30].",
+   "char_precision": 0.03909660277092428,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-BC-CCBC-ART2122-v2026.11.30": [
+     "ARTICULO 2122.- Habrá compraventa cuando uno de los contratantes se obliga a transferir la propiedad de una cosa o de un derecho, y el otro a su vez se obliga a pagar por ellos un precio cierto y en dinero."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-007",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GTO-CCGTO-ART1741-v2025.12",
+    "MX-GTO-CCGTO-ART10-P5-v2025.12",
+    "MX-GTO-CCGTO-ART10-P1-v2025.12",
+    "MX-GTO-CCGTO-ART10-P14-v2025.12",
+    "MX-GTO-CCGTO-ART10-P10-v2025.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GTO-CCGTO-ART1741-v2025.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.8280000000004293,
+   "total_s": 14.29700000000048,
+   "request_id": "096f5da8-f7eb-45c0-8459-b68e867c403d",
+   "error": null,
+   "query": "¿Qué establece el artículo 1741 del Código Civil para el Estado de Guanajuato?",
+   "answer": "La compraventa es un contrato mediante el cual una de las partes transfiere a la otra la propiedad de una cosa o de un derecho, con la obligación de esta última de pagarle por ella un precio cierto y en dinero [cite: MX-GTO-CCGTO-ART1741-v2025.12].",
+   "char_precision": 0.017150619799626423,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GTO-CCGTO-ART1741-v2025.12": [
+     "Art. 1741. La compraventa es un contrato por el cual una de las partes transfiere a otra la propiedad de una cosa o de un derecho obligándose ésta última a pagarle por ella un precio cierto y en dinero."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-008",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CCJAL-ART1850-v2026.11.30",
+    "MX-JAL-CCJAL-TRANS1-UNICO-P1-v2026.11.30",
+    "MX-JAL-CCJAL-ART16-v2026.11.30",
+    "MX-JAL-CCJAL-TRANS1-UNICO-P8-v2026.11.30",
+    "MX-JAL-CCJAL-TRANS1-UNICO-P3-v2026.11.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CCJAL-ART1850-v2026.11.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.936999999999898,
+   "total_s": 40.98399999999947,
+   "request_id": "ae9dc85a-49db-40ca-ba73-1389b1fedff9",
+   "error": null,
+   "query": "¿Qué dice el artículo 1850 del Código Civil del Estado de Jalisco?",
+   "answer": "El artículo 1850 establece que la compraventa es un contrato por virtud del cual una persona transfiere a otra la propiedad de un bien, a cambio de un precio cierto y en dinero [cite: MX-JAL-CCJAL-ART1850-v2026.11.30].",
+   "char_precision": 0.022354077549330758,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-JAL-CCJAL-ART1850-v2026.11.30": [
+     "Artículo 1850.- La compraventa es un contrato por virtud del cual una persona transfiere a otra la propiedad de un bien, a cambio de un precio cierto y en dinero."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-009",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CCMICH-ART1413-v2022.09",
+    "MX-MICH-CCMICH-PARR1-v2022.09",
+    "MX-MICH-CCMICH-PARR8-v2022.09",
+    "MX-MICH-CCMICH-ART1-v2022.09",
+    "MX-MICH-CCMICH-PARR3-v2022.09"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CCMICH-ART1413-v2022.09"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.8590000000003783,
+   "total_s": 11.29700000000048,
+   "request_id": "5d3431cd-a861-4f9a-a939-b9d5ad774034",
+   "error": null,
+   "query": "Artículo 1413 del Código Civil para el Estado de Michoacán de Ocampo",
+   "answer": "El artículo 1413 establece que \"Habrá compraventa cuando uno de los contratantes se obliga a transferir la propiedad de una cosa o de un derecho, y el otro a su vez se obliga a pagar por ellos un precio cierto y en dinero\" [cite: MX-MICH-CCMICH-ART1413-v2022.09].",
+   "char_precision": 0.31832298136645965,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CCMICH-ART1413-v2022.09": [
+     "Artículo 1413. Habrá compraventa cuando uno de los contratantes se obliga a transferir la propiedad de una cosa o de un derecho, y el otro a su vez se obliga a pagar por ellos un precio cierto y en dinero."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-010",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CCJAL-ART1392-v2026.11.30",
+    "MX-JAL-CCJAL-ART1391-v2026.11.30",
+    "MX-JAL-CCJAL-ART1582-v2026.11.30",
+    "MX-JAL-CCJAL-ART1394BIS-v2026.11.30",
+    "MX-JAL-CCJAL-ART1270-v2026.11.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CCJAL-ART1392-v2026.11.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.140999999999622,
+   "total_s": 13.733999999999469,
+   "request_id": "4b639d76-360f-4969-b554-c36028ddfda4",
+   "error": null,
+   "query": "Under the Jalisco civil code, can the action for moral damages be transferred to a third party?",
+   "answer": "The action for reparation of moral damages is not transferable to a third party through an act between living persons [cite: MX-JAL-CCJAL-ART1392-v2026.11.30]. It is only transferable to the victim's heirs in the event that the victim had already attempted the action during their lifetime [cite: MX-JAL-CCJAL-ART1392-v2026.11.30].",
+   "char_precision": 0.09876543209876543,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-JAL-CCJAL-ART1392-v2026.11.30": [
+     "Artículo 1392.- La acción de reparación del daño moral no es transmisible a tercero por acto entre vivos; solamente es transmisible a los herederos de la víctima, cuando ésta haya intentado la acción en vida."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-011",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-FED-CPEUM-ART122-APARTADOA-FRACVI-INCA-v2026.11",
+    "MX-FED-CPEUM-TRANS86-SEPTIMO-CAPUT-v2026.11",
+    "MX-FED-CPEUM-ART115-FRACI-v2026.11",
+    "MX-FED-LGIPE-ART76-v2026.06.02",
+    "MX-FED-CPEUM-TRANS86-DECIMOSEPTIMO-v2026.11"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.532000000000153,
+   "total_s": 3.532000000000153,
+   "request_id": "ebdef6d9-1ff0-45a2-840c-08740f587022",
+   "error": null,
+   "query": "¿Cuántos regidores integran el ayuntamiento de Morelia?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-012",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-FED-LISR-ART115-v2024.04.01",
+    "MX-FED-LISR-ART160-P2-v2024.04.01",
+    "MX-FED-LIVA-ART43-FRACIV-v2021.11.12",
+    "MX-FED-CFF-ART86B-FRACI-v2026.04.09",
+    "MX-FED-LISR-ART34-FRACI-v2024.04.01"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.0780000000004293,
+   "total_s": 1.0780000000004293,
+   "request_id": "373973d7-311d-454f-bff7-0d2f3022616d",
+   "error": null,
+   "query": "¿Cuál es la tasa del impuesto predial en el municipio de León?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-013",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-TX-LAB-SEC61P014-v2025",
+    "US-TX-LAB-SEC21P2585-v2025",
+    "US-TX-LAB-SEC61P011-v2025",
+    "US-TX-FA-SEC158P211-v2026.06.13",
+    "US-TX-FA-SEC8P210-v2026.06.13"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-TX-LAB-SEC61P014-v2025"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 2.70299999999952,
+   "total_s": 13.655999999999949,
+   "request_id": "d92dcca8-b319-4fe2-818c-cc02da2ea283",
+   "error": null,
+   "query": "How soon must an employer pay an employee who was fired?",
+   "answer": "An employer must pay an employee who is discharged from employment in full \"not later than the sixth day after the date the employee is discharged\" [cite: US-TX-LAB-SEC61P014-v2025].",
+   "char_precision": 0.09662105557106954,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-TX-LAB-SEC61P014-v2025": [
+     "§ 61.014. PAYMENT AFTER TERMINATION OF EMPLOYMENT.\n(a) An employer shall pay in full an employee who is discharged from employment not later than the sixth day after the date the employee is discharged.\n(b) An employer shall pay in full an employee who leaves employment other than by discharge not later than the next regularly scheduled payday."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-014",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC23353-v2026.11",
+    "US-AZ-ARS-SEC23360-v2026.11",
+    "US-AZ-ARS-SEC23351-P1-v2026.11",
+    "US-FED-USC29-SEC216-SUBB-v2026.11.23",
+    "US-AZ-ARS-SEC23364-P2-v2026.11"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-AZ-ARS-SEC23353-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.07799999999952,
+   "total_s": 25.85899999999947,
+   "request_id": "cf85c8c7-883a-46d7-8e86-1d027d4adbf0",
+   "error": null,
+   "query": "How soon must an employer pay an employee who was fired?",
+   "answer": "When an employee is discharged from the service of an employer, they must be paid the wages due to them within seven working days or by the end of the next regular pay period, whichever is sooner [cite: US-AZ-ARS-SEC23353-v2026.11].",
+   "char_precision": 0.10690774223458507,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-AZ-ARS-SEC23353-v2026.11": [
+     "§ 23-353. Payment of wages of discharged employee; violation; classification\nA. When an employee is discharged from the service of an employer, he shall be paid wages due him within seven working days or the end of the next regular pay period, whichever is sooner.\nB. When an employee quits the service of an employer he shall be paid in the usual manner all wages due him no later than the regular payday for the pay period during which the termination occurred. If requested by the employee, such wages shall be paid by mail.\nC. Every employer, including this state and its political subdivisions, shall pay wages or compensation due an employee under this section in lawful money of the United States by negotiable check, draft, money order or warrant, in the case of the state or any political subdivision, which can be immediately redeemed in cash at a bank or other financial institution, payable on demand or by deposit in a financial institution of employee's choice and dated not later than the day upon which the check, draft, money order or warrant is given, and not otherwise.\nD. A person violating this section is guilty of a petty offense."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-015",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-TX-LAB-SEC62P051-v2025",
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBA-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBB-v2026.11.23",
+    "US-TX-LAB-SEC62P0515-v2025"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-TX-LAB-SEC62P051-v2025",
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 1,
+   "retrieval_s": 4.391000000000531,
+   "total_s": 34.14100000000053,
+   "request_id": "9112bdad-16fc-4506-817e-d1e3874a2a9b",
+   "error": null,
+   "query": "What minimum wage must an employer pay?",
+   "answer": "Under Texas law, an employer shall pay to each employee the \"federal minimum wage under Section 6, Fair Labor Standards Act of 1938 (29 U.S.C. Section 206)\" [cite: US-TX-LAB-SEC62P051-v2025].\n\nUnder the Fair Labor Standards Act, an employer must pay wages to each employee engaged in commerce or the production of goods for commerce, or employed in an enterprise engaged in commerce or the production of goods for commerce, at specific rates [cite: US-FED-USC29-SEC206-CAPUT-v2026.11.23]. For employees who are not home workers, seamen, or agricultural employees, the applicable minimum wage rate is $7.25 an hour [cite: US-FED-USC29-SEC206-CAPUT-v2026.11.23].\n\n[análisis propio] Please note that specific exceptions or variations may apply depending on the employee's age, occupation, or specific contractual agreements with governmental entities.",
+   "char_precision": 0.037821482602118005,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-TX-LAB-SEC62P051-v2025": [
+     "§ 62.051. MINIMUM WAGE. Except as provided by Section 62.057, an employer shall pay to each employee the federal minimum wage under Section 6, Fair Labor Standards Act of 1938 (29 U.S.C. Section 206)."
+    ],
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23": [
+     "§ 206. Minimum wage",
+     "§ 206. Minimum wage\n(a) Employees engaged in commerce; home workers in Puerto Rico and Virgin Islands; employees in American Samoa; seamen on American vessels; agricultural employees Every employer shall pay to each of his employees who in any workweek is engaged in commerce or in the production of goods for commerce, or is employed in an enterprise engaged in commerce or in the production of goods for commerce, wages at the following rates:\n(1) except as otherwise provided in this section, not less than—\n(A) $5.85 an hour, beginning on the 60th day after May 25, 2007;\n(B) $6.55 an hour, beginning 12 months after that 60th day; and\n(C) $7.25 an hour, beginning 24 months after that 60th day;\n(2) if such employee is a home worker in Puerto Rico or the Virgin Islands, not less than the minimum piece rate prescribed by regulation or order; or, if no such minimum piece rate is in effect, any piece rate adopted by such employer which shall yield, to the proportion or class of employees prescribed by regulation or order, not less than the applicable minimum hourly wage rate. Such minimum piece rates or employer piece rates shall be commensurate with, and shall be paid in lieu of, the minimum hourly wage rate applicable under the provisions of this section. The Administrator, or his authorized representative, shall have power to make such regulations or orders as are necessary or appropriate to carry out any of the provisions of this paragraph, including the power without limiting the generality of the foregoing, to define any operation or occupation which is performed by such home work employees in Puerto Rico or the Virgin Islands; to establish minimum piece rates for any operation or occupation so defined; to prescribe the method and procedure for ascertaining and promulgating minimum piece rates; to prescribe standards for employer piece rates, including the proportion or class of employees who shall receive not less than the minimum hourly wage rate; to define the term “home worker”; and to prescribe the conditions under which employers, agents, contractors, and subcontractors shall cause goods to be produced by home workers;\n(3) if such employee is employed as a seaman on an American vessel, not less than the rate which will provide to the employee, for the period covered by the wage payment, wages equal to compensation at the hourly rate prescribed by paragraph (1) of this subsection for all hours during such period when he was actually on duty (including periods aboard ship when the employee was on watch or was, at the direction of a superior officer, performing work or standing by, but not including off-duty periods which are provided pursuant to the employment agreement); or\n(4) if such employee is employed in agriculture, not less than the minimum wage rate in effect under paragraph (1) after December 31, 1977.\n(b) Additional applicability to employees pursuant to subsequent amendatory provisions Every employer shall pay to each of his employees (other than an employee to whom subsection (a)(5) 1 applies) who in any workweek is engaged in commerce or in the production of goods for commerce, or is employed in an enterprise engaged in commerce or in the production of goods for commerce, and who in such workweek is brought within the purview of this section by the amendments made to this chapter by the Fair Labor Standards Amendments of 1966, title IX of the Education Amendments of 1972 [20 U.S.C. 1681 et seq.], or the Fair Labor Standards Amendments of 1974, wages at the following rate: Effective after December 31, 1977, not less than the minimum wage rate in effect under subsection (a)(1).\n(c) Repealed. Pub. L. 104–188, [title II], § 2104(c), Aug. 20, 1996, 110 Stat. 1929\n(d) Prohibition of sex discrimination\n(1) No employer having employees subject to any provisions of this section shall discriminate, within any establishment in which such employees are employed, between employees on the basis of sex by paying wages to employees in such establishment at a rate less than the rate at which he pays wages to employees of the opposite sex in such establishment for equal work on jobs the performance of which requires equal skill, effort, and responsibility, and which are performed under similar working conditions, except where such payment is made pursuant to (i) a seniority system; (ii) a merit system; (iii) a system which measures earnings by quantity or quality of production; or (iv) a differential based on any other factor other than sex: Provided, That an employer who is paying a wage rate differential in violation of this subsection shall not, in order to comply with the provisions of this subsection, reduce the wage rate of any employee.\n(2) No labor organization, or its agents, representing employees of an employer having employees subject to any provisions of this section shall cause or attempt to cause such an employer to discriminate against an employee in violation of paragraph (1) of this subsection.\n(3) For purposes of administration and enforcement, any amounts owing to any employee which have been withheld in violation of this subsection shall be deemed to be unpaid minimum wages or unpaid overtime compensation under this chapter.\n(4) As used in this subsection, the term “labor organization” means any organization of any kind, or any agency or employee representation committee or plan, in which employees participate and which exists for the purpose, in whole or in part, of dealing with employers concerning grievances, labor disputes, wages, rates of pay, hours of employment, or conditions of work.\n(e) Employees of employers providing contract services to United States\n(1) Notwithstanding the provisions of section 213 of this title (except subsections (a)(1) and (f) thereof), every employer providing any contract services (other than linen supply services) under a contract with the United States or any subcontract thereunder shall pay to each of his employees whose rate of pay is not governed by chapter 67 of title 41 or to whom subsection (a)(1) of this section is not applicable, wages at rates not less than the rates provided for in subsection (b) of this section.\n(2) Notwithstanding the provisions of section 213 of this title (except subsections (a)(1) and (f) thereof) and the provisions of chapter 67 of title 41, every employer in an establishment providing linen supply services to the United States under a contract with the United States or any subcontract thereunder shall pay to each of his employees in such establishment wages at rates not less than those prescribed in subsection (b), except that if more than 50 per centum of the gross annual dollar volume of sales made or business done by such establishment is derived from providing such linen supply services under any such contracts or subcontracts, such employer shall pay to each of his employees in such establishment wages at rates not less than those prescribed in subsection (a)(1) of this section.\n(f) Employees in domestic service Any employee—\n(1) who in any workweek is employed in domestic service in a household shall be paid wages at a rate not less than the wage rate in effect under subsection (b) unless such employee’s compensation for such service would not because of section 209(a)(6) of the Social Security Act [42 U.S.C. 409(a)(6)] constitute wages for the purposes of title II of such Act [42 U.S.C. 401 et seq.], or\n(2) who in any workweek—\n(A) is employed in domestic service in one or more households, and\n(B) is so employed for more than 8 hours in the aggregate, shall be paid wages for such employment in such workweek at a rate not less than the wage rate in effect under subsection (b).\n(g) Newly hired employees who are less than 20 years old\n(1) In lieu of the rate prescribed by subsection (a)(1), any employer may pay any employee of such employer, during the first 90 consecutive calendar days after such employee is initially employed by such employer, a wage which is not less than $4.25 an hour.\n(2) In lieu of the rate prescribed by subsection (a)(1), the Governor of Puerto Rico, subject to the approval of the Financial Oversight and Management Board established pursuant to section 2121 of title 48, may designate a time period not to exceed four years during which employers in Puerto Rico may pay employees who are initially employed after June 30, 2016, a wage which is not less than the wage described in paragraph (1). Notwithstanding the time period designated, such wage shall not continue in effect after such Board terminates in accordance with section 2149 of title 48.\n(3) No employer may take any action to displace employees (including partial displacements such as reduction in hours, wages, or employment benefits) for purposes of hiring individuals at the wage authorized in paragraph (1) or (2).\n(4) Any employer who violates this subsection shall be considered to have violated section 215(a)(3) of this title.\n(5) This subsection shall only apply to an employee who has not attained the age of 20 years, except in the case of the wage applicable in Puerto Rico, 25 years, until such time as the Board described in paragraph (2) terminates in accordance with section 2149 of title 48."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-016",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-FL-FS-SEC448P109-v2026",
+    "US-FL-CONST-ARTXSEC24-SUBC-v2026",
+    "US-FL-FS-SEC448P110-SUB3-v2026",
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBA-v2026.11.23"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-FL-CONST-ARTXSEC24-SUBC-v2026"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 3.936999999999898,
+   "total_s": 30.42199999999957,
+   "request_id": "fce869f9-faf0-4bed-bb82-028ea502af92",
+   "error": null,
+   "query": "What minimum wage must an employer pay?",
+   "answer": "Under the Florida Constitution, employers must pay employees wages no less than the Minimum Wage for all hours worked in Florida [cite: US-FL-CONST-ARTXSEC24-SUBC-v2026]. Specifically, the state minimum wage is scheduled to increase each September 30th by $1.00 per hour until it reaches $15.00 per hour on September 30th, 2026 [cite: US-FL-CONST-ARTXSEC24-SUBC-v2026].\n\nAdditionally, for tipped employees who meet the eligibility requirements for the tip credit under the FLSA, employers may credit tips towards the satisfaction of the Minimum Wage up to the amount of the allowable FLSA tip credit in 2003 [cite: US-FL-CONST-ARTXSEC24-SUBC-v2026].\n\n[análisis propio] Please note that the specific hourly rate currently in effect depends on the current date relative to the annual increases mentioned above.",
+   "char_precision": 0.09895744317210733,
+   "char_recall": 0.2367130008176615,
+   "cited_texts": {
+    "US-FL-CONST-ARTXSEC24-SUBC-v2026": [
+     "(c) MINIMUM WAGE. Employers shall pay Employees Wages no less than the Minimum Wage for all hours worked in Florida. Six months after enactment, the Minimum Wage shall be established at an hourly rate of $6.15. Effective September 30th, 2021, the existing state Minimum Wage shall increase to $10.00 per hour, and then increase each September 30th thereafter by $1.00 per hour, until the Minimum Wage reaches $15.00 per hour on September 30th, 2026. On September 30th of 2027 and on each following September 30th, the state Agency for Workforce Innovation shall calculate an adjusted Minimum Wage rate by increasing the current Minimum Wage rate by the rate of inflation during the twelve months prior to each September 1st using the consumer price index for urban wage earners and clerical workers, CPI-W, or a successor index as calculated by the United States Department of Labor. Each adjusted Minimum Wage rate calculated shall be published and take effect on the following January 1st. For tipped Employees meeting eligibility requirements for the tip credit under the FLSA, Employers may credit towards satisfaction of the Minimum Wage tips up to the amount of the allowable FLSA tip credit in 2003.",
+     "Art. X, § 24. Florida minimum wage.—\n(a) PUBLIC POLICY. All working Floridians are entitled to be paid a minimum wage that is sufficient to provide a decent and healthy life for them and their families, that protects their employers from unfair low-wage competition, and that does not force them to rely on taxpayer-funded public services in order to avoid economic hardship.\n(b) DEFINITIONS. As used in this amendment, the terms “Employer,” “Employee” and “Wage” shall have the meanings established under the federal Fair Labor Standards Act (FLSA) and its implementing regulations.\n(c) MINIMUM WAGE. Employers shall pay Employees Wages no less than the Minimum Wage for all hours worked in Florida. Six months after enactment, the Minimum Wage shall be established at an hourly rate of $6.15. Effective September 30th, 2021, the existing state Minimum Wage shall increase to $10.00 per hour, and then increase each September 30th thereafter by $1.00 per hour, until the Minimum Wage reaches $15.00 per hour on September 30th, 2026. On September 30th of 2027 and on each following September 30th, the state Agency for Workforce Innovation shall calculate an adjusted Minimum Wage rate by increasing the current Minimum Wage rate by the rate of inflation during the twelve months prior to each September 1st using the consumer price index for urban wage earners and clerical workers, CPI-W, or a successor index as calculated by the United States Department of Labor. Each adjusted Minimum Wage rate calculated shall be published and take effect on the following January 1st. For tipped Employees meeting eligibility requirements for the tip credit under the FLSA, Employers may credit towards satisfaction of the Minimum Wage tips up to the amount of the allowable FLSA tip credit in 2003.\n(d) RETALIATION PROHIBITED. It shall be unlawful for an Employer or any other party to discriminate in any manner or take adverse action against any person in retaliation for exercising rights protected under this amendment. Rights protected under this amendment include, but are not limited to, the right to file a complaint or inform any person about any party’s alleged noncompliance with this amendment, and the right to inform any person of his or her potential rights under this amendment and to assist him or her in asserting such rights.\n(e) ENFORCEMENT. Persons aggrieved by a violation of this amendment may bring a civil action in a court of competent jurisdiction against an Employer or person violating this amendment and, upon prevailing, shall recover the full amount of any back wages unlawfully withheld plus the same amount as liquidated damages, and shall be awarded reasonable attorney’s fees and costs. In addition, they shall be entitled to such legal or equitable relief as may be appropriate to remedy the violation including, without limitation, reinstatement in employment and/or injunctive relief. Any Employer or other person found liable for willfully violating this amendment shall also be subject to a fine payable to the state in the amount of $1000.00 for each violation. The state attorney general or other official designated by the state legislature may also bring a civil action to enforce this amendment. Actions to enforce this amendment shall be subject to a statute of limitations of four years or, in the case of willful violations, five years. Such actions may be brought as a class action pursuant to Rule 1.220 of the Florida Rules of Civil Procedure.\n(f) ADDITIONAL LEGISLATION, IMPLEMENTATION AND CONSTRUCTION. Implementing legislation is not required in order to enforce this amendment. The state legislature may by statute establish additional remedies or fines for violations of this amendment, raise the applicable Minimum Wage rate, reduce the tip credit, or extend coverage of the Minimum Wage to employers or employees not covered by this amendment. The state legislature may by statute or the state Agency for Workforce Innovation may by regulation adopt any measures appropriate for the implementation of this amendment. This amendment provides for payment of a minimum wage and shall not be construed to preempt or otherwise limit the authority of the state legislature or any other public body to adopt or enforce any other law, regulation, requirement, policy or standard that provides for payment of higher or supplemental wages or benefits, or that extends such protections to employers or employees not covered by this amendment. It is intended that case law, administrative interpretations, and other guiding standards developed under the federal FLSA shall guide the construction of this amendment and any implementing statutes or regulations.\n(g) SEVERABILITY. If any part of this amendment, or the application of this amendment to any person or circumstance, is held invalid, the remainder of this amendment, including the application of such part to other persons or circumstances, shall not be affected by such a holding and shall continue in full force and effect. To this end, the parts of this amendment are severable."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-017",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC23363-v2026.11",
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBA-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBB-v2026.11.23",
+    "US-AZ-ARS-SEC23364-P2-v2026.11"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 1,
+   "retrieval_s": 3.92200000000048,
+   "total_s": 51.95300000000043,
+   "request_id": "0ec11556-edfa-4fe4-bfc3-e3fc273ca0ab",
+   "error": null,
+   "query": "What minimum wage must an employer pay?",
+   "answer": null,
+   "char_precision": 0.18831476653235363,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-018",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-FL-FS-SEC448P102-v2026",
+    "US-FL-FS-SEC448P103-SUB1-v2026",
+    "US-FL-CONST-ARTXSEC24-SUBE-v2026",
+    "US-FL-CONST-ARTXSEC24-SUBD-v2026",
+    "US-FL-FS-SEC448P110-SUB6-v2026"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-FL-FS-SEC448P102-v2026",
+    "US-FL-CONST-ARTXSEC24-SUBD-v2026",
+    "US-FL-CONST-ARTXSEC24-SUBG-v2026"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.108999999999469,
+   "total_s": 24.59400000000005,
+   "request_id": "95e19fce-b3fa-49ea-b67d-efd70fafbad1",
+   "error": null,
+   "query": "Can an employer retaliate against an employee who reported a legal violation to an agency?",
+   "answer": "No, an employer may not take any retaliatory personnel action against an employee because the employee has provided information to, or testified before, any appropriate governmental agency, person, or entity conducting an investigation, hearing, or inquiry into an alleged violation of a law, rule, or regulation by the employer [cite: US-FL-FS-SEC448P102-v2026]. Additionally, it is unlawful for an employer to discriminate in any manner or take adverse action against any person in retaliation for exercising rights protected under the Florida Constitution, which includes the right to file a complaint or inform any person about any party’s alleged noncompliance with the state minimum wage amendment [cite: US-FL-CONST-ARTXSEC24-SUBD-v2026; US-FL-CONST-ARTXSEC24-SUBG-v2026].",
+   "char_precision": 0.15323336457357076,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-FL-FS-SEC448P102-v2026": [
+     "§ 448.102. Prohibitions. An employer may not take any retaliatory personnel action against an employee because the employee has:\n(1) Disclosed, or threatened to disclose, to any appropriate governmental agency, under oath, in writing, an activity, policy, or practice of the employer that is in violation of a law, rule, or regulation. However, this subsection does not apply unless the employee has, in writing, brought the activity, policy, or practice to the attention of a supervisor or the employer and has afforded the employer a reasonable opportunity to correct the activity, policy, or practice.\n(2) Provided information to, or testified before, any appropriate governmental agency, person, or entity conducting an investigation, hearing, or inquiry into an alleged violation of a law, rule, or regulation by the employer.\n(3) Objected to, or refused to participate in, any activity, policy, or practice of the employer which is in violation of a law, rule, or regulation."
+    ],
+    "US-FL-CONST-ARTXSEC24-SUBD-v2026": [
+     "(d) RETALIATION PROHIBITED. It shall be unlawful for an Employer or any other party to discriminate in any manner or take adverse action against any person in retaliation for exercising rights protected under this amendment. Rights protected under this amendment include, but are not limited to, the right to file a complaint or inform any person about any party’s alleged noncompliance with this amendment, and the right to inform any person of his or her potential rights under this amendment and to assist him or her in asserting such rights.",
+     "Art. X, § 24. Florida minimum wage.—\n(a) PUBLIC POLICY. All working Floridians are entitled to be paid a minimum wage that is sufficient to provide a decent and healthy life for them and their families, that protects their employers from unfair low-wage competition, and that does not force them to rely on taxpayer-funded public services in order to avoid economic hardship.\n(b) DEFINITIONS. As used in this amendment, the terms “Employer,” “Employee” and “Wage” shall have the meanings established under the federal Fair Labor Standards Act (FLSA) and its implementing regulations.\n(c) MINIMUM WAGE. Employers shall pay Employees Wages no less than the Minimum Wage for all hours worked in Florida. Six months after enactment, the Minimum Wage shall be established at an hourly rate of $6.15. Effective September 30th, 2021, the existing state Minimum Wage shall increase to $10.00 per hour, and then increase each September 30th thereafter by $1.00 per hour, until the Minimum Wage reaches $15.00 per hour on September 30th, 2026. On September 30th of 2027 and on each following September 30th, the state Agency for Workforce Innovation shall calculate an adjusted Minimum Wage rate by increasing the current Minimum Wage rate by the rate of inflation during the twelve months prior to each September 1st using the consumer price index for urban wage earners and clerical workers, CPI-W, or a successor index as calculated by the United States Department of Labor. Each adjusted Minimum Wage rate calculated shall be published and take effect on the following January 1st. For tipped Employees meeting eligibility requirements for the tip credit under the FLSA, Employers may credit towards satisfaction of the Minimum Wage tips up to the amount of the allowable FLSA tip credit in 2003.\n(d) RETALIATION PROHIBITED. It shall be unlawful for an Employer or any other party to discriminate in any manner or take adverse action against any person in retaliation for exercising rights protected under this amendment. Rights protected under this amendment include, but are not limited to, the right to file a complaint or inform any person about any party’s alleged noncompliance with this amendment, and the right to inform any person of his or her potential rights under this amendment and to assist him or her in asserting such rights.\n(e) ENFORCEMENT. Persons aggrieved by a violation of this amendment may bring a civil action in a court of competent jurisdiction against an Employer or person violating this amendment and, upon prevailing, shall recover the full amount of any back wages unlawfully withheld plus the same amount as liquidated damages, and shall be awarded reasonable attorney’s fees and costs. In addition, they shall be entitled to such legal or equitable relief as may be appropriate to remedy the violation including, without limitation, reinstatement in employment and/or injunctive relief. Any Employer or other person found liable for willfully violating this amendment shall also be subject to a fine payable to the state in the amount of $1000.00 for each violation. The state attorney general or other official designated by the state legislature may also bring a civil action to enforce this amendment. Actions to enforce this amendment shall be subject to a statute of limitations of four years or, in the case of willful violations, five years. Such actions may be brought as a class action pursuant to Rule 1.220 of the Florida Rules of Civil Procedure.\n(f) ADDITIONAL LEGISLATION, IMPLEMENTATION AND CONSTRUCTION. Implementing legislation is not required in order to enforce this amendment. The state legislature may by statute establish additional remedies or fines for violations of this amendment, raise the applicable Minimum Wage rate, reduce the tip credit, or extend coverage of the Minimum Wage to employers or employees not covered by this amendment. The state legislature may by statute or the state Agency for Workforce Innovation may by regulation adopt any measures appropriate for the implementation of this amendment. This amendment provides for payment of a minimum wage and shall not be construed to preempt or otherwise limit the authority of the state legislature or any other public body to adopt or enforce any other law, regulation, requirement, policy or standard that provides for payment of higher or supplemental wages or benefits, or that extends such protections to employers or employees not covered by this amendment. It is intended that case law, administrative interpretations, and other guiding standards developed under the federal FLSA shall guide the construction of this amendment and any implementing statutes or regulations.\n(g) SEVERABILITY. If any part of this amendment, or the application of this amendment to any person or circumstance, is held invalid, the remainder of this amendment, including the application of such part to other persons or circumstances, shall not be affected by such a holding and shall continue in full force and effect. To this end, the parts of this amendment are severable."
+    ],
+    "US-FL-CONST-ARTXSEC24-SUBG-v2026": [
+     "Art. X, § 24. Florida minimum wage.—\n(a) PUBLIC POLICY. All working Floridians are entitled to be paid a minimum wage that is sufficient to provide a decent and healthy life for them and their families, that protects their employers from unfair low-wage competition, and that does not force them to rely on taxpayer-funded public services in order to avoid economic hardship.\n(b) DEFINITIONS. As used in this amendment, the terms “Employer,” “Employee” and “Wage” shall have the meanings established under the federal Fair Labor Standards Act (FLSA) and its implementing regulations.\n(c) MINIMUM WAGE. Employers shall pay Employees Wages no less than the Minimum Wage for all hours worked in Florida. Six months after enactment, the Minimum Wage shall be established at an hourly rate of $6.15. Effective September 30th, 2021, the existing state Minimum Wage shall increase to $10.00 per hour, and then increase each September 30th thereafter by $1.00 per hour, until the Minimum Wage reaches $15.00 per hour on September 30th, 2026. On September 30th of 2027 and on each following September 30th, the state Agency for Workforce Innovation shall calculate an adjusted Minimum Wage rate by increasing the current Minimum Wage rate by the rate of inflation during the twelve months prior to each September 1st using the consumer price index for urban wage earners and clerical workers, CPI-W, or a successor index as calculated by the United States Department of Labor. Each adjusted Minimum Wage rate calculated shall be published and take effect on the following January 1st. For tipped Employees meeting eligibility requirements for the tip credit under the FLSA, Employers may credit towards satisfaction of the Minimum Wage tips up to the amount of the allowable FLSA tip credit in 2003.\n(d) RETALIATION PROHIBITED. It shall be unlawful for an Employer or any other party to discriminate in any manner or take adverse action against any person in retaliation for exercising rights protected under this amendment. Rights protected under this amendment include, but are not limited to, the right to file a complaint or inform any person about any party’s alleged noncompliance with this amendment, and the right to inform any person of his or her potential rights under this amendment and to assist him or her in asserting such rights.\n(e) ENFORCEMENT. Persons aggrieved by a violation of this amendment may bring a civil action in a court of competent jurisdiction against an Employer or person violating this amendment and, upon prevailing, shall recover the full amount of any back wages unlawfully withheld plus the same amount as liquidated damages, and shall be awarded reasonable attorney’s fees and costs. In addition, they shall be entitled to such legal or equitable relief as may be appropriate to remedy the violation including, without limitation, reinstatement in employment and/or injunctive relief. Any Employer or other person found liable for willfully violating this amendment shall also be subject to a fine payable to the state in the amount of $1000.00 for each violation. The state attorney general or other official designated by the state legislature may also bring a civil action to enforce this amendment. Actions to enforce this amendment shall be subject to a statute of limitations of four years or, in the case of willful violations, five years. Such actions may be brought as a class action pursuant to Rule 1.220 of the Florida Rules of Civil Procedure.\n(f) ADDITIONAL LEGISLATION, IMPLEMENTATION AND CONSTRUCTION. Implementing legislation is not required in order to enforce this amendment. The state legislature may by statute establish additional remedies or fines for violations of this amendment, raise the applicable Minimum Wage rate, reduce the tip credit, or extend coverage of the Minimum Wage to employers or employees not covered by this amendment. The state legislature may by statute or the state Agency for Workforce Innovation may by regulation adopt any measures appropriate for the implementation of this amendment. This amendment provides for payment of a minimum wage and shall not be construed to preempt or otherwise limit the authority of the state legislature or any other public body to adopt or enforce any other law, regulation, requirement, policy or standard that provides for payment of higher or supplemental wages or benefits, or that extends such protections to employers or employees not covered by this amendment. It is intended that case law, administrative interpretations, and other guiding standards developed under the federal FLSA shall guide the construction of this amendment and any implementing statutes or regulations.\n(g) SEVERABILITY. If any part of this amendment, or the application of this amendment to any person or circumstance, is held invalid, the remainder of this amendment, including the application of such part to other persons or circumstances, shall not be affected by such a holding and shall continue in full force and effect. To this end, the parts of this amendment are severable."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-019",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC23372-P1-v2026.11",
+    "US-AZ-ARS-SEC23372-P2-v2026.11",
+    "US-AZ-ARS-SEC23373-P1-v2026.11",
+    "US-AZ-ARS-SEC23375-v2026.11",
+    "US-FED-USC29-SEC207-SUBO-SUB3-v2026.11.23"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-AZ-ARS-SEC23372-P1-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.186999999999898,
+   "total_s": 43.35899999999947,
+   "request_id": "0491b35f-77cd-4acf-bcd4-48c71f1d68b8",
+   "error": null,
+   "query": "How much earned paid sick time does an employee accrue?",
+   "answer": "The amount of earned paid sick time an employee accrues depends on the size of the employer:\n\n*   **Employers with 15 or more employees:** Employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 40 hours of earned paid sick time per year, unless the employer selects a higher limit [cite: US-AZ-ARS-SEC23372-P1-v2026.11].\n*   **Employers with fewer than 15 employees:** Employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 24 hours of earned paid sick time per year, unless the employer selects a higher limit [cite: US-AZ-ARS-SEC23372-P1-v2026.11].\n\n[análisis propio] Note that for employees exempt from overtime requirements under the Fair Labor Standards Act of 1938, they are assumed to work 40 hours in each workweek for accrual purposes unless their normal work week is less than 40 hours [cite: US-AZ-ARS-SEC23372-P1-v2026.11].",
+   "char_precision": 0.43314327754276255,
+   "char_recall": 0.5,
+   "cited_texts": {
+    "US-AZ-ARS-SEC23372-P1-v2026.11": [
+     "§ 23-372. Accrual of earned paid sick time (Caution: 1998 Prop. 105 applies)\nA. Employees of an employer with 15 or more employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 40 hours of earned paid sick time per year, unless the employer selects a higher limit.\nB. Employees of an employer with fewer than 15 employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 24 hours of earned paid sick time per year, unless the employer selects a higher limit.\nC. In determining the number of employees performing work for an employer for compensation during a given week, all employees performing work for compensation on a full-time, part-time or temporary basis shall be counted. In situations in which the number of employees who work for an employer for compensation per week fluctuates above and below 15 employees per week over the course of the year, an employer is required to provide earned paid sick time pursuant to subsection A of this section if it maintained 15 or more employees on the payroll for some portion of a day in each of 20 different calendar weeks, whether or not the weeks were consecutive, in either the current or the preceding year (irrespective of whether the same individuals were in employment in each day).\nD. All employees shall accrue earned paid sick time as follows:\n1. Earned paid sick time as provided in this section shall begin to accrue at the commencement of employment or on July 1, 2017, whichever is later. An employer may provide all earned paid sick time that an employee is expected to accrue in a year at the beginning of the year.\n2. An employee may use earned paid sick time as it is accrued, except that an employer may require an employee hired after July 1, 2017, to wait until the ninetieth calendar day after commencing employment before using accrued earned paid sick time, unless otherwise permitted by the employer.\n3. Employees who are exempt from overtime requirements under the Fair Labor Standards Act of 1938 (29 United States Code section 213(A)(1)) will be assumed to work 40 hours in each work week for purposes of earned paid sick time accrual unless their normal work week is less than 40 hours, in which case earned paid sick time accrues based upon that normal work week.\n4. Earned paid sick time shall be carried over to the following year, subject to the limitations on usage in subsections A and B. Alternatively, in lieu of carryover of unused earned paid sick time from one year to the next, an employer may pay an employee for unused earned paid sick time at the end of a year and provide the employee with an amount of earned paid sick time that meets or exceeds the requirements of this article that is available for the employee's immediate use at the beginning of the subsequent year.",
+     "§ 23-372. Accrual of earned paid sick time (Caution: 1998 Prop. 105 applies)\nA. Employees of an employer with 15 or more employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 40 hours of earned paid sick time per year, unless the employer selects a higher limit.\nB. Employees of an employer with fewer than 15 employees shall accrue a minimum of one hour of earned paid sick time for every 30 hours worked, but employees shall not be entitled to accrue or use more than 24 hours of earned paid sick time per year, unless the employer selects a higher limit.\nC. In determining the number of employees performing work for an employer for compensation during a given week, all employees performing work for compensation on a full-time, part-time or temporary basis shall be counted. In situations in which the number of employees who work for an employer for compensation per week fluctuates above and below 15 employees per week over the course of the year, an employer is required to provide earned paid sick time pursuant to subsection A of this section if it maintained 15 or more employees on the payroll for some portion of a day in each of 20 different calendar weeks, whether or not the weeks were consecutive, in either the current or the preceding year (irrespective of whether the same individuals were in employment in each day).\nD. All employees shall accrue earned paid sick time as follows:\n1. Earned paid sick time as provided in this section shall begin to accrue at the commencement of employment or on July 1, 2017, whichever is later. An employer may provide all earned paid sick time that an employee is expected to accrue in a year at the beginning of the year.\n2. An employee may use earned paid sick time as it is accrued, except that an employer may require an employee hired after July 1, 2017, to wait until the ninetieth calendar day after commencing employment before using accrued earned paid sick time, unless otherwise permitted by the employer.\n3. Employees who are exempt from overtime requirements under the Fair Labor Standards Act of 1938 (29 United States Code section 213(A)(1)) will be assumed to work 40 hours in each work week for purposes of earned paid sick time accrual unless their normal work week is less than 40 hours, in which case earned paid sick time accrues based upon that normal work week.\n4. Earned paid sick time shall be carried over to the following year, subject to the limitations on usage in subsections A and B. Alternatively, in lieu of carryover of unused earned paid sick time from one year to the next, an employer may pay an employee for unused earned paid sick time at the end of a year and provide the employee with an amount of earned paid sick time that meets or exceeds the requirements of this article that is available for the employee's immediate use at the beginning of the subsequent year.\n5. If an employee is transferred to a separate division, entity or location, but remains employed by the same employer, the employee is entitled to all earned paid sick time accrued at the prior division, entity or location and is entitled to use all earned paid sick time as provided in this section. When there is a separation from employment and the employee is rehired within nine months of separation by the same employer, previously accrued earned paid sick time that had not been used shall be reinstated. Further, the employee shall be entitled to use accrued earned paid sick time and accrue additional earned paid sick time at the re-commencement of employment.\n6. When a different employer succeeds or takes the place of an existing employer, all employees of the original employer who remain employed by the successor employer are entitled to all earned paid sick time they accrued when employed by the original employer, and are entitled to use earned paid sick time previously accrued.\n7. At its discretion, an employer may loan earned paid sick time to an employee in advance of accrual by such employee.\nE. Any employer with a paid leave policy, such as a paid time off policy, who makes available an amount of paid leave sufficient to meet the accrual requirements of this section that may be used for the same purposes and under the same conditions as earned paid sick time under this article is not required to provide additional paid sick time.\nF. Nothing in this article shall be construed as requiring financial or other reimbursement to an employee from an employer upon the employee's termination, resignation, retirement or other separation from employment for accrued earned paid sick time that has not been used."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-020",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-FED-USC29-SEC203-SUBL-v2026.11.23",
+    "US-TX-LAB-SEC62P155-v2025",
+    "US-TX-LAB-SEC51P003-v2025",
+    "US-TX-LAB-SEC51P013-v2025",
+    "US-FED-USC29-SEC213-SUBC-SUB1-v2026.11.23"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-FED-USC29-SEC213-SUBC-SUB1-v2026.11.23",
+    "US-TX-LAB-SEC62P155-v2025",
+    "US-TX-LAB-SEC51P003-v2025"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.5,
+   "total_s": 36.76600000000053,
+   "request_id": "97ab62e0-1f89-4328-83b6-cd2f51a27b73",
+   "error": null,
+   "query": "At what age can a child be employed?",
+   "answer": "Under federal law, child labor provisions do not apply to an employee who is fourteen years of age or older [cite: US-FED-USC29-SEC213-SUBC-SUB1-v2026.11.23]. Additionally, an individual under twelve years of age may be employed by their parent, or by a person standing in the place of their parent, on a farm owned or operated by such parent or person [cite: US-FED-USC29-SEC213-SUBC-SUB1-v2026.11.23].\n\nUnder Texas law, certain exemptions apply to the employment of youths and students:\n*   An employer is exempt regarding the employment of a person who is less than 18 years of age and is not a high school graduate or a graduate of a vocational training program, except for those in agriculture paid on a piece rate [cite: US-TX-LAB-SEC62P155-v2025].\n*   An employer is exempt regarding a person who is less than 20 years of age and is a student regularly enrolled in a high school, college, university, or vocational training program, except for those in agriculture paid on a piece rate [cite: US-TX-LAB-SEC62P155-v2025].\n*   Employment of a child is not subject to certain chapter restrictions if the child is 11 years or older and engaged in the delivery of newspapers to the consumer [cite: US-TX-LAB-SEC51P003-v2025].\n*   Employment in agriculture is permitted during a period when the child is not legally required to be attending school [cite: US-TX-LAB-SEC51P003-v2025].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "US-FED-USC29-SEC213-SUBC-SUB1-v2026.11.23": [
+     "(1) Except as provided in paragraph (2) or (4), the provisions of section 212 of this title relating to child labor shall not apply to any employee employed in agriculture outside of school hours for the school district where such employee is living while he is so employed, if such employee—\n(A) is less than twelve years of age and (i) is employed by his parent, or by a person standing in the place of his parent, on a farm owned or operated by such parent or person, or (ii) is employed, with the consent of his parent or person standing in the place of his parent, on a farm, none of the employees of which are (because of subsection (a)(6)(A)) required to be paid at the wage rate prescribed by section 206(a)(5) 1 of this title,\n(B) is twelve years or thirteen years of age and (i) such employment is with the consent of his parent or person standing in the place of his parent, or (ii) his parent or such person is employed on the same farm as such employee, or\n(C) is fourteen years of age or older."
+    ],
+    "US-TX-LAB-SEC62P155-v2025": [
+     "§ 62.155. EMPLOYMENT OF CERTAIN YOUTHS AND STUDENTS. An employer is exempt from this chapter with respect to the employment of a person who:\n(1) is less than 18 years of age and is not a high school graduate or a graduate of a vocational training program, other than a person who is employed in agriculture and whose pay is computed on a piece rate;\n(2) is less than 20 years of age and is a student regularly enrolled in a high school, college, university, or vocational training program, other than a person who is employed in agriculture and whose pay is computed on a piece rate; or\n(3) has a disability and who is:\n(A) not more than 21 years of age;\n(B) a client of vocational rehabilitation; and\n(C) participating in a cooperative school-work program."
+    ],
+    "US-TX-LAB-SEC51P003-v2025": [
+     "§ 51.003. GENERAL EXEMPTIONS.\n(a) This chapter does not apply to employment of a child:\n(1) employed:\n(A) in a nonhazardous occupation;\n(B) under the direct supervision of the child's parent or an adult having custody of the child; and\n(C) in a business or enterprise owned or operated by the parent or custodian;\n(2) 11 years or older engaged in delivery of newspapers to the consumer;\n(3) participating in a school-supervised and school-administered work-study program approved by the commission;\n(4) employed in agriculture during a period when the child is not legally required to be attending school;\n(5) employed through a rehabilitation program supervised by a county judge;\n(6) engaged in nonhazardous casual employment that will not endanger the safety, health, or well-being of the child and to which the parent or adult having custody of the child has consented; or\n(7) 16 years or older engaged in the direct sale of newspapers to the general public.\n(b) In this section, \"employment in agriculture\" means engaged in producing crops or livestock and includes:\n(1) cultivating and tilling the soil;\n(2) producing, cultivating, growing, and harvesting an agricultural or horticultural commodity;\n(3) dairying; and\n(4) raising livestock, bees, fur-bearing animals, or poultry.\n(c) For the purposes of Subsection (a)(6), the commission by rule may define nonhazardous casual employment that the commission determines is dangerous to the safety, health, or well-being of a child."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-021",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-FL-FS-SEC760P10-CAPUT-v2026",
+    "US-FL-FS-SEC760P10-SUB1-v2026",
+    "US-FL-FS-SEC760P10-SUB2-v2026",
+    "US-FL-FS-SEC760P10-SUB3-v2026",
+    "US-FL-FS-SEC760P10-SUB4-v2026"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-FL-FS-SEC760P10-CAPUT-v2026"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.233999999999469,
+   "total_s": 34.375,
+   "request_id": "5aa009e2-709a-4e7a-96ff-1a4e261b53ca",
+   "error": null,
+   "query": "What does section 760.10, Florida Statutes, prohibit?",
+   "answer": "Under Florida Statutes § 760.10, it is an unlawful employment practice for an employer to \"discharge or to fail or refuse to hire any individual, or otherwise to discriminate against any individual with respect to compensation, terms, conditions, or privileges of employment\" based on race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status [cite: US-FL-FS-SEC760P10-CAPUT-v2026]. Additionally, employers are prohibited from limiting, segregating, or classifying employees or applicants in any way that would \"deprive or tend to deprive any individual of employment opportunities, or adversely affect any individual’s status as an employee\" based on those same protected characteristics [cite: US-FL-FS-SEC760P10-CAPUT-v2026].\n\nThe statute also prohibits employment agencies from failing to refer or discriminating against individuals based on these protected categories [cite: US-FL-FS-SEC760P10-CAPUT-v2026]. Furthermore, labor organizations are prohibited from excluding or expelling members, or discriminating against individuals in ways that affect employment opportunities or status, based on race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status [cite: US-FL-FS-SEC760P10-CAPUT-v2026].\n\nIt is also unlawful for any employer, labor organization, employment agency, or joint labor-management committee to print or publish any notice or advertisement indicating any \"preference, limitation, specification, or discrimination\" based on race, color, religion, sex, pregnancy, national origin, absence of handicap, or marital status [cite: US-FL-FS-SEC760P10-CAPUT-v2026]. Additionally, discrimination is prohibited against any person because they have \"opposed any practice which is an unlawful employment practice under this section\" or because they have participated in an investigation or proceeding under this section [cite: US-FL-FS-SEC760P10-CAPUT-v2026].",
+   "char_precision": 1.0,
+   "char_recall": 0.2546182266009852,
+   "cited_texts": {
+    "US-FL-FS-SEC760P10-CAPUT-v2026": [
+     "§ 760.10. Unlawful employment practices.",
+     "§ 760.10. Unlawful employment practices.\n(1) It is an unlawful employment practice for an employer: (a) To discharge or to fail or refuse to hire any individual, or otherwise to discriminate against any individual with respect to compensation, terms, conditions, or privileges of employment, because of such individual’s race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status. (b) To limit, segregate, or classify employees or applicants for employment in any way which would deprive or tend to deprive any individual of employment opportunities, or adversely affect any individual’s status as an employee, because of such individual’s race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status.\n(2) It is an unlawful employment practice for an employment agency to fail or refuse to refer for employment, or otherwise to discriminate against, any individual because of race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status or to classify or refer for employment any individual on the basis of race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status.\n(3) It is an unlawful employment practice for a labor organization: (a) To exclude or to expel from its membership, or otherwise to discriminate against, any individual because of race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status. (b) To limit, segregate, or classify its membership or applicants for membership, or to classify or fail or refuse to refer for employment any individual, in any way that would deprive or tend to deprive any individual of employment opportunities, or adversely affect any individual’s status as an employee or as an applicant for employment, because of such individual’s race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status. (c) To cause or attempt to cause an employer to discriminate against an individual in violation of this section.\n(4) It is an unlawful employment practice for any employer, labor organization, or joint labor-management committee controlling apprenticeship or other training or retraining, including on-the-job training programs, to discriminate against any individual because of race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status in admission to, or employment in, any program established to provide apprenticeship or other training.\n(5) Whenever, in order to engage in a profession, occupation, or trade, it is required that a person receive a license, certification, or other credential, become a member or an associate of any club, association, or other organization, or pass any examination, it is an unlawful employment practice for any person to discriminate against any other person seeking such license, certification, or other credential, seeking to become a member or associate of such club, association, or other organization, or seeking to take or pass such examination, because of such other person’s race, color, religion, sex, pregnancy, national origin, age, handicap, or marital status.\n(6) It is an unlawful employment practice for an employer, labor organization, employment agency, or joint labor-management committee to print, or cause to be printed or published, any notice or advertisement relating to employment, membership, classification, referral for employment, or apprenticeship or other training, indicating any preference, limitation, specification, or discrimination, based on race, color, religion, sex, pregnancy, national origin, age, absence of handicap, or marital status.\n(7) It is an unlawful employment practice for an employer, an employment agency, a joint labor-management committee, or a labor organization to discriminate against any person because that person has opposed any practice which is an unlawful employment practice under this section, or because that person has made a charge, testified, assisted, or participated in any manner in an investigation, proceeding, or hearing under this section.\n(8) (a) Subjecting any individual, as a condition of employment, membership, certification, licensing, credentialing, or passing an examination, to training, instruction, or any other required activity that espouses, promotes, advances, inculcates, or compels such individual to believe any of the following concepts constitutes discrimination based on race, color, sex, or national origin under this section: 1. Members of one race, color, sex, or national origin are morally superior to members of another race, color, sex, or national origin. 2. An individual, by virtue of his or her race, color, sex, or national origin, is inherently racist, sexist, or oppressive, whether consciously or unconsciously. 3. An individual’s moral character or status as either privileged or oppressed is necessarily determined by his or her race, color, sex, or national origin. 4. Members of one race, color, sex, or national origin cannot and should not attempt to treat others without respect to race, color, sex, or national origin. 5. An individual, by virtue of his or her race, color, sex, or national origin, bears responsibility for, or should be discriminated against or receive adverse treatment because of, actions committed in the past by other members of the same race, color, sex, or national origin. 6. An individual, by virtue of his or her race, color, sex, or national origin, should be discriminated against or receive adverse treatment to achieve diversity, equity, or inclusion. 7. An individual, by virtue of his or her race, color, sex, or national origin, bears personal responsibility for and must feel guilt, anguish, or other forms of psychological distress because of actions, in which the individual played no part, committed in the past by other members of the same race, color, sex, or national origin. 8. Such virtues as merit, excellence, hard work, fairness, neutrality, objectivity, and racial colorblindness are racist or sexist, or were created by members of a particular race, color, sex, or national origin to oppress members of another race, color, sex, or national origin. (b) Paragraph (a) may not be construed to prohibit discussion of the concepts listed therein as part of a course of training or instruction, provided such training or instruction is given in an objective manner without endorsement of the concepts.\n(9) Notwithstanding any other provision of this section, it is not an unlawful employment practice under ss. 760.01-760.10 for an employer, employment agency, labor organization, or joint labor-management committee to: (a) Take or fail to take any action on the basis of religion, sex, pregnancy, national origin, age, handicap, or marital status in those certain instances in which religion, sex, condition of pregnancy, national origin, age, absence of a particular handicap, or marital status is a bona fide occupational qualification reasonably necessary for the performance of the particular employment to which such action or inaction is related. (b) Observe the terms of a bona fide seniority system, a bona fide employee benefit plan such as a retirement, pension, or insurance plan, or a system which measures earnings by quantity or quality of production, which is not designed, intended, or used to evade the purposes of ss. 760.01-760.10. However, no such employee benefit plan or system which measures earnings shall excuse the failure to hire, and no such seniority system, employee benefit plan, or system which measures earnings shall excuse the involuntary retirement of, any individual on the basis of any factor not related to the ability of such individual to perform the particular employment for which such individual has applied or in which such individual is engaged. This subsection shall not be construed to make unlawful the rejection or termination of employment when the individual applicant or employee has failed to meet bona fide requirements for the job or position sought or held or to require any changes in any bona fide retirement or pension programs or existing collective bargaining agreements during the life of the contract, or for 2 years after October 1, 1981, whichever occurs first, nor shall this act preclude such physical and medical examinations of applicants and employees as an employer may require of applicants and employees to determine fitness for the job or position sought or held. (c) Take or fail to take any action on the basis of age, pursuant to law or regulation governing any employment or training program designed to benefit persons of a particular age group. (d) Take or fail to take any action on the basis of marital status if that status is prohibited under its antinepotism policy.\n(10) This section shall not apply to any religious corporation, association, educational institution, or society which conditions opportunities in the area of employment or public accommodation to members of that religious corporation, association, educational institution, or society or to persons who subscribe to its tenets or beliefs. This section shall not prohibit a religious corporation, association, educational institution, or society from giving preference in employment to individuals of a particular religion to perform work connected with the carrying on by such corporations, associations, educational institutions, or societies of its various activities.\n(11) Each employer, employment agency, and labor organization shall post and keep posted in conspicuous places upon its premises a notice provided by the commission setting forth such information as the commission deems appropriate to effectuate the purposes of ss. 760.01-760.10."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-022",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-TX-LAB-SEC21P051-v2025",
+    "US-TX-CP-SEC21P005-CAPUT-v2026.11.20",
+    "US-TX-TX-SEC23P9804-CAPUT-v2026.09.01",
+    "US-TX-TX-SEC23P54-CAPUT-v2026.09.01",
+    "US-TX-CR-ART56BP003-SUBD-v2026.10.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-TX-LAB-SEC21P051-v2025"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.092999999999847,
+   "total_s": 33.57799999999952,
+   "request_id": "59ea9e5d-7381-40e8-8541-3bcf2839e7ce",
+   "error": null,
+   "query": "Tex. Lab. Code § 21.051",
+   "answer": "Under Texas Labor Code § 21.051, an employer commits an unlawful employment practice if, because of race, color, disability, religion, sex, national origin, or age, the employer:\n\n(1) \"fails or refuses to hire an individual, discharges an individual, or discriminates in any other manner against an individual in connection with compensation or the terms, conditions, or privileges of employment\" [cite: US-TX-LAB-SEC21P051-v2025]; or\n\n(2) \"limits, segregates, or classifies an employee or applicant for employment in a manner that would deprive or tend to deprive an individual of any employment opportunity or adversely affect in any other manner the status of an employee\" [cite: US-TX-LAB-SEC21P051-v2025].",
+   "char_precision": 0.8717598908594816,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-TX-LAB-SEC21P051-v2025": [
+     "§ 21.051. DISCRIMINATION BY EMPLOYER. An employer commits an unlawful employment practice if because of race, color, disability, religion, sex, national origin, or age the employer:\n(1) fails or refuses to hire an individual, discharges an individual, or discriminates in any other manner against an individual in connection with compensation or the terms, conditions, or privileges of employment; or\n(2) limits, segregates, or classifies an employee or applicant for employment in a manner that would deprive or tend to deprive an individual of any employment opportunity or adversely affect in any other manner the status of an employee."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-023",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-TX-LAB-SEC61P014-v2025",
+    "US-TX-LAB-SEC61P064-v2025",
+    "US-TX-FA-SEC158P212-v2026.06.13",
+    "US-TX-LAB-SEC61P011-v2025",
+    "US-TX-LAB-SEC61P017-v2025"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-TX-LAB-SEC61P014-v2025"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.561999999999898,
+   "total_s": 13.905999999999949,
+   "request_id": "62ceec08-35ec-4f37-ac77-922c9ffb7968",
+   "error": null,
+   "query": "¿En cuántos días debe pagarse el salario a un trabajador despedido?",
+   "answer": "Un empleador debe pagar la totalidad de los salarios a un empleado que sea despedido \"not later than the sixth day after the date the employee is discharged\" [cite: US-TX-LAB-SEC61P014-v2025].",
+   "char_precision": 0.08044640781213672,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-TX-LAB-SEC61P014-v2025": [
+     "§ 61.014. PAYMENT AFTER TERMINATION OF EMPLOYMENT.\n(a) An employer shall pay in full an employee who is discharged from employment not later than the sixth day after the date the employee is discharged.\n(b) An employer shall pay in full an employee who leaves employment other than by discharge not later than the next regularly scheduled payday."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-024",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "US-FED-USC29-SEC206-CAPUT-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBA-v2026.11.23",
+    "US-FED-USC52-SEC20901-SUBD-v2026.11.23",
+    "US-FED-IRC-SEC1402-SUBB-SUB2-v2026.11.23",
+    "US-FED-USC29-SEC206-SUBG-v2026.11.23"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.688000000000102,
+   "total_s": 3.688000000000102,
+   "request_id": "b3d45ba8-4231-4505-bc49-49e82842028c",
+   "error": null,
+   "query": "What is the minimum wage in Nevada?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gs1-025",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "US-FED-IRC-SEC104-SUBA-v2026.11.23",
+    "US-FED-IRC-SEC105-SUBA-v2026.11.23",
+    "US-FED-IRC-SEC105-SUBI-v2026.11.23",
+    "US-FED-IRC-SEC104-CAPUT-v2026.11.23",
+    "US-TX-LAB-SEC21P2585-v2025"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-FED-IRC-SEC104-SUBA-v2026.11.23"
+   ],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.75,
+   "total_s": 26.217999999999847,
+   "request_id": "3a5ddfae-5d73-42f4-8a50-ef56f2a5076d",
+   "error": null,
+   "query": "What income benefits does an injured worker receive under workers' compensation?",
+   "answer": "Under the Internal Revenue Code, gross income does not include amounts received under workmen’s compensation acts as compensation for personal injuries or sickness [cite: US-FED-IRC-SEC104-SUBA-v2026.11.23]. Additionally, amounts received through accident or health insurance for personal injuries or sickness are excluded from gross income, except for amounts attributable to employer contributions that were not includible in the employee's gross income or amounts paid by the employer [cite: US-FED-IRC-SEC104-SUBA-v2026.11.23].\n\n[análisis propio] In summary, the tax treatment of these benefits depends on whether they are paid via a state workers' compensation act or through private accident/health insurance, and whether the employer's contributions were previously taxed.",
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {
+    "US-FED-IRC-SEC104-SUBA-v2026.11.23": [
+     "(a) In general Except in the case of amounts attributable to (and not in excess of) deductions allowed under section 213 (relating to medical, etc., expenses) for any prior taxable year, gross income does not include—\n(1) amounts received under workmen’s compensation acts as compensation for personal injuries or sickness;\n(2) the amount of any damages (other than punitive damages) received (whether by suit or agreement and whether as lump sums or as periodic payments) on account of personal physical injuries or physical sickness;\n(3) amounts received through accident or health insurance (or through an arrangement having the effect of accident or health insurance) for personal injuries or sickness (other than amounts received by an employee, to the extent such amounts (A) are attributable to contributions by the employer which were not includible in the gross income of the employee, or (B) are paid by the employer);\n(4) amounts received as a pension, annuity, or similar allowance for personal injuries or sickness resulting from active service in the armed forces of any country or in the Coast and Geodetic Survey or the Public Health Service, or as a disability annuity payable under the provisions of section 808 of the Foreign Service Act of 1980;\n(5) amounts received by an individual as disability income attributable to injuries incurred as a direct result of a terroristic or military action (as defined in section 692(c)(2)); and\n(6) amounts received pursuant to—\n(A) section 1201 of the Omnibus Crime Control and Safe Streets Act of 1968 (42 U.S.C. 3796); 1 or\n(B) a program established under the laws of any State which provides monetary compensation for surviving dependents of a public safety officer who has died as the direct and proximate result of a personal injury sustained in the line of duty, except that subparagraph (B) shall not apply to any amounts that would have been payable if death of the public safety officer had occurred other than as the direct and proximate result of a personal injury sustained in the line of duty. For purposes of paragraph (3), in the case of an individual who is, or has been, an employee within the meaning of section 401(c)(1) (relating to self-employed individuals), contributions made on behalf of such individual while he was such an employee to a trust described in section 401(a) which is exempt from tax under section 501(a), or under a plan described in section 403(a), shall, to the extent allowed as deductions under section 404, be treated as contributions by the employer which were not includible in the gross income of the employee. For purposes of paragraph (2), emotional distress shall not be treated as a physical injury or physical sickness. The preceding sentence shall not apply to an amount of damages not in excess of the amount paid for medical care (described in subparagraph (A) or (B) of section 213(d)(1)) attributable to emotional distress.",
+     "§ 104. Compensation for injuries or sickness\n(a) In general Except in the case of amounts attributable to (and not in excess of) deductions allowed under section 213 (relating to medical, etc., expenses) for any prior taxable year, gross income does not include—\n(1) amounts received under workmen’s compensation acts as compensation for personal injuries or sickness;\n(2) the amount of any damages (other than punitive damages) received (whether by suit or agreement and whether as lump sums or as periodic payments) on account of personal physical injuries or physical sickness;\n(3) amounts received through accident or health insurance (or through an arrangement having the effect of accident or health insurance) for personal injuries or sickness (other than amounts received by an employee, to the extent such amounts (A) are attributable to contributions by the employer which were not includible in the gross income of the employee, or (B) are paid by the employer);\n(4) amounts received as a pension, annuity, or similar allowance for personal injuries or sickness resulting from active service in the armed forces of any country or in the Coast and Geodetic Survey or the Public Health Service, or as a disability annuity payable under the provisions of section 808 of the Foreign Service Act of 1980;\n(5) amounts received by an individual as disability income attributable to injuries incurred as a direct result of a terroristic or military action (as defined in section 692(c)(2)); and\n(6) amounts received pursuant to—\n(A) section 1201 of the Omnibus Crime Control and Safe Streets Act of 1968 (42 U.S.C. 3796); 1 or\n(B) a program established under the laws of any State which provides monetary compensation for surviving dependents of a public safety officer who has died as the direct and proximate result of a personal injury sustained in the line of duty, except that subparagraph (B) shall not apply to any amounts that would have been payable if death of the public safety officer had occurred other than as the direct and proximate result of a personal injury sustained in the line of duty. For purposes of paragraph (3), in the case of an individual who is, or has been, an employee within the meaning of section 401(c)(1) (relating to self-employed individuals), contributions made on behalf of such individual while he was such an employee to a trust described in section 401(a) which is exempt from tax under section 501(a), or under a plan described in section 403(a), shall, to the extent allowed as deductions under section 404, be treated as contributions by the employer which were not includible in the gross income of the employee. For purposes of paragraph (2), emotional distress shall not be treated as a physical injury or physical sickness. The preceding sentence shall not apply to an amount of damages not in excess of the amount paid for medical care (described in subparagraph (A) or (B) of section 213(d)(1)) attributable to emotional distress.\n(b) Termination of application of subsection (a)(4) in certain cases\n(1) In general Subsection (a)(4) shall not apply in the case of any individual who is not described in paragraph (2).\n(2) Individuals to whom subsection (a)(4) continues to apply An individual is described in this paragraph if—\n(A) on or before September 24, 1975, he was entitled to receive any amount described in subsection (a)(4),\n(B) on September 24, 1975, he was a member of any organization (or reserve component thereof) referred to in subsection (a)(4) or under a binding written commitment to become such a member,\n(C) he receives an amount described in subsection (a)(4) by reason of a combat-related injury, or\n(D) on application therefor, he would be entitled to receive disability compensation from the Department of Veterans Affairs.\n(3) Special rules for combat-related injuries For purposes of this subsection, the term “combat-related injury” means personal injury or sickness—\n(A) which is incurred—\n(i) as a direct result of armed conflict,\n(ii) while engaged in extrahazardous service, or\n(iii) under conditions simulating war; or\n(B) which is caused by an instrumentality of war. In the case of an individual who is not described in subparagraph (A) or (B) of paragraph (2), except as provided in paragraph (4), the only amounts taken into account under subsection (a)(4) shall be the amounts which he receives by reason of a combat-related injury.\n(4) Amount excluded to be not less than veterans’ disability compensation In the case of any individual described in paragraph (2), the amounts excludable under subsection (a)(4) for any period with respect to any individual shall not be less than the maximum amount which such individual, on application therefor, would be entitled to receive as disability compensation from the Veterans’ Administration.\n(c) Application of prior law in certain cases The phrase “(other than punitive damages)” shall not apply to punitive damages awarded in a civil action—\n(1) which is a wrongful death action, and\n(2) with respect to which applicable State law (as in effect on September 13, 1995 and without regard to any modification after such date) provides, or has been construed to provide by a court of competent jurisdiction pursuant to a decision issued on or before September 13, 1995, that only punitive damages may be awarded in such an action. This subsection shall cease to apply to any civil action filed on or after the first date on which the applicable State law ceases to provide (or is no longer construed to provide) the treatment described in paragraph (2).\n(d) Cross references\n(1) For exclusion from employee’s gross income of employer contributions to accident and health plans, see section 106.\n(2) For exclusion of part of disability retirement pay from the application of subsection (a)(4) of this section, see section 1403 of title 10, United States Code (relating to career compensation laws)."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 589.0
+}

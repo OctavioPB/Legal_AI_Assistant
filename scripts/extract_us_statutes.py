@@ -89,6 +89,11 @@ def _ws(s: str) -> str:
 _TX_TITLE = re.compile(r"^TITLE (\d+[A-Z]?)\.")
 _TX_CHAPTER = re.compile(r"^CHAPTER (\d+[A-Z]?)\.")
 _TX_SEC = re.compile(r"^Sec\. (\d+\.\d+[A-Z]?)\.\s+(.*)$")
+# ADR-095: the Code of Criminal Procedure numbers "Art. 1.01."; the Constitution "ARTICLE 1." with
+# "Sec. 3." inside it (written "Art. 1, § 3." so the number is unique)
+_TX_ART = re.compile(r"^Art\. (\d+[A-Z]*\.\d+[A-Z]?)\.\s+(.*)$")
+_TX_CN_ARTICLE = re.compile(r"^ARTICLE (\d+[A-Z]?)\.")
+_TX_CN_SEC = re.compile(r"^Sec\. (\d+[a-z]?(?:-[a-z])?)\.\s+(.*)$")
 _TX_HISTORY = re.compile(
     r"^(Acts \d{4}|Added by Acts|Amended by|Renumbered|Redesignated|Transferred|Reenacted)"
 )
@@ -96,9 +101,15 @@ _TX_HISTORY = re.compile(
 _TX_FIRST_SUB = re.compile(r"^(?P<head>[^a-z]*?[.)]) {1,2}(?P<sub>\([a-z0-9]{1,4}\) .*)$")
 
 
-def texas(src: Path, chapters: set[str] | None) -> str:
+def texas(src: Path, chapters: set[str] | None, prefix: str = "la") -> str:
+    """`prefix`: the code's file prefix inside its zip (la = Labor, pe = Penal, cn = Constitution
+    ...), compared without case. The Constitution's files are articles, not chapters."""
     out: list[str] = []
-    files = sorted(src.glob("la.*.htm"), key=lambda p: _chapter_key(p.stem.split(".", 1)[1]))
+    files = sorted(
+        (f for f in src.glob("*.htm") if f.stem.split(".", 1)[0].lower() == prefix.lower()),
+        key=lambda p: _chapter_key(p.stem.split(".", 1)[1]),
+    )
+    constitution = prefix.lower() == "cn"
     for f in files:
         ch = f.stem.split(".", 1)[1].upper()
         if chapters and ch not in chapters:
@@ -106,9 +117,33 @@ def texas(src: Path, chapters: set[str] | None) -> str:
         p = _Blocks()
         p.feed(f.read_text(encoding="utf-8-sig", errors="replace"))
         title = chapter = None
+        article: str | None = None
         for _cls, _style, raw in p.blocks:
             t = _ws(raw)
             if not t:
+                continue
+            if constitution:
+                m = _TX_CN_ARTICLE.match(t)
+                if m:
+                    article = m[1]
+                    if not out:
+                        out.append("Division - Title - Part - Chapter - Article -")
+                    continue
+                if _TX_HISTORY.match(t) or article is None or t.isupper():
+                    continue
+                m = _TX_CN_SEC.match(t)
+                if m:
+                    rest = m[2]
+                    fm = _TX_FIRST_SUB.match(rest)
+                    head = f"Art. {article}, § {m[1]}."
+                    if fm:
+                        out.append(f"{head} {fm['head']}")
+                        out.append(_tx_sub(fm["sub"]))
+                    else:
+                        out.append(f"{head} {rest}")
+                    continue
+                if out and out[-1].startswith("Art. "):
+                    out.append(_tx_sub(t))
                 continue
             m = _TX_TITLE.match(t)
             if m:
@@ -124,14 +159,18 @@ def texas(src: Path, chapters: set[str] | None) -> str:
             if _TX_HISTORY.match(t):
                 continue
             m = _TX_SEC.match(t)
+            kind = "§"
+            if not m:
+                m = _TX_ART.match(t)
+                kind = "Art."
             if m:
                 rest = m[2]
                 fm = _TX_FIRST_SUB.match(rest)
                 if fm:
-                    out.append(f"§ {m[1]}. {fm['head']}")
+                    out.append(f"{kind} {m[1]}. {fm['head']}")
                     out.append(_tx_sub(fm["sub"]))
                 else:
-                    out.append(f"§ {m[1]}. {rest}")
+                    out.append(f"{kind} {m[1]}. {rest}")
                 continue
             if chapter is None:
                 continue
@@ -181,16 +220,45 @@ def florida(src: Path) -> str:
             lines = _fl_lines(sec)
             first = lines[0][1] if lines and lines[0][0] == "text" else None
             out.append(f"§ {number}. {head}" + (f" {first}" if first else ""))
+            sec_out: list[str] = []
             for kind, t in lines[1:] if first else lines:
                 fused = _FL_FUSED.match(t)
                 if kind == "deep" and fused:
                     # a subsection without text of its own prints "(4)(a) ..." on its first
                     # paragraph: that line opens subsection (4); the space keeps "(a)" as text
-                    out.append(f"{fused[1]} {t[fused.end() :]}")
+                    sec_out.append(f"{fused[1]} {t[fused.end() :]}")
                     continue
-                out.append(t if kind in ("sub", "text") else "  " + t)
+                sec_out.append(t if kind in ("sub", "text") else "  " + t)
+            out += _fl_unjoin_long(sec_out)
         out.append("")
     return "\n".join(out).rstrip() + "\n"
+
+
+# ADR-095: a subsection whose joined text passes this many characters (drug schedules, the
+# sentencing chart, tax exemption lists) would be one unit over the embedder window; its numbered
+# items ("1.", "a.", never "(a)", which would be typed at a wrong depth) then keep their own lines,
+# so the chunker can split it by line. No shorter subsection changes.
+_FL_LONG = 20_000
+
+
+def _fl_unjoin_long(lines: list[str]) -> list[str]:
+    out: list[str] = []
+    group: list[str] = []
+
+    def flush() -> None:
+        if sum(len(x) for x in group) > _FL_LONG:
+            out.extend(x.lstrip() if x.startswith("  ") and not x.lstrip().startswith("(") else x
+                       for x in group)  # fmt: skip
+        else:
+            out.extend(group)
+        group.clear()
+
+    for line in lines:
+        if not line.startswith("  "):
+            flush()
+        group.append(line)
+    flush()
+    return out
 
 
 def _fl_lines(sec: str) -> list[tuple[str, str]]:
@@ -257,6 +325,33 @@ def arizona(src: Path, title_html: Path | None) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+_ROMAN_AZ = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII",
+             "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV",
+             "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX"]  # fmt: skip
+
+
+def arizona_constitution(src: Path) -> str:
+    """ADR-095: azleg.gov/const/<article>/<section>.htm, one page per section (crawl-delay 120):
+    "Art. II, § 4. Due process of law. No person shall ..." (the page's "Section 4." dropped)."""
+    out = ["Division - Title - Part - Chapter - Article -"]
+    for f in sorted(src.glob("*.htm"), key=lambda p: _az_key(p.stem)):
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        m = re.search(
+            r"<TITLE>\s*Article\s+(\d+)\s+Section\s+(\d+[A-Za-z.]*)\s*-\s*([^<]*)</TITLE>",
+            raw,
+            re.I,
+        )
+        if not m:
+            sys.stderr.write(f"{f.name}: no title, skipped\n")
+            continue
+        body = re.sub(r"<[^>]+>", " ", raw.split("</HEAD>", 1)[-1])
+        body = _ws(html.unescape(body))
+        body = re.sub(rf"^\s*{re.escape(m[2])}\.\s*{re.escape(_ws(m[3]))}\s*", "", body)
+        body = re.sub(rf"^Section\s+{re.escape(m[2])}\.\s*", "", body)
+        out.append(f"Art. {_ROMAN_AZ[int(m[1])]}, § {m[2].rstrip('.')}. {_ws(m[3])}. {body}")
+    return "\n".join(out) + "\n"
+
+
 def _az_key(stem: str) -> tuple[int, ...]:
     return tuple(int(x) for x in re.findall(r"\d+", stem))
 
@@ -285,17 +380,22 @@ def _az_articles(title_html: Path) -> dict[str, tuple[str, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="extract_us_statutes")
-    ap.add_argument("state", choices=["tx", "fl", "az"])
+    ap.add_argument("state", choices=["tx", "fl", "az", "az-const"])
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--chapters", help="tx: comma-separated chapter numbers to keep")
+    ap.add_argument(
+        "--prefix", default="la", help="tx: the code's file prefix (la, pe, fa, cn, ...)"
+    )
     ap.add_argument("--title-index", type=Path, help="az: the title's index page (chapter/article)")
     a = ap.parse_args(argv)
     if a.state == "tx":
         chapters = {c.strip().upper() for c in a.chapters.split(",")} if a.chapters else None
-        text = texas(a.src, chapters)
+        text = texas(a.src, chapters, a.prefix)
     elif a.state == "fl":
         text = florida(a.src)
+    elif a.state == "az-const":
+        text = arizona_constitution(a.src)
     else:
         text = arizona(a.src, a.title_index)
     a.out.write_text(text, encoding="utf-8", newline="\n")

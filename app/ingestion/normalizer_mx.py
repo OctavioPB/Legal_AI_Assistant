@@ -43,7 +43,8 @@ _HEADING = re.compile(
     re.IGNORECASE,
 )
 _ARTICLE = re.compile(
-    r"^Art(?:[ií]culo|\.)\s*(?P<num>\d+)(?:\s*[º°o]\.?)?"
+    # ADR-095: the State of Mexico numbers its codes by book, "Artículo 2.345.-"
+    r"^Art(?:[ií]culo|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?)(?:\s*[º°o]\.?)?"
     r"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:Bis|Ter|Qu[aá]ter|Quintus|Sexies)(?:\s+[IVXLC]+\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
     # ADR-092: the LGSMIME prints "Artículo 1" alone on its line, with no ".-"; a bare heading is
     # accepted only when nothing else is on the line (no loaded text outside transitorios has one)
@@ -407,7 +408,8 @@ def parse(src: str) -> list[Node]:
         if m:
             suf = _suffix(m["suf"] or "")
             label = f"Artículo {m['num']}" + (f" {suf}" if suf else "")
-            node = _Open("articulo", label, f"ART{m['num']}{_ident(suf).upper()}", "a", start)
+            num = m["num"].replace(".", "P")  # "2.345" -> ART2P345, as US sections "1102.5"
+            node = _Open("articulo", label, f"ART{num}{_ident(suf).upper()}", "a", start)
             node.end = node.own_end = end
             add(node, _RANK["articulo"])
             node.touch(end, own=True)

@@ -220,7 +220,7 @@ def test_catalog_requires_auth_and_lists_the_closed_catalog(world) -> None:  # t
     client, *_ = world
     assert client.get("/catalog/jurisdictions").status_code == 401
     rows = client.get("/catalog/jurisdictions", headers=auth(client)).json()
-    assert len(rows) == 42 and rows[0]["level"] == "federal" and rows[0]["country"] == "MX"
+    assert len(rows) == 43 and rows[0]["level"] == "federal" and rows[0]["country"] == "MX"
     assert {r["code"] for r in client.get("/catalog/personas", headers=auth(client)).json()} >= {
         "labor",
         "general",

@@ -2236,6 +2236,106 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   to train on another firm's data (ADR-080). Pending: the pilot firm and its written consent; the three questions
   reviewed by a lawyer; the first summary and agreement numbers.
 
+- ADR-095 (Accepted 2026-12-01, at the owner's request "agrega los códigos y leyes para Aguascalientes, Estado de México,
+  Querétaro, Ciudad de México, Baja California Sur, Zacatecas y Mérida; para USA asegúrate de agregar todas las ramas de
+  derecho que ya tenemos para México"; scope and sources decided by Claude under the owner's delegation): Six more Mexican
+  states, Yucatán and Mérida, and US law for every branch the Mexican corpus covers, from official sources only, into the
+  live generation; a source that refuses automation or cannot be read is recorded, not evaded.
+  Context: the corpus held Nuevo León's and four other states' civil codes, Monterrey's two regulations, and in the US only
+  labor law (California, Texas, Florida, Arizona). Options considered: (A) per state, one code per branch the federal corpus
+  covers (constitution, civil and family, criminal, civil procedure, fiscal, electoral, administrative procedure) vs
+  (B) every law of each state (hundreds each) vs (C) one code per state (ADR-053's choice); for the US, (A) the federal
+  core of each branch plus each loaded state's codes vs (B) federal only. Decision: A for both. Commercial, labor,
+  immigration and amparo are federal in Mexico, so a state adds no code there. Yucatán was added although not asked
+  because a Mérida session stacks its state (jurisdictions.md): without Yucatán a Mérida question would see federal law
+  only.
+  Mexico (45 documents, 47 087 chunks, migration 0026 adds Mérida): Aguascalientes 6, State of Mexico 7, Querétaro 7,
+  Baja California Sur 7 (the Congress publishes Word files: converted with LibreOffice), Zacatecas 8 (with its Código
+  Familiar), Yucatán 8 (with its Código de Familia; the Código de Procedimientos Civiles from the official RTF, its PDF is
+  a scan), Mérida 2 (Bando de Policía y Gobierno, Reglamento de Construcciones). NOT LOADED: Mexico City. The Consejería's
+  robots.txt disallows `/images/`, where the codes' PDFs are, and congresocdmx.gob.mx fails its TLS check (its robots.txt
+  cannot be read); not evaded, recorded like Nevada; a CDMX session sees federal law only.
+  US (39 documents, 90 899 chunks): federal: the Constitution (archives.gov), the United States Code from the Law
+  Revision Counsel's release point 119-149 (USLM XML): Title 8 ch. 12 (INA), Title 18 Part I (crimes), Title 26 Subtitle A
+  (income taxes), Title 29 (NLRA, FLSA), Title 42 ch. 21 (§§ 1981-1996, Title VII), Title 52 (elections), 5 U.S.C.
+  §§ 551-559, 701-706 (APA), the Federal Rules of Civil and Criminal Procedure and of Evidence; California: Constitution,
+  Civil, Family, Penal, Civil Procedure, Commercial and Elections codes, the Revenue and Taxation Code's sales and use,
+  personal income and corporation taxes, and the Government Code's APA (from the same official bulk dump as the Labor
+  Code, downloaded once whole instead of ~25 000 range requests, deleted after extraction); Texas: Constitution, Penal,
+  Family, Civil Practice and Remedies, Business and Commerce, Election, Tax and Code of Criminal Procedure; Florida:
+  Constitution and 53 chapters in ten documents by branch. Every US source is `inbox_only` (bulk files or many pages).
+  Arizona: its robots.txt asks 120 s per request and the site has one page per section, so whole titles would take days;
+  a selected set (Declaration of Rights and central sections per branch, ~120 pages) is being read at that pace and is
+  not part of this change.
+  Grammar and preparation, each checked to leave every loaded text's parse identical (node lists compared, 46 MX texts,
+  4 US texts): (1) the MX grammar reads book-numbered articles, "Artículo 2.345.-" (State of Mexico's civil and civil
+  procedure codes; before it, 2 375 articles collapsed into 8 tokens); (2) `scripts/prep_mx_state_text.py`, declared
+  per source in MANIFEST.md, only removes front matter or restores a heading word: Baja California Sur's Constitution
+  prints "1o.-" without "Artículo" (189 headings restored); Yucatán's files open with the decree that issued the code, its
+  exposición de motivos and sometimes an index (the decree heading opened a transitorio that swallowed the whole code; the
+  Código de Familia doubled its 925 articles); Querétaro prints its reform history as one unsplittable paragraph (a blank
+  line per item); (3) `watch.published_on` reads the state headers' reform dates ("Última reforma POGG 09 de noviembre de
+  2026", "BOGE 08-09-2026", "D.O. 28-julio-2026"), changing no date read from a loaded text; (4) the US grammar reads
+  "§ 2000e-2", "Rule 56.", "Art. 38.22." and constitutional provisions as "Art. I, § 8." / "Amend. XIV, § 1." / "Art. V."
+  (a section number repeats in every article, so it carries its article); `scripts/extract_uscode.py` converts USLM, and
+  `extract_us_statutes.py` keeps a Florida subsection over 20 000 characters splittable (its numbered items on their own
+  lines; one schedule of controlled substances was 18 908 tokens); (5) the citation grammar (brief verifier and
+  explicit-reference resolver) names the 45 MX laws with their state and reads "2.345", and resolves "42 U.S.C. § 1983",
+  "Fed. R. Civ. P. 56(a)", "U.S. Const. amend. XIV, § 1", "Cal. Penal Code § 187", "Tex. Code Crim. Proc. art. 38.22" and
+  Florida sections by chapter (`app/corpus/verify_ext.py`).
+  Found while loading and FIXED: Ollama served bge-m3 with a 2 048-token physical batch (its default), not the 8 192 the
+  model and `embedder_window` take, so two Querétaro chunks (2 398 and 3 192 tokens) and several US units were refused
+  with 413 (loudly, never truncated). Every embedding request now asks `num_batch` = `num_ctx` = 8 192, and
+  `OLLAMA_CONTEXT_LENGTH=8192` is set by dev-up.ps1 and as a user variable. Not a threshold change: the vectors of stored
+  chunks (up to 1 987 tokens) were re-embedded and compared bit-identical, so generation 4 stays valid (invariant 5).
+  ADR-054 extended to the US (decided with it): federal-matters-only US law is Title 18, the Federal Rules of Civil and
+  Criminal Procedure and of Evidence (they govern federal courts and federal crimes); in a US state session the state's
+  own units that clear tau move ahead of the first of them (`local_first`), nothing is dropped, and a citation of them
+  carries the notice `federal_scope_us` (catalogs es-MX/en-US). Measured on the US suite, retrieval-only: recall 11/16 ->
+  14/16 (`...172404Z-adr095-us-branches-retrieval` vs `...172840Z-...-localfirst`), leakage 0 both.
+  Evidence. MX suite `evals/golden/golden_mx_states2_v1.jsonl` (16 ai-draft cases: same question in four states with the
+  others' articles as distractors, a municipal session, a book-numbered exact identifier, a refusal): retrieval-only
+  `golden-20261201T162250Z-adr095-mx-states2-retrieval` recall 14/15, leakage 0/16; full
+  `golden-20261201T164129Z-adr095-mx-states2-full` (gemma4:26b): answered 14 of 15, refusal 1/1, citation precision 1.00,
+  gold cited 14/14, regenerations 0, leakage 0; the miss (ge1-004, marriage age in Baja California Sur) retrieves art. 156,
+  not 157. US suite `evals/golden/golden_us_branches_v1.jsonl` (17 ai-draft cases: every branch, California, Texas and
+  Florida murder/divorce/community property with the other states' and the federal unit as distractors, a cross-lingual
+  case, Nevada as a refusal): full `golden-20261201T175130Z-adr095-us-branches-full`: recall 14/16, leakage 0/17,
+  refusal 1/1 (gate), citation precision 1.00, false refusal 4/16 (gu1-003 naturalization, -006 cross-lingual Fourth
+  Amendment, -007 APA notice, -016 California personal injury), all four refused by the validator after one regeneration
+  with the gold at rank 1-3 or not retrieved (fail closed, never a wrong citation); gold cited 9/12 answered; regeneration
+  rate 0.35 (MX suites 0-0.05). Reading: US answers fail coverage more often (long English subsections, the model adds
+  uncited framing); the US answer rate is the weak point of this change, not its safety. Existing suites, retrieval-only
+  with the final code, case by case ignoring version suffixes (`golden-20261201T172929Z..173142Z-adr095-final-*`):
+  multi-issue 12/12, branches 21/21, federal codes 10/10, temporal 4/4 identical; main identical except gd2-019 ("What
+  penalties apply under the CCPA for a data broker that fails to register?", written as a refusal while the Civil Code was
+  not loaded: stale, re-pointed to Civ. Code § 1798.99.82(c)); states suite: 12 cases' contexts change (new same-subject units of the
+  new states), gold kept in all but gs1-020 (Texas child-labor minimum age: the FLSA § 203(l) now ranks first, a
+  legitimate competitor), recall 1.00 -> 0.95, leakage 0. Full runs: main `golden-20261201T180605Z-adr095-main-full` vs
+  `golden-20261201T013119Z-after-adr092-main-full`: 0 cases worse; gd2-019 answered citing its new gold; false refusal
+  1/22 (gd2-024, as before), refusal accuracy, citation precision 1.00 and leakage 0 unchanged; states `golden-20261201T210654Z-adr095-states-full` vs
+  `golden-20261129T044646Z-adr054B-states-full-on`: citation precision 1.00 and leakage 0 on both, but 2 cases worse.
+  gs1-017 (Arizona minimum wage) is refused by the validator although its gold is at rank 1 (fail closed; regeneration
+  rate 0.08 vs 0.20). gs1-025 (Texas workers' compensation benefits, written as a refusal because Title 5 of the Texas
+  Labor Code is not loaded) passes the gate on the newly loaded IRC § 104 and is answered, grounded and verbatim, with the
+  TAX treatment of workers' compensation: faithful, but it does not answer the question (the completeness risk code
+  does not see; refusal accuracy 4/4 -> 3/4). gs1-016 (Florida minimum wage) now cites the Florida Constitution
+  art. X § 24(c), which states the same wage rule, instead of § 448.110(3): an alternative only a lawyer may credit;
+  gs1-020 as in the retrieval run. Left as is: rescuing gs1-025 would mean re-writing the case or tuning the gate for one
+  question (ADR-033's overfitting rule); it is recorded for lawyer review.. τ: probe set
+  v3 (`evals/probes/tau_probes_v3.json`: "California Family Code", absent until now, moved to covered), run
+  `tau-20261201T174804Z`: AUC 0.903 (v2 0.914), at 0.58 covered answered 87.1 % (87.8 %), absent refused 68.2 % (71.2 %),
+  candidate 0.62; 0.58 kept (record updated by hand), doctor 61/61.
+  Consequences: (+) 84 new documents; the predicate keeps each state's law to its own sessions by construction, now
+  measured on more same-subject distractors in both countries; (−) all cases are ai-draft; the larger corpus gives absent
+  topics more near neighbours (the gate is a first filter, ADR-036); Querétaro, two administrative procedure laws,
+  Zacatecas' electoral law and Mérida's Bando print no readable reform date (validity unknown, ADR-050); Mérida's and
+  Yucatán's files change name with every reform and Baja California Sur publishes Word files, so they are inbox-only;
+  Zacatecas' URL carries the legislature number ("65") and will move with the next one; the Texas Code of Criminal
+  Procedure's internal "Sec. N." divisions of an article are flattened into one unit with `-DUPn` parts. Pending: a
+  person reviews each site's terms of use and the version dates; lawyer review of the 33 cases; Mexico City by the inbox;
+  Arizona's selected sections; the US coverage refusals (prompt-lab, measured); gs1-025 and gs1-016 for a lawyer.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
