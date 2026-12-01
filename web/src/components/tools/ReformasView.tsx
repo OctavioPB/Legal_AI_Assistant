@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   ApiError,
@@ -136,6 +136,9 @@ export function ReformasView() {
           {overview?.changes.map((c) => <ChangeItem key={c.id} change={c} onOpen={setViewing} />)}
         </ul>
       </section>
+      {/* Brand.md 12.2: the operator's detail (each source's last check, the official indexes) folds away */}
+      <details className="tech-details">
+        <summary>{t("techDetails")}</summary>
       <section aria-labelledby="reform-checks">
         <h2 id="reform-checks">{t("checks")}</h2>
         <p className="small muted">{t("checksHelp")}</p>
@@ -163,6 +166,7 @@ export function ReformasView() {
         )}
       </section>
       <DiscoverySection />
+      </details>
       <SourceViewer citeId={viewing} onClose={() => setViewing(null)} />
     </div>
   );
@@ -261,6 +265,8 @@ function EntryList({ entries }: { entries: IndexEntry[] }) {
 function ChangeItem({ change, onOpen }: { change: ReformOverview["changes"][number]; onOpen: (id: string) => void }) {
   const t = useTranslations("reforms");
   const tc = useTranslations("reforms.change");
+  const format = useFormatter();
+  const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
   const [rows, setRows] = useState<LineageRow[] | null>(null);
   const [open, setOpen] = useState(false);
   const kinds = ["amended", "added", "derogated", "removed"] as const;
@@ -268,9 +274,9 @@ function ChangeItem({ change, onOpen }: { change: ReformOverview["changes"][numb
     <li>
       <p>
         <strong>{change.title}</strong>{" "}
-        <span className="small muted">
-          · {t("versions", { from: change.old_version ?? "—", to: change.new_version ?? "—" })}
-          {change.published_on ? ` · ${t("published", { date: change.published_on })}` : ""}
+        {/* Brand.md 12.7: a version is shown by its date; the raw labels stay in the tooltip */}
+        <span className="small muted" title={t("versions", { from: change.old_version ?? "—", to: change.new_version ?? "—" })}>
+          · {change.published_on ? t("published", { date: day(change.published_on) }) : t("noDate")}
         </span>
       </p>
       <p className="small">

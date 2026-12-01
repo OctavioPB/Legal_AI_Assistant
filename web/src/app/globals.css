@@ -2883,3 +2883,642 @@ input[type="checkbox"] {
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* ---- 6. Brand.md v4 (section 12, 2026-11-30, ADR-093): Mesa del despacho -------------------- */
+/* 12.2 Navigation: the Boletín badge, the command bar, the section tabs */
+.nav-badge {
+  margin-left: auto;
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+}
+.command-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.command {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+}
+.command:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.command-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 0.6rem 0;
+  min-height: 44px;
+}
+.command-input:focus {
+  outline: none;
+}
+.command-kbd {
+  flex: none;
+  font: 600 0.75rem var(--font-ui, inherit);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 0.4rem;
+  color: var(--text-muted);
+}
+.command-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: min(26rem, 70vh);
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px -18px rgba(0, 25, 50, 0.45);
+}
+.command-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.command-group {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.command-option {
+  padding: 0.6rem var(--space-3);
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.command-option-on {
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+}
+.command-new {
+  flex: none;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.my-matters > p {
+  margin-top: var(--space-3);
+}
+.section-tabs {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-6) 0;
+  border-bottom: 1px solid var(--line);
+}
+.section-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.section-tab:hover {
+  color: var(--primary);
+}
+.section-tab[aria-current="page"] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--primary);
+  box-shadow: inset 0 3px 0 var(--accent);
+  margin-bottom: -1px;
+}
+@media (max-width: 40rem) {
+  .command-bar {
+    padding: var(--space-2) var(--space-4);
+  }
+  .command-kbd {
+    display: none;
+  }
+  .command-new {
+    padding-inline: var(--space-3);
+  }
+}
+@media print {
+  .command-bar,
+  .section-tabs {
+    display: none !important;
+  }
+}
+
+/* 12.1 Entry: the value proposition beside the form */
+.login-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+  max-width: 68rem;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-4);
+}
+.login-split .login-card {
+  margin: 0;
+  max-width: none;
+}
+.login-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--nav-bg);
+}
+.login-pitch-mark {
+  margin: 0;
+  font-family: var(--font-display, "Fraunces", Georgia, serif);
+  font-size: 1.25rem;
+}
+.login-pitch-mark em,
+.login-pitch h2 em {
+  color: #e8c46a;
+  font-style: italic;
+}
+.login-pitch h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1.15;
+}
+.login-proofs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.login-proofs li {
+  display: flex;
+  gap: var(--space-3);
+  color: #d3e3f4;
+  line-height: 1.55;
+}
+.login-proofs strong {
+  color: #ffffff;
+}
+.login-proofs svg {
+  flex: none;
+  margin-top: 2px;
+}
+.login-proofs [data-tone="verified"] svg {
+  color: #8ee3bd;
+}
+.login-proofs [data-tone="gold"] svg {
+  color: #e8c46a;
+}
+.login-proofs [data-tone="sky"] svg {
+  color: #99bbdd;
+}
+.login-coverage {
+  margin: auto 0 0;
+  color: #a9c1da;
+  font-size: 0.875rem;
+}
+@media (max-width: 56rem) {
+  .login-split {
+    grid-template-columns: 1fr;
+    margin-top: var(--space-4);
+  }
+}
+
+/* 12.3 Start page: "Más opciones", situations, matters as folders */
+.mesa-more {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mesa-more-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+.mesa-more-panel[hidden] {
+  display: none;
+}
+.situations h2,
+.my-matters h2 {
+  margin: 0 0 var(--space-3);
+}
+.situation-list,
+.folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-3);
+}
+.situation {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  height: 100%;
+  min-height: 5.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.situation:hover {
+  border-color: var(--accent-ink);
+}
+.situation-icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.55rem;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.situation-title {
+  display: block;
+  color: var(--primary);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.situation-body {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.folder-list > li {
+  display: flex;
+}
+.folder {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 13px;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.folder::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: -1px;
+  width: 40%;
+  height: 13px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 10px 0 0;
+  background: var(--surface);
+}
+.folder:hover,
+.folder:hover::before {
+  border-color: var(--accent-ink);
+}
+.folder-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.125rem;
+  color: var(--primary);
+  line-height: 1.25;
+}
+
+.tech-details {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+.tech-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tech-details table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* 12.4 The answer as a memorandum: this answer's sources in its margin */
+.answer-memo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.memo-margin {
+  border-top: 2px solid var(--accent);
+  padding-top: var(--space-3);
+}
+.memo-margin .source-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+@media (min-width: 64rem) {
+  .answer-memo {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+    gap: var(--space-6);
+  }
+  .memo-margin {
+    border-top: 0;
+    padding-top: 0;
+    padding-left: var(--space-4);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent) 0 2px, transparent 2px);
+  }
+}
+.source-card-on {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-color: var(--accent-ink);
+}
+.trust-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--verified-fg) 35%, transparent);
+  border-radius: 999px;
+  background: var(--verified-bg);
+  color: var(--verified-fg);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.trust-toggle .verify-own {
+  color: var(--reasoning-fg);
+}
+.trust-toggle .verify-why {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* the composer follows the thread instead of floating over it */
+.workbench .composer {
+  position: static;
+}
+/* the conversation-wide panel only where there is room beside the margin */
+@media (max-width: 90rem) {
+  .workbench.has-aside {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "history main";
+  }
+  .workbench.no-history.has-aside {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "main";
+  }
+  .workbench.has-aside .workbench-aside {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .workbench-main {
+    max-width: 66rem;
+  }
+}
+/* the conversation bar: the matter selector never exceeds its column */
+.conversation-bar select,
+.bar-actions select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.bar-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* 12.5 The matter as a case file: cover and divider tabs */
+.matters-new {
+  margin: 0;
+}
+.matter-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.matter-cover h2 {
+  margin: 0 0 var(--space-1);
+}
+.matter-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.matter-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.dividers {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.dividers [role="tab"] {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dividers [role="tab"][aria-selected="true"] {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: inset 0 3px 0 var(--accent);
+  margin-bottom: -1px;
+}
+.divider-count {
+  font-weight: 400;
+}
+.matter-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+}
+.matter-tabpanel[hidden] {
+  display: none;
+}
+.matter-settings {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
+}
+@media (max-width: 40rem) {
+  .matter-cover {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+}
+
+.badge-ok {
+  background: var(--verified-bg);
+  color: var(--verified-fg);
+  border-color: transparent;
+}
+
+/* 12.6 Preparar un caso: two voices, the debate's rounds */
+.round-answer[data-action="attack"] {
+  border-top: 4px solid var(--opponent);
+}
+.round-answer[data-action="attack"] > .round-label {
+  color: var(--opponent);
+}
+.round-answer[data-action="strengthen"] {
+  border-top: 4px solid var(--primary);
+}
+.round-answer[data-action="strengthen"] > .round-label {
+  color: var(--primary);
+}
+.debate-rounds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.debate-rounds li {
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+}
+.debate-rounds [data-state="done"] {
+  border-color: transparent;
+  background: var(--verified-bg);
+  color: var(--verified-fg);
+}
+.debate-rounds [data-state="now"] {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+
+.file-form[hidden] {
+  display: none;
+}
+.files-new {
+  margin: 0;
+}
+.engine-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.engine-list li {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* links that look like buttons never carry the link underline */
+a.button {
+  text-decoration: none;
+}
+/* the matter search field (§9.14), unstyled until v4 */
+.matter-search {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.matter-search input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}

@@ -2183,6 +2183,21 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   the first answer; (−) the largest interface change since v3: the browser checks (e2e/browser.mjs) and Brand.md
   §11-§12 change with it; routes and API are unchanged, so links and data keep working. Pending: a session with
   practising lawyers on the new interface (ADR-039's study can use it); phase 2.
+  Phase 1 built 2026-11-30 (branch feat/ui-v4): the five-entry rail with the Boletín count, the command bar (Ctrl K;
+  laws by code or title, "art 47 LFT" opens Leyes at that article through a new `?art=` parameter, the user's matters,
+  the actions; tested in `web/tests/command.test.ts`), section tabs for Boletín and Biblioteca, the entry page, the
+  start page (renamed modes, "Más opciones", six situations, matters as folders), the memorandum answer (margin notes
+  from a shared `SourceNote`, the strip that opens the receipt, the composer in the page flow, the conversation-wide
+  panel from 90 rem), the matter's cover and tabs, the matters list before its form, the documents list before its
+  form, the opposing counsel's voice (`--opponent`, measured 8.42 / 7.65) and the debate's rounds row, plain engine
+  names with the measurement in Ajustes, dates instead of version labels in Leyes and the Boletín. Browser checks
+  185/185 (12 new). Two corrections of the audit above: the rail does not stop at the fold and the composer does not
+  cover answers in a real window; both were artefacts of full-page screenshots of sticky elements (the composer moved
+  into the page flow anyway, as §12.4 says). FOUND WHILE BUILDING, and fixed in its own commit: the same-origin
+  gateway had no route for six calls the page already made (the receipt of ADR-081, the debate of ADR-058, the
+  background comparisons of ADR-057/061, impact notes of ADR-059, the regimes list of ADR-031), so those features
+  answered 404 in the real app while the browser checks, which stub the API, passed; `web/tests/proxy-coverage.test.ts`
+  now checks every call in `lib/api.ts` against the allow-list.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

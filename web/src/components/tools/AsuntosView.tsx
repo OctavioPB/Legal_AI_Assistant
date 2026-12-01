@@ -48,6 +48,7 @@ export function AsuntosView() {
   const [matters, setMatters] = useState<Matter[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const refresh = useCallback(() => {
     listMatters()
@@ -80,8 +81,13 @@ export function AsuntosView() {
         <MatterPanel id={open} onBack={() => show(null)} onChanged={refresh} />
       ) : (
         <>
-          <NewMatter onCreated={(m) => { refresh(); show(m.id); }} />
-          {matters && matters.length > 0 && <MatterSearch matterId={null} conversations={[]} />}
+          {/* Brand.md 12.5: the user's matters first; "Nuevo asunto" opens the form in place */}
+          <p className="matters-new">
+            <button type="button" className="button" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
+              {creating ? t("cancel") : t("newButton")}
+            </button>
+          </p>
+          {creating && <NewMatter onCreated={(m) => { setCreating(false); refresh(); show(m.id); }} />}
           <section aria-labelledby="matters-list">
             <h2 id="matters-list">{t("list")}</h2>
             {matters && matters.length === 0 && <p className="small muted">{t("empty")}</p>}
@@ -89,8 +95,8 @@ export function AsuntosView() {
               <ul className="matter-list">
                 {matters.map((m) => (
                   <li key={m.id}>
-                    <button type="button" className="matter-card" onClick={() => show(m.id)}>
-                      <span className="matter-card-title">{m.title}</span>
+                    <button type="button" className="matter-card folder" onClick={() => show(m.id)}>
+                      <span className="matter-card-title folder-title">{m.title}</span>
                       <span className="small muted">
                         {[m.client_ref, t(`role.${m.role}`), t("itemsCount", { n: m.items }), t("membersCount", { n: m.members }), m.status === "closed" ? t("closed") : null]
                           .filter(Boolean)
@@ -102,6 +108,7 @@ export function AsuntosView() {
               </ul>
             )}
           </section>
+          {matters && matters.length > 0 && <MatterSearch matterId={null} conversations={[]} />}
         </>
       )}
     </div>
@@ -192,6 +199,42 @@ function NewMatter({ onCreated }: { onCreated: (m: Matter) => void }) {
   );
 }
 
+type MatterTab = "work" | "sources" | "notes" | "sheet" | "people";
+const TABS: MatterTab[] = ["work", "sources", "notes", "sheet", "people"];
+
+/** Brand.md 12.5: the case file's divider tabs (a tablist: arrows move between tabs, the panel follows). */
+function MatterTabs({ value, onChange, counts }: { value: MatterTab; onChange: (t: MatterTab) => void; counts: Partial<Record<MatterTab, number>> }) {
+  const t = useTranslations("matters.tab");
+  const move = (dir: number) => {
+    const next = TABS[(TABS.indexOf(value) + dir + TABS.length) % TABS.length];
+    onChange(next);
+    requestAnimationFrame(() => document.getElementById(`matter-tabbtn-${next}`)?.focus());
+  };
+  return (
+    <div className="dividers" role="tablist" aria-label={t("label")}>
+      {TABS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          id={`matter-tabbtn-${k}`}
+          aria-selected={value === k}
+          aria-controls={`matter-tab-${k}`}
+          tabIndex={value === k ? 0 : -1}
+          onClick={() => onChange(k)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") move(1);
+            if (e.key === "ArrowLeft") move(-1);
+          }}
+        >
+          {t(k)}
+          {counts[k] ? <span className="divider-count"> · {counts[k]}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void; onChanged: () => void }) {
   const t = useTranslations("matters");
   const tr = useTranslations("reforms.change");
@@ -208,6 +251,7 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
   const ids = { note: useId(), invite: useId(), regime: useId() };
   const regimes = useRegimes();
   const tg = useTranslations("matters.regime");
+  const [tab, setTab] = useState<MatterTab>("work");
 
   const load = useCallback(async () => {
     try {
@@ -250,53 +294,38 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
           {t("back")}
         </button>
       </p>
-      <header className="matter-head">
-        <h2 id="matter-title" tabIndex={-1}>
-          {d.matter.title}
-        </h2>
-        <p className="small muted">
-          {[d.matter.client_ref, t(`role.${d.matter.role}`), regimeName(tg, d.matter.labor_regime, regimes), d.matter.status === "closed" ? t("closed") : null].filter(Boolean).join(" · ")}
-        </p>
-        {owner && (
-          <div className="field">
-            <label htmlFor={ids.regime}>{t("regime.label")}</label>
-            <RegimeSelect id={ids.regime} value={d.matter.labor_regime ?? ""} onChange={(v) => act(() => updateMatter(id, { labor_regime: v }))} regimes={regimes} />
-            <p className="small muted">{t("regime.help")}</p>
-          </div>
-        )}
-        {d.matter.description && <p className="msg-text">{d.matter.description}</p>}
-        {owner && (
-          <div className="bar-actions">
-            <button type="button" className="button button-quiet" onClick={() => act(() => updateMatter(id, { status: d.matter.status === "open" ? "closed" : "open" }))}>
-              {d.matter.status === "open" ? t("close") : t("reopen")}
-            </button>
-            {confirm ? (
-              <span className="bar-confirm" role="group" aria-label={t("confirmDelete")}>
-                <span>{t("confirmDelete")}</span>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={async () => {
-                    await deleteMatter(id).catch(() => undefined);
-                    onChanged();
-                    onBack();
-                  }}
-                >
-                  {t("delete")}
-                </button>
-                <button type="button" className="button button-quiet" onClick={() => setConfirm(false)}>
-                  {t("cancel")}
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="button button-quiet" onClick={() => setConfirm(true)}>
-                {t("delete")}
-              </button>
-            )}
-          </div>
-        )}
+      <header className="matter-head matter-cover">
+        <div className="matter-cover-text">
+          <h2 id="matter-title" tabIndex={-1}>
+            {d.matter.title}
+          </h2>
+          <p className="small muted">
+            {[d.matter.client_ref, t(`role.${d.matter.role}`), regimeName(tg, d.matter.labor_regime, regimes), d.matter.status === "closed" ? t("closed") : null].filter(Boolean).join(" · ")}
+          </p>
+          <p className="matter-badges">
+            <span className={d.sources.length + (d.links?.length ?? 0) > 0 ? "badge badge-ok" : "badge"}>
+              <span aria-hidden="true">✓ </span>
+              {t("coverSources", { n: d.sources.length + (d.links?.length ?? 0) })}
+            </span>
+            <span className="badge">{t("membersCount", { n: d.members.length })}</span>
+            <span className="badge">{t("coverPrivate")}</span>
+          </p>
+          {d.matter.description && <p className="msg-text">{d.matter.description}</p>}
+        </div>
+        <div className="matter-cover-actions">
+          <button type="button" className="button button-quiet" onClick={() => setTab("sheet")}>
+            {t("coverSheet")}
+          </button>
+          {d.matter.status === "open" && (
+            <Link className="button button-accent" href={`/conversar?matter=${id}`}>
+              {t("coverAsk")}
+            </Link>
+          )}
+        </div>
       </header>
+      <MatterTabs value={tab} onChange={setTab} counts={{ work: convs.length + d.reports.length, sources: d.sources.length + (d.links?.length ?? 0), notes: d.notes.length }} />
 
+      <div role="tabpanel" id="matter-tab-work" aria-labelledby="matter-tabbtn-work" className="matter-tabpanel" hidden={tab !== "work"}>
       <MatterSearch matterId={id} conversations={convs} onView={setViewing} />
 
       <section aria-labelledby="matter-work">
@@ -349,10 +378,14 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
           </>
         )}
       </section>
+      </div>
 
+      <div role="tabpanel" id="matter-tab-sheet" aria-labelledby="matter-tabbtn-sheet" className="matter-tabpanel" hidden={tab !== "sheet"}>
       <CheatsheetSection matterId={id} open={d.matter.status === "open"} />
       <ImpactSection matterId={id} />
+      </div>
 
+      <div role="tabpanel" id="matter-tab-sources" aria-labelledby="matter-tabbtn-sources" className="matter-tabpanel" hidden={tab !== "sources"}>
       <section aria-labelledby="matter-sources">
         <h3 id="matter-sources">{t("sources")}</h3>
         {d.sources.length === 0 ? (
@@ -396,7 +429,9 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
       </section>
 
       <MatterLinks matterId={id} links={d.links ?? []} open={d.matter.status === "open"} onChanged={() => void load()} onView={setViewing} />
+      </div>
 
+      <div role="tabpanel" id="matter-tab-notes" aria-labelledby="matter-tabbtn-notes" className="matter-tabpanel" hidden={tab !== "notes"}>
       <section aria-labelledby="matter-notes">
         <h3 id="matter-notes">{t("notes")}</h3>
         <form
@@ -431,7 +466,9 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
           ))}
         </ul>
       </section>
+      </div>
 
+      <div role="tabpanel" id="matter-tab-people" aria-labelledby="matter-tabbtn-people" className="matter-tabpanel" hidden={tab !== "people"}>
       <section aria-labelledby="matter-members">
         <h3 id="matter-members">{t("members")}</h3>
         <ul className="matter-items">
@@ -478,6 +515,49 @@ function MatterPanel({ id, onBack, onChanged }: { id: string; onBack: () => void
         ) : null}
         <p className="small muted">{t("membersHelp")}</p>
       </section>
+        {owner && (
+          <section aria-labelledby="matter-settings" className="matter-settings">
+            <h3 id="matter-settings">{t("settingsTitle")}</h3>
+        {owner && (
+              <div className="field">
+                <label htmlFor={ids.regime}>{t("regime.label")}</label>
+                <RegimeSelect id={ids.regime} value={d.matter.labor_regime ?? ""} onChange={(v) => act(() => updateMatter(id, { labor_regime: v }))} regimes={regimes} />
+                <p className="small muted">{t("regime.help")}</p>
+              </div>
+            )}
+        {owner && (
+              <div className="bar-actions">
+                <button type="button" className="button button-quiet" onClick={() => act(() => updateMatter(id, { status: d.matter.status === "open" ? "closed" : "open" }))}>
+                  {d.matter.status === "open" ? t("close") : t("reopen")}
+                </button>
+                {confirm ? (
+                  <span className="bar-confirm" role="group" aria-label={t("confirmDelete")}>
+                    <span>{t("confirmDelete")}</span>
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={async () => {
+                        await deleteMatter(id).catch(() => undefined);
+                        onChanged();
+                        onBack();
+                      }}
+                    >
+                      {t("delete")}
+                    </button>
+                    <button type="button" className="button button-quiet" onClick={() => setConfirm(false)}>
+                      {t("cancel")}
+                    </button>
+                  </span>
+                ) : (
+                  <button type="button" className="button button-quiet" onClick={() => setConfirm(true)}>
+                    {t("delete")}
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+      </div>
       <SourceViewer citeId={viewing} onClose={() => setViewing(null)} />
     </article>
   );

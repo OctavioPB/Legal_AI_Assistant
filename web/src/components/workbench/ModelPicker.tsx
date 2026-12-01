@@ -28,7 +28,8 @@ export function isRemote(info: ModelsInfo | null, key: ModelKey | null | undefin
   return Boolean(info?.options.find((o) => o.key === key)?.locality === "remote");
 }
 
-function MeasurementLine({ option }: { option: ModelOption }) {
+/** Brand.md 12.7: the measurement is shown in Ajustes › "Motores de IA", not at the moment of asking. */
+export function MeasurementLine({ option }: { option: ModelOption }) {
   const t = useTranslations("workbench.model");
   const locale = useLocale();
   const m = option.measurement;
@@ -106,7 +107,6 @@ export function ModelPicker({
               {o.default && <span className="small muted">{t("default")}</span>}
             </span>
             <span className="small">{t(`summary.${o.key}`)}</span>
-            <MeasurementLine option={o} />
           </span>
         </label>
       ))}

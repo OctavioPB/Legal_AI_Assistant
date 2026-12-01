@@ -40,6 +40,15 @@ export function DocumentosView() {
   const [files, setFiles] = useState<ClientFile[] | null>(null);
   const [announce, setAnnounce] = useState("");
   const [viewing, setViewing] = useState<string | null>(null);
+  // Brand.md 12.5: the list first; the form opens on request (or by itself when there is nothing yet,
+  // or when a matter sent the user here to upload)
+  const [showForm, setShowForm] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("matter")) setShowForm(true);
+  }, []);
+  useEffect(() => {
+    if (files && files.length === 0) setShowForm(true);
+  }, [files]);
 
   useEffect(() => {
     if (catalogs) setWhere(loadScope(catalogs.rows, catalogs.personas).selection);
@@ -98,7 +107,12 @@ export function DocumentosView() {
         <h1>{t("title")}</h1>
         <p className="muted">{t("intro")}</p>
       </header>
-      <form className="welcome file-form" onSubmit={submit}>
+      <p className="files-new">
+        <button type="button" className="button" aria-expanded={showForm} aria-controls="file-form" onClick={() => setShowForm((v) => !v)}>
+          {showForm ? t("hideForm") : t("showForm")}
+        </button>
+      </p>
+      <form id="file-form" className="welcome file-form" onSubmit={submit} hidden={!showForm}>
         <h2>{t("uploadTitle")}</h2>
         <div className="field">
           <label htmlFor={ids.file}>{t("file")}</label>

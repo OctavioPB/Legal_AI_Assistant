@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { listAlerts } from "@/lib/api";
 import { AdminLinks } from "./AdminLinks";
 import { LanguageToggle } from "./LanguageToggle";
 import { ModelPolicy } from "./ModelPolicy";
 import type { Theme } from "@/lib/theme";
 import { ThemeToggle } from "./ThemeToggle";
 
-const WORK = ["conversar", "investigacion", "argumentar"] as const;
-const TOOLS = ["leyes", "documentos", "verificar", "comparar", "asuntos", "reformas", "noticias"] as const;
+/** Brand.md 12.2: five entries. `match`: the first path segments that make an entry current (the three
+ *  workspaces are reached from the start page, a matter or the command bar, and count as "Inicio"). */
+const MAIN = [
+  { key: "home", href: "/", icon: "home", match: ["", "conversar", "investigacion", "argumentar"] },
+  { key: "myMatters", href: "/asuntos", icon: "asuntos", match: ["asuntos"] },
+  { key: "boletin", href: "/boletin", icon: "reformas", match: ["boletin", "reformas", "noticias"] },
+  { key: "biblioteca", href: "/leyes", icon: "leyes", match: ["leyes", "documentos", "comparar"] },
+  { key: "revisar", href: "/verificar", icon: "verificar", match: ["verificar"] },
+] as const;
 
 // Stroke icons (decorative: every link has its visible text). Brand.md 11.1.
 const ICON: Record<string, string> = {
@@ -37,7 +45,7 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-/** Brand.md 11.1: the navy side rail (home, the three workspaces, the tools, settings). On the login
+/** Brand.md 12.2 (v4): the navy side rail (five entries and settings). On the login
  *  page there is no navigation: only the wordmark and "Ajustes". Language, theme, the firm's model
  *  policy and sign-out live in the "Ajustes" side panel (a native <dialog>: focus trap and Esc). */
 export function Header({ initialTheme }: { initialTheme: Theme }) {
@@ -50,7 +58,15 @@ export function Header({ initialTheme }: { initialTheme: Theme }) {
     await fetch("/api/session", { method: "DELETE" });
     window.location.assign("/login");
   }
-  const current = (p: string) => (p === "" ? path === "/" : path.startsWith(`/${p}`)) ? "page" : undefined;
+  const segment = path.split("/")[1] ?? "";
+  const current = (match: readonly string[]) => (match.includes(segment) ? "page" : undefined);
+  const [alerts, setAlerts] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return;
+    listAlerts()
+      .then((a) => setAlerts(a.length))
+      .catch(() => setAlerts(0));
+  }, [signedIn, segment]);
   const settingsButton = (
     <button
       type="button"
@@ -79,32 +95,18 @@ export function Header({ initialTheme }: { initialTheme: Theme }) {
         <aside className="app-nav">
           {wordmark}
           <nav aria-label={t("nav.sections")} className="nav-groups">
-            <Link href="/" className="nav-link" aria-current={current("")}>
-              <Icon name="home" />
-              {t("nav.home")}
-            </Link>
-            <p className="nav-group" id="nav-work">
-              {t("nav.work")}
-            </p>
-            <ul className="nav-list" aria-labelledby="nav-work">
-              {WORK.map((p) => (
-                <li key={p}>
-                  <Link href={`/${p}`} className="nav-link nav-sub" aria-current={current(p)}>
-                    <Icon name={p} />
-                    {t(`nav.${p}`)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="nav-group" id="nav-tools">
-              {t("nav.tools")}
-            </p>
-            <ul className="nav-list" aria-labelledby="nav-tools">
-              {TOOLS.map((p) => (
-                <li key={p}>
-                  <Link href={`/${p}`} className="nav-link" aria-current={current(p)}>
-                    <Icon name={p} />
-                    {t(`nav.${p}`)}
+            <ul className="nav-list">
+              {MAIN.map((e) => (
+                <li key={e.key}>
+                  <Link href={e.href} className="nav-link" aria-current={current(e.match)}>
+                    <Icon name={e.icon} />
+                    {t(`nav.${e.key}`)}
+                    {e.key === "boletin" && alerts > 0 && (
+                      <span className="nav-badge">
+                        <span aria-hidden="true">{alerts}</span>
+                        <span className="sr-only">{t("nav.alerts", { n: alerts })}</span>
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}

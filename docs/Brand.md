@@ -664,8 +664,8 @@ verification seal**: the strip of §12.4 carries verification. It replaces §11.
   same order, "Lo que el código no verifica" always shown). Never a seal, a score or "respuesta verificada".
 - The conversation-wide sources panel of §11.3 stays only on screens ≥ 90 rem; the margin is the primary place.
 - The composer sits after the thread in the page flow (it never floats over answers).
-- The conversation bar: the title, then actions as quiet links (Renombrar · Mover a un asunto · Eliminar); the matter
-  selector never exceeds its column (`max-width: 100%`, ellipsis).
+- The conversation bar: the title, then the quiet buttons of §8.3 (Renombrar, Eliminar) and the matter selector, which
+  never exceeds its column (`max-width: 100%`, ellipsis).
 
 ### 12.5 The matter as a case file
 - `/asuntos`: the user's matters first (folder cards), the search across matters (§9.14), and "Nuevo asunto" as a
@@ -674,13 +674,18 @@ verification seal**: the strip of §12.4 carries verification. It replaces §11.
   sources count, people, "Privado") with "Hoja de puntos clave" and "Preguntar sobre este asunto" (gold). Then
   **divider tabs** (`role=tablist`, gold 3 px top rule on the selected tab, arrows move between tabs): **Trabajo**
   (search in the matter + its conversations and new work links), **Ley citada y vínculos** (saved sources + links of
-  §9.14), **Notas**, **Hoja clave e impacto** (§9.9, §9.13), **Personas** (members, close/reopen, delete). Every
-  section of §9.3/§9.14 keeps its content; only its place changes.
+  §9.14), **Notas**, **Hoja clave e impacto** (§9.9, §9.13), **Personas** (members, then "Ajustes del asunto" for the
+  responsible person: labour regime, close/reopen, delete). Every section of §9.3/§9.14 keeps its content; only its
+  place changes. The tab buttons use a roving tabindex: Tab reaches the selected one, the arrows move between them.
+- `/documentos` (§9.7): the list first; "+ Subir un documento" opens the form in place (it opens by itself when the
+  firm has no document yet, or when a matter sent the user to upload one).
+- Boletín (§9.4): the reforms show their publication date, never the raw version labels (kept in the tooltip); the
+  operator's detail (each source's last check, the official indexes) folds under "Detalle técnico de las fuentes".
 
 ### 12.6 Preparar un caso (Argumentar)
 - The opposing counsel's answers carry a 4 px top rule in claret `--opponent` (`#8A2B3D` light, `#F0A3B1` dark,
   contrast measured ≥ 4.5:1 on `--surface` as text) and the label in that colour; the strengthened argument a
-  `--primary` rule. Shape and label differ too (never colour alone): "Ataque de la contraparte" / "Su argumento
+  `--primary` rule. Shape and label differ too (never colour alone): "Ataque de la contraparte" / "Argumento
   fortalecido". A running debate shows its rounds as a row of chips (done ✓ / in progress / pending) next to "Detener
   debate".
 

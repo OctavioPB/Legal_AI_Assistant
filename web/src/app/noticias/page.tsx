@@ -1,5 +1,11 @@
+import { SectionTabs } from "@/components/SectionTabs";
 import { NoticiasView } from "@/components/tools/NoticiasView";
 
 export default function Page() {
-  return <NoticiasView />;
+  return (
+    <>
+      <SectionTabs group="boletin" />
+      <NoticiasView />
+    </>
+  );
 }

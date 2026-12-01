@@ -22,7 +22,19 @@
     "tools": "Tools",
     "reformas": "Amendments",
     "documentos": "Documents",
-    "noticias": "News"
+    "noticias": "News",
+    "myMatters": "My matters",
+    "boletin": "Bulletin",
+    "biblioteca": "Library",
+    "revisar": "Review a brief",
+    "alerts": "{n, plural, one {# reform affects your work} other {# reforms affect your work}}",
+    "tabsBoletin": "Bulletin sections",
+    "tabsBiblioteca": "Library sections",
+    "tabReformas": "Reforms",
+    "tabNoticias": "News",
+    "tabLeyes": "Laws",
+    "tabDocumentos": "Firm documents",
+    "tabComparar": "Compare jurisdictions"
   },
   "lang": {
     "es-MX": "Español",
@@ -49,7 +61,12 @@
     },
     "intro": "Sign in with the details your firm gave you. The firm and email are remembered on this computer; the password never is.",
     "showPassword": "Show password",
-    "help": "Don't have your sign-in details, or forgot them? Ask your firm's administrator."
+    "help": "Don't have your sign-in details, or forgot them? Ask your firm's administrator.",
+    "pitchTitle": "Legal research <em>you can check.</em>",
+    "proofCite": "<b>Every citation is checked</b> against the text of the law before it is shown. If there is no basis, it says so.",
+    "proofCurrent": "<b>Law in force, checked every night.</b> You are told when a reform touches something you cited.",
+    "proofPrivate": "<b>Your files never leave the firm.</b> The model runs on this machine.",
+    "coverage": "Mexico (federal and states) and the United States · labor, civil, commercial, criminal, procedure, immigration, tax and elections"
   },
   "workspace": {
     "loading": "Loading catalog…",
@@ -106,7 +123,10 @@
     "reasoningCount": "{count, plural, =1 {# paragraph} other {# paragraphs}} of own analysis, without normative support",
     "copy": "Copy with citations",
     "copied": "Copied to the clipboard.",
-    "copySources": "Sources"
+    "copySources": "Sources",
+    "verifiedOf": "{total, plural, one {# of # citation checked against the text of the law} other {{count} of {total} citations checked against the text of the law}}",
+    "whyTrust": "Why trust it?",
+    "marginLabel": "Sources of this answer"
   },
   "mark": {
     "strategic": {
@@ -306,7 +326,8 @@
           "interrupted": "The server restarted; finished rounds are kept.",
           "failed": "It could not be completed.",
           "other": "An internal error occurred."
-        }
+        },
+        "roundChip": "Round {n}"
       }
     },
     "answerReady": "The answer is ready.",
@@ -327,12 +348,12 @@
       "asOfCurrent": "Law as of {date}"
     },
     "model": {
-      "label": "Model",
+      "label": "AI engine",
       "help": "Fixed when the conversation starts and recorded in the audit log. Every model goes through the same citation checks.",
       "name": {
-        "gemma": "Gemma 4 · 26B",
-        "qwen": "Qwen 3 · 4B",
-        "claude": "Claude Opus 5.5"
+        "gemma": "Precise",
+        "qwen": "Fast",
+        "claude": "Claude"
       },
       "summary": {
         "gemma": "The most accurate local model; slower.",
@@ -357,9 +378,9 @@
     "intro": "It answers only from the loaded laws and cites every source. When it finds no basis, it says so instead of making it up.",
     "modeLegend": "What you want to do",
     "mode": {
-      "ask": "Ask",
-      "research": "Research in depth",
-      "case": "Argue a case"
+      "ask": "Short answer",
+      "research": "In-depth research",
+      "case": "Prepare a case"
     },
     "modeHelp": {
       "ask": "A short answer with its sources; you can keep asking.",
@@ -387,6 +408,40 @@
       "chat": "Question",
       "research": "Research",
       "case": "Case"
+    },
+    "more": "More options: matter and engine",
+    "situation": {
+      "title": "Or choose the situation",
+      "ask": {
+        "title": "I have a question about the law",
+        "body": "A short answer; every point with its article."
+      },
+      "memo": {
+        "title": "I need a full memorandum",
+        "body": "Issue, legal basis and analysis; exports to PDF."
+      },
+      "case": {
+        "title": "Prepare a case or a hearing",
+        "body": "How the other side would attack, and how to answer."
+      },
+      "brief": {
+        "title": "Review a brief before filing it",
+        "body": "Every article exists, is in force and is quoted word for word."
+      },
+      "document": {
+        "title": "Analyse a client document",
+        "body": "A contract, a dismissal letter, a ruling; scans too."
+      },
+      "compare": {
+        "title": "Compare how several jurisdictions regulate it",
+        "body": "Each jurisdiction with its own sources."
+      }
+    },
+    "mattersTitle": "My matters",
+    "mattersAll": "See all my matters",
+    "matter": {
+      "items": "{count, plural, one {# item} other {# items}}",
+      "people": "{count, plural, one {# person} other {# people}}"
     }
   },
   "matters": {
@@ -399,8 +454,8 @@
       "owner": "Owner",
       "member": "Collaborator"
     },
-    "itemsCount": "{n} items",
-    "membersCount": "{n} people",
+    "itemsCount": "{n, plural, one {# item} other {# items}}",
+    "membersCount": "{n, plural, one {# person} other {# people}}",
     "closed": "Closed",
     "new": "New matter",
     "matterTitle": "Matter name",
@@ -520,6 +575,20 @@
       "allHelp": "Searches by words (without the model) in every matter you created or belong to; never in other colleagues' matters. Use quotation marks for an exact phrase.",
       "inMatter": "in “{matter}”",
       "openMatter": "Open the matter"
+    },
+    "newButton": "+ New matter",
+    "coverSources": "{n, plural, one {# saved or linked source} other {# saved or linked sources}}",
+    "coverPrivate": "Private: only the matter's people",
+    "coverSheet": "Key-points sheet",
+    "coverAsk": "Ask about this matter",
+    "settingsTitle": "Matter settings",
+    "tab": {
+      "label": "Matter sections",
+      "work": "Work",
+      "sources": "Cited law and links",
+      "notes": "Notes",
+      "sheet": "Key points and impact",
+      "people": "People"
     }
   },
   "laws": {
@@ -529,7 +598,7 @@
     "empty": "No laws are loaded.",
     "structure": "Structure of the law",
     "law": "Law",
-    "version": "Version {version}",
+    "version": "Version loaded on {version}",
     "lastReform": "last recorded amendment: {date}",
     "find": "Go to article",
     "findPlaceholder": "For example: 47 or 50 Bis",
@@ -550,12 +619,13 @@
     "showHistory": "Compare with earlier versions",
     "onlyVersion": "Only one version of this article is recorded.",
     "compareWith": "Compare the current version with",
-    "versionOption": "version {version} (in force until {until})",
+    "versionOption": "version in force until {until}",
     "diffLegend": "Underlined text: added by the amendment. Struck-through text: removed.",
     "didNotExist": "The article did not exist in that version.",
     "noLongerExists": "The article no longer exists in the current version.",
     "added": "added",
-    "removed": "removed"
+    "removed": "removed",
+    "inForceSince": "In force since {date}"
   },
   "reforms": {
     "title": "Amendments",
@@ -624,7 +694,9 @@
       "pending": "Approved; loaded at the next check",
       "missing": "No longer listed by the index",
       "official": "Official document"
-    }
+    },
+    "techDetails": "Technical detail of the sources: each one's last check and the official indexes",
+    "noDate": "the source gives no publication date"
   },
   "verify": {
     "title": "Verify citations",
@@ -696,7 +768,7 @@
     "title": "Settings",
     "close": "Close",
     "session": "Session",
-    "models": "External models",
+    "models": "AI engines",
     "allowRemote": "Allow the firm to use Claude (Anthropic)",
     "allowRemoteHelp": "When on, whoever starts a conversation with Claude sends their questions, the history and the retrieved fragments to Anthropic. Gemma and Qwen stay on this machine. When turned off, conversations with Claude can no longer continue.",
     "remoteNotConfigured": "This server has no Anthropic key configured: Claude is unavailable even if allowed.",
@@ -808,7 +880,9 @@
       "criminal": "Criminal",
       "commercial": "Commercial",
       "other": "Other"
-    }
+    },
+    "showForm": "+ Upload a document",
+    "hideForm": "Close the form"
   },
   "news": {
     "title": "News",
@@ -1071,5 +1145,23 @@
       "user_not_found": "That user no longer exists.",
       "failed": "The action could not be completed. Please try again."
     }
+  },
+  "command": {
+    "label": "Search your matters, open a law or ask",
+    "placeholder": "Search your matters, open a law (\"art 47 LFT\") or ask",
+    "shortcut": "Ctrl K",
+    "new": "+ New question",
+    "groupLaws": "Go to the law",
+    "groupMatters": "Your matters",
+    "groupActions": "Actions",
+    "article": "{law}, art. {ref}",
+    "openLaw": "Open {law}",
+    "ask": "Ask: \"{text}\"",
+    "upload": "Upload a client document",
+    "verify": "Check the citations of a brief",
+    "bulletin": "See reforms and news",
+    "compare": "Compare how several jurisdictions regulate it",
+    "empty": "No matches. Enter asks the text.",
+    "results": "{n, plural, one {# result} other {# results}}"
   }
 }
