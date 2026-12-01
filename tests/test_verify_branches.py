@@ -55,3 +55,13 @@ def test_a_code_override_follows_the_same_rule_as_a_derived_code() -> None:
 def test_the_name_catalog_holds_no_control_characters() -> None:
     src = (Path(__file__).resolve().parents[1] / "app" / "corpus" / "verify.py").read_bytes()
     assert b"\x08" not in src
+
+
+def test_the_ordinal_forms_the_laws_print_keep_their_letter_and_their_law() -> None:
+    # the LIVA heads "Artículo 2o.-A.-": read as art. 2 before ADR-092
+    assert refs("¿Qué establece el artículo 2o.-A de la Ley del Impuesto al Valor Agregado?") == [
+        ("named", "MX-FED-LIVA-ART2A")
+    ]
+    # "1o." ended the sentence, so the law named after it was lost
+    assert refs("artículo 1o. de la Ley Federal del Trabajo") == [("named", "MX-FED-LFT-ART1")]
+    assert refs("art. 47 bis LFT") == [("named", "MX-FED-LFT-ART47BIS")]

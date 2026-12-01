@@ -229,9 +229,12 @@ _ANAPHORA = re.compile(
     r"|(?:de\s+la\s+)?ley\s+de\s+la\s+materia"
 )
 
-# "47", "47o" (47º folded), "47 bis", "15-C", "153A". A spaced single letter is NOT a suffix ("47 a
-# la").
-_NUM = r"\d{1,4}(?:o\b)?(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
+# "47", "47o" (47º folded), "47 bis", "15-C", "153A", "2o.-A" (ADR-092: the LIVA's own form). A
+# spaced single letter is NOT a suffix ("47 a la").
+_NUM = (
+    r"\d{1,4}(?:o\b\.?)?"
+    r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
+)
 _ROMAN = r"[ivxlc]{1,7}"
 _ART = re.compile(
     rf"\bart(?:iculos?|s?\.)\s*(?P<nums>{_NUM}(?:\s*(?:,|y|e|al|a)\s*{_NUM})*)"
@@ -322,7 +325,7 @@ class Ref(BaseModel):
 
 
 def _norm_article(raw: str) -> str:
-    m = re.match(r"(\d+)(?:o\b)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
+    m = re.match(r"(\d+)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
     if not m:
         return raw.upper()
     return m.group(1) + (m.group(2) or "").upper()
@@ -346,7 +349,7 @@ def _split_list(raw: str, item: str) -> list[str]:
 
 _ABBREV = re.compile(
     r"(?:\b(?:arts?|fracc?|fr|cal|lab|sec|n[uú]m|no|p|pp|inc|lic|dr|dra|sr|sra|"
-    r"[a-z])|\d)\.$",
+    r"[a-z])|\d|\do)\.$",  # "\do": an ordinal ("art. 1o. de la LIVA", ADR-092) ends no sentence
     re.IGNORECASE,
 )
 
