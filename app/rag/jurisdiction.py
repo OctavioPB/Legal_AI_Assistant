@@ -1,4 +1,4 @@
-"""The ONLY place jurisdiction scope is decided (CLAUDE.md WHAT, jurisdictions.md).
+"""The ONLY place jurisdiction scope is decided (DEVELOPMENT.md WHAT, jurisdictions.md).
 
 Hard SQL pre-filter, applied inside both retrieval arms, never post-filtering.
 Stacking goes UP and never sideways:

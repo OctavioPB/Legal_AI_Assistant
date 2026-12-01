@@ -3522,3 +3522,59 @@ a.button {
   color: var(--text);
   font: inherit;
 }
+
+/* 12.8 A lawyer's review of an answer (ADR-094) */
+.review {
+  margin-top: var(--space-2);
+}
+.review-invite {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-radius: 0 8px 8px 0;
+}
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.review-question {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.review-question legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.review-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.review-grade {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.review-grade-on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-weight: 600;
+}
+.review-actions {
+  display: flex;
+  gap: var(--space-2);
+}

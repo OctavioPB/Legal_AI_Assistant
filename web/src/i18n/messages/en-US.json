@@ -598,7 +598,7 @@
     "empty": "No laws are loaded.",
     "structure": "Structure of the law",
     "law": "Law",
-    "version": "Version loaded on {version}",
+    "version": "The source does not say since when this version is in force",
     "lastReform": "last recorded amendment: {date}",
     "find": "Go to article",
     "findPlaceholder": "For example: 47 or 50 Bis",
@@ -778,7 +778,13 @@
       "title": "Firm administration",
       "users": "The firm's users",
       "devices": "Devices on the home network"
-    }
+    },
+    "reviewsTitle": "Your grades",
+    "reviewsHelp": "Download the answers you graded to hand them to the team that measures quality. Nobody else takes them out of the firm.",
+    "reviewsDownload": "Download my grades",
+    "reviewsEmpty": "You have not graded any answer yet.",
+    "reviewsDone": "File downloaded.",
+    "reviewsFailed": "It could not be downloaded. Try again."
   },
   "files": {
     "title": "Firm documents",
@@ -1163,5 +1169,28 @@
     "compare": "Compare how several jurisdictions regulate it",
     "empty": "No matches. Enter asks the text.",
     "results": "{n, plural, one {# result} other {# results}}"
+  },
+  "review": {
+    "open": "Grade this answer",
+    "edit": "Change my grade",
+    "done": "You have graded it.",
+    "invite": "Please grade this answer: it is part of a random sample that measures quality with a lawyer's judgement.",
+    "intro": "Three closed questions. Your grade is yours: whoever sees this conversation sees it, and it only leaves the firm if you download the file and hand it over.",
+    "q": {
+      "faithful": "Does each claim say what the source it cites says?",
+      "applicable": "Does the cited law apply to the facts of the question?",
+      "complete": "Is it complete, with nothing important left out?"
+    },
+    "grade": {
+      "yes": "Yes",
+      "partial": "Partly",
+      "no": "No"
+    },
+    "note": "Note (optional): what is missing or wrong",
+    "privacy": "The grade does not change the answer or the citation checks.",
+    "save": "Save grade",
+    "cancel": "Cancel",
+    "saved": "Grade saved.",
+    "failed": "It could not be saved. Try again."
   }
 }

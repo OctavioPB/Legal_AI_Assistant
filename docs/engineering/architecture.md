@@ -29,7 +29,7 @@
   concretely: `Embedder`, `Reranker`, `LLMClient` (LiteLLM-backed), `ObjectStore`.
 - No magic values in code: τ, k values, RRF k, context budget, chunk thresholds, validator retries
   and model aliases live in typed settings (pydantic-settings), overridable per environment.
-  A threshold that changes chunks/vectors is also stored with the data (CLAUDE.md invariant 5).
+  A threshold that changes chunks/vectors is also stored with the data (DEVELOPMENT.md invariant 5).
 - Settings are validated at startup, not at first use: for each alias, `context_budget +
   max_answer_tokens ≤ model context window`; every LLM call has its own `*_max_tokens`
   (validator regeneration, utility tasks, translation); `rerank_top ≤ rrf_top ≤ arm_top`.
@@ -1458,7 +1458,7 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   rarely matches (ADR-022 measured the OR variant and rejected it); on these AI-drafted cases fusion inherits the
   semantic ranking and the rerank re-sorts the same pool (as ADR-048 found for convex fusion). Options weighed:
   (A) drop the lexical arm; (B) drop the rerank ordering; (C) keep both and record. Decision: C. The lexical arm costs
-  < 0.1 s, the hybrid search is an architectural choice of CLAUDE.md for legal identifiers that embeddings blur, and
+  < 0.1 s, the hybrid search is an architectural choice of DEVELOPMENT.md for legal identifiers that embeddings blur, and
   25 + 25 AI-drafted cases cannot show what it is for: lawyer-written queries with exact terms ("art. 123 apartado
   B", "§ 1983") are where it should matter. The rerank stays because it lowers the distractor rate (0.16 -> 0.12)
   and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever
@@ -2198,6 +2198,43 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   background comparisons of ADR-057/061, impact notes of ADR-059, the regimes list of ADR-031), so those features
   answered 404 in the real app while the browser checks, which stub the API, passed; `web/tests/proxy-coverage.test.ts`
   now checks every call in `lib/api.ts` against the allow-list.
+
+- ADR-094 (Accepted 2026-11-30, proposed by Claude and chosen by the owner, "ok hagámoslo"; built the same day): The
+  firm's lawyers grade answers inside the product, and their grades become the evidence the metrics lack.
+  Context: the product's weakness is evidence, not code. Every number rests on AI-drafted material: the golden
+  suites (~110 cases), the τ probes (156 wordings) and ADR-092's set are `ai-draft`, so the runner reports
+  `gates: not_gating`; faithfulness of paraphrase, applicability and completeness, the three things code does not
+  verify (every receipt says so), have no measurement at all; ADR-092 found two faithful but incomplete answers no
+  metric saw; and eight ADRs wait on "lawyer review" (034, 035, 039, 046, 050 C, 056, 062, 079). Asked in a pitch
+  "how often is it right?", the only answer today is AI-drafted cases. Options: (A) wait to recruit lawyers to
+  grade review sheets on paper (the status quo: it has not happened); (B) grading inside the product: three closed
+  questions under each stored answer, kept with the firm, downloaded by the lawyer and handed over; (C) external
+  graders (costly, and not the judgement of those who will use the product). Decision: B.
+  Built: `answer_reviews` (migration 0025): one row per (answer, reviewer) with `faithful`, `applicable`, `complete`
+  (each yes / partial / no) and an optional note (≤ 2 000); tenant-private and exactly as visible as its
+  conversation (`private` + `message`), cascading with the conversation and the user; in the isolation registry,
+  its seed and the erase order. `app/api/reviews.py`: `GET/POST /conversations/{id}/reviews/{request_id}` (the
+  caller's own review of a DELIVERED answer, rewritten by them; a refusal is not graded: it is the system's text),
+  `GET /reviews/mine` (the caller's own reviews with the question as asked, the session and the cited units). The
+  random sample: 1 answer in `review_sample_every` (5) is invited, decided from the request id, so every reviewer
+  is asked about the same answers and their agreement can be measured. Page (Brand.md §12.8): "Calificar esta
+  respuesta" under each stored answer, the sample's invitation, three radio groups and a note; Ajustes › "Sus
+  calificaciones" › "Descargar mis calificaciones". Privacy: the operator never reads the table (ADR-071); a
+  lawyer hands over their own file. `evals/reviews.py` reads those files: `summary` (rate of "yes" per question
+  with the exact interval of ADR-032), `agreement` (Cohen's kappa per question over the answers two reviewers both
+  graded, as ADR-035 asks before any judge is trusted), `candidates` (an answer graded faithful AND applicable
+  becomes a golden case with the lawyer's own question and its cited units as gold, written apart from the suites,
+  flagged as needing distractors). Evidence: 6 API tests (tests/test_reviews.py: rewrite, visibility through the
+  matter and not beyond it, another firm, refusals and unknown answers, closed grades, the download, the cascade),
+  4 tool tests (tests/evals/test_reviews_tool.py, kappa against a textbook value), isolation tests with the new
+  table, browser checks 190/190 (5 new), and live on this PC: an answer graded through the page, the row checked,
+  then deleted. No answer, retrieval, prompt or validator changes (no golden run, invariant 2).
+  Consequences: (+) every day of a pilot produces evidence: metrics can move from "ai-draft" to "graded by lawyers",
+  with intervals, and ADR-034/035 get their labels; (+) in a pitch, "measured by your own lawyers"; (−) it needs a
+  pilot firm and its lawyers' time; (−) selection bias (a lawyer grades what they choose), reduced by the invited
+  sample; (−) a grade is client work: it never leaves the firm unless the lawyer downloads it, and it is never used
+  to train on another firm's data (ADR-080). Pending: the pilot firm and its written consent; the three questions
+  reviewed by a lawyer; the first summary and agreement numbers.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

@@ -1,4 +1,7 @@
-# Legal AI Assistant — CLAUDE.md (lives in `.claude/`; paths below are from the repo root)
+# Legal AI Assistant — development guide (paths below are from the repo root)
+
+The tracked source of the project's engineering rules. A coding agent's local `.claude/` folder is not
+versioned; `python scripts/sync_agent_docs.py` copies these files into it.
 
 ## WHAT
 
@@ -40,7 +43,7 @@ fragments, every legal claim carries a `[cite: CITE_ID]`, and a structured refus
   workflow → persona → session ({Language}/{Jurisdiction} from closed catalogs only —
   never free user text inside a system prompt).
 - **Post-generation citation validator** rejects any `[cite: X]` not in the retrieved set
-  of THAT query; one regeneration retry, then refusal. See `.claude/rules/rag.md`.
+  of THAT query; one regeneration retry, then refusal. See `docs/engineering/rag.md`.
 
 ## HOW (uv-managed)
 
@@ -76,6 +79,7 @@ uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpu
 uv run python -m app.orchestration.pins [--check]  # (re)pin the local models from the Ollama runtime / detect drift
 uv run python -m app.ingestion.rebuild status|build [--note T]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
 uv run python -m app.demo                          # demo firm + user (random password shown once -> .demo-credentials)
+uv run python -m evals.reviews summary|agreement|candidates ana.json=lawyer:ana [luis.json=lawyer:luis] [--out f.jsonl]   # ADR-094: lawyers' grades, downloaded by each lawyer from Ajustes
 uv run python -m app.accounts create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|reset-password|suspend|activate|offboard ...   # ADR-071: the operator's account command (one admin per firm, seats per plan)
 uv run python -m evals.calibrate_tau [--reranker cross] [--write]   # calibrate the refusal threshold from the probe sets (also sweeps the m-fragment gate, ADR-007; records the index generation)
 TYPED_RECORDS_WORKFLOWS='[]' uv run python -m evals.run --suite golden --tag x   # ADR-033: typed records are the default for Dossier Builder on local clients; '[]' measures free text
@@ -126,6 +130,8 @@ cd web && npm run e2e:full                # Edge + real API + local models on :3
    — say so, do not claim an improvement.
 5. Mark the task in `docs/PLAN.md` and add a dated line to its Log.
 6. If the code contradicts an accepted ADR, point it out; never silently fix it either way.
+7. The rules, the ADR log and the procedures are edited under `docs/engineering/` (tracked); then
+   `python scripts/sync_agent_docs.py` refreshes the agent's local, untracked `.claude/` copy.
 
 ## Lessons carried over from Library-RAG (details: `docs/lessons-from-library-rag.md`)
 
@@ -170,16 +176,16 @@ Measured on a sibling local-RAG project (same zero-hallucination contract). Trea
 
 ## Progressive disclosure — read on demand, not upfront
 
-- `.claude/rules/architecture.md` — component map, service boundaries, ADR log
-- `.claude/rules/multi-tenancy.md` — RLS policies, roles, tenant test harness
-- `.claude/rules/rag.md` — chunker rules, retrieval params, citation validator spec
-- `.claude/rules/jurisdictions.md` — catalog semantics, predicate builder contract
-- `.claude/rules/prompts.md` — layer composition, versioning, injection rules
-- `.claude/rules/style.md` — Python/SQL conventions, i18n rules
-- `.claude/skills/eval-runner/` — how to run/extend the golden dataset; before/after protocol
-- `.claude/skills/prompt-lab/` — prompt iteration workflow (never edit prod templates)
-- `.claude/skills/decision-record/` — how to propose/write/supersede ADRs
-- `.claude/skills/legal-chunking/` — legal-structure chunker procedure, fixtures, versioning
+- `docs/engineering/architecture.md` — component map, service boundaries, ADR log
+- `docs/engineering/multi-tenancy.md` — RLS policies, roles, tenant test harness
+- `docs/engineering/rag.md` — chunker rules, retrieval params, citation validator spec
+- `docs/engineering/jurisdictions.md` — catalog semantics, predicate builder contract
+- `docs/engineering/prompts.md` — layer composition, versioning, injection rules
+- `docs/engineering/style.md` — Python/SQL conventions, i18n rules
+- `docs/engineering/procedures/eval-runner.md` — how to run/extend the golden dataset; before/after protocol
+- `docs/engineering/procedures/prompt-lab.md` — prompt iteration workflow (never edit prod templates)
+- `docs/engineering/procedures/decision-record.md` — how to propose/write/supersede ADRs
+- `docs/engineering/procedures/legal-chunking.md` — legal-structure chunker procedure, fixtures, versioning
 - `docs/lessons-from-library-rag.md` — lessons imported from the sibling project, with sources
 - `docs/LegalAI-System-Architecture.md` — full blueprint (source of truth for design)
 

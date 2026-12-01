@@ -21,7 +21,7 @@ description: Iterate on prompt templates (core, workflow, persona, session layer
   and its soft-boost behavior (a labor persona must still retrieve Código Civil when needed).
 - Bilingual check: every template change runs the suite in both es-MX and en-US sessions.
 - Small/cheap aliases: keep instructions short; examples use denylisted fake cite ids; never ask
-  for "an extra detail/example" or for refusals "in your own words" (see `rules/prompts.md`).
+  for "an extra detail/example" or for refusals "in your own words" (see `docs/engineering/prompts.md`).
 - Sandbox check with hostile fragments: braces, `%`, `<`, and a literal `[cite: X]` inside a
   fragment must render safely and must not be accepted by the validator as a real citation.
 - Persona/register edits change tone only; the golden diff must show no change in citation

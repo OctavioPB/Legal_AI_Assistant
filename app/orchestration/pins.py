@@ -5,7 +5,7 @@
 
 A pin records the exact model digest, the context window and the date it was read from the runtime
 that will serve it. If the installed digest differs from the pin, that is a model change and the
-golden suite must run before the pin is renewed (CLAUDE.md invariant 2).
+golden suite must run before the pin is renewed (DEVELOPMENT.md invariant 2).
 """
 
 from __future__ import annotations

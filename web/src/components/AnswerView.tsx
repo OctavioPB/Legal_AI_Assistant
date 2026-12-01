@@ -6,6 +6,7 @@ import { citedIds, parseAnswer, plainWithNumbers, type Block, type Inline } from
 import type { Citation } from "@/lib/api";
 import { CitationChip, CiteMark, UnverifiedId } from "./CitationChip";
 import { ConversationIdContext, ReceiptPanel } from "./ReceiptPanel";
+import { ReviewPanel } from "./ReviewPanel";
 import { SourceNote } from "./SourceNote";
 
 type Labels = Map<string, { label: string; n: number }>;
@@ -180,6 +181,7 @@ export function AnswerView({
         <VerifyStrip verified={verified} total={cited.length} reasoning={reasoning} requestId={requestId} />
         {out}
         <CopyButton text={text} citations={citations} labels={labels} />
+        {requestId && <ReviewPanel requestId={requestId} />}
         {!compact && (
           <section className={notes.length > 0 ? "answer-sources print-only" : "answer-sources"} aria-labelledby={sourcesId}>
             <h3 id={sourcesId}>{t("citationsTitle")}</h3>

@@ -309,6 +309,15 @@ def seed_product_rows(app_engine: Engine, tenant: uuid.UUID) -> tuple[uuid.UUID,
             ),
             {"t": tenant, "m": matter, "u": user},
         )
+        conn.execute(  # ADR-094: a lawyer's review of an answer in the matter's conversation
+            text(
+                "INSERT INTO answer_reviews (tenant_id, conversation_id, request_id, reviewer_id, "
+                "faithful, applicable, complete, note) VALUES (:t, (SELECT id FROM conversations "
+                "WHERE title = 'Consulta del asunto'), gen_random_uuid(), :u, 'yes', 'partial', 'no', "
+                "'Nota privilegiada')"
+            ),
+            {"t": tenant, "u": user},
+        )
         conn.execute(  # ADR-061: a background pipeline run filed under the matter
             text(
                 "INSERT INTO pipeline_runs (tenant_id, user_id, matter_id, kind, request) "

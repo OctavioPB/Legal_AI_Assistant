@@ -1,6 +1,6 @@
 """`uv run python -m app.doctor`: the project invariants as executable checks (WS0.T09).
 
-Every rule in CLAUDE.md / .claude/rules that CAN be checked against a running database or the
+Every rule in docs/engineering/ (DEVELOPMENT.md and the rules) that CAN be checked against a running database or the
 repo is checked here, so "RLS is forced" or "one embedding generation is live" is a command, not
 a belief. Exit code 1 on any FAIL; WARN means "works but is not demo/production ready".
 """

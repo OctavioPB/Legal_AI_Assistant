@@ -598,7 +598,7 @@
     "empty": "No hay leyes cargadas.",
     "structure": "Estructura de la ley",
     "law": "Ley",
-    "version": "Versión cargada el {version}",
+    "version": "La fuente no indica desde cuándo rige esta versión",
     "lastReform": "última reforma registrada: {date}",
     "find": "Ir al artículo",
     "findPlaceholder": "Por ejemplo: 47 o 50 Bis",
@@ -778,7 +778,13 @@
       "title": "Administración del despacho",
       "users": "Usuarios del despacho",
       "devices": "Dispositivos en la red local"
-    }
+    },
+    "reviewsTitle": "Sus calificaciones",
+    "reviewsHelp": "Descargue las respuestas que usted calificó para entregarlas al equipo que mide la calidad. Nadie más las extrae del despacho.",
+    "reviewsDownload": "Descargar mis calificaciones",
+    "reviewsEmpty": "Aún no ha calificado ninguna respuesta.",
+    "reviewsDone": "Archivo descargado.",
+    "reviewsFailed": "No se pudo descargar. Inténtelo de nuevo."
   },
   "files": {
     "title": "Documentos del despacho",
@@ -1163,5 +1169,28 @@
     "compare": "Comparar cómo lo regulan varios estados",
     "empty": "Sin coincidencias. Enter pregunta el texto.",
     "results": "{n, plural, one {# resultado} other {# resultados}}"
+  },
+  "review": {
+    "open": "Calificar esta respuesta",
+    "edit": "Cambiar mi calificación",
+    "done": "Usted ya la calificó.",
+    "invite": "Le pedimos calificar esta respuesta: es parte de una muestra al azar que mide la calidad con criterio de abogado.",
+    "intro": "Tres preguntas cerradas. Su calificación es suya: la ve quien ve esta conversación y solo sale del despacho si usted descarga el archivo y lo entrega.",
+    "q": {
+      "faithful": "¿Cada afirmación dice lo mismo que la fuente que cita?",
+      "applicable": "¿La norma citada aplica a los hechos de la pregunta?",
+      "complete": "¿Está completa, sin omitir algo importante?"
+    },
+    "grade": {
+      "yes": "Sí",
+      "partial": "En parte",
+      "no": "No"
+    },
+    "note": "Nota (opcional): qué falta o qué está mal",
+    "privacy": "La calificación no cambia la respuesta ni la verificación de citas.",
+    "save": "Guardar calificación",
+    "cancel": "Cancelar",
+    "saved": "Calificación guardada.",
+    "failed": "No se pudo guardar. Inténtelo de nuevo."
   }
 }

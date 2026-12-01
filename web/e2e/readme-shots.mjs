@@ -40,8 +40,21 @@ const openFromHistory = async (path, title, ready = ".turn-assistant") => {
   await page.locator(ready).first().waitFor();
 };
 
+// an element, scrolled into view, with a margin of the page around it
+const shotOf = async (name, locator, pad = 24) => {
+  await locator.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const b = await locator.boundingBox();
+  const vp = page.viewportSize();
+  const x = Math.max(0, b.x - pad), y = Math.max(0, b.y - pad);
+  await page.screenshot({ path: join(OUT, `${name}.png`), clip: { x, y, width: Math.min(vp.width - x, b.width + 2 * pad), height: Math.min(vp.height - y, b.height + 2 * pad) } });
+  console.log("saved", name);
+};
+
 await ctx.addCookies([{ name: "theme", value: "light", url: BASE }]);
 await page.goto(`${BASE}/login`);
+await page.getByLabel("Despacho").waitFor();
+await shot("entrada");
 await page.getByLabel("Despacho").fill(creds.firm);
 await page.getByLabel("Correo electrónico").fill(creds.email);
 await page.getByLabel("Contraseña", { exact: true }).fill(creds.password);
@@ -53,6 +66,14 @@ await page.goto(`${BASE}/`);
 await page.locator(".recent-card").first().waitFor();
 await shot("home");
 
+// ---- the Ctrl K bar: "art 47 lft" offers the article itself ------------------------------------
+await page.keyboard.press("Control+k");
+await page.keyboard.type("art 47 lft");
+await page.waitForTimeout(800);
+await page.screenshot({ path: join(OUT, "comando.png"), clip: { x: 240, y: 0, width: 1200, height: 520 } });
+console.log("saved comando");
+await page.keyboard.press("Escape");
+
 // ---- Conversar: an answer with its numbered citations, then the source opened on the cited passage ---
 await openFromHistory("/conversar", "Consultas del caso");
 await page.locator(".cite-mark").first().waitFor();
@@ -60,6 +81,20 @@ await shot("conversar");
 await page.locator(".cite-mark").first().click();
 await page.locator(".cited-passage").first().waitFor();
 await shot("source-viewer");
+await page.keyboard.press("Escape");
+
+// ---- the receipt of that answer, and the lawyer's grading form (filled in, never saved) ---------
+const answer = page.locator(".turn-assistant").first();
+await answer.locator(".trust-toggle").first().click();
+await answer.locator(".receipt-panel h3").first().waitFor();
+await shotOf("constancia", answer.locator(".receipt-panel").first());
+await answer.locator(".trust-toggle").first().click();
+await answer.getByRole("button", { name: "Calificar esta respuesta" }).first().click();
+const form = answer.locator(".review-form").first();
+await form.getByRole("group", { name: /dice lo mismo/ }).getByLabel("Sí").check();
+await form.getByRole("group", { name: /aplica a los hechos/ }).getByLabel("Sí").check();
+await form.getByRole("group", { name: /completa/ }).getByLabel("En parte").check();
+await shotOf("calificar", form);
 
 // ---- Investigación and Argumentar --------------------------------------------------------------
 await openFromHistory("/investigacion", "Prestaciones", ".dossier");
@@ -101,6 +136,15 @@ for (const [name, path, tall] of [
   await page.goto(`${BASE}${path}`);
   await shot(name, { wait: 2000, tall });
 }
+// a reform opened on what changed (before / now)
+const card = page.locator("li:has(> p > strong:text-is('Código de Comercio'))").first();
+await card.getByRole("button", { name: "Ver qué cambió" }).click();
+await card.locator(".lineage").waitFor();
+await page.waitForTimeout(800);
+await shotOf("reforma-cambio", card);
+// the firm administrator's users page
+await page.goto(`${BASE}/usuarios`);
+await shot("usuarios", { wait: 1500 });
 
 // ---- dark theme and a phone --------------------------------------------------------------------
 await ctx.addCookies([{ name: "theme", value: "dark", url: BASE }]);

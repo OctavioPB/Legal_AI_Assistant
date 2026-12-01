@@ -1,12 +1,12 @@
 ---
 name: decision-record
-description: How to propose, write and update architecture decisions (ADR) in the ADR log (.claude/rules/architecture.md). Use ALWAYS when choosing between technical alternatives (model, library, schema, threshold with impact), when wanting to revert or change something already decided, when closing an open decision, or when the user asks why something was done a certain way.
+description: How to propose, write and update architecture decisions (ADR) in the ADR log (docs/engineering/architecture.md). Use ALWAYS when choosing between technical alternatives (model, library, schema, threshold with impact), when wanting to revert or change something already decided, when closing an open decision, or when the user asks why something was done a certain way.
 ---
 
 # Decision record
 
 The ADR log is the memory of the why, so a future session does not reopen a settled discussion
-without knowing what was weighed. Location: `.claude/rules/architecture.md` (append-only).
+without knowing what was weighed. Location: `docs/engineering/architecture.md` (append-only).
 
 ## When an ADR is needed
 - Choosing between two or more reasonable alternatives (model, library, schema, algorithm).
