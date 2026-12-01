@@ -60,7 +60,14 @@ export function NoticiasView() {
       {feed && (
         <div className="news-countries" role="group" aria-label={t("country.label")}>
           {COUNTRIES.map((c) => (
-            <button key={c} type="button" className="button" aria-pressed={country === c} onClick={() => pick(c)}>
+            <button
+              key={c}
+              type="button"
+              // only the chosen country is filled; the other is quiet, so the choice reads at a glance
+              className={country === c ? "button" : "button button-quiet"}
+              aria-pressed={country === c}
+              onClick={() => pick(c)}
+            >
               {t(`country.${c}`)} ({feed.items.filter((i) => i.country === c).length})
             </button>
           ))}

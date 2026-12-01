@@ -34,3 +34,7 @@ docs/DESPLIEGUE.md
 # Business and deployment plans of the commercial platform (internal, confidential)
 docs/BUSINESS-PLAN.md
 docs/DEPLOYMENT-PLAN.md
+
+# A coding agent's local folder: never versioned. Its rules, decision log and procedures are copied from
+# docs/engineering/ by scripts/sync_agent_docs.py (the tracked source).
+.claude/

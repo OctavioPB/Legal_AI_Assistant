@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { getSource, type Action, type Citation, type Conversation, type Message } from "@/lib/api";
+import { type Action, type Citation, type Conversation, type Message } from "@/lib/api";
 import { TITLE_MAX } from "@/lib/conversation";
 import { errorKey, type Running } from "@/lib/useWorkbench";
 import { AnswerView } from "../AnswerView";
 import { RefusalCard } from "../RefusalCard";
+import { SourceNote } from "../SourceNote";
 
 /** Title of the open conversation with rename and delete (delete asks inline, no native dialog). */
 export function ConversationBar({
@@ -98,7 +99,7 @@ export function AssistantMessage({
   numbers?: Map<string, number>;
 }) {
   if (message.status === "refused") return <RefusalCard reason={message.refusal_reason} />;
-  return <AnswerView text={body ?? message.content} citations={message.citations} onOpen={onOpen} compact numbers={numbers} requestId={message.request_id} />;
+  return <AnswerView text={body ?? message.content} citations={message.citations} onOpen={onOpen} compact margin numbers={numbers} requestId={message.request_id} />;
 }
 
 export function UserMessage({ text, label }: { text: string; label: string }) {
@@ -142,62 +143,6 @@ export function ErrorNote({ code }: { code: string }) {
   );
 }
 
-// The excerpt of each card, fetched once per page view (the text of a cite_id never changes, inv. 3).
-const excerpts = new Map<string, Promise<string>>();
-function excerptOf(citeId: string): Promise<string> {
-  let p = excerpts.get(citeId);
-  if (!p) {
-    p = getSource(citeId).then((s) => s.text);
-    p.catch(() => excerpts.delete(citeId));
-    excerpts.set(citeId, p);
-  }
-  return p;
-}
-
-function SourceCard({ source, n, onOpen }: { source: Citation; n: number; onOpen: (id: string) => void }) {
-  const t = useTranslations("workbench.sources");
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    excerptOf(source.cite_id)
-      .then((x) => live && setText(x))
-      .catch(() => live && setText(""));
-    return () => {
-      live = false;
-    };
-  }, [source.cite_id]);
-  return (
-    <li className="source-card" id={`source-${n}`}>
-      <p className="source-card-head">
-        <span className="source-num" aria-hidden="true">
-          {n}
-        </span>
-        <span className="source-card-title">{source.citation_string}</span>
-      </p>
-      {source.regime_label && !source.applicability && <p className="small muted">{t("regime", { name: source.regime_label })}</p>}
-      {source.applicability && (
-        <p className="reform-notice small" role="note">
-          <span aria-hidden="true">⚠ </span>
-          {t(`applicability.${source.applicability}`, { name: source.regime_label ?? "" })}
-        </p>
-      )}
-      {text === null ? (
-        <p className="small muted">{t("loading")}</p>
-      ) : (
-        text && (
-          <p className="source-excerpt legal-text" lang={source.cite_id.startsWith("US-") ? "en" : "es"}>
-            {text}
-          </p>
-        )
-      )}
-      <button type="button" className="source-open" onClick={() => onOpen(source.cite_id)} title={source.cite_id}>
-        {t("open")}
-        <span className="sr-only">: {source.citation_string}</span>
-      </button>
-    </li>
-  );
-}
-
 /** Every source cited in the conversation (Brand.md 11.3): numbered cards in order of first
  *  appearance (the same numbers as in the answers), with an excerpt; each opens the viewer. */
 export function SourcesPanel({ sources, onOpen }: { sources: Citation[]; onOpen: (id: string) => void }) {
@@ -213,7 +158,7 @@ export function SourcesPanel({ sources, onOpen }: { sources: Citation[]; onOpen:
       ) : (
         <ol className="source-cards">
           {sources.map((c, i) => (
-            <SourceCard key={c.cite_id} source={c} n={i + 1} onOpen={onOpen} />
+            <SourceNote key={c.cite_id} source={c} n={i + 1} onOpen={onOpen} />
           ))}
         </ol>
       )}

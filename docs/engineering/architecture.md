@@ -29,7 +29,7 @@
   concretely: `Embedder`, `Reranker`, `LLMClient` (LiteLLM-backed), `ObjectStore`.
 - No magic values in code: τ, k values, RRF k, context budget, chunk thresholds, validator retries
   and model aliases live in typed settings (pydantic-settings), overridable per environment.
-  A threshold that changes chunks/vectors is also stored with the data (CLAUDE.md invariant 5).
+  A threshold that changes chunks/vectors is also stored with the data (DEVELOPMENT.md invariant 5).
 - Settings are validated at startup, not at first use: for each alias, `context_budget +
   max_answer_tokens ≤ model context window`; every LLM call has its own `*_max_tokens`
   (validator regeneration, utility tasks, translation); `rerank_top ≤ rrf_top ≤ arm_top`.
@@ -1458,7 +1458,7 @@ ADR-055 is the foundation every other one obeys; 056-062 are features, each meas
   rarely matches (ADR-022 measured the OR variant and rejected it); on these AI-drafted cases fusion inherits the
   semantic ranking and the rerank re-sorts the same pool (as ADR-048 found for convex fusion). Options weighed:
   (A) drop the lexical arm; (B) drop the rerank ordering; (C) keep both and record. Decision: C. The lexical arm costs
-  < 0.1 s, the hybrid search is an architectural choice of CLAUDE.md for legal identifiers that embeddings blur, and
+  < 0.1 s, the hybrid search is an architectural choice of DEVELOPMENT.md for legal identifiers that embeddings blur, and
   25 + 25 AI-drafted cases cannot show what it is for: lawyer-written queries with exact terms ("art. 123 apartado
   B", "§ 1983") are where it should matter. The rerank stays because it lowers the distractor rate (0.16 -> 0.12)
   and is the score the gate is calibrated on. Pending: the same four runs on lawyer-written cases; re-run whenever
@@ -2135,6 +2135,106 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   substring match counts "LISR-ART9" also on art. 93 (a looseness of the probe gold, noted). Pending: lawyer review
   of the 21 cases, of gd2-017/018's corrections and of probe set v2; the version dates (ADR-050); the terms of use
   (ADR-053); the caput glue measured on its own (gb1-002).
+
+- ADR-093 (Accepted 2026-11-30 for phase 1, chosen by the product owner from the final proposal "Mesa del despacho"
+  with the seal removed; phase 2 Proposed): The interface is rebuilt around the lawyer's own work (the matter), reads
+  answers as a memorandum with its sources in the margin, and asks in plain language; nothing already built is
+  removed. Supersedes the navigation of Brand.md §11.1 and the start page of §11.2; the rest of §3-§11 stays.
+  Context: the owner asked for a review "of every page and element" because lawyers are not tech-savvy and judge
+  by the first impression; the pitch can fail on the interface even with this engine. Audit of the 15 pages,
+  desktop and phone, with the real app (2026-11-30): (1) the login says nothing about the product; (2) technical
+  words are on screen ("Gemma 4 · 26B", "2025.11.14r224727", "respondió 15 % de las preguntas con fuente");
+  (3) eleven menu entries, and asking anything needs scope, matter and model choices plus the difference between
+  Conversar, Investigación and Argumentar; (4) the product's advantage is barely visible: citation numbers are 12 px
+  and pale, the receipt is one more button; (5) defects: the rail stops at the fold, the floating composer covers
+  answers, the matter select overflows the page, the matters search field is unstyled, the phone menu is cut;
+  (6) forms come before the lawyer's work (Asuntos, Documentos), and Leyes opens half empty; (7) research and
+  sparring answers read as running text, the opposing counsel and the lawyer's own argument look alike.
+  Principles applied: the aesthetic-usability effect (what looks finished is trusted, which is the pitch risk),
+  the profession's mental model (case file, memorandum, footnote), Hick's law and progressive disclosure (fewer
+  visible choices, defaults that work), provenance at the point of the claim, inverted pyramid (conclusion first).
+  Options (three synthetic prototypes, then a combination, all in the owner's artifacts): (A) "Expediente": the
+  matter as the unit of work, four menu entries; (B) "Memorándum": the answer as a letterhead memorandum with
+  margin sources, a command bar, a gazette-like bulletin; (C) "Guiado": plain-language situations, steps,
+  "En resumen" and "¿Por qué confiar?"; (D) the combination "Mesa del despacho". Decision: D, with the verification
+  seal ("3/3 citas verificadas") removed at the owner's request: verification is carried by the strip "✓ N de N
+  citas comprobadas · ¿Por qué confiar?", which opens the existing receipt (ADR-081).
+  Phase 1, built now, interface only (no prompt, retrieval, validator or model change, so no golden run,
+  invariant 2): (1) entry page with the value proposition beside the sign-in form; (2) navigation of five entries
+  (Inicio, Mis asuntos, Boletín with the count of reform alerts, Biblioteca, Revisar un escrito) plus Ajustes,
+  a search-or-ask bar (Ctrl K) at the top of every page; Conversar, Investigación and Argumentar stay as pages,
+  reached from the start page, the matter and the bar; (3) start page: the one box with "Respuesta breve ·
+  Investigación a fondo · Preparar un caso", scope, matter and model folded under "Más opciones", six
+  plain-language situations, the matters as folders and recent work; (4) answers: the sources of each answer in
+  its margin (number, citation, excerpt, notices), the verification strip merged with the receipt toggle, a
+  composer that no longer floats over the thread; the assistant's text stays in sans and the statute text in serif
+  (Brand.md §10: "what the law says" vs "what the assistant explains" stays distinguishable); (5) the matter as
+  a case file: a cover and divider tabs (Consultas with search, Documentos, Ley citada y vínculos, Notas, Hoja clave
+  e impacto, Personas); the matters list before the creation form; (6) Argumentar: the opposing counsel and the
+  lawyer's argument in two distinct voices, the debate rounds as a progress row; (7) Boletín: reforms and news on
+  one page, each reform's "Antes / Ahora"; Biblioteca: Leyes, Documentos del despacho and Comparar as tabs;
+  (8) plain words for the models ("Preciso · en este equipo", "Rápido · en este equipo", "Claude · externo") with
+  the measurements in Ajustes, not at the moment of asking; dates instead of raw version labels; (9) the
+  defects of the audit. Every feature keeps its place (the inventory of the final proposal, 41 rows).
+  Phase 2, Proposed (each changes model output or adds a format, so each is measured on its own): "En resumen" at
+  the top of an answer (a new prompt version; golden before/after, false refusal and citation precision must not
+  move); "Descargar Word" (a new export path; today PDF by print).
+  Consequences: (+) the advantage (verification, reform watch) is what the eye meets first; fewer decisions before
+  the first answer; (−) the largest interface change since v3: the browser checks (e2e/browser.mjs) and Brand.md
+  §11-§12 change with it; routes and API are unchanged, so links and data keep working. Pending: a session with
+  practising lawyers on the new interface (ADR-039's study can use it); phase 2.
+  Phase 1 built 2026-11-30 (branch feat/ui-v4): the five-entry rail with the Boletín count, the command bar (Ctrl K;
+  laws by code or title, "art 47 LFT" opens Leyes at that article through a new `?art=` parameter, the user's matters,
+  the actions; tested in `web/tests/command.test.ts`), section tabs for Boletín and Biblioteca, the entry page, the
+  start page (renamed modes, "Más opciones", six situations, matters as folders), the memorandum answer (margin notes
+  from a shared `SourceNote`, the strip that opens the receipt, the composer in the page flow, the conversation-wide
+  panel from 90 rem), the matter's cover and tabs, the matters list before its form, the documents list before its
+  form, the opposing counsel's voice (`--opponent`, measured 8.42 / 7.65) and the debate's rounds row, plain engine
+  names with the measurement in Ajustes, dates instead of version labels in Leyes and the Boletín. Browser checks
+  185/185 (12 new). Two corrections of the audit above: the rail does not stop at the fold and the composer does not
+  cover answers in a real window; both were artefacts of full-page screenshots of sticky elements (the composer moved
+  into the page flow anyway, as §12.4 says). FOUND WHILE BUILDING, and fixed in its own commit: the same-origin
+  gateway had no route for six calls the page already made (the receipt of ADR-081, the debate of ADR-058, the
+  background comparisons of ADR-057/061, impact notes of ADR-059, the regimes list of ADR-031), so those features
+  answered 404 in the real app while the browser checks, which stub the API, passed; `web/tests/proxy-coverage.test.ts`
+  now checks every call in `lib/api.ts` against the allow-list.
+
+- ADR-094 (Accepted 2026-11-30, proposed by Claude and chosen by the owner, "ok hagámoslo"; built the same day): The
+  firm's lawyers grade answers inside the product, and their grades become the evidence the metrics lack.
+  Context: the product's weakness is evidence, not code. Every number rests on AI-drafted material: the golden
+  suites (~110 cases), the τ probes (156 wordings) and ADR-092's set are `ai-draft`, so the runner reports
+  `gates: not_gating`; faithfulness of paraphrase, applicability and completeness, the three things code does not
+  verify (every receipt says so), have no measurement at all; ADR-092 found two faithful but incomplete answers no
+  metric saw; and eight ADRs wait on "lawyer review" (034, 035, 039, 046, 050 C, 056, 062, 079). Asked in a pitch
+  "how often is it right?", the only answer today is AI-drafted cases. Options: (A) wait to recruit lawyers to
+  grade review sheets on paper (the status quo: it has not happened); (B) grading inside the product: three closed
+  questions under each stored answer, kept with the firm, downloaded by the lawyer and handed over; (C) external
+  graders (costly, and not the judgement of those who will use the product). Decision: B.
+  Built: `answer_reviews` (migration 0025): one row per (answer, reviewer) with `faithful`, `applicable`, `complete`
+  (each yes / partial / no) and an optional note (≤ 2 000); tenant-private and exactly as visible as its
+  conversation (`private` + `message`), cascading with the conversation and the user; in the isolation registry,
+  its seed and the erase order. `app/api/reviews.py`: `GET/POST /conversations/{id}/reviews/{request_id}` (the
+  caller's own review of a DELIVERED answer, rewritten by them; a refusal is not graded: it is the system's text),
+  `GET /reviews/mine` (the caller's own reviews with the question as asked, the session and the cited units). The
+  random sample: 1 answer in `review_sample_every` (5) is invited, decided from the request id, so every reviewer
+  is asked about the same answers and their agreement can be measured. Page (Brand.md §12.8): "Calificar esta
+  respuesta" under each stored answer, the sample's invitation, three radio groups and a note; Ajustes › "Sus
+  calificaciones" › "Descargar mis calificaciones". Privacy: the operator never reads the table (ADR-071); a
+  lawyer hands over their own file. `evals/reviews.py` reads those files: `summary` (rate of "yes" per question
+  with the exact interval of ADR-032), `agreement` (Cohen's kappa per question over the answers two reviewers both
+  graded, as ADR-035 asks before any judge is trusted), `candidates` (an answer graded faithful AND applicable
+  becomes a golden case with the lawyer's own question and its cited units as gold, written apart from the suites,
+  flagged as needing distractors). Evidence: 6 API tests (tests/test_reviews.py: rewrite, visibility through the
+  matter and not beyond it, another firm, refusals and unknown answers, closed grades, the download, the cascade),
+  4 tool tests (tests/evals/test_reviews_tool.py, kappa against a textbook value), isolation tests with the new
+  table, browser checks 190/190 (5 new), and live on this PC: an answer graded through the page, the row checked,
+  then deleted. No answer, retrieval, prompt or validator changes (no golden run, invariant 2).
+  Consequences: (+) every day of a pilot produces evidence: metrics can move from "ai-draft" to "graded by lawyers",
+  with intervals, and ADR-034/035 get their labels; (+) in a pitch, "measured by your own lawyers"; (−) it needs a
+  pilot firm and its lawyers' time; (−) selection bias (a lawyer grades what they choose), reduced by the invited
+  sample; (−) a grade is client work: it never leaves the firm unless the lawyer downloads it, and it is never used
+  to train on another firm's data (ADR-080). Pending: the pilot firm and its written consent; the three questions
+  reviewed by a lawyer; the first summary and agreement numbers.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →

@@ -1,15 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useContext, useId, useState } from "react";
 import { citedIds, parseAnswer, plainWithNumbers, type Block, type Inline } from "@/lib/answer";
 import type { Citation } from "@/lib/api";
 import { CitationChip, CiteMark, UnverifiedId } from "./CitationChip";
-import { ReceiptPanel } from "./ReceiptPanel";
+import { ConversationIdContext, ReceiptPanel } from "./ReceiptPanel";
+import { ReviewPanel } from "./ReviewPanel";
+import { SourceNote } from "./SourceNote";
 
 type Labels = Map<string, { label: string; n: number }>;
 
-function Inlines({ items, labels, onOpen }: { items: Inline[]; labels: Labels; onOpen: (id: string) => void }) {
+type Point = (n: number | null) => void;
+
+function Inlines({ items, labels, onOpen, onPoint }: { items: Inline[]; labels: Labels; onOpen: (id: string) => void; onPoint?: Point }) {
   return (
     <>
       {items.map((it, i) => {
@@ -21,7 +25,7 @@ function Inlines({ items, labels, onOpen }: { items: Inline[]; labels: Labels; o
             {it.ids.map((id) => {
               const known = labels.get(id);
               if (!known) return <UnverifiedId key={id} citeId={id} />;
-              return <CiteMark key={id} citeId={id} n={known.n} label={known.label} onOpen={onOpen} />;
+              return <CiteMark key={id} citeId={id} n={known.n} label={known.label} onOpen={onOpen} onPoint={onPoint} />;
             })}
           </span>
         );
@@ -55,9 +59,9 @@ function SectionGap() {
   );
 }
 
-function BlockView({ block, labels, onOpen }: { block: Block; labels: Labels; onOpen: (id: string) => void }) {
+function BlockView({ block, labels, onOpen, onPoint }: { block: Block; labels: Labels; onOpen: (id: string) => void; onPoint?: Point }) {
   if (block.kind === "gap") return <SectionGap />;
-  const inner = <Inlines items={block.inline} labels={labels} onOpen={onOpen} />;
+  const inner = <Inlines items={block.inline} labels={labels} onOpen={onOpen} onPoint={onPoint} />;
   if (block.kind === "heading") {
     const H = (`h${block.level + 1}` as "h2" | "h3" | "h4");
     return <H className="answer-heading">{inner}</H>;
@@ -66,18 +70,30 @@ function BlockView({ block, labels, onOpen }: { block: Block; labels: Labels; on
   return block.kind === "item" ? <li>{body}</li> : <p className="answer-text">{body}</p>;
 }
 
-/** Brand.md 11.3: what the system checked, above the answer. Counts only verified citations and
- *  the paragraphs marked as the assistant's own analysis; never "N of M claims". */
-function VerifyStrip({ verified, reasoning }: { verified: number; reasoning: number }) {
+/** Brand.md 12.4 (after 11.3): what the system checked, above the answer: "✓ N de N citas comprobadas"
+ *  and, when present, the paragraphs of the assistant's own analysis. Counts only what the system
+ *  verified; never "N of M claims". With a stored answer it is the button that opens the receipt. */
+function VerifyText({ verified, total, reasoning, trust }: { verified: number; total: number; reasoning: number; trust: boolean }) {
   const t = useTranslations("answer");
-  if (verified === 0) return null;
   return (
-    <p className="verify-strip">
+    <>
       <span className="verify-ok">
         <span aria-hidden="true">✓ </span>
-        {t("verified", { count: verified })}
+        {t("verifiedOf", { count: verified, total })}
       </span>
       {reasoning > 0 && <span className="verify-own"> · {t("reasoningCount", { count: reasoning })}</span>}
+      {trust && <span className="verify-why"> · {t("whyTrust")}</span>}
+    </>
+  );
+}
+
+function VerifyStrip({ verified, total, reasoning, requestId }: { verified: number; total: number; reasoning: number; requestId?: string | null }) {
+  const convId = useContext(ConversationIdContext);
+  if (verified === 0) return null;
+  if (requestId && convId) return <ReceiptPanel requestId={requestId} label={<VerifyText verified={verified} total={total} reasoning={reasoning} trust />} />;
+  return (
+    <p className="verify-strip">
+      <VerifyText verified={verified} total={total} reasoning={reasoning} trust={false} />
     </p>
   );
 }
@@ -120,6 +136,7 @@ export function AnswerView({
   compact = false,
   numbers,
   requestId,
+  margin = false,
 }: {
   text: string;
   citations: Citation[];
@@ -127,51 +144,70 @@ export function AnswerView({
   compact?: boolean;
   numbers?: Map<string, number>;
   requestId?: string | null; // ADR-081: the stored answer whose verification receipt can be opened
+  margin?: boolean; // Brand.md 12.4: this answer's sources in its margin
 }) {
   const t = useTranslations("answer");
   const titleId = useId();
   const sourcesId = useId();
   const labels: Labels = new Map(citations.map((c, i) => [c.cite_id, { label: c.citation_string, n: numbers?.get(c.cite_id) ?? i + 1 }]));
   const blocks = parseAnswer(text);
-  const verified = citedIds(blocks).filter((id) => labels.has(id)).length;
+  const cited = citedIds(blocks);
+  const verified = cited.filter((id) => labels.has(id)).length;
+  const [point, setPoint] = useState<number | null>(null);
+  const onPoint = margin ? setPoint : undefined;
   const reasoning = blocks.filter((b) => (b.kind === "paragraph" || b.kind === "item") && b.marked).length;
   const out: React.ReactNode[] = [];
   for (let i = 0; i < blocks.length; ) {
     if (blocks[i].kind === "item") {
       const items: React.ReactNode[] = [];
       for (; i < blocks.length && blocks[i].kind === "item"; i++) {
-        items.push(<BlockView key={i} block={blocks[i]} labels={labels} onOpen={onOpen} />);
+        items.push(<BlockView key={i} block={blocks[i]} labels={labels} onOpen={onOpen} onPoint={onPoint} />);
       }
       out.push(<ul key={`ul${i}`}>{items}</ul>);
     } else {
-      out.push(<BlockView key={i} block={blocks[i]} labels={labels} onOpen={onOpen} />);
+      out.push(<BlockView key={i} block={blocks[i]} labels={labels} onOpen={onOpen} onPoint={onPoint} />);
       i++;
     }
   }
+  // the margin lists only the sources this answer cites, in their numbering order
+  const notes = margin ? citations.filter((c) => cited.includes(c.cite_id)).sort((a, b) => labels.get(a.cite_id)!.n - labels.get(b.cite_id)!.n) : [];
+  const cls = `answer${compact ? " answer-compact" : ""}${notes.length > 0 ? " answer-memo" : ""}`;
   return (
-    <article className={compact ? "answer answer-compact" : "answer"} aria-labelledby={titleId}>
-      <h2 id={titleId} className={compact ? "sr-only" : undefined}>
-        {t("title")}
-      </h2>
-      <VerifyStrip verified={verified} reasoning={reasoning} />
-      {out}
-      <CopyButton text={text} citations={citations} labels={labels} />
-      {requestId && <ReceiptPanel requestId={requestId} />}
-      {!compact && (
-        <section className="answer-sources" aria-labelledby={sourcesId}>
-          <h3 id={sourcesId}>{t("citationsTitle")}</h3>
-          {citations.length === 0 ? (
-            <p>{t("noCitations")}</p>
-          ) : (
-            <ol className="source-list">
-              {citations.map((c) => (
-                <li key={c.cite_id} value={labels.get(c.cite_id)?.n}>
-                  <CitationChip citeId={c.cite_id} label={c.citation_string} onOpen={onOpen} />
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+    <article className={cls} aria-labelledby={titleId}>
+      <div className="memo-body">
+        <h2 id={titleId} className={compact ? "sr-only" : undefined}>
+          {t("title")}
+        </h2>
+        <VerifyStrip verified={verified} total={cited.length} reasoning={reasoning} requestId={requestId} />
+        {out}
+        <CopyButton text={text} citations={citations} labels={labels} />
+        {requestId && <ReviewPanel requestId={requestId} />}
+        {!compact && (
+          <section className={notes.length > 0 ? "answer-sources print-only" : "answer-sources"} aria-labelledby={sourcesId}>
+            <h3 id={sourcesId}>{t("citationsTitle")}</h3>
+            {citations.length === 0 ? (
+              <p>{t("noCitations")}</p>
+            ) : (
+              <ol className="source-list">
+                {citations.map((c) => (
+                  <li key={c.cite_id} value={labels.get(c.cite_id)?.n}>
+                    <CitationChip citeId={c.cite_id} label={c.citation_string} onOpen={onOpen} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
+      </div>
+      {notes.length > 0 && (
+        <div className="memo-margin no-print" role="group" aria-label={t("marginLabel")}>
+          <ol className="source-cards">
+            {notes.map((c) => {
+              const n = labels.get(c.cite_id)!.n;
+              return <SourceNote key={c.cite_id} source={c} n={n} onOpen={onOpen} active={point === n} idPrefix={`${titleId}-note`} />;
+            })}
+          </ol>
+        </div>
       )}
     </article>
   );

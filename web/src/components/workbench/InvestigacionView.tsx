@@ -29,7 +29,7 @@ function Dossier({ question, answer, onOpen, printed }: { question: string; answ
       {answer.status === "refused" ? (
         <RefusalCard reason={answer.refusal_reason} />
       ) : (
-        <AnswerView text={answer.content} citations={answer.citations} onOpen={onOpen} requestId={answer.request_id} />
+        <AnswerView text={answer.content} citations={answer.citations} onOpen={onOpen} requestId={answer.request_id} margin />
       )}
       {printed !== undefined && <ReceiptPrint rec={printed} />}
     </article>

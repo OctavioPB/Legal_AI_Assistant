@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   ApiError,
@@ -17,9 +17,9 @@ import {
 import { diffWords } from "@/lib/diff";
 import { SaveToMatter } from "./SaveToMatter";
 
-function readParams(): { law: string | null; path: string | null } {
+function readParams(): { law: string | null; path: string | null; art: string | null } {
   const q = new URLSearchParams(window.location.search);
-  return { law: q.get("ley"), path: q.get("p") };
+  return { law: q.get("ley"), path: q.get("p"), art: q.get("art") }; // art: from the command bar (Brand.md 12.2)
 }
 
 function writeParams(law: string | null, path: string | null) {
@@ -36,6 +36,8 @@ function writeParams(law: string | null, path: string | null) {
 export function LeyesView() {
   const t = useTranslations("laws");
   const locale = useLocale();
+  const format = useFormatter();
+  const day = (iso: string) => format.dateTime(new Date(`${iso.slice(0, 10)}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
   const [laws, setLaws] = useState<Law[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [law, setLaw] = useState<string | null>(null);
@@ -54,6 +56,10 @@ export function LeyesView() {
         const first = p.law && l.some((x) => x.official_id === p.law) ? p.law : (l[0]?.official_id ?? null);
         setLaw(first);
         if (first && p.path && p.law === first) void openNode(first, p.path, false);
+        else if (first && p.art && p.law === first)
+          findArticle(first, p.art)
+            .then((hit) => openNode(first, hit.path))
+            .catch((err) => setMissing(err instanceof ApiError && err.status === 404));
       })
       .catch(() => setFailed(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,9 +127,10 @@ export function LeyesView() {
               </select>
             </div>
             {current && (
-              <p className="small muted">
-                {t("version", { version: current.version_label ?? "—" })}
-                {current.last_reform && <> · {t("lastReform", { date: current.last_reform })}</>}
+              <p className="small muted" title={current.version_label ?? undefined}>
+                {/* Brand.md 12.7: the version by its date; the raw label stays in the tooltip */}
+                {current.valid_from ? t("inForceSince", { date: day(current.valid_from) }) : t("version")}
+                {current.last_reform && <> · {t("lastReform", { date: day(current.last_reform) })}</>}
               </p>
             )}
             <form

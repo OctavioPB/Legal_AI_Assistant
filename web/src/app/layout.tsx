@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Footer } from "@/components/Footer";
+import { CommandBar } from "@/components/CommandBar";
 import { Header } from "@/components/Header";
 import { LocaleShell } from "@/components/LocaleShell";
 import { CATALOGS, DEFAULT_LOCALE, isLocale } from "@/i18n/locales";
@@ -25,10 +26,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} data-theme={theme === "system" ? undefined : theme}>
       <body>
         <LocaleShell initialLocale={locale}>
-          {/* Brand.md 11.1: side rail | content (the login page has a top band instead) */}
+          {/* Brand.md 12.2: side rail | command bar + content (the login page has a top band instead) */}
           <div className="app-shell">
             <Header initialTheme={theme} />
             <div className="app-content">
+              <CommandBar />
               <main id="main">{children}</main>
               <Footer />
             </div>

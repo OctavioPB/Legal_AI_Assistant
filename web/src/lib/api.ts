@@ -866,6 +866,30 @@ export interface Receipt {
 export const getReceipt = (convId: string, requestId: string) =>
   json<Receipt>(`conversations/${encodeURIComponent(convId)}/receipts/${encodeURIComponent(requestId)}`);
 
+// ---- ADR-094: a lawyer's review of a stored answer ------------------------------------------------
+export type Grade = "yes" | "partial" | "no";
+export const GRADES: Grade[] = ["yes", "partial", "no"];
+export const REVIEW_QUESTIONS = ["faithful", "applicable", "complete"] as const;
+export type ReviewQuestion = (typeof REVIEW_QUESTIONS)[number];
+export interface Review {
+  faithful: Grade;
+  applicable: Grade;
+  complete: Grade;
+  note: string;
+  updated_at: string;
+}
+export interface ReviewState {
+  review: Review | null;
+  invited: boolean; // the answer is in the random sample the page asks to review
+}
+const reviewPath = (convId: string, requestId: string) =>
+  `conversations/${encodeURIComponent(convId)}/reviews/${encodeURIComponent(requestId)}`;
+export const getReview = (convId: string, requestId: string) => json<ReviewState>(reviewPath(convId, requestId));
+export async function saveReview(convId: string, requestId: string, body: Record<ReviewQuestion, Grade> & { note: string }): Promise<ReviewState> {
+  return (await (await send(reviewPath(convId, requestId), "POST", body)).json()) as ReviewState;
+}
+export const myReviews = () => json<unknown[]>("reviews/mine");
+
 // ---- LAN devices (ADR-088): only the firm administrator, at this PC ---------------------------------
 export interface LanDevice {
   id: string;

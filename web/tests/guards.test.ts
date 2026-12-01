@@ -24,7 +24,7 @@ const tsx = walk(SRC, [".tsx"]);
 const sources = walk(SRC, [".ts", ".tsx", ".css"]);
 
 // Keys looked up with a computed name (t(`persona.${code}`), reason keys from the server, ...).
-const DYNAMIC_PREFIXES = ["lang.", "theme.", "workspace.persona.", "workspace.country.", "workspace.stage.", "workspace.error.", "refusal.reason.", "mark.", "login.error.", "workbench.case.side.", "nav.", "verify.status.", "verify.statusHelp.", "verify.quote.", "verify.modes.", "verify.errors.", "reforms.change.", "reforms.where.", "reforms.outcome.", "reforms.discovery.status.", "news.kind.", "news.filter.", "news.outcome.", "cheatsheet.status.", "cheatsheet.stage.", "matters.role.", "home.", "workbench.model.name.", "workbench.model.summary.", "files.kinds.", "files.status.", "files.failed.", "files.errors.", "files.languages.", "workbench.sources.applicability.", "receipt.unit.", "receipt.check.", "files.kindGroups.", "matters.search.kind.", "firmUsers.role.", "firmUsers.errors."];
+const DYNAMIC_PREFIXES = ["lang.", "theme.", "workspace.persona.", "workspace.country.", "workspace.stage.", "workspace.error.", "refusal.reason.", "mark.", "login.error.", "workbench.case.side.", "nav.", "verify.status.", "verify.statusHelp.", "verify.quote.", "verify.modes.", "verify.errors.", "reforms.change.", "reforms.where.", "reforms.outcome.", "reforms.discovery.status.", "news.kind.", "news.filter.", "news.outcome.", "cheatsheet.status.", "cheatsheet.stage.", "matters.role.", "home.", "workbench.model.name.", "workbench.model.summary.", "files.kinds.", "files.status.", "files.failed.", "files.errors.", "files.languages.", "workbench.sources.applicability.", "receipt.unit.", "receipt.check.", "files.kindGroups.", "matters.search.kind.", "firmUsers.role.", "firmUsers.errors.", "review.grade.", "review.q.", "matters.tab."];
 
 describe("catalog parity (es-MX / en-US)", () => {
   it("has the same keys, no empty values and the same placeholders", () => {
@@ -135,7 +135,7 @@ describe("Brand.md conformance", () => {
         ["--text", "--bg"], ["--text", "--surface"], ["--text-muted", "--surface"],
         ["--primary", "--bg"], ["--accent-ink", "--bg"], ["--on-primary", "--primary"],
         ["--verified-fg", "--verified-bg"], ["--reasoning-fg", "--reasoning-bg"],
-        ["--unsupported-fg", "--unsupported-bg"],
+        ["--unsupported-fg", "--unsupported-bg"], ["--opponent", "--surface"],
       ]; // prettier-ignore
       for (const [fg, bg] of text) expect(contrast(t[fg], t[bg]), `${theme} ${fg}/${bg}`).toBeGreaterThanOrEqual(4.5);
       for (const [fg, bg] of [["--border", "--bg"], ["--focus", "--bg"]]) {

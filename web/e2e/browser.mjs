@@ -162,7 +162,13 @@ const STUBS = {
   "matters/0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b/impact": [{ id: "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", created_at: "2026-11-28T21:00:00Z", created_by_name: "Ana", language: "es", model_profile: "gemma", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", change: "amended", published_on: "2026-10-01", status: "answered", content: "## QUÉ CAMBIÓ\n- La fracción II ahora exige que la falta ocurra durante las labores [cite: MX-FED-LFT-ART47-FRACII-v2026.10.01].\n## QUÉ REVISAR EN EL ASUNTO\n- [razonamiento estratégico] Revise si la conducta atribuida ocurrió durante la jornada.", refusal_reason: null, citations: [{ cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II" }] }],
   "reforms/alerts": [{ where: "matter_source", target_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", target_title: "Pérez vs. ACME", kind: null, matter_id: "0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b", cite_id: "MX-FED-LFT-ART47-FRACII-v2026.05.14", citation_string: "Ley Federal del Trabajo, art. 47, fracc. II", change: "amended", published_on: "2026-10-01", current_cite_id: "MX-FED-LFT-ART47-FRACII-v2026.10.01" }],
 };
+// ADR-094: the case's answer is in the review sample and not graded yet; the research answer was graded
+const REVIEWED = { faithful: "yes", applicable: "yes", complete: "partial", note: "Falta el art. 48.", updated_at: "2026-11-30T10:00:00Z" };
+STUBS[`conversations/${CASE_ID}/reviews/${RECEIPT_RID}`] = { review: null, invited: true };
+STUBS[`conversations/${RESEARCH_ID}/reviews/${RESEARCH_RID}`] = { review: REVIEWED, invited: false };
+STUBS["reviews/mine"] = [];
 const POSTS = {
+  [`conversations/${CASE_ID}/reviews/${RECEIPT_RID}`]: { review: { ...REVIEWED, complete: "no", note: "" }, invited: true },
   "lan/pair": { link: "http://192.168.1.10:3180/pair?code=EXAMPLEcode", expires: "2026-11-30T12:10:00Z", qr_svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#111"/></svg>' },
   "firm/users": { user: { id: "u3", email: "lucia@demo.local", display_name: "Lucía", role: "member", status: "active", preferred_language: "es-MX" }, password: "Ejemplo-Contrasena-1" },
   verify: { report_id: "r1", title: "Demanda", summary: { total: 3, vigente: 1, no_vigente: 1, fuera_del_corpus: 1, quote_coincide: 1 }, text: null, warnings: [], findings: [
@@ -203,7 +209,16 @@ check("the start page says it answers only from the loaded laws", (await page.lo
 check("recent work says when there is none yet", await page.locator(".recent", { hasText: "trabajo reciente" }).waitFor({ timeout: 10_000 }).then(() => true, () => false));
 check("an amendment that touches the user's work raises a banner on the start page", (await page.locator(".alert-banner").innerText()).includes("1 citas"));
 check("html lang is es-MX", (await page.getAttribute("html", "lang")) === "es-MX");
-await page.getByLabel("Argumentar un caso").check();
+// Brand.md 12.3: six plain-language situations; matter and model folded under "Más opciones"
+check("the start page offers six situations in plain words", (await page.locator(".situation").count()) === 6 && (await page.locator(".situations").innerText()).includes("Revisar un escrito antes de presentarlo"));
+{
+  const more = page.getByRole("button", { name: /Más opciones/ });
+  check("matter and model are folded under 'Más opciones'", (await more.getAttribute("aria-expanded")) === "false" && !(await page.locator(".mesa-more-panel").isVisible()));
+  await more.click();
+  check("'Más opciones' unfolds them", (await more.getAttribute("aria-expanded")) === "true" && (await page.locator(".mesa-more-panel").isVisible()));
+  await more.click();
+}
+await page.getByLabel("Preparar un caso").check();
 check("the box relabels itself for the chosen mode", (await page.locator(".mesa-label").innerText()) === "Hechos del caso");
 await page.getByLabel("Hechos del caso").fill("La trabajadora fue despedida sin aviso escrito.");
 await page.getByRole("button", { name: "Preparar el caso →" }).click();
@@ -234,15 +249,20 @@ await page.getByLabel("Mensaje").fill("");
 
 // ---- the three workspaces (ADR-016, Brand.md 8) ----------------------------------------------
 const nav = page.getByRole("navigation", { name: "Secciones" });
-check("the side rail links home, the three workspaces and the tools (Brand.md 11.1)", (await nav.getByRole("link").allInnerTexts()).join("|") === "Inicio|Conversar|Investigación|Argumentar|Leyes|Documentos|Verificar|Comparar|Asuntos|Reformas|Noticias");
-check("the open workspace is aria-current", (await nav.getByRole("link", { name: "Conversar" }).getAttribute("aria-current")) === "page");
+{
+  // Brand.md 12.2: five entries; the Boletín entry also carries the count of reform alerts
+  const names = (await nav.getByRole("link").allInnerTexts()).map((x) => x.replace(/\s*\d[\s\S]*$/, "").trim());
+  check("the side rail holds five entries (Brand.md 12.2)", names.join("|") === "Inicio|Mis asuntos|Boletín|Biblioteca|Revisar un escrito", names.join("|"));
+}
+check("a workspace counts as Inicio in the rail", (await nav.getByRole("link", { name: "Inicio" }).getAttribute("aria-current")) === "page");
+check("the Boletín entry says how many reforms affect the work", (await nav.getByRole("link", { name: /Boletín/ }).innerText()).includes("1 reforma afecta su trabajo"));
 check("an empty history says so", (await page.locator(".history").innerText()).includes("Aún no hay conversaciones"));
-await nav.getByRole("link", { name: "Investigación" }).click();
+await page.goto(`${BASE}/investigacion`);
 await page.waitForURL(/\/investigacion$/);
 await page.locator("h1", { hasText: "Investigación" }).waitFor();
 await page.getByRole("button", { name: "Investigar" }).waitFor({ timeout: 10_000 }).catch(() => {}); // the welcome renders after the catalogs load
 check("Investigación renders its own page", (await page.locator("h1").innerText()) === "Investigación" && (await page.getByRole("button", { name: "Investigar" }).count()) === 1);
-await nav.getByRole("link", { name: "Argumentar" }).click();
+await page.goto(`${BASE}/argumentar`);
 await page.waitForURL(/\/argumentar$/);
 await page.locator(".case-form").waitFor();
 check("Argumentar opens the new-case form with the closed list of sides", (await page.getByLabel("Parte que representa").locator("option").count()) === 5);
@@ -254,10 +274,10 @@ await page.getByRole("button", { name: "Mostrar historial" }).click();
 check("a new case can be kept in a matter (optional)", (await page.getByLabel("Asunto").locator("option").allInnerTexts()).join("|") === "Sin asunto|Pérez vs. ACME · EXP-12");
 
 // ---- the tools (Brand.md 9): Leyes, Verificar, Asuntos, Reformas ---------------------------
-await nav.getByRole("link", { name: "Leyes" }).click();
+await nav.getByRole("link", { name: "Biblioteca" }).click();
 await page.waitForURL(/\/leyes/);
 await page.locator(".toc").first().waitFor();
-check("Leyes lists the loaded laws and the last recorded amendment", (await page.locator(".laws-nav").innerText()).includes("2026-10-01"));
+check("Leyes lists the loaded laws and the last recorded amendment, as dates in words (Brand.md 12.7)", (await page.locator(".laws-nav").innerText()).includes("Vigente desde el 1 de octubre de 2026") && (await page.locator(".laws-nav").innerText()).includes("1 de octubre de 2026") && !(await page.locator(".laws-nav").innerText()).includes("2026.10.01"));
 await page.locator(".toc summary", { hasText: "TITULO SEGUNDO" }).click();
 await page.locator(".toc summary", { hasText: "CAPITULO IV" }).click();
 await page.locator(".toc-leaf", { hasText: "Artículo 47" }).click();
@@ -270,7 +290,17 @@ await page.getByRole("button", { name: "Comparar con versiones anteriores" }).cl
 await page.locator(".law-diff").waitFor();
 check("the comparison marks what the amendment added (<ins>) and removed (<del>)", (await page.locator(".law-diff ins").count()) > 0 && (await page.locator(".law-diff del").count()) > 0);
 check("the URL keeps the law and the article (shareable, survives reload)", page.url().includes("ley=LFT") && page.url().includes("p=d.tsegundo.civ.art47"));
-await nav.getByRole("link", { name: "Verificar" }).click();
+// Brand.md 12.2: the command bar opens an article from "art 48 LFT" (Ctrl K focuses it)
+await page.keyboard.press("Control+k");
+check("Ctrl K focuses the command bar", (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "combobox");
+await page.keyboard.type("art 48 lft");
+await page.getByRole("option", { name: /Ley Federal del Trabajo, art\. 48/ }).waitFor();
+check("the command bar lists the article, the actions and nothing it has not found", (await page.getByRole("listbox").innerText()).includes("Preguntar: «art 48 lft»"));
+await page.keyboard.press("Enter");
+await page.waitForURL(/ley=LFT&art=48/);
+await page.locator("#law-node-title").waitFor();
+check("Enter on the article opens Leyes at that article", page.url().includes("art=48"));
+await nav.getByRole("link", { name: "Revisar un escrito" }).click();
 await page.waitForURL(/\/verificar/);
 check("Verificar promises the brief is not stored", (await page.locator(".verify-form").innerText()).includes("El escrito no se guarda"));
 await page.getByRole("button", { name: "Cargar un texto de ejemplo" }).click();
@@ -283,13 +313,18 @@ check("the result receives the focus", (await page.evaluate(() => document.activ
 await page.getByLabel("Subir un PDF").focus();
 await page.keyboard.press("ArrowLeft");
 check("the input mode is a radio group operable with the arrow keys", await page.getByLabel("Pegar el texto").isChecked());
-await nav.getByRole("link", { name: "Asuntos" }).click();
+await nav.getByRole("link", { name: "Mis asuntos" }).click();
 await page.waitForURL(/\/asuntos/);
 await page.locator(".matter-card").first().click();
 await page.locator("#matter-title").waitFor();
-check("a matter shows its saved sources with the amendment badge", (await page.locator(".matter").innerText()).includes("Reformada"));
-check("the owner can add a colleague of the firm (closed list)", (await page.getByLabel("Agregar a un colega del despacho").locator("option").count()) === 2);
 check("work starts inside the matter from its own links", (await page.getByRole("link", { name: "Nueva en Conversar" }).getAttribute("href")).includes("matter="));
+check("a matter opens as a case file: a cover and divider tabs (Brand.md 12.5)", (await page.getByRole("tab").count()) === 5 && (await page.getByRole("tab", { selected: true }).innerText()).startsWith("Trabajo"));
+await page.getByRole("tab", { name: /Ley citada/ }).click();
+check("a matter shows its saved sources with the amendment badge", (await page.locator("#matter-tab-sources").innerText()).includes("Reformada"));
+await page.getByRole("tab", { name: /Personas/ }).click();
+check("the owner can add a colleague of the firm (closed list)", (await page.getByLabel("Agregar a un colega del despacho").locator("option").count()) === 2);
+await page.keyboard.press("ArrowLeft");
+check("the matter tabs move with the arrow keys", (await page.getByRole("tab", { selected: true }).innerText()).startsWith("Hoja clave"));
 await page.goto(`${BASE}/reformas`);
 await page.locator(".alert-list").waitFor();
 check("Reformas lists the affected work and every source check", (await page.locator(".alert-list").innerText()).includes("Pérez vs. ACME") && (await page.locator(".checks tbody tr").count()) === 2);
@@ -314,6 +349,7 @@ await page.goto(`${BASE}/noticias?pais=us`);
 await page.locator(".news-list").waitFor();
 check("a link to the United States feed opens it", (await page.getByRole("group", { name: "País" }).getByRole("button", { pressed: true }).innerText()).startsWith("Estados Unidos"));
 await page.goto(`${BASE}/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);
+await page.getByRole("tab", { name: /Hoja clave/ }).click();
 await page.locator(".sheet-latest").waitFor();
 check("a matter offers its key-points sheet and links the latest one", (await page.locator(".sheet-section").innerText()).includes("Generar hoja de puntos clave") && (await page.getByRole("link", { name: "Abrir para imprimir o guardar en PDF" }).count()) === 1);
 await page.goto(`${BASE}/asuntos/hoja?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b&h=5f0c1a2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b`);
@@ -411,7 +447,7 @@ async function tabReachesEverything(path, label) {
   const total = await page.evaluate(() => {
     // a radio group is ONE Tab stop (arrows move inside it): only its checked radio is counted
     const els = [...document.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]):not([type='radio']:not(:checked)), select:not([disabled]), textarea:not([disabled]), summary, [tabindex='0']")]
-      .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden");
+      .filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && e.tabIndex >= 0); // a tablist's inactive tabs are reached with the arrows (roving tabindex)
     els.forEach((e, i) => e.setAttribute("data-kb", String(i)));
     return els.length;
   });
@@ -487,6 +523,7 @@ for (const [p, ready] of [["leyes?ley=LFT&p=d.tsegundo.civ.art47", "#law-node-ti
   await pick("Claro");
 }
 await page.goto(`${BASE}/login`);
+check("the entry page says what the product proves before asking for the password (Brand.md 12.1)", (await page.locator(".login-pitch").innerText()).includes("se puede comprobar") && (await page.locator(".login-proofs li").count()) === 3);
 await axe("login (light)");
 await pick("Oscuro");
 await axe("login (dark)");
@@ -497,6 +534,7 @@ await page.goto(`${BASE}/reformas`);
 await page.locator(".alert-list").waitFor();
 check("Reformas: an alert of a matter offers an impact note", (await page.locator(".alert-item").first().getByRole("button", { name: "Redactar nota de impacto" }).count()) === 1);
 await page.goto(`${BASE}/asuntos?m=0b9d6f1e-2c3a-4e5f-8a9b-1c2d3e4f5a6b`);
+await page.getByRole("tab", { name: /Hoja clave/ }).click(); // Brand.md 12.5: impact notes live in this tab
 await page.locator("#matter-impact").waitFor();
 const impact = await page.locator(".impact-section").innerText();
 check("Asuntos: an impact note says it is the assistant's draft and cites the current text", impact.includes("Borrador del asistente") && impact.includes("QUÉ CAMBIÓ") && impact.includes("durante las labores"));
@@ -505,9 +543,11 @@ check("Asuntos: deleting an impact note asks first", (await page.locator(".impac
 await page.locator(".impact-note").first().getByRole("button", { name: "Conservar" }).click();
 
 // ---- links to the law and the matter's search (ADR-085/086, Brand.md 9.14) ----------------------------
+await page.getByRole("tab", { name: /Ley citada/ }).click();
 const links = await page.locator("section", { has: page.locator("#matter-links") }).innerText();
 check("Asuntos: a document's paragraph is shown linked to its article, with the lawyer's note", links.includes("«Carta de despido», párr. 2") && links.includes("Ley Federal del Trabajo, art. 47, fracc. II") && links.includes("La carta invoca falta de probidad."));
 check("Asuntos: a linked article amended since says so and opens the text in force", links.includes("El artículo vinculado cambió") && (await page.getByRole("button", { name: "Ver el texto vigente" }).count()) >= 1);
+await page.getByRole("tab", { name: /Trabajo/ }).click();
 await page.getByRole("searchbox", { name: "Buscar en los documentos, notas, vínculos, fuentes y conversaciones del asunto" }).fill("probidad");
 await page.getByRole("button", { name: "Buscar", exact: true }).click();
 await page.locator(".search-hits").waitFor();
@@ -559,18 +599,34 @@ const thread = await page.locator(".thread").innerText();
 check("Argumentar: each debate step says its round", thread.includes("Ronda 1 · Ataque de la contraparte") && thread.includes("Ronda 1 · Argumento fortalecido"));
 check("Argumentar: round 2's attack says it attacks round 1's strengthened argument", thread.includes("Ronda 2 · Ataque al argumento fortalecido de la ronda 1"));
 check("Argumentar: the user's argument appears once, as theirs", (await page.locator(".turn-user").count()) === 1);
+// Brand.md 12.4/12.6: each answer carries its own sources in its margin; the opposing counsel has its own voice
+check("an answer shows the sources it cites in its margin", (await page.locator(".memo-margin").count()) >= 1 && (await page.locator(".memo-margin").first().innerText()).includes("Ley Federal del Trabajo"));
+check("the opposing counsel's answer is marked by shape and label, not colour alone", (await page.locator('.round-answer[data-action="attack"] .round-label').first().innerText()).includes("Ataque de la contraparte"));
 const note = await page.locator(".tool-page, main").first().innerText();
 check("Argumentar: a debate that stopped says after how many rounds and which step had no support", note.includes("El debate se detuvo tras 1 de 2 rondas.") && note.includes("La ronda 2 (Ataque de la contraparte) no tuvo respaldo"));
 // ADR-081 (Brand.md 11.3): the verification receipt opens under a stored answer
-const openReceipt = page.getByRole("button", { name: "Cómo se verificó esta respuesta" });
-check("Receipt: only answers with a stored request offer it", (await openReceipt.count()) === 1);
+// Brand.md 12.4: the verification strip IS the button ("✓ N de N citas comprobadas · ¿Por qué confiar?")
+const openReceipt = page.getByRole("button", { name: /¿Por qué confiar\?/ });
+check("Receipt: only answers with a stored request offer it, from their verification strip", (await openReceipt.count()) === 1 && (await openReceipt.innerText()).includes("1 de 1 cita comprobada"));
 await openReceipt.click();
 const receipt = page.locator(".receipt-panel");
 await receipt.getByText("Lo que el código no verifica").waitFor();
 const rtext = await receipt.innerText();
-check("Receipt: it opens, says what code re-checks now and what it does NOT verify", (await page.getByRole("button", { name: "Ocultar la constancia" }).getAttribute("aria-expanded")) === "true" && rtext.includes("1 de 1 citas existen en el corpus") && rtext.includes("Que cada paráfrasis diga lo mismo que su fuente."));
+check("Receipt: it opens, says what code re-checks now and what it does NOT verify", (await openReceipt.getAttribute("aria-expanded")) === "true" && rtext.includes("1 de 1 citas existen en el corpus") && rtext.includes("Que cada paráfrasis diga lo mismo que su fuente."));
 check("Receipt: a source amended after the answer is a notice naming the text in force", (await receipt.locator(".reform-notice").innerText()).includes("reformado después de la respuesta; texto vigente: Ley Federal del Trabajo, art. 47, fracc. XV (2026.12.01)"));
 await axe("a case with its verification receipt open");
+// ADR-094 (Brand.md 12.8): an answer of the random sample asks the lawyer to grade it; three closed questions
+check("Review: an answer in the sample asks to be graded", (await page.locator(".review-invite").innerText()).includes("muestra al azar"));
+await page.getByRole("button", { name: "Calificar esta respuesta" }).click();
+check("Review: three closed questions, each Sí / En parte / No", (await page.locator(".review-question").count()) === 3 && (await page.locator(".review-question").first().getByRole("radio").count()) === 3);
+check("Review: it cannot be saved until every question is answered", await page.getByRole("button", { name: "Guardar calificación" }).isDisabled());
+await page.getByRole("group", { name: /dice lo mismo/ }).getByLabel("Sí").check();
+await page.getByRole("group", { name: /aplica a los hechos/ }).getByLabel("Sí").check();
+await page.getByRole("group", { name: /completa/ }).getByLabel("No").check();
+await axe("an answer with its review form open");
+await page.getByRole("button", { name: "Guardar calificación" }).click();
+await page.getByText("Calificación guardada.").waitFor();
+check("Review: saving says so and offers to change it", (await page.getByRole("button", { name: "Cambiar mi calificación" }).count()) === 1);
 // ADR-081 (Brand.md 8.5): "Exportar PDF" fetches each answer's receipt and prints it after its dossier
 await page.goto(`${BASE}/investigacion?c=${RESEARCH_ID}`);
 await page.locator(".dossier").first().waitFor();
@@ -583,7 +639,7 @@ const printed = page.locator(".receipt-print");
 check("Export: printing waits for the receipts, then prints once", (await page.evaluate(() => window.__printed)) === 1 && (await printed.count()) === 1);
 const ptext = (await printed.isVisible()) ? await printed.innerText() : "";
 check("Export: the printed dossier ends with its receipt, including what code does not verify", ptext.includes("Constancia de verificación") && ptext.includes("1 de 1 citas existen en el corpus") && ptext.includes("Que la norma citada aplique a los hechos del caso."));
-check("Export: the on-screen receipt button is not printed", !(await page.getByRole("button", { name: "Cómo se verificó esta respuesta" }).isVisible()));
+check("Export: the on-screen receipt button is not printed", !(await page.getByRole("button", { name: /¿Por qué confiar\?/ }).isVisible()));
 await page.emulateMedia({ media: "screen" });
 await page.goto(`${BASE}/argumentar?c=${CASE_ID}`);
 await page.locator(".thread").waitFor();

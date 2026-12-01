@@ -53,6 +53,24 @@ export const ALLOWED: Route[] = [
   r("PATCH", `conversations/${UUID_RE}`),
   r("DELETE", `conversations/${UUID_RE}`),
   r("POST", `conversations/${UUID_RE}/messages/stream`, { stream: true }),
+  // Found 2026-11-30 while building ADR-093: these features were reachable from the API but never
+  // allow-listed here, so the page got 404 (the browser checks stub the API and could not see it).
+  // tests/proxy-coverage.test.ts now fails when a call in lib/api.ts has no route.
+  r("GET", `conversations/${UUID_RE}/receipts/${UUID_RE}`), // ADR-081: the verification receipt
+  r("GET", `conversations/${UUID_RE}/reviews/${UUID_RE}`), // ADR-094: a lawyer's review of an answer
+  r("POST", `conversations/${UUID_RE}/reviews/${UUID_RE}`),
+  r("GET", "reviews/mine"), // ADR-094: the caller's own reviews, to download
+  r("GET", `conversations/${UUID_RE}/debate`), // ADR-058: the automatic debate
+  r("POST", `conversations/${UUID_RE}/debate`),
+  r("POST", `conversations/${UUID_RE}/debate/cancel`),
+  r("GET", "compare/runs"), // ADR-057/061: comparisons run in the background
+  r("POST", "compare/runs"),
+  r("GET", `compare/runs/${UUID_RE}`),
+  r("POST", `compare/runs/${UUID_RE}/cancel`),
+  r("DELETE", `compare/runs/${UUID_RE}`),
+  r("GET", `matters/${UUID_RE}/impact`), // ADR-059: reform impact notes of a matter
+  r("POST", `matters/${UUID_RE}/impact/stream`, { stream: true }),
+  r("DELETE", `matters/${UUID_RE}/impact/${UUID_RE}`),
   // feature 1: the law navigator (read-only)
   r("GET", "laws"),
   r("GET", `laws/${LAW}/toc`),
@@ -62,6 +80,7 @@ export const ALLOWED: Route[] = [
   r("GET", "matters"),
   r("POST", "matters"),
   r("GET", "matters/colleagues"),
+  r("GET", "matters/regimes"), // ADR-031: the closed list of labour regimes (also missing until 2026-11-30)
   r("GET", `matters/${UUID_RE}`),
   r("PATCH", `matters/${UUID_RE}`),
   r("DELETE", `matters/${UUID_RE}`),

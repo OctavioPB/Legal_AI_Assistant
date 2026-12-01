@@ -1,4 +1,4 @@
-"""Hierarchical legal chunker (WS2.T05). Rules: .claude/rules/rag.md, skill legal-chunking.
+"""Hierarchical legal chunker (WS2.T05). Rules: docs/engineering/rag.md, skill legal-chunking.
 
 Unit = deepest self-contained node. A node whose children are too short (< min) and which fits in
 `max` merges UP into one chunk of the parent; a node over `max` splits by paragraph (same node).

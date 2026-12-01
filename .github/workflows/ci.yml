@@ -1,5 +1,5 @@
 # Blocking checks for every pull request. The suite never reaches a provider: sockets are disabled
-# except loopback and the model, embedder and reranker are fakes (.claude/rules/style.md).
+# except loopback and the model, embedder and reranker are fakes (docs/engineering/style.md).
 # Not here on purpose: `app.doctor` and the golden suite need the local model runtime (Ollama);
 # they are run by hand and their run ids go in the pull request description.
 name: CI

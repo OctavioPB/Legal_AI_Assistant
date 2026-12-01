@@ -17,7 +17,7 @@
 > **State of the implementation (2026-11-27).** This document is the reference design. What was built
 > follows it in the essentials (Postgres as the perimeter, RLS, jurisdictional pre-filtering, verified citations,
 > refusal as a first-class output) and departs from it in the following points. Each has its decision
-> in the ADR log (`.claude/rules/architecture.md`), which prevails over this text where they differ; the
+> in the ADR log (`docs/engineering/architecture.md`), which prevails over this text where they differ; the
 > «Implementación» notes in each section give the detail.
 >
 > | Design (this document) | Built | Decision |
@@ -520,7 +520,7 @@ Hierarchy semantics: selecting a municipality **includes** its state and the fed
               context to the LLM
 ```
 
-> Order corrected (2026-11-02) to match ADR-005 and `rules/architecture.md`: the threshold τ
+> Order corrected (2026-11-02) to match ADR-005 and `docs/engineering/architecture.md`: the threshold τ
 > is evaluated on the reranker's score **before** expansion to the parent, so that the
 > refusal does not pay the cost of expanding or building context.
 

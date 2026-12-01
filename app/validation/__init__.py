@@ -1,1 +1,1 @@
-"""Verification of model output, outside the model (CLAUDE.md invariant 6)."""
+"""Verification of model output, outside the model (DEVELOPMENT.md invariant 6)."""

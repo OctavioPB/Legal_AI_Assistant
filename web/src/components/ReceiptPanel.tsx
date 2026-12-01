@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { createContext, useContext, useId, useState } from "react";
+import type React from "react";
 import { getReceipt, type Receipt } from "@/lib/api";
 import { receiptText, unitStatus } from "@/lib/receipt";
 
@@ -19,7 +20,7 @@ function localZone(): string | undefined {
 /** Brand.md 11.3: "Cómo se verificó esta respuesta", a disclosure under the answer. Loaded when
  *  opened; what was checked when it answered, what code re-checks now, the status today of every
  *  cited source, and what code does not verify. Never a score. */
-export function ReceiptPanel({ requestId }: { requestId: string }) {
+export function ReceiptPanel({ requestId, label }: { requestId: string; label?: React.ReactNode }) {
   const convId = useContext(ConversationIdContext);
   const t = useTranslations("receipt");
   const format = useFormatter();
@@ -53,8 +54,9 @@ export function ReceiptPanel({ requestId }: { requestId: string }) {
   };
   return (
     <div className="receipt no-print">
-      <button type="button" className="button button-quiet" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
-        {open ? t("close") : t("open")}
+      {/* Brand.md 12.4: with a label, the toggle IS the verification strip ("✓ N de N citas comprobadas · ¿Por qué confiar?") */}
+      <button type="button" className={label ? "trust-toggle" : "button button-quiet"} aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+        {label ?? (open ? t("close") : t("open"))}
       </button>
       {open && (
         <section id={panelId} className="receipt-panel" aria-label={t("title")}>

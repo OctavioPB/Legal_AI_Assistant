@@ -22,7 +22,19 @@
     "tools": "Herramientas",
     "reformas": "Reformas",
     "documentos": "Documentos",
-    "noticias": "Noticias"
+    "noticias": "Noticias",
+    "myMatters": "Mis asuntos",
+    "boletin": "Boletín",
+    "biblioteca": "Biblioteca",
+    "revisar": "Revisar un escrito",
+    "alerts": "{n, plural, one {# reforma afecta su trabajo} other {# reformas afectan su trabajo}}",
+    "tabsBoletin": "Secciones del boletín",
+    "tabsBiblioteca": "Secciones de la biblioteca",
+    "tabReformas": "Reformas",
+    "tabNoticias": "Noticias",
+    "tabLeyes": "Leyes",
+    "tabDocumentos": "Documentos del despacho",
+    "tabComparar": "Comparar estados"
   },
   "lang": {
     "es-MX": "Español",
@@ -49,7 +61,12 @@
     },
     "intro": "Ingrese con los datos que le entregó su despacho. El despacho y el correo se recuerdan en este equipo; la contraseña, nunca.",
     "showPassword": "Mostrar contraseña",
-    "help": "¿No tiene sus datos de acceso o los olvidó? Solicítelos a la persona administradora de su despacho."
+    "help": "¿No tiene sus datos de acceso o los olvidó? Solicítelos a la persona administradora de su despacho.",
+    "pitchTitle": "Investigación jurídica que <em>se puede comprobar.</em>",
+    "proofCite": "<b>Cada cita se comprueba</b> contra el texto de la ley antes de mostrarse. Si no hay fundamento, lo dice.",
+    "proofCurrent": "<b>Ley vigente, revisada cada noche.</b> Le avisa cuando una reforma toca algo que usted citó.",
+    "proofPrivate": "<b>Sus expedientes no salen del despacho.</b> El modelo trabaja en este equipo.",
+    "coverage": "México (federal y estados) y Estados Unidos · laboral, civil, mercantil, penal, procesal, migratorio, fiscal y electoral"
   },
   "workspace": {
     "loading": "Cargando catálogo…",
@@ -106,7 +123,10 @@
     "reasoningCount": "{count, plural, =1 {# párrafo} other {# párrafos}} de análisis propio, sin respaldo normativo",
     "copy": "Copiar con citas",
     "copied": "Copiado al portapapeles.",
-    "copySources": "Fuentes"
+    "copySources": "Fuentes",
+    "verifiedOf": "{total, plural, one {# de # cita comprobada contra el texto de la ley} other {{count} de {total} citas comprobadas contra el texto de la ley}}",
+    "whyTrust": "¿Por qué confiar?",
+    "marginLabel": "Fuentes de esta respuesta"
   },
   "mark": {
     "strategic": {
@@ -306,7 +326,8 @@
           "interrupted": "El servidor se reinició; las rondas terminadas se conservan.",
           "failed": "No pudo completarse.",
           "other": "Ocurrió un error interno."
-        }
+        },
+        "roundChip": "Ronda {n}"
       }
     },
     "answerReady": "La respuesta está lista.",
@@ -327,12 +348,12 @@
       "asOfCurrent": "Derecho vigente al {date}"
     },
     "model": {
-      "label": "Modelo",
+      "label": "Motor de IA",
       "help": "Se fija al iniciar y queda registrado en la bitácora. Todos los modelos pasan por la misma verificación de citas.",
       "name": {
-        "gemma": "Gemma 4 · 26B",
-        "qwen": "Qwen 3 · 4B",
-        "claude": "Claude Opus 5.5"
+        "gemma": "Preciso",
+        "qwen": "Rápido",
+        "claude": "Claude"
       },
       "summary": {
         "gemma": "Más preciso de los locales; más lento.",
@@ -357,9 +378,9 @@
     "intro": "Responde solo con las normas cargadas y cita cada fuente. Si no encuentra fundamento, lo dice en lugar de inventarlo.",
     "modeLegend": "Qué quiere hacer",
     "mode": {
-      "ask": "Preguntar",
-      "research": "Investigar a fondo",
-      "case": "Argumentar un caso"
+      "ask": "Respuesta breve",
+      "research": "Investigación a fondo",
+      "case": "Preparar un caso"
     },
     "modeHelp": {
       "ask": "Una respuesta breve con sus fuentes; puede seguir preguntando.",
@@ -387,6 +408,40 @@
       "chat": "Pregunta",
       "research": "Investigación",
       "case": "Caso"
+    },
+    "more": "Más opciones: asunto y motor",
+    "situation": {
+      "title": "O elija la situación",
+      "ask": {
+        "title": "Tengo una pregunta de ley",
+        "body": "Respuesta breve; cada dato con su artículo."
+      },
+      "memo": {
+        "title": "Necesito un memorándum completo",
+        "body": "Planteamiento, fundamento y análisis; exportable a PDF."
+      },
+      "case": {
+        "title": "Preparar un caso o una audiencia",
+        "body": "Cómo atacaría la contraparte y cómo reforzarse."
+      },
+      "brief": {
+        "title": "Revisar un escrito antes de presentarlo",
+        "body": "Que cada artículo exista, esté vigente y se cite textual."
+      },
+      "document": {
+        "title": "Analizar un documento del cliente",
+        "body": "Contrato, carta de despido, resolución; también escaneados."
+      },
+      "compare": {
+        "title": "Comparar cómo lo regulan varios estados",
+        "body": "Cada estado con sus propias fuentes."
+      }
+    },
+    "mattersTitle": "Mis asuntos",
+    "mattersAll": "Ver todos mis asuntos",
+    "matter": {
+      "items": "{count, plural, one {# elemento} other {# elementos}}",
+      "people": "{count, plural, one {# persona} other {# personas}}"
     }
   },
   "matters": {
@@ -399,8 +454,8 @@
       "owner": "Responsable",
       "member": "Colaborador"
     },
-    "itemsCount": "{n} elementos",
-    "membersCount": "{n} personas",
+    "itemsCount": "{n, plural, one {# elemento} other {# elementos}}",
+    "membersCount": "{n, plural, one {# persona} other {# personas}}",
     "closed": "Cerrado",
     "new": "Nuevo asunto",
     "matterTitle": "Nombre del asunto",
@@ -520,6 +575,20 @@
       "allHelp": "Busca por palabras (sin el modelo) en todos los asuntos que usted creó o de los que es miembro; nunca en los de otros colegas. Use comillas para una frase exacta.",
       "inMatter": "en «{matter}»",
       "openMatter": "Abrir el asunto"
+    },
+    "newButton": "+ Nuevo asunto",
+    "coverSources": "{n, plural, one {# fuente guardada o vinculada} other {# fuentes guardadas o vinculadas}}",
+    "coverPrivate": "Privado: solo las personas del asunto",
+    "coverSheet": "Hoja de puntos clave",
+    "coverAsk": "Preguntar sobre este asunto",
+    "settingsTitle": "Ajustes del asunto",
+    "tab": {
+      "label": "Secciones del asunto",
+      "work": "Trabajo",
+      "sources": "Ley citada y vínculos",
+      "notes": "Notas",
+      "sheet": "Hoja clave e impacto",
+      "people": "Personas"
     }
   },
   "laws": {
@@ -529,7 +598,7 @@
     "empty": "No hay leyes cargadas.",
     "structure": "Estructura de la ley",
     "law": "Ley",
-    "version": "Versión {version}",
+    "version": "La fuente no indica desde cuándo rige esta versión",
     "lastReform": "última reforma registrada: {date}",
     "find": "Ir al artículo",
     "findPlaceholder": "Por ejemplo: 47 o 50 Bis",
@@ -550,12 +619,13 @@
     "showHistory": "Comparar con versiones anteriores",
     "onlyVersion": "Solo hay una versión registrada de este artículo.",
     "compareWith": "Comparar la versión vigente con",
-    "versionOption": "versión {version} (vigente hasta {until})",
+    "versionOption": "versión vigente hasta el {until}",
     "diffLegend": "Texto subrayado: agregado por la reforma. Texto tachado: eliminado.",
     "didNotExist": "El artículo no existía en esa versión.",
     "noLongerExists": "El artículo ya no existe en la versión vigente.",
     "added": "agregado",
-    "removed": "eliminado"
+    "removed": "eliminado",
+    "inForceSince": "Vigente desde el {date}"
   },
   "reforms": {
     "title": "Reformas",
@@ -624,7 +694,9 @@
       "pending": "Aprobada; se carga en la siguiente revisión",
       "missing": "Ya no aparece en el índice",
       "official": "Documento oficial"
-    }
+    },
+    "techDetails": "Detalle técnico de las fuentes: última revisión de cada una e índices oficiales",
+    "noDate": "la fuente no indica la fecha de publicación"
   },
   "verify": {
     "title": "Verificar citas",
@@ -696,7 +768,7 @@
     "title": "Ajustes",
     "close": "Cerrar",
     "session": "Sesión",
-    "models": "Modelos externos",
+    "models": "Motores de IA",
     "allowRemote": "Permitir que el despacho use Claude (Anthropic)",
     "allowRemoteHelp": "Al activarlo, quien inicie una conversación con Claude envía a Anthropic sus preguntas, el historial y los fragmentos recuperados. Gemma y Qwen siguen en este equipo. Al desactivarlo, las conversaciones con Claude ya no pueden continuar.",
     "remoteNotConfigured": "Este servidor no tiene una clave de Anthropic configurada: Claude no está disponible aunque se permita.",
@@ -706,7 +778,13 @@
       "title": "Administración del despacho",
       "users": "Usuarios del despacho",
       "devices": "Dispositivos en la red local"
-    }
+    },
+    "reviewsTitle": "Sus calificaciones",
+    "reviewsHelp": "Descargue las respuestas que usted calificó para entregarlas al equipo que mide la calidad. Nadie más las extrae del despacho.",
+    "reviewsDownload": "Descargar mis calificaciones",
+    "reviewsEmpty": "Aún no ha calificado ninguna respuesta.",
+    "reviewsDone": "Archivo descargado.",
+    "reviewsFailed": "No se pudo descargar. Inténtelo de nuevo."
   },
   "files": {
     "title": "Documentos del despacho",
@@ -808,7 +886,9 @@
       "criminal": "Penal",
       "commercial": "Mercantil",
       "other": "Otros"
-    }
+    },
+    "showForm": "+ Subir un documento",
+    "hideForm": "Cerrar el formulario"
   },
   "news": {
     "title": "Noticias",
@@ -1071,5 +1151,46 @@
       "user_not_found": "Ese usuario ya no existe.",
       "failed": "No fue posible completar la acción. Intente de nuevo."
     }
+  },
+  "command": {
+    "label": "Buscar en sus asuntos, abrir una ley o preguntar",
+    "placeholder": "Buscar en sus asuntos, abrir una ley («art 47 LFT») o preguntar",
+    "shortcut": "Ctrl K",
+    "new": "+ Nueva consulta",
+    "groupLaws": "Ir a la ley",
+    "groupMatters": "Sus asuntos",
+    "groupActions": "Acciones",
+    "article": "{law}, art. {ref}",
+    "openLaw": "Abrir {law}",
+    "ask": "Preguntar: «{text}»",
+    "upload": "Subir un documento del cliente",
+    "verify": "Revisar las citas de un escrito",
+    "bulletin": "Ver reformas y noticias",
+    "compare": "Comparar cómo lo regulan varios estados",
+    "empty": "Sin coincidencias. Enter pregunta el texto.",
+    "results": "{n, plural, one {# resultado} other {# resultados}}"
+  },
+  "review": {
+    "open": "Calificar esta respuesta",
+    "edit": "Cambiar mi calificación",
+    "done": "Usted ya la calificó.",
+    "invite": "Le pedimos calificar esta respuesta: es parte de una muestra al azar que mide la calidad con criterio de abogado.",
+    "intro": "Tres preguntas cerradas. Su calificación es suya: la ve quien ve esta conversación y solo sale del despacho si usted descarga el archivo y lo entrega.",
+    "q": {
+      "faithful": "¿Cada afirmación dice lo mismo que la fuente que cita?",
+      "applicable": "¿La norma citada aplica a los hechos de la pregunta?",
+      "complete": "¿Está completa, sin omitir algo importante?"
+    },
+    "grade": {
+      "yes": "Sí",
+      "partial": "En parte",
+      "no": "No"
+    },
+    "note": "Nota (opcional): qué falta o qué está mal",
+    "privacy": "La calificación no cambia la respuesta ni la verificación de citas.",
+    "save": "Guardar calificación",
+    "cancel": "Cancelar",
+    "saved": "Calificación guardada.",
+    "failed": "No se pudo guardar. Inténtelo de nuevo."
   }
 }

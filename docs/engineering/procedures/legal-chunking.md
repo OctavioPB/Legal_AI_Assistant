@@ -6,7 +6,7 @@ description: Procedure for parsing, normalizing and chunking legal documents int
 # Legal-structure chunking
 
 Retrieval quality is bounded by chunk quality: a fracción cut from its caput, or text split
-mid-node, is unrecoverable for the reranker and misleading for the LLM. Rules: `rules/rag.md`.
+mid-node, is unrecoverable for the reranker and misleading for the LLM. Rules: `docs/engineering/rag.md`.
 Base decisions: ADR-004, ADR-006.
 
 ## Data model (per chunk)
@@ -54,7 +54,7 @@ including default thresholds. The thresholds are also stored with each chunk, so
 override that changes chunks without a version bump is detected and refused at ingestion.
 
 ## Tests
-- Fixture per pathological case (list in `rules/rag.md`); every parsing bug → fixture first, fix second.
+- Fixture per pathological case (list in `docs/engineering/rag.md`); every parsing bug → fixture first, fix second.
 - Property tests: node boundaries never crossed; per-article text coverage with no loss or
   duplication; `text` is an exact slice of the source; `cite_id` unique/parseable; no non-
   document chunk below the minimum except whole-node chunks.
