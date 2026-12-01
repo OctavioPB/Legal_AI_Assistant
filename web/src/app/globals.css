@@ -39,6 +39,7 @@
   --reasoning-bg: #f1eafa;
   --unsupported-fg: #2d3a4f;
   --unsupported-bg: #eaeff5;
+  --opponent: #8a2b3d;
   --nav-bg: #003366;
 
   --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -79,6 +80,7 @@
     --reasoning-bg: #2a1f45;
     --unsupported-fg: #c9d3e5;
     --unsupported-bg: #12304d;
+    --opponent: #f0a3b1;
     --nav-bg: #021e3a;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
@@ -104,6 +106,7 @@
   --reasoning-bg: #2a1f45;
   --unsupported-fg: #c9d3e5;
   --unsupported-bg: #12304d;
+  --opponent: #f0a3b1;
   --nav-bg: #021e3a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
   color-scheme: dark;

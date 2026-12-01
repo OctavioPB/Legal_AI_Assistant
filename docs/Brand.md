@@ -28,6 +28,9 @@ intact. Any later change of identity is made here first.
 
 Changing D1–D3 only touches the tokens of §1 and the wordmark; no component hardcodes a colour.
 
+**v4 (2026-11-30, ADR-093):** §12 "Mesa del despacho" replaces the navigation (§11.1) and the start page (§11.2) and
+changes the answer (§11.3); there is no verification seal.
+
 ## 1. Identity and colour
 
 Colours live as **CSS tokens at the top** of the stylesheet; brand overrides go **at the
@@ -56,6 +59,7 @@ Light and dark mode; `prefers-color-scheme` by default, with a persisted manual 
 | `--verified-fg/bg` | `#155C3A` / `#E0F7EF` | `#8EE3BD` / `#0F3A2A` | verified citation (OPB green) |
 | `--reasoning-fg/bg` | `#5B2E9E` / `#F1EAFA` | `#D3BFF5` / `#2A1F45` | model reasoning (OPB purple: strategic analysis) |
 | `--unsupported-fg/bg` | `#2D3A4F` / `#EAEFF5` | `#C9D3E5` / `#12304D` | unsupported content (refusal) |
+| `--opponent` | `#8A2B3D` | `#F0A3B1` | the opposing counsel's voice in Argumentar (§12.6): rule and label (8.42 / 7.65 on `--surface`) |
 
 Measured contrast (WCAG 2.1, normal text ≥ 4.5:1, controls ≥ 3:1), 2026-11-08. Light: text/background 15.46,
 text/surface 16.73, muted/surface 5.97, primary/background 11.65, accent-ink/background 4.91, on-primary/primary 12.61,
@@ -606,3 +610,83 @@ the start page and inline citations; the rest of §8–§10 remains in force.
 ### 11.4 Source viewer (from B)
 - The cited passage is highlighted with a light-gold background (`--accent` at 22 % over `--surface`) inside the whole article and the viewer
   scrolls to it when opened.
+
+## 12. Mesa del despacho (v4, 2026-11-30, ADR-093, chosen by the product owner)
+
+The final proposal combines A (the matter as a case file), B (the answer as a memorandum with its sources in the
+margin, the bulletin, the command bar) and C (plain-language situations, "¿Por qué confiar?"). There is **no
+verification seal**: the strip of §12.4 carries verification. It replaces §11.1 (navigation) and §11.2 (start page);
+§11.3 changes as §12.4 says; everything else in §3-§11 stays (marks, refusal, viewer, notices, tools).
+
+### 12.1 Entry (`/login`)
+- Two columns from 56 rem (one below): a `--nav-bg` panel with the 48 px grid, the wordmark, an `h2` "Investigación
+  jurídica que *se puede comprobar*." (the key words in light-gold italic) and three proofs with a stroke icon each:
+  every citation checked against the law; law in force, checked every night, alerts when a reform touches what was
+  cited; the files never leave the firm (the local model). A muted line with what the corpus covers. Then the form of
+  §8.0 (firm, email, password, "Mostrar contraseña", whom to ask) on `--surface`.
+
+### 12.2 Navigation
+- The rail of §11.1 keeps its look but holds five entries plus settings: **Inicio**, **Mis asuntos** (`/asuntos`),
+  **Boletín** (`/boletin`, with the number of reform alerts in a gold badge, hidden at zero), **Biblioteca** (`/leyes`,
+  `/documentos`, `/comparar`), **Revisar un escrito** (`/verificar`); "Ajustes" at the foot. The rail is as tall as the
+  page (no white band under it). The three workspaces keep their pages and are active under "Inicio" (they are
+  reached from the start page, a matter and the bar).
+- A **command bar** at the top of every signed-in page: a search field "Buscar en sus asuntos, abrir una ley o
+  preguntar" with `Ctrl K`, and "+ Nueva consulta" (gold, to the start page). Ctrl/⌘+K focuses it. Typing lists, in
+  groups: laws by name or "art 47 LFT" (opens Leyes at that article), the user's matters by title, and the actions
+  (ask this text, upload a document, review a brief, the bulletin, compare). Arrows move, Enter opens, Esc closes;
+  the list is a `listbox` tied to the field (`aria-activedescendant`). Nothing is sent by typing.
+- `/boletin`, `/leyes`, `/documentos`, `/comparar` open with a tab row (links with `aria-current`): Boletín has
+  "Reformas" and "Noticias" (the existing pages, `/reformas` and `/noticias`, stay reachable); Biblioteca has "Leyes",
+  "Documentos del despacho", "Comparar estados".
+- Phone (≤ 56 rem): the rail becomes a top band that scrolls sideways without cutting labels (each entry keeps one
+  line).
+
+### 12.3 Start page
+- `h1` "¿Qué necesita *resolver* hoy?" on the blue hero (§10). The one box of §11.2 with the modes renamed
+  **Respuesta breve · Investigación a fondo · Preparar un caso**. Under the text, ONE line "Se consultará: …" with
+  the scope summary and a quiet "Más opciones" disclosure (`aria-expanded`) that holds scope, matter and model; the
+  gold button to the right. Nothing else is visible by default.
+- Under the hero: the reform notice (§9.0) when there are alerts; "O elija la situación": six cards (title + one
+  line, stroke icon) that open the right place: a law question (Conversar), a complete memorandum (Investigación),
+  prepare a case (Argumentar), review a brief (Verificar), analyse a client document (Documentos), compare states
+  (Comparar). Then "Mis asuntos" (up to 6 open matters as folder cards: a tab on the top-left edge, title in Fraunces,
+  reference and counts) and "Continuar donde se quedó" (§11.2).
+
+### 12.4 Answer (memorandum)
+- Each stored answer is a white sheet: the answer on the left (sans, §10) and, from 64 rem, a **margin** column on the
+  right with the sources cited IN THAT ANSWER, in its own numbering order (the conversation-wide numbers of §11.3):
+  number, citation in `--primary` 600, excerpt in the legal serif (max 4 lines), the notices of §9.8 (regime, federal
+  scope, transitorio) and "Abrir texto completo". The margin starts with a 2 px gold rule. Hovering or focusing a
+  number marks its note (light-gold background) and back. Below 64 rem the margin goes under the answer.
+- The strip above the answer becomes ONE disclosure button: "✓ N de N citas comprobadas · ¿Por qué confiar?"
+  (verified green), plus "· M párrafos de análisis propio" when present; it opens the receipt of §11.3 (same content,
+  same order, "Lo que el código no verifica" always shown). Never a seal, a score or "respuesta verificada".
+- The conversation-wide sources panel of §11.3 stays only on screens ≥ 90 rem; the margin is the primary place.
+- The composer sits after the thread in the page flow (it never floats over answers).
+- The conversation bar: the title, then actions as quiet links (Renombrar · Mover a un asunto · Eliminar); the matter
+  selector never exceeds its column (`max-width: 100%`, ellipsis).
+
+### 12.5 The matter as a case file
+- `/asuntos`: the user's matters first (folder cards), the search across matters (§9.14), and "Nuevo asunto" as a
+  quiet button that opens the creation form in place.
+- An open matter: a **cover** (title `h2` Fraunces, reference · party/role · regime · status, badges: verified
+  sources count, people, "Privado") with "Hoja de puntos clave" and "Preguntar sobre este asunto" (gold). Then
+  **divider tabs** (`role=tablist`, gold 3 px top rule on the selected tab, arrows move between tabs): **Trabajo**
+  (search in the matter + its conversations and new work links), **Ley citada y vínculos** (saved sources + links of
+  §9.14), **Notas**, **Hoja clave e impacto** (§9.9, §9.13), **Personas** (members, close/reopen, delete). Every
+  section of §9.3/§9.14 keeps its content; only its place changes.
+
+### 12.6 Preparar un caso (Argumentar)
+- The opposing counsel's answers carry a 4 px top rule in claret `--opponent` (`#8A2B3D` light, `#F0A3B1` dark,
+  contrast measured ≥ 4.5:1 on `--surface` as text) and the label in that colour; the strengthened argument a
+  `--primary` rule. Shape and label differ too (never colour alone): "Ataque de la contraparte" / "Su argumento
+  fortalecido". A running debate shows its rounds as a row of chips (done ✓ / in progress / pending) next to "Detener
+  debate".
+
+### 12.7 Plain words
+- Model names on screen: "Preciso · en este equipo" (gemma), "Rápido · en este equipo" (qwen), "Claude · externo"
+  (claude). The measurement line of §9.6 moves to Ajustes › "Motores de IA"; the picker says one plain sentence per
+  model. The trace and audit keep the real ids.
+- A law's version is shown by its date ("vigente desde 13 nov 2026"), never by its raw label; the label stays in
+  tooltips and the viewer's identifier line.
