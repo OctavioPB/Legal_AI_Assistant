@@ -136,7 +136,11 @@ def parse(src: str) -> list[Node]:
                     m["kind"], ("§", "SEC")
                 )
                 label = f"{word} {num}"
-                token = prefix + _ident(num.replace(".", "P")).upper()
+                # ADR-096: a number with two or more hyphens (New Mexico's "12-1-11") keeps them
+                # as "H", or "12-1-11" and "12-11-1" would share one token; one hyphen ("23-363",
+                # "2000e-2") drops as before
+                tok = num.replace("-", "H") if num.count("-") >= 2 else num
+                token = prefix + _ident(tok.replace(".", "P")).upper()
                 if m["pre"]:
                     label = f"{m['pre']}, {label}"
                     token = _ident(m["pre"]).upper() + token

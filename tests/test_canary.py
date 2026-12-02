@@ -38,6 +38,9 @@ ROBOTS = {
     "https://www.congresogto.gob.mx/robots.txt",  # ADR-066: Guanajuato's listing page
     # ADR-095: Aguascalientes, State of Mexico, Querétaro, Zacatecas
     "https://congresoags.gob.mx/robots.txt", "https://legislacion.edomex.gob.mx/robots.txt",
+    # ADR-096: Coahuila, Sinaloa (the Gaceta's file server on port 3001), Chiapas
+    "https://congresocoahuila.gob.mx/robots.txt", "https://gaceta.congresosinaloa.gob.mx:3001/robots.txt",
+    "https://www.congresochiapas.gob.mx/robots.txt",
     "https://site.legislaturaqueretaro.gob.mx/robots.txt", "https://www.congresozac.gob.mx/robots.txt",
 }  # fmt: skip
 GTO = BY_KEY["CC_GTO"]
@@ -47,7 +50,15 @@ ADR095_INBOX = {
     if k.endswith(("_BCS", "_YUC", "_MER"))
     or (k.startswith(("US_", "CA_", "TX_", "FL_")) and k not in ("CA_LABOR_CODE", "TX_LABOR_CODE", "FL_LABOR"))
 }  # fmt: skip
-INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"} | ADR095_INBOX
+# ADR-096: Sonora (a new file per version), Tamaulipas (Word), Tijuana and León, the texts prepared by a
+# declared rule or read from the PDF's text layer, and every new US source are inbox-only
+ADR096_INBOX = {
+    k for k in BY_KEY
+    if k.endswith(("_SON", "_TAMPS", "_TIJ", "_LEON"))
+    or k.startswith(("WA_", "IL_", "NM_"))
+    or (k.startswith("AZ_") and k != "AZ_LABOR")
+} | {"CC_COAH", "CP_COAH", "CP_CHIS", "CF_CHIS", "CC_CHIS", "CPC_CHIS", "CONST_CHIS"}  # fmt: skip
+INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"} | ADR095_INBOX | ADR096_INBOX
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:

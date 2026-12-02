@@ -20,7 +20,14 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, text
 
 from app.corpus.lineage import successions
-from app.corpus.verify_ext import US_LABELS, US_LAWS, florida_doc, mx_state_laws, us_unit
+from app.corpus.verify_ext import (
+    US_LABELS,
+    US_LAWS,
+    florida_doc,
+    mx_state_laws,
+    state_doc,
+    us_unit,
+)
 from app.ingestion.corpus import BY_KEY
 from app.validation.validator import _ELLIPSIS, fold_words
 
@@ -84,7 +91,8 @@ _LAWS: tuple[LawName, ...] = (
         r"constitucion\s+politica\s+de\s+los\s+estados\s+unidos\s+mexicanos|\bcpeum\b"
         r"|constitucion\s+(?:politica\s+)?federal|carta\s+magna"
         r"|\bconstitucion\b(?!\s+(?:politica\s+)?(?:del|de\s+la|para|de)\s+(?:estado|ciudad|nuevo|baja|"
-        r"jalisco|california|guanajuato|michoacan|aguascalientes|queretaro|zacatecas|yucatan))",
+        r"jalisco|california|guanajuato|michoacan|aguascalientes|queretaro|zacatecas|yucatan|"
+        r"coahuila|sinaloa|chiapas|sonora|tamaulipas))",
         "Constitución Política de los Estados Unidos Mexicanos",
     ),
     LawName(
@@ -227,7 +235,7 @@ _LAWS: tuple[LawName, ...] = (
 _LAWS = tuple(LawName(k, pat, label) for k, pat, label in mx_state_laws()) + _LAWS
 _AMBIGUOUS = re.compile(
     r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+(?:nuevo|aguascalientes|queretaro|zacatecas|"
-    r"yucatan|baja)))"
+    r"yucatan|baja|coahuila|sinaloa|chiapas|sonora|tamaulipas)))"
 )
 _ANY_LAW = re.compile("|".join(f"(?:{law.pattern})" for law in _LAWS))
 _ANAPHORA = re.compile(
@@ -258,6 +266,50 @@ _SUBS2 = r"(?P<subs2>(?:\([a-z0-9]{1,4}\))*)"
 # sections are whole units (A./1. are not markers), Florida keeps only its subsections "(1)" (its
 # "(a)" and "1." are joined to them). A deeper reference resolves to the unit that holds it.
 _US_SUB_DEPTH = {"AZ_LABOR": 0, "FL_LABOR": 1}
+# ADR-096: Arizona's other titles are whole sections too
+_US_SUB_DEPTH.update(
+    dict.fromkeys(
+        ("AZ_CRIMES", "AZ_FAMILY", "AZ_CIVPROC", "AZ_COMMERCIAL", "AZ_TAX", "AZ_ELECTIONS"), 0
+    )
+)
+_US_SUB_DEPTH.update(dict.fromkeys(("AZ_ADMIN", "AZ_IMMIGRATION"), 0))
+# ADR-096: Washington keeps its subsections "(1)" (deeper items joined); New Mexico's sections are
+# whole units (its "A." items are paragraphs, "(1)" and "(a)" joined); Illinois nests like
+# California.
+_US_SUB_DEPTH.update(
+    {
+        k: 1
+        for k in (
+            "WA_CRIMES",
+            "WA_CRIMPROC",
+            "WA_FAMILY",
+            "WA_CIVPROC",
+            "WA_COMMERCIAL",
+            "WA_TAX",
+            "WA_ELECTIONS",
+            "WA_APA",
+            "WA_LABOR",
+            "WA_PROPERTY",
+        )
+    }
+)
+_US_SUB_DEPTH.update(
+    {
+        k: 0
+        for k in (
+            "NM_CRIMES",
+            "NM_CRIMPROC",
+            "NM_DOMESTIC",
+            "NM_LIMITATIONS",
+            "NM_HUMANRIGHTS",
+            "NM_EMPLOYMENT",
+            "NM_UCC",
+            "NM_ELECTIONS",
+            "NM_TAXATION",
+            "NM_PUBLICAFFAIRS",
+        )
+    }
+)
 
 
 def _us(official_id: str, label: str, *forms: str) -> tuple[str, str, re.Pattern[str]]:
@@ -500,6 +552,13 @@ def extract(brief: str) -> list[Ref]:
             if oid == "FL_LABOR" and sec:  # one numbering, several loaded documents (ADR-095)
                 oid = florida_doc(sec) or oid
                 lab = BY_KEY[oid].title if oid in BY_KEY else lab
+            elif oid in ("WA_CRIMES", "NM_CRIMES", "IL_CRIMES", "AZ_LABOR"):
+                # ADR-096: the section's title, chapter or act names the document; a section of
+                # one that is not loaded is not read as a reference (never pinned to another law)
+                doc = state_doc(oid, sec, groups)
+                if doc is None:
+                    continue
+                oid, lab = doc, BY_KEY[doc].title
             unit = us_unit(oid, groups)
             refs.append(
                 Ref(
@@ -531,7 +590,8 @@ def stem(ref: Ref) -> str | None:
         return s
     if d.grammar == "us":
         # the parser's own token rule (normalizer_us): "1102.5" -> 1102P5, "23-363" -> 23363
-        s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', ref.article.replace('.', 'P')).upper()}"
+        art = ref.article.replace("-", "H") if ref.article.count("-") >= 2 else ref.article
+        s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', art.replace('.', 'P')).upper()}"
         depth = 1 if ref.official_id.startswith("FL_") else len(ref.us_subs)
         for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, depth)]:
             s += f"-SUB{sub.upper()}"

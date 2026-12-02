@@ -48,7 +48,10 @@ _ARTICLE = re.compile(
     r"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:Bis|Ter|Qu[aá]ter|Quintus|Sexies)(?:\s+[IVXLC]+\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
     # ADR-092: the LGSMIME prints "Artículo 1" alone on its line, with no ".-"; a bare heading is
     # accepted only when nothing else is on the line (no loaded text outside transitorios has one)
-    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|\s*(?P<bare>))$",
+    # ADR-096: Sinaloa's Constitution prints "Art. 1º El Estado ...": after the ordinal sign "º"
+    # (not the degree sign "°", which Zacatecas' transitorios print the same way), a space and a
+    # capital letter open the article's text; every loaded text parses as before (checked)
+    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|(?<=º)\s+(?P<rest_o>[A-ZÁÉÍÓÚÑ].*)|\s*(?P<bare>))$",
     re.IGNORECASE,
 )
 _TRANS_HEAD = re.compile(r"^TRANSITORIOS?\s*:?\s*$", re.IGNORECASE)
@@ -413,7 +416,7 @@ def parse(src: str) -> list[Node]:
             node.end = node.own_end = end
             add(node, _RANK["articulo"])
             node.touch(end, own=True)
-            node.has_text = _live(m["rest"] or "")
+            node.has_text = _live(m["rest"] or m["rest_o"] or "")
             _flags(node, stripped)
             continue
 

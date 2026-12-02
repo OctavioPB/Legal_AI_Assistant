@@ -40,6 +40,14 @@
   reads book-numbered articles, "Artículo 2.345.-" (State of Mexico). Per-source preparation that only removes front
   matter or restores a heading word lives in `scripts/prep_mx_state_text.py` (Baja California Sur, Yucatán, Querétaro)
   and is listed in MANIFEST.md; every rule was checked to leave every loaded text's parse identical.
+- ADR-096: the MX grammar reads "Art. 1º El ..." (ordinal "º" then a capital opens the article's text; the degree
+  sign "°" does not, Zacatecas' transitorios print it that way). The US token rule keeps the hyphens of a number with
+  two or more of them as "H" ("§ 12-1-11" -> SEC12H1H11, New Mexico), so "12-1-11" and "12-11-1" never share an id;
+  one hyphen drops as before ("23-363" -> SEC23363). More declared preparation rules (`repealed-run`,
+  `titled-articles`, `leading-notes`), and `scripts/pdf_text_layer.py` for PDFs whose lines Docling mixed (Chiapas):
+  the PDF's own text layer, line breaks inside a paragraph joined, no word changed. Washington, Illinois and New Mexico
+  are converted by `extract_us_statutes.py wa|wa-const|il|nm|nm-const`. A node with no text is no chunk (it would
+  fail `chunks_span_ck`; no loaded text had one).
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

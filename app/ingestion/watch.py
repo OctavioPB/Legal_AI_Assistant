@@ -122,6 +122,16 @@ _REFORM_DATE_STATE = re.compile(
 )
 
 
+# ADR-096: Tamaulipas, "Última reforma aplicada P.O. Extraordinario No. 15, del 30 de marzo del
+# 2026."
+_REFORM_DATE_TAMPS = re.compile(
+    r"[ÚU]ltima\s+reforma\s+aplicada\s+P\.\s?O\.[^\n]{0,60}?\bdel\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+del?\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -134,7 +144,7 @@ def published_on(text_: str) -> date | None:
         w = _REFORM_DATE_WORDS.search(head)
         if w:
             return date(int(w.group(3)), _MONTHS[w.group(2).lower()], int(w.group(1)))
-        s = _REFORM_DATE_STATE.search(head)
+        s = _REFORM_DATE_STATE.search(head) or _REFORM_DATE_TAMPS.search(head)
         if s:
             mon = s.group(2).lower()
             return date(int(s.group(3)), _MONTHS.get(mon) or int(mon), int(s.group(1)))

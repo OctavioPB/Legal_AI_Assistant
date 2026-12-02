@@ -136,6 +136,11 @@ class Chunker:
         out: list[Chunk],
     ) -> None:
         end = start + len(src[start:end].rstrip())
+        if end <= start:
+            # ADR-096: a node with no text (the grammar opened a paragraph at the very point a
+            # fracción begins, León's Código Reglamentario) is no unit; no loaded text had one, as
+            # such a chunk would have failed `chunks_span_ck`
+            return
         if self._tok(src, start, end) <= self.th.max_tokens:
             parts = [(start, end)]
         else:

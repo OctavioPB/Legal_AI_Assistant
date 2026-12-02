@@ -378,9 +378,289 @@ def _az_articles(title_html: Path) -> dict[str, tuple[str, str]]:
     return res
 
 
+# --- Washington (ADR-096) ------------------------------------------------------------------------
+# lawfilesext.leg.wa.gov, one file per section: "RCW 9A.32.030", a caption, the text as one div per
+# paragraph, then "[history]" and NOTES (dropped). Washington nests (1) / (a) / (i), like Florida:
+# only a numbered subsection opens a line, deeper items are indented (joined to their parent).
+_WA_CITE = re.compile(r"Citations -->RCW\s*<a[^>]*>([^<]+)</a>")
+_WA_TOP = re.compile(r"^\(\d+[a-z]?\)\s")
+
+
+def washington(src: Path) -> str:
+    out: list[str] = []
+    for d in sorted((p for p in src.iterdir() if p.is_dir()), key=lambda p: _rcw_key(p.name)):
+        files = sorted(d.glob("*.htm"), key=lambda p: _rcw_key(p.stem))
+        if not files:
+            continue
+        title = d.name.split(".")[0]
+        out.append(f"Division - Title {title}. Part - Chapter {d.name}. Article -")
+        for f in files:
+            s = f.read_text(encoding="utf-8", errors="replace")
+            m = _WA_CITE.search(s)
+            if not m:
+                sys.stderr.write(f"{f.name}: no citation, skipped\n")
+                continue
+            cap = re.search(r"CaptionsTitles -->(.*?)<!-- field", s, re.S)
+            head = _ws(html.unescape(re.sub("<[^>]+>", "", cap[1]))) if cap else ""
+            body = s[s.find("<!-- field: Text -->") :]
+            body = body[: body.find("<!-- TextEnd -->")] if "<!-- TextEnd -->" in body else body
+            paras = [
+                _ws(html.unescape(re.sub("<[^>]+>", "", p)))
+                for p in re.findall(r"<div[^>]*>(.*?)</div>", body, re.S)
+            ]
+            paras = [p for p in paras if p]
+            line = f"§ {_ws(m[1])}. {head}".rstrip()
+            # text before the first "(1)" is the section's own text: it joins the heading line
+            while paras and not _WA_TOP.match(paras[0]):
+                line += " " + paras.pop(0)
+            out.append(line)
+            out += _fl_unjoin_long([p if _WA_TOP.match(p) else "  " + p for p in paras])
+        out.append("")
+    return "\n".join(out).rstrip() + "\n"
+
+
+def washington_constitution(src: Path) -> str:
+    """ADR-096: lawfilesext.leg.wa.gov's "WA CONSTITUTION.htm" (articles and amendments combined):
+    "ARTICLE I" / its title / "SECTION 3 PERSONAL RIGHTS. No person ..." -> "Art. I, § 3. PERSONAL
+    RIGHTS. No person ...". The NOTES after a section hold its superseded texts ("Original text",
+    "Amendment 7 (1911)") and the reviser's notes: not law in force, dropped."""
+    s = src.read_text(encoding="utf-8", errors="replace")
+    t = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<(?:p|div|br|h\d)[^>]*>", "\n", s)))
+    out = ["Division - Title - Part - Chapter - Article -"]
+    art, skip, title_next = None, True, False
+    for raw in t.splitlines():
+        line = _ws(raw)
+        if not line:
+            continue
+        m_art = re.match(r"^ARTICLE ([IVXL]+)$", line)
+        if m_art:
+            art, skip, title_next = m_art[1], False, True
+            continue
+        if title_next:  # the article's own title line
+            title_next = False
+            continue
+        m_sec = re.match(r"^SECTION (\d+[A-Za-z]?)\s+(.*)$", line)
+        if m_sec and art:
+            skip = False
+            out.append(f"Art. {art}, § {m_sec[1]}. {m_sec[2]}")
+            continue
+        if line.startswith("NOTES:"):
+            skip = True
+            continue
+        if not skip and art and len(out) > 1:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+# --- New Mexico (ADR-096) ------------------------------------------------------------------------
+# NMOneSource (the New Mexico Compilation Commission) serves each unannotated NMSA chapter, and the
+# Constitution, as one PDF with a clean text layer, hard-wrapped. Sections "37-1-3. Heading." nest
+# A. / (1) / (a): "A." items open a line (an untyped paragraph of the section), deeper items are
+# indented and join their parent line, so nothing is typed at a wrong depth. "History:" notes are
+# not statute text and are dropped. Reading the PDF needs pypdfium2 (a project dependency), so this
+# mode is the one that is not standard library only.
+_NM_SEC = re.compile(r"^(\d+[A-Z]?-\d+[A-Z]?-\d+(?:\.\d+)?[A-Z]?)\.\s+(.*)$")
+# each article's first section prints "Section 1.", the rest "Sec. 2."
+_NM_CONST_SEC = re.compile(r"^(?:Sec\.|Section)\s+(\d+[A-Za-z]?)\.\s*(.*)$")
+_NM_ART = re.compile(r"^ARTICLE\s+([0-9IVXL]+[A-Z]?)\b\s*$")
+_NM_SUB_TOP = re.compile(r"^[A-Z]\.\s")
+_NM_SUB_DEEP = re.compile(r"^\((?:\d+|[a-z]{1,4})\)\s")
+
+
+def new_mexico(src: Path, constitution: bool = False) -> str:
+    import pypdfium2 as pdfium  # only this mode reads a PDF
+
+    doc = pdfium.PdfDocument(str(src))
+    lines = [ln.rstrip() for i in range(len(doc))
+             for ln in doc[i].get_textpage().get_text_range().splitlines()]  # fmt: skip
+    out = ["Division - Title - Part - Chapter - Article -"]
+    chapter, article = "-", "-"
+    cur: list[str] | None = None  # lines of the section being read
+    in_history = False
+    head_open = False
+    title_only = False  # the open unit holds only an article's title
+
+    def flush() -> None:
+        if not cur:
+            return
+        if sum(len(x) for x in cur) > _FL_LONG:
+            # a section too long for one unit (the Multistate Tax Compact): every item keeps its
+            # own line, so the chunker can split it by line under the embedder's window
+            out.extend(x.lstrip() for x in cur)
+        else:
+            out.extend(cur)
+
+    for raw in lines:
+        line = " ".join(raw.split())
+        if not line or line in ("UNANNOTATED",):
+            continue
+        m_ch = re.match(r"^CHAPTER\s+(\d+[A-Z]?)\s*$", line)
+        m_art = _NM_ART.match(line)
+        m_sec = (_NM_CONST_SEC if constitution else _NM_SEC).match(line)
+        if m_ch:
+            chapter = m_ch[1]
+            continue
+        if m_art:
+            flush()
+            cur, in_history, head_open = None, False, False
+            article = m_art[1]
+            if not constitution:
+                out.append(f"Division - Title - Part - Chapter {chapter}. Article {article}")
+            else:  # an article with no sections (Art. I) is one unit, opened by its title
+                cur, head_open, title_only = [f"Art. {article}."], True, True
+            continue
+        # the Constitution's section headings are bracketed ("Sec. 2. [Popular sovereignty.]"); a
+        # case citation inside an annotation that happens to start with "Sec. 14." is not one
+        if m_sec and (
+            m_sec[2].startswith("[") if constitution else m_sec[1].split("-")[0] == chapter
+        ):
+            if title_only:
+                cur = None  # only the article's title so far: its sections follow
+            title_only = False
+            flush()
+            num = f"Art. {article}, § {m_sec[1]}" if constitution else f"§ {m_sec[1]}"
+            cur = [f"{num}. {m_sec[2]}".rstrip()]
+            in_history = False
+            head_open = not re.search(r"[.\]]$", m_sec[2])
+            continue
+        if cur is None:
+            continue
+        if line.startswith("History:") or line.startswith("ANNOTATIONS"):
+            in_history = True
+            continue
+        if in_history:
+            continue
+        if head_open:  # a heading wrapped onto the next line
+            if title_only and cur[0].count(" ") > 1:
+                title_only = False  # the article has text of its own after its title
+            cur[0] += " " + line
+            head_open = not re.search(r"[.\]]$", line)
+            continue
+        if _NM_SUB_TOP.match(line):
+            cur.append(line)
+        elif _NM_SUB_DEEP.match(line):
+            cur.append("  " + line)
+        else:
+            cur[-1] += " " + line
+    flush()
+    return "\n".join(out).rstrip() + "\n"
+
+
+def _rcw_key(s: str) -> tuple[tuple[int, str], ...]:
+    return tuple((int(x), "") if x.isdigit() else (int(re.sub(r"\D", "", x) or 0), x)
+                 for x in s.split("."))  # fmt: skip
+
+
+# --- Illinois (ADR-096) --------------------------------------------------------------------------
+# www.ilga.gov/ftp/ILCS, one file per section, the text hard-wrapped: a paragraph opens with an
+# indent (<code>&nbsp;...</code>) and continues in a nested table. Illinois nests (a)/(1)/(A)/(i),
+# like California, so every subdivision keeps its own line.
+# the act's citation, the pre-1993 chapter and the history note are not statute text
+_IL_NOISE = re.compile(r"\((?:\d+ ILCS [^)]*|from Ch\.[^)]*|Source: P\.A\.[^)]*)\)")
+_IL_OPEN = re.compile(r"^(?:\s|<p></p>|<code><font[^>]*>\s*</font></code>)*<code>&nbsp;")
+
+
+def illinois(src: Path) -> str:
+    out: list[str] = []
+    last_art = None
+    for f in sorted(src.glob("*.html"), key=lambda p: _il_key(p.stem)):
+        s = f.read_text(encoding="utf-8", errors="replace")
+        paras: list[str] = []
+        for div in re.findall(r'<div align="justify">(.*?)</div>', s, re.S):
+            for piece in re.split(r"<br\s*/?>", div):
+                text = " ".join(html.unescape(re.sub("<[^>]+>", "", piece)).split())
+                if not text:
+                    continue
+                if _IL_OPEN.match(piece) or not paras:
+                    paras.append(text)
+                else:
+                    paras[-1] += " " + text
+        paras = [_ws(_IL_NOISE.sub("", p)) for p in paras]
+        # editorial notes are not statute text: "(Text of Section from P.A. 104-468 ...)" before
+        # each version of a section, "(Section scheduled to be repealed ...)", "(was 720 ILCS ...)"
+        paras = [p for p in paras if p and not _IL_EDITORIAL.match(p)]
+        heads = [i for i, p in enumerate(paras) if _IL_SEC.match(p)]
+        if not heads:
+            sys.stderr.write(f"{f.name}: no 'Sec.' heading, skipped\n")
+            continue
+        # a file with two versions of a section (in force on different dates) keeps both, each
+        # under its own heading; the chunker gives the second a -DUP2 id
+        for k, i in enumerate(heads):
+            m = _IL_SEC.match(paras[i])
+            assert m
+            art = m[1].split("-")[0] if "-" in m[1] else "-"
+            if art != last_art:
+                out.append(f"Division - Title - Part - Chapter - Article {art}")
+                last_art = art
+            out.append(f"§ {m[1]}. {m[2]}".rstrip())
+            out += paras[i + 1 : heads[k + 1] if k + 1 < len(heads) else len(paras)]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def illinois_constitution(src: Path) -> str:
+    """ADR-096: lrb.ilga.gov/Commission/lrb/con<N>.htm, one page per article: "ARTICLE I" /
+    "SECTION 6. SEARCHES, SEIZURES ..." / paragraphs opened by an indent and hard-wrapped / a
+    "(Source: Illinois Constitution.)" note (dropped) -> "Art. I, § 6. SEARCHES, ... text"."""
+    out = ["Division - Title - Part - Chapter - Article -"]
+    for f in sorted(src.glob("con*.htm"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)):
+        raw = f.read_bytes().decode("latin-1")
+        t = html.unescape(re.sub(r"<[^>]+>", "\n", raw))
+        art = None
+        cur: list[str] | None = None
+        for line in t.splitlines():
+            if not line.strip():
+                continue
+            m_art = re.match(r"^\s*ARTICLE ([IVXL]+)\s*$", line)
+            if m_art:
+                art = m_art[1]
+                continue
+            m_sec = re.match(r"^\s*SECTION (\d+[A-Za-z]?)\.\s*(.*)$", line)
+            if m_sec and art:
+                if cur:
+                    out.extend(cur)
+                cur = [f"Art. {art}, § {m_sec[1]}. {_ws(m_sec[2])}."]
+                continue
+            if cur is None or re.match(r"^\s*\((?:Source|Amended|Adopted)\b", line):
+                continue
+            if line.startswith(("    ", "\t")):  # an indent opens a paragraph
+                cur.append(_ws(line))
+            else:
+                cur[-1] += " " + _ws(line)
+        if cur:
+            out.extend(cur)
+    return "\n".join(out) + "\n"
+
+
+# "Sec. 13-202.1." is section 13-202.1: a dot belongs to the number when a digit follows it
+_IL_SEC = re.compile(r"^Sec\.\s*(\d[0-9A-Za-z\-]*(?:\.\d+[A-Za-z]*)*)\.\s*(.*)$")
+_IL_EDITORIAL = re.compile(
+    r"^\((?:Text of Section|Section scheduled|was \d+ ILCS|This Section may contain text)"
+    r"[^)]*\)\.?$"
+)
+
+
+def _il_key(stem: str) -> tuple[tuple[int, str], ...]:
+    return tuple((int(x), "") if x.isdigit() else (int(re.sub(r"\D", "", x) or 0), x)
+                 for x in re.split(r"[.\-]", stem))  # fmt: skip
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="extract_us_statutes")
-    ap.add_argument("state", choices=["tx", "fl", "az", "az-const"])
+    ap.add_argument(
+        "state",
+        choices=[
+            "tx",
+            "fl",
+            "az",
+            "az-const",
+            "wa",
+            "wa-const",
+            "il",
+            "il-const",
+            "nm",
+            "nm-const",
+        ],
+    )
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--chapters", help="tx: comma-separated chapter numbers to keep")
@@ -396,6 +676,16 @@ def main(argv: list[str] | None = None) -> int:
         text = florida(a.src)
     elif a.state == "az-const":
         text = arizona_constitution(a.src)
+    elif a.state == "wa":
+        text = washington(a.src)
+    elif a.state == "wa-const":
+        text = washington_constitution(a.src)
+    elif a.state == "il-const":
+        text = illinois_constitution(a.src)
+    elif a.state in ("nm", "nm-const"):
+        text = new_mexico(a.src, constitution=a.state == "nm-const")
+    elif a.state == "il":
+        text = illinois(a.src)
     else:
         text = arizona(a.src, a.title_index)
     a.out.write_text(text, encoding="utf-8", newline="\n")

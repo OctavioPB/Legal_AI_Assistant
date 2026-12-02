@@ -120,3 +120,34 @@ registra y no se evade; una persona puede traer los códigos a `data/corpus/inbo
 | Texas | tcss.legis.texas.gov/resources/Zips: CN, PE, FA, CP, BC, EL, TX, CR | `scripts/extract_us_statutes.py tx --prefix` |
 | Florida | leg.state.fl.us, un capítulo por página (53 capítulos) y la Constitución en una página | `extract_us_statutes.py fl`, `scripts/extract_fl_constitution.py` |
 | Arizona | azleg.gov, una página por sección, `Crawl-delay: 120` respetado | selección acotada (Declaración de Derechos y secciones centrales por rama): los títulos completos tomarían días |
+
+## Ampliación 2026-12-02: cinco estados, Tijuana, León, Illinois, Washington y New Mexico (ADR-096)
+
+Mismas reglas (fuentes oficiales, robots.txt, una petición por archivo, User-Agent genérico, pausas). El dueño
+autorizó el 2026-12-01 leer, una vez por lista y solo para leer, los servicios con los que las páginas oficiales
+arman sus listas de leyes (Sinaloa, Sonora, Tijuana, León, NMOneSource). Ramas por estado: constitución, civil y
+familiar, penal, procedimientos civiles (y familiares donde existen), fiscal, electoral y procedimiento
+administrativo. Revisión pendiente por una persona: términos de uso y fechas de vigencia.
+
+| Entidad | Fuente oficial | Formato | Notas |
+|---|---|---|---|
+| Coahuila | congresocoahuila.gob.mx/transparencia/03/Leyes_Coahuila/coaNN.pdf (lista estática) | PDF | el Código Civil imprime sus artículos derogados seguidos en una línea: `prep_mx_state_text.py repealed-run` (434 encabezados); el Código Penal escribe «Artículo 21 (Título)»: `titled-articles` (474) |
+| Sinaloa | gaceta.congresosinaloa.gob.mx:3001/pdfs/leyes/Ley_<id>.pdf; lista: `api/obtenerLeyes` de la Gaceta (servicio de la página) | PDF | la Constitución escribe «Art. 1º El…»: la gramática lo lee (ordinal «º», no el signo de grados) |
+| Chiapas | congresochiapas.gob.mx/new/Info-Parlamentaria/LEY_00NN.pdf (tabla en la página de legislación vigente) | PDF | el Código Penal y el Fiscal ponen la nota de reforma antes del encabezado en la misma línea: `leading-notes` (119 y 85); Docling mezcló líneas de dos artículos en el Código Civil: el Civil, el de Procedimientos Civiles y la Constitución se leyeron de la capa de texto del propio PDF con `scripts/pdf_text_layer.py` |
+| Sonora | gestion.api.congresoson.gob.mx (servicio público del Congreso: `publico/ley`, `publico/descarga?uuid=`) | PDF y Word | los PDF de la Constitución, el Código Penal, el Fiscal y la ley electoral traen la capa de texto con la codificación rota («Art'culo»): se usaron los Word oficiales de la misma versión |
+| Tamaulipas | congresotamaulipas.gob.mx/Parlamentario/Archivos/{Codigos,Leyes}/*.docx | Word | la Constitución no tiene enlace en el sitio del Congreso: no se cargó |
+| Tijuana (municipal) | apps.tijuana.gob.mx/NormatividadPublico (lista), tijuana.gob.mx/normatividad/documentos/Reglamentos/*.pdf | PDF | Bando de Policía y Gobierno, Reglamento de la Ley de Edificaciones, Reglamento de Justicia |
+| León (municipal) | normatividadmunicipal.leon.gob.mx (lista paginada), `archivos/*.pdf` | PDF | Reglamento de Policía y Vialidad, de Justicia Cívica, Código Reglamentario de Desarrollo Urbano |
+
+**No se cargaron.** Pénjamo: su dominio no responde (DNS); La Piedad: su sitio oficial (solo http) no publica
+reglamentos; Guadalajara: su portal de transparencia responde 404/500 incluso para los archivos que enlazan los
+buscadores; la Normateca de Guanajuato lee sus datos de Firebase. Se registran; una persona puede traerlos a la
+bandeja.
+
+### Estados Unidos
+
+| Jurisdicción | Fuente oficial | Extracción |
+|---|---|---|
+| Washington | lawfilesext.leg.wa.gov (servidor de archivos de la Legislatura; app.leg.wa.gov prohíbe todo en su robots.txt y no se usó), un archivo por sección: título 9A, cap. 10.01/10.31/10.73, 26.09/26.16/26.19, 4.16/4.22/4.28/4.84, 62A.2, 82.04/82.08, 29A.04/29A.08, 34.05, 49.12/49.46/49.48/49.60, 64.04; la Constitución combinada | `extract_us_statutes.py wa`, `wa-const` (las NOTES con textos superados se descartan) |
+| Illinois | www.ilga.gov/ftp/ILCS, un archivo por sección, `Crawl-delay: 10` respetado; la Constitución de lrb.ilga.gov (una página por artículo): 750 ILCS 5, 720 ILCS 5 (arts. 1, 2, 4, 6, 7, 9, 12, 16, 19), 725 ILCS 5 (103, 110), 735 ILCS 5 (XIII), 810 ILCS 5 (2), 35 ILCS 5 (201-203), 10 ILCS 5 (3, 4), 5 ILCS 100, 820 ILCS 105 y 115, 775 ILCS 5 (1, 2) | `extract_us_statutes.py il`, `il-const` (notas editoriales y «(Source: …)» descartadas) |
+| New Mexico | nmonesource.com (Compilation Commission), un PDF por capítulo del NMSA sin anotar (1, 7, 12, 28, 30, 31, 37, 40, 50, 55) y la Constitución, `Crawl-delay: 10` respetado | `extract_us_statutes.py nm`, `nm-const` (anotaciones e historia descartadas) |

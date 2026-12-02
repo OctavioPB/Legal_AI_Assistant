@@ -2,6 +2,9 @@
 
     uv run python -I scripts/prep_mx_state_text.py bare-articles <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py yucatan <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py repealed-run <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py titled-articles <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py leading-notes <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -24,6 +27,20 @@ history-items: Querétaro prints, after its transitorios, the history of reforms
   "- Ley que reforma ...: publicada el ... (P. O. No. ...)" with no blank line between them, so the
   chunker sees one paragraph of thousands of tokens it cannot split. A blank line is put before
   each such item; no character of the text changes.
+
+repealed-run (ADR-096): Coahuila's Civil Code prints its repealed articles one after another on a
+  single line ("ARTÍCULO 59. (DEROGADO, ...) ARTÍCULO 60. (DEROGADO, ...)"), and a few without the
+  word "ARTÍCULO" ("740. (DEROGADO, ...)"). Such a line is broken after each ")" that a heading
+  follows, and the heading word is restored where it is missing; nothing else changes.
+
+titled-articles (ADR-096): Coahuila's Penal Code (2017) heads each article "Artículo 21
+  (Modificación de penas después de sentencia)", with no period after the number, so the grammar
+  does not see an article. The line is broken after the number (the title becomes the article's
+  first line); no character changes.
+
+leading-notes (ADR-096): Chiapas' Penal Code prints an article's reform note on the same line,
+  before its heading: "(REFORMA PUBLICADA EN EL P.O. NÚM. 267 ...) Artículo 7.- Cuando ...".
+  The line is broken after the note, so the heading opens its own line; no character changes.
 """
 
 from __future__ import annotations
@@ -51,6 +68,58 @@ def history_items(lines: list[str]) -> tuple[list[str], int]:
             out.append("")
             n += 1
         out.append(line)
+    return out, n
+
+
+_REPEALED_RUN = re.compile(r"(?<=\))\s+(?=ART[IÍ]CULO\s+\d+)")
+_BARE_REPEALED = re.compile(r"^\d{1,4}\.\s+\(DEROGAD")
+
+
+def repealed_run(lines: list[str]) -> tuple[list[str], int]:
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        if _BARE_REPEALED.match(line):
+            line = "ARTÍCULO " + line
+            n += 1
+        if re.match(r"^ART[IÍ]CULO\s+\d+", line) and "DEROGAD" in line:
+            parts = _REPEALED_RUN.split(line)
+            n += len(parts) - 1
+            out.extend(parts)
+        else:
+            out.append(line)
+    return out, n
+
+
+_TITLED = re.compile(r"^(Art[ií]culo\s+\d+(?:\s+(?:Bis|Ter|Quáter))?)\s+(\(.+\))\s*$")
+
+
+def titled_articles(lines: list[str]) -> tuple[list[str], int]:
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        m = _TITLED.match(line)
+        if m:
+            out += [m[1], m[2]]
+            n += 1
+        else:
+            out.append(line)
+    return out, n
+
+
+_LEADING_NOTE = re.compile(r"^((?:\([^()]*\)\s*)+?)\s*(Art[ií]culo\s+\d+.*)$")
+
+
+def leading_notes(lines: list[str]) -> tuple[list[str], int]:
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        m = _LEADING_NOTE.match(line)
+        if m:
+            out += [m[1].rstrip(), m[2]]
+            n += 1
+        else:
+            out.append(line)
     return out, n
 
 
@@ -96,18 +165,38 @@ def yucatan(lines: list[str]) -> tuple[list[str], int]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep_mx_state_text")
-    ap.add_argument("rule", choices=["bare-articles", "yucatan", "history-items"])
+    ap.add_argument(
+        "rule",
+        choices=[
+            "bare-articles",
+            "yucatan",
+            "history-items",
+            "repealed-run",
+            "titled-articles",
+            "leading-notes",
+        ],
+    )
     ap.add_argument("src", type=Path)
     ap.add_argument("out", type=Path)
     a = ap.parse_args(argv)
     lines = a.src.read_text(encoding="utf-8-sig").splitlines()
-    rule = {"bare-articles": bare_articles, "yucatan": yucatan, "history-items": history_items}
+    rule = {
+        "bare-articles": bare_articles,
+        "yucatan": yucatan,
+        "history-items": history_items,
+        "repealed-run": repealed_run,
+        "titled-articles": titled_articles,
+        "leading-notes": leading_notes,
+    }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
     what = {
         "bare-articles": "headings restored",
         "yucatan": "front-matter lines dropped",
         "history-items": "history items separated",
+        "repealed-run": "repealed headings separated or restored",
+        "titled-articles": "article titles put on their own line",
+        "leading-notes": "reform notes put on their own line",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

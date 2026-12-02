@@ -32,10 +32,12 @@ def test_seed_content(admin_engine: Engine) -> None:
         ("NL", "San Pedro Garza García"),
         ("JAL", "Guadalajara"),
         ("YUC", "Mérida"),  # ADR-095, migration 0026
+        ("BC", "Tijuana"),  # ADR-096, migration 0027
+        ("GTO", "León"),
     }
     us = {("US", "federal", None, None)} | {
         ("US", "state", c, None)
-        for c in ("CA", "AZ", "TX", "NV", "FL")  # 0001 + 0018
+        for c in ("CA", "AZ", "TX", "NV", "FL", "IL", "WA", "NM")  # 0001 + 0018 + 0027
     }
     assert set(_rows(admin_engine, "country='US'")) == us
 
@@ -143,6 +145,6 @@ def test_runtime_roles_cannot_modify_the_catalog(
             conn.execute(text("DELETE FROM jurisdictions"))
     with app_engine.begin() as conn:  # but they can read it (the catalog is not tenant data)
         assert (
-            conn.execute(text("SELECT count(*) FROM jurisdictions")).scalar_one() == 43
-        )  # + Mérida
+            conn.execute(text("SELECT count(*) FROM jurisdictions")).scalar_one() == 48
+        )  # + Mérida, Tijuana, León, Illinois, Washington, New Mexico
         assert conn.execute(text("SELECT count(*) FROM personas")).scalar_one() == 5

@@ -72,11 +72,14 @@ uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retriev
 uv run python -m evals.run --file evals/golden/golden_federal_codes_v1.jsonl [--retrieval-only]   # ADR-076: CCOM, LGSM, LGTOC, CNPP, CNPCF
 uv run python -m evals.run --file evals/golden/golden_branches_v1.jsonl [--retrieval-only]   # ADR-092: amparo, administrative, immigration, tax, electoral laws
 PLANNER_WORKFLOWS='["conversar","dossier_builder"]' uv run python -m evals.run --file evals/golden/golden_multi_issue_v1.jsonl   # ADR-056: planner (off by default, not adopted)
-uv run python -I scripts/extract_us_statutes.py tx|fl|az <src> <out.txt> [--prefix pe]   # official Texas/Florida/Arizona HTML -> the US grammar's dump format (ADR-053, 095)
+uv run python -I scripts/extract_us_statutes.py tx|fl|az|az-const|wa|wa-const|il <src> <out.txt> [--prefix pe]   # official state statute files -> the US grammar's dump format (ADR-053, 095, 096)
+uv run python scripts/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>   # New Mexico NMSA chapters / Constitution from NMOneSource PDFs (ADR-096; needs pypdfium2)
+uv run python scripts/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
 uv run python -I scripts/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
 uv run python -I scripts/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
-uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
+uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
 uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
+uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
 uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)

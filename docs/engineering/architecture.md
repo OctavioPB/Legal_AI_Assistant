@@ -2336,6 +2336,99 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   person reviews each site's terms of use and the version dates; lawyer review of the 33 cases; Mexico City by the inbox;
   Arizona's selected sections; the US coverage refusals (prompt-lab, measured); gs1-025 and gs1-016 for a lawyer.
 
+- ADR-096 (Accepted 2026-12-02, at the owner's request "Municipios agrega Tijuana, León, La Piedad, Pénjamo,
+  Guadalajara; Estados MX agrega Chiapas, Sinaloa, Tamaulipas, Coahuila, Sonora; para EUA agrega Illinois, Nuevo México,
+  Washington State"; sources and scope decided by Claude under the owner's delegation; the owner authorized on
+  2026-12-01 reading, read-only and once per list, the services official pages use to build their law lists): Five
+  more Mexican states, two municipalities, and Illinois, Washington and New Mexico by branch, with Arizona's selected
+  sections; what an official source does not let code read is recorded, not evaded.
+  Context: ADR-095's method (one code per branch the federal corpus covers, official sources only) applied to the
+  owner's new list. Several sources show their lists only through a page script: Sinaloa (an AngularJS app posting to
+  `api/obtenerLeyes`), Sonora (`gestion.api.congresoson.gob.mx/publico/ley`), Tijuana (`MostrarDocumentos/40`), León (a
+  paginated `ajax_busquedaregulaciones.php`), NMOneSource (an iframe listing). The first call to Sinaloa's service was
+  blocked by the session's own safeguard; the owner was asked and authorized reading those services (one request
+  per list, robots.txt and pauses kept). Options: (A) only sources with static links; (B) also the official
+  services the pages call, read-only; (C) unofficial copies (Justia, vLex; rejected as in ADR-053). Decision: B.
+  Mexico (47 documents, migration 0027 adds Tijuana and León): Coahuila 9 (with its Ley para la Familia and Código
+  de Procedimientos Familiares), Sinaloa 9 (Código Familiar and Código de Procedimientos Familiares), Chiapas 8
+  (Código de Atención a la Familia), Sonora 8 (Código de Familia), Tamaulipas 7 (Ley para el Desarrollo Familiar; NOT
+  its Constitution: the Congress' site links none), Tijuana 3 (Bando de Policía y Gobierno, Reglamento de la Ley de
+  Edificaciones, Reglamento de Justicia), León 3 (Reglamento de Policía y Vialidad, Reglamento de Justicia Cívica, Código
+  Reglamentario de Desarrollo Urbano). NOT LOADED: Pénjamo (its domain does not resolve), La Piedad (its official
+  site, http only, publishes no regulations), Guadalajara (its transparency portal answers 404/500 even for the files
+  search engines link; it stays a catalog row with Jalisco's and federal law), and the Guanajuato state Normateca
+  (its data comes from Firebase; León was read from its own municipal list instead).
+  US (34 documents, migration 0027 adds Illinois, Washington, New Mexico): Washington (the Legislature's file server
+  lawfilesext.leg.wa.gov, one file per section; app.leg.wa.gov disallows everything and was not used): Constitution,
+  RCW title 9A and chapters of titles 4, 10, 26, 29A, 34, 49, 62A, 64, 82 (11 documents, ~1 160 sections);
+  Illinois (www.ilga.gov/ftp/ILCS, one file per section, Crawl-delay 10 honoured; the Constitution from
+  lrb.ilga.gov): the Marriage and Dissolution of Marriage Act, selected articles of the Criminal Code, the Code of
+  Criminal Procedure (103, 110), the Code of Civil Procedure's limitations, UCC art. 2, Income Tax Act art. 2, Election
+  Code (3, 4), the APA, the Minimum Wage Law, the Wage Payment and Collection Act and the Human Rights Act (1, 2):
+  12 documents; a file's editorial notes ("(Text of Section from P.A. ...)", "(Section scheduled to be repealed
+  ...)") are dropped, and a section in force in two versions keeps both (the second gets a -DUP2 id); New Mexico
+  (NMOneSource of the Compilation Commission, one PDF per NMSA chapter, Crawl-delay 10): Constitution and chapters 1, 7,
+  12, 28, 30, 31, 37, 40, 50, 55 (11 documents). Arizona: the crawl ADR-095 left running finished; its Constitution's
+  Declaration of Rights and selected sections of titles 12, 13, 16, 25, 41, 42, 43, 47 and immigration enforcement are
+  9 documents next to AZ_LABOR.
+  Found while loading and handled, each checked against every loaded text (MX parses node for node, 92 texts; state
+  reform dates, 158 texts): (1) Sonora's PDFs of its Constitution, Penal and Fiscal codes and electoral law carry a
+  broken text layer (Mac Roman bytes read as Latin-1: "Art'culo", "‡"): the official Word files of the same versions
+  were used; (2) Docling mixed two articles' lines in Chiapas' Civil Code ("A SU FORMA, SE INTERESADOS RESIDENTES"):
+  `scripts/pdf_text_layer.py` reads the PDF's own text layer in order (Civil, Civil Procedure, Constitution); a bigram
+  comparison of every new Docling text against its text layer found no other mixed source (all <1 % except tables);
+  (3) declared preparation rules, line breaks only: Coahuila's repealed articles printed one after another
+  (`repealed-run`, 434 headings), its Penal Code's "Artículo 21 (Título)" (`titled-articles`, 474), Chiapas' reform
+  notes before the heading (`leading-notes`, 119 + 85); (4) the MX grammar reads "Art. 1º El ..." (Sinaloa's
+  Constitution); only after the ordinal "º", because Zacatecas' live transitorios print "Artículo 2° Se derogan" with
+  the degree sign and changed parse on the first try (caught by the node-for-node check, reverted); (5) the watcher
+  reads Tamaulipas' "Última reforma aplicada P.O. ... del 30 de marzo del 2026" (only Tamaulipas' dates change);
+  (6) the US token rule keeps the hyphens of a number with two or more of them ("§ 12-1-11" -> SEC12H1H11): New
+  Mexico's "12-1-11" and "12-11-1" collided (a unique-key violation at seed); only NM texts have such numbers, the
+  eight NM statute documents had just been loaded and nothing cited them, so they were deleted as an explicit superuser
+  step and re-seeded (likewise Chiapas' Civil Code, re-read with the paragraph cap of (2)); (7) a node with no text is
+  no chunk (León's Código Reglamentario opened 38 empty paragraphs; no loaded text had one, it would have failed
+  `chunks_span_ck`); (8) a New Mexico section over 20 000 characters keeps its items on their own lines (the
+  Multistate Tax Compact exceeded the embedder's window). The citation grammar names the 47 MX documents with their
+  state or municipality and reads "RCW 9A.32.030(1)", "720 ILCS 5/9-1", "NMSA 1978, § 30-2-1", "A.R.S. § 25-211" (now
+  by title: a section of an unloaded title or act is not read, never pinned to another law) and "article I,
+  section 7 of the Washington Constitution". (9) Illinois numbers "Sec. 13-202.1.": the first conversion read it as
+  section 13-202 followed by "1."; fixed, the twelve Illinois documents (loaded minutes before, cited by nothing)
+  deleted as an explicit superuser step and re-seeded.
+  Evidence. MX suite `evals/golden/golden_mx_states3_v1.jsonl` (18 ai-draft cases: homicide and the lease contract in
+  all five states with the other four as distractors, marriage age, Tijuana and León, an exact identifier, a
+  cross-lingual case, a refusal): retrieval-only `golden-20261202T180620Z-adr096-mx-states3-retrieval` recall 12/17,
+  leakage 0/18; full `golden-20261202T181602Z-adr096-mx-states3-full` (gemma4:26b): answered 14 of 17, refusal 1/1,
+  citation precision 1.00, gold cited 11/14, regenerations 1/18, leakage 0; the misses rank another article of the
+  same state and code first (Sinaloa's and Tamaulipas' one-line homicide definitions, two lease contracts, Tijuana's
+  infraction definition); the cross-lingual case is gate-refused with its gold at rank 1. US suite
+  `evals/golden/golden_us_states2_v1.jsonl` (20 ai-draft cases:
+  first degree murder and the personal-injury limitation period in all four states with the others' and CA/TX
+  sections as distractors, property in dissolution, minimum wage, constitutional provisions, a cross-lingual case, a
+  refusal): retrieval-only `golden-20261202T213947Z-adr096-us-states2-retrieval` recall 15/19, leakage 0/20; full
+  `golden-20261202T214821Z-adr096-us-states2-full`: answered 16 of 19 (false refusal 3/19: New Mexico's
+  limitation period refused by the validator; Arizona's community property and the cross-lingual case refused by the
+  gate with the gold at rank 1),
+  citation precision 1.00, gold cited 13/16, regenerations 2/20, leakage 0. Read in the answers: the misses cite
+  another section of the same state and code (Washington's and Illinois' limitation periods answered from other
+  limitation sections, which the answers say do not settle the general rule; New Mexico's 40-4-12 and 40-4-14 on
+  alimony, a lawyer may credit them); the refusal case (New Mexico workers' compensation, chapter 52 not loaded) was
+  answered, grounded and verbatim, from chapter 12's mutual-aid compacts that mention workers' compensation:
+  faithful, but not an answer to the question (refusal accuracy 0/1, the completeness risk of ADR-095's gs1-025). Existing suites, retrieval-only, case by case ignoring version
+  suffixes against ADR-095's final runs (`golden-20261202T1811..-1816..Z-adr096-regress-*`): main, states, MX states 2,
+  US branches, branches, federal codes, temporal and multi-issue identical except gd2-019 (its gold re-pointed by
+  ADR-095). τ re-checked on probe set v3 (`tau-20261202T215114Z`):
+  AUC 0.903, at 0.58 covered answered 87.1 % and absent refused 68.2 %, the same as ADR-095's; 0.58 kept (record
+  updated by hand); doctor 61/61; 2 442 tests pass.
+  Consequences: (+) 90 new documents (207 in all: 189 in the registry and 18 approved from the federal index); the predicate keeps each state's law in its own sessions by
+  construction, measured on the same-subject distractors of five more states; (−) all cases ai-draft; Sonora,
+  Tamaulipas, Tijuana, León, the prepared or text-layer texts and every US source are inbox-only (no fixed file, or
+  a rule the watcher would not apply); Sonora's, Tijuana's and León's versions carry no readable reform date; Illinois'
+  Criminal Code, Code of Criminal Procedure and Election Code are selected articles, Arizona and Illinois read at their
+  crawl delay. Pending: a person reviews each site's terms of use and the version dates; lawyer review of the cases;
+  Tamaulipas' Constitution, Guadalajara, Pénjamo and La Piedad by the inbox; the reversed constitution form for the
+  other states.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

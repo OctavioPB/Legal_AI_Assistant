@@ -34,6 +34,9 @@
   Congress' host fails its TLS check. A CDMX session sees federal law only.
 - Mérida (migration 0026, ADR-095) is the first municipality outside Nuevo León with sources: a Mérida session
   stacks Mérida, Yucatán and the federation.
+- Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +
+  Guanajuato + federation). Illinois, Washington and New Mexico are US state rows (0027). Guadalajara is a catalog
+  row with no municipal sources: a Guadalajara session sees Jalisco's and federal law only.
 - Matter scope (ADR-025) lives in the same predicate: a chunk that belongs to a matter is searched only by a
   session of that matter (`SessionContext.matter_id`, taken from the conversation, never from text). A firm
   document is filed under a catalog jurisdiction and stacks like any other source.

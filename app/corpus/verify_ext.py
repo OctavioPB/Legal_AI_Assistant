@@ -24,17 +24,36 @@ _STATES = {
     "BCS": r"baja\s+california\s+sur",
     "ZAC": r"zacatecas",
     "YUC": r"yucatan",
+    # ADR-096
+    "COAH": r"coahuila(?:\s+de\s+zaragoza)?",
+    "SIN": r"sinaloa",
+    "CHIS": r"chiapas",
+    "SON": r"sonora",
+    "TAMPS": r"tamaulipas",
 }
 _KINDS = {
     "CONST": r"constitucion\s+politica",
     "CC": r"codigo\s+civil",
-    "CFAM": r"codigo\s+(?:familiar|de\s+familia)",
+    "CFAM": r"(?:codigo\s+(?:familiar|de\s+familia|de\s+atencion\s+a\s+la\s+familia(?:\s+y\s+grupos"
+    r"\s+vulnerables)?)|ley\s+para\s+(?:la\s+familia|el\s+desarrollo\s+familiar))",
+    "CPF": r"codigo\s+de\s+procedimientos\s+familiares",
     "CP": r"codigo\s+penal",
-    "CPC": r"codigo\s+de\s+procedimientos\s+civiles",
+    "CPC": r"codigo\s+(?:de\s+procedimientos\s+civiles|procesal\s+civil)",
     "CF": r"codigo\s+(?:fiscal|financiero)",
     "CE": r"(?:codigo\s+electoral|ley\s+electoral|ley\s+de\s+instituciones\s+y\s+procedimientos"
     r"\s+electorales)",
-    "CPA": r"(?:codigo|ley)\s+de\s+(?:actos\s+y\s+)?procedimientos?\s+administrativos?",
+    "CPA": r"(?:(?:codigo|ley)\s+de\s+(?:actos\s+y\s+)?procedimientos?\s+administrativos?"
+    r"|ley\s+de\s+justicia\s+administrativa)",
+}
+# ADR-096: the municipal regulations of Tijuana and León, named with their municipality
+_MUN = r"(?:\s+(?:para\s+el|del)\s+municipio)?\s+de\s+"
+_MUNICIPAL = {
+    "BANDO_TIJ": r"bando\s+de\s+(?:la\s+)?policia\s+y\s+gobierno" + _MUN + r"tijuana",
+    "REDIF_TIJ": r"reglamento\s+de\s+la\s+ley\s+de\s+edificaciones" + _MUN + r"tijuana",
+    "RJUST_TIJ": r"reglamento\s+de\s+justicia" + _MUN + r"tijuana",
+    "RPOL_LEON": r"reglamento\s+de\s+policia\s+y\s+vialidad" + _MUN + r"leon",
+    "RJUST_LEON": r"reglamento\s+de\s+justicia\s+civica" + _MUN + r"leon",
+    "CRDU_LEON": r"codigo\s+reglamentario\s+de\s+desarrollo\s+urbano" + _MUN + r"leon",
 }
 # "del Estado de", "para el Estado Libre y Soberano de", "del Estado y Municipios del Estado de"
 _OF_STATE = (
@@ -52,6 +71,9 @@ def mx_state_laws() -> list[tuple[str, str, str]]:
             continue
         connector = _OF_STATE if st == "MEX" else rf"(?:{_OF_STATE}|\s+de\s+)"
         out.append((key, _KINDS[kind] + connector + _STATES[st] + r"\b", d.title))
+    for key, rx in _MUNICIPAL.items():
+        if key in BY_KEY:
+            out.append((key, rx, BY_KEY[key].title))
     out.append(
         (
             "BANDO_MER",
@@ -88,6 +110,15 @@ def _const(prefix: str) -> str:
         rf"{prefix}\s*const(?:itution)?\.?\s*,?\s*(?:art(?:icle|\.)?\s*(?P<art>[ivx]+|\d+)\s*,?\s*"
         rf"{_S}(?P<asec>\d+[a-z]?)|amend(?:ment|\.)?\s*(?P<amend>[ivx]+)(?:\s*,?\s*{_S}"
         r"(?P<amsec>\d+))?)"
+    )
+
+
+def _const_of(state: str) -> str:
+    """ADR-096: the provision named before its constitution ("article I, section 7 of the
+    Washington Constitution")."""
+    return (
+        rf"art(?:icle|\.)?\s*(?P<art>[ivx]+|\d+)\s*,?\s*{_S}(?P<asec>\d+[a-z]?)\s*,?\s*"
+        rf"of\s+the\s+{state}\s+(?:state\s+)?constitution"
     )
 
 
@@ -130,7 +161,79 @@ US_LAWS: list[tuple[str, str]] = [
     ("TX_ELECTION", rf"{_TEX}elec(?:tion)?\.?\s*code(?:\s+ann\.?)?\s*,?\s*{_S}{_TX_SEC}{_SUBS}"),
     ("TX_TAX", rf"{_TEX}tax\s+code(?:\s+ann\.?)?\s*,?\s*{_S}{_TX_SEC}{_SUBS}"),
     ("FL_CONST", _const(r"fla(?:\.|orida)?")),
+    # ADR-096: Washington, Illinois and New Mexico. One numbering per state spans several loaded
+    # documents (RCW title, ILCS chapter and act, NMSA chapter): the key below is a placeholder
+    # that `state_doc` replaces with the document that holds the section.
+    ("WA_CONST", _const(r"wash(?:ington)?\.?")),
+    ("IL_CONST", _const(r"ill(?:inois)?\.?")),
+    ("NM_CONST", _const(r"(?:n\.?\s?m\.?|new\s+mexico)")),
+    # "article I, section 7 of the Washington Constitution"
+    ("WA_CONST", _const_of(r"washington(?:\s+state)?")),
+    ("IL_CONST", _const_of(r"illinois")),
+    ("NM_CONST", _const_of(r"new\s+mexico")),
+    ("WA_CRIMES", r"(?:\brcw|rev(?:ised)?\.?\s*code\s+(?:of\s+)?wash(?:ington)?\.?(?:\s+ann\.?)?)\s*"
+     rf"(?:{_S})?(?P<sec>\d{{1,2}}[a-z]?\.\d{{2,3}}[a-z]?\.\d{{3,4}}[a-z]?){_SUBS}"),
+    ("WA_CRIMES", rf"(?:{_S})?(?P<sec>\d{{1,2}}[a-z]?\.\d{{2,3}}[a-z]?\.\d{{3,4}}[a-z]?){_SUBS}\s*,?\s*"
+     r"(?:of\s+the\s+)?(?:rcw\b|revised\s+code\s+of\s+washington)"),
+    ("IL_CRIMES", r"\b(?P<ilch>\d{1,3})\s+ilcs\s+(?P<ilact>\d{1,4})\s*/\s*"
+     r"(?P<sec>\d{1,4}[a-z]?(?:[.\-]\d{1,4}[a-z]?)*)" + _SUBS),
+    ("NM_CRIMES", r"(?:\bnmsa(?:\s+1978)?|n\.?\s?m\.?\s*stat\.?(?:\s+ann\.?)?)\s*,?\s*"
+     rf"(?:{_S})?(?P<sec>\d{{1,2}}[a-z]?-\d{{1,2}}[a-z]?-\d{{1,3}}(?:\.\d{{1,2}})?){_SUBS}"),
+    ("NM_CRIMES", rf"(?:{_S})?(?P<sec>\d{{1,2}}[a-z]?-\d{{1,2}}[a-z]?-\d{{1,3}}(?:\.\d{{1,2}})?){_SUBS}"
+     r"\s*,?\s*nmsa(?:\s+1978)?"),
 ]  # fmt: skip
+
+# ADR-096: which loaded document holds a section of a numbering shared by several documents.
+WA_TITLES: dict[str, tuple[str, ...]] = {
+    "WA_CRIMES": ("9A",), "WA_CRIMPROC": ("10",), "WA_FAMILY": ("26",), "WA_CIVPROC": ("4",),
+    "WA_COMMERCIAL": ("62A",), "WA_TAX": ("82",), "WA_ELECTIONS": ("29A",), "WA_APA": ("34",),
+    "WA_LABOR": ("49",), "WA_PROPERTY": ("64",),
+}  # fmt: skip
+NM_CHAPTERS: dict[str, tuple[str, ...]] = {
+    "NM_CRIMES": ("30",), "NM_CRIMPROC": ("31",), "NM_DOMESTIC": ("40",), "NM_LIMITATIONS": ("37",),
+    "NM_HUMANRIGHTS": ("28",), "NM_EMPLOYMENT": ("50",), "NM_UCC": ("55",), "NM_ELECTIONS": ("1",),
+    "NM_TAXATION": ("7",), "NM_PUBLICAFFAIRS": ("12",),
+}  # fmt: skip
+IL_ACTS: dict[tuple[int, int], str] = {
+    (750, 5): "IL_MARRIAGE", (720, 5): "IL_CRIMES", (725, 5): "IL_CRIMPROC", (735, 5): "IL_CIVPROC",
+    (810, 5): "IL_UCC", (35, 5): "IL_INCOMETAX", (10, 5): "IL_ELECTIONS", (5, 100): "IL_APA",
+    (820, 105): "IL_MINWAGE", (820, 115): "IL_WAGEPAY", (775, 5): "IL_HUMANRIGHTS",
+}  # fmt: skip
+
+
+AZ_TITLES: dict[str, tuple[str, ...]] = {
+    "AZ_CRIMES": ("13",), "AZ_FAMILY": ("25",), "AZ_CIVPROC": ("12",), "AZ_COMMERCIAL": ("47",),
+    "AZ_TAX": ("42", "43"), "AZ_ELECTIONS": ("16",), "AZ_ADMIN": ("41",), "AZ_LABOR": ("23",),
+}  # fmt: skip
+AZ_IMMIGRATION_SECTIONS = frozenset({"11-1051", "13-1509", "23-211", "23-212"})
+
+
+def state_doc(official_id: str, sec: str | None, groups: dict[str, str | None]) -> str | None:
+    """The loaded document a Washington, Illinois or New Mexico section belongs to; None when the
+    section's title, act or chapter is not loaded (the reference is then reported as such)."""
+    if not sec:
+        return None
+    if official_id == "WA_CRIMES":
+        title = sec.split(".")[0].upper()
+        key = next((k for k, ts in WA_TITLES.items() if title in ts), None)
+    elif official_id == "NM_CRIMES":
+        chapter = sec.split("-")[0].upper()
+        key = next((k for k, cs in NM_CHAPTERS.items() if chapter in cs), None)
+    elif official_id == "AZ_LABOR":  # A.R.S. title-section: the title names the document
+        if sec.split("(")[0] in AZ_IMMIGRATION_SECTIONS:
+            key = "AZ_IMMIGRATION"
+        else:
+            title = sec.split("-")[0]
+            key = next((k for k, ts in AZ_TITLES.items() if title in ts), None)
+    elif official_id == "IL_CRIMES":
+        try:
+            key = IL_ACTS.get((int(groups.get("ilch") or 0), int(groups.get("ilact") or 0)))
+        except ValueError:
+            key = None
+    else:
+        return official_id
+    return key if key in BY_KEY else None
+
 
 # Florida Statutes are one numbering: the chapter decides which loaded document holds a section.
 FL_CHAPTERS: dict[str, tuple[int, ...]] = {
