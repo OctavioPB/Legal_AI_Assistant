@@ -2567,6 +2567,59 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   check that refuses a version in which many sections take another section's old text verbatim (the signature of
   this failure: 656 moved, 0 genuinely new).
 
+- ADR-100 (Accepted 2026-12-07, at the owner's request "Agrega CDMX, Nayarit y Morelos"; sources and scope decided by
+  Claude under the owner's delegation): Nayarit and Morelos by branch, from official sources only; Mexico City is
+  still not loaded because its official sources refuse automation.
+  Context: ADR-095/096/097/098's method (one code or law per branch the federal corpus covers) applied to three more
+  entities, whose catalog rows exist since migration 0001 (no migration). Mexico City was re-checked on 2026-12-07:
+  the Consejería's robots.txt still disallows `/images/`, where the codes' PDFs sit, and congresocdmx.gob.mx still
+  fails its TLS check. Options: (A) copies elsewhere (rejected, ADR-053); (B) bypass robots.txt or TLS (rejected:
+  never evaded); (C) record it, and let a person drop the official files in the inbox. Decision: C; MANIFEST.md names
+  the pages (data.consejeria.cdmx.gob.mx/index.php/leyes/codigos, /leyes/leyes, /leyes/constitucion).
+  Loaded (16 documents, 15 439 chunks, live generation 4, same embedder, chunker version and thresholds; largest
+  chunk 887 tokens): Nayarit 7 (congresonayarit.gob.mx, fixed file names; its fiscal code prints no reform), Morelos 9
+  (the Consejería Jurídica's compilation marcojuridico.morelos.gob.mx, with its Código Familiar and Código Procesal
+  Familiar). All 16 are inbox-only, because every text needs a declared preparation.
+  Found while loading and handled: (1) `morelos` (scripts/prep_mx_state_text.py): the compilation's footer (also glued
+  mid-line), asterisks on reformed headings ("ARTÍCULO *4.-", "ARTÍCULO *1365 PRESCRIPCIÓN", "Artículo *506:",
+  "ARTÍULO"), the front matter, and every "NOTAS:" / "REFORMA VIGENTE" block, which quotes the article's SUPERSEDED
+  wording ("Antes decía: ..."), sometimes under the same heading: stored inside the article in force, a quotation of
+  repealed text would pass the verbatim check. Compared article by article with the PDF's text layer: no text in
+  force lost; every Morelos text reads all its printed articles (CC 2 554, CFAM 895, CPC 1 052, CPF 763, CONST 151,
+  CP 327, CE 403, CF 267, CPA 120). (2) `nayarit`, FOUND AFTER THE FIRST SEED by reading the stored units: the
+  letter-spaced "T R A N S I T O R I O S" and "ARTÍCULOS TRANSITORIOS:" did not open a transitorios block, and the
+  later decrees' transitorios, transcribed after an editor's note under bare "P.O. <date>." lines, belonged to the
+  last article: in the Constitution a decree's "ARTICULO 10.-" opened art. 10, which swallowed ~124 000 characters
+  of transitorios (63 chunks). The rule reads both headings as "TRANSITORIOS", opens a block at each "P.O." date
+  after the editor's note, drops the page headers (whole lines and, found by a golden case's answer, 190 glued inside
+  sentences: "los habitantes del Poder Legislativo del Estado de Nayarit Secretaría General mismo") and the trailing
+  index (it stops if an article follows the index). Only those words change; every Nayarit text reads all its printed
+  articles (CONST 139, CC 2 902, CPC 653, CP 429, CF 183, CE 297, CPA 252). The 7 Nayarit documents, minutes old and
+  cited by nothing, were deleted as an explicit superuser step and re-seeded (twice, the second time for the glued
+  headers), as in ADR-096. (3) The watcher reads Nayarit's "ÚLTIMA ENMIENDA PUBLICADA EN EL PERIÓDICO OFICIAL: D DE
+  MES DE AAAA" ("PÉRIODICO" in the Penal Code); no stored text's date changes. (4) The citation grammar names the 16
+  laws with their state (NAY, MOR), Morelos' "Código Procesal Familiar" and Nayarit's "Ley de Justicia y
+  Procedimientos Administrativos" included.
+  Evidence. Suite `evals/golden/golden_mx_states6_v1.jsonl` (13 ai-draft cases: homicide, the lease contract,
+  marriage age and alimentos in both states with the other's articles as distractors, an exact identifier, a
+  cross-lingual case, a refusal for Nayarit and two for Mexico City): retrieval-only
+  `golden-20261207T193029Z-adr100-mx-states6-retrieval-v2` recall 7/10, leakage 0, refusals 3/3 at the gate; full
+  `golden-20261207T193645Z-adr100-mx-states6-full-v2` (gemma4:26b): answered 7 of 10, refusals 3/3, citation
+  precision 1.00, gold cited 6/7, regenerations 0, leakage 0. The false refusals are tau-gate refusals (Nayarit's
+  homicide and lease definitions, the cross-lingual case; the lease gold at rank 2): the short-unit pattern of
+  ADR-022/097/098, left as is (ADR-033's overfitting rule). FOUND BY READING: ge5-006 (marriage age in Nayarit) was
+  answered from art. 93 (the written request to marry), not art. 144 ("dieciocho años"), which is never retrieved:
+  grounded, incomplete for a lawyer. Regression, retrieval-only, case by case against ADR-098's runs
+  (`golden-20261207T1914..-1921..Z-adr100-regress-*`): all 12 suites identical (the re-seeded Nayarit units are only
+  visible in Nayarit sessions). tau re-checked on probe set v3 (`tau-20261207T194034Z`): identical rates (AUC 0.903,
+  87.1 % covered answered, 68.2 % absent refused); 0.58 kept (record updated by hand); doctor 60/61 (CONST_ZAC's
+  source, as before).
+  Consequences: (+) 16 documents (287 in all); repealed wording quoted in Morelos' notes never becomes citable text;
+  (-) all cases ai-draft; Mexico City sessions still see federal law only; Morelos' "Última Reforma" header says
+  "Texto Original" in several files that carry reforms, so those versions are labelled with the download date.
+  Pending: a person reviews both sites' terms of use and the version dates; lawyer review of the 13 cases (ge5-006);
+  Mexico City through the inbox.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

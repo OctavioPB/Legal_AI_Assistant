@@ -155,6 +155,13 @@ _REFORM_DATE_TAB = re.compile(
     + r")\s+de\s+(\d{4})",
     re.IGNORECASE,
 )
+# ADR-100: Nayarit, "ÚLTIMA ENMIENDA PUBLICADA EN EL PERIODICO OFICIAL: 17 DE DICIEMBRE DE 2025."
+# (the Penal Code prints "PÉRIODICO"), on the same line.
+_REFORM_DATE_NAY = re.compile(
+    r"[ÚU]ltima\s+enmienda\s+publicada\s+en\s+el\s+P[ÉE]R[ÍI][ÓO]DICO\s+Oficial\s*:?\s*"
+    r"(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})",
+    re.IGNORECASE,
+)
 
 
 def published_on(text_: str) -> date | None:
@@ -178,7 +185,7 @@ def published_on(text_: str) -> date | None:
             return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
         if t:
             return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
-        b = _REFORM_DATE_TAB.search(head)
+        b = _REFORM_DATE_TAB.search(head) or _REFORM_DATE_NAY.search(head)
         if b:
             return date(int(b.group(3)), _MONTHS[b.group(2).lower()], int(b.group(1)))
     except ValueError:

@@ -43,20 +43,23 @@ _STATES = {
     "TAB": r"tabasco",
     "HGO": r"hidalgo",
     "TLAX": r"tlaxcala",
+    # ADR-100
+    "NAY": r"nayarit",
+    "MOR": r"morelos",
 }
 _KINDS = {
     "CONST": r"constitucion\s+politica",
     "CC": r"codigo\s+civil",
     "CFAM": r"(?:codigo\s+(?:familiar|de\s+familia|de\s+atencion\s+a\s+la\s+familia(?:\s+y\s+grupos"
     r"\s+vulnerables)?)|ley\s+para\s+(?:la\s+familia|el\s+desarrollo\s+familiar))",
-    "CPF": r"codigo\s+de\s+procedimientos\s+familiares",
+    "CPF": r"codigo\s+(?:de\s+procedimientos\s+familiares|procesal\s+familiar)",
     "CP": r"codigo\s+penal",
     "CPC": r"codigo\s+(?:de\s+procedimientos\s+civiles|procesal\s+civil)",
     "CF": r"codigo\s+(?:fiscal|financiero)",
     "CE": r"(?:codigo\s+electoral|ley\s+electoral(?:\s+y\s+de\s+partidos\s+politicos)?|(?:ley|codigo)\s+(?:numero\s+\d+\s+)?de\s+instituciones"
     r"\s+y\s+(?:procedimientos|procesos)\s+electorales)",
     "CPA": r"(?:(?:codigo|ley(?:\s+estatal)?)\s+de(?:l)?\s+(?:actos\s+y\s+)?procedimientos?\s+(?:contencioso\s+)?administrativos?"
-    r"|ley\s+de\s+justicia\s+administrativa"
+    r"|ley\s+de\s+justicia\s+(?:y\s+procedimientos\s+)?administrativ[ao]s?"
     r"|codigo\s+de\s+procedimientos\s+(?:y\s+de|y|de)\s+justicia\s+administrativa)",
 }
 # ADR-096: the municipal regulations of Tijuana and León, named with their municipality

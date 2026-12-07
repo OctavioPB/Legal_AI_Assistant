@@ -77,11 +77,12 @@ uv run python scripts/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>
 uv run python scripts/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
 uv run python -I scripts/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
 uv run python -I scripts/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
-uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
+uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
 uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
 uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
 uv run python -m evals.run --file evals/golden/golden_mx_states4_v1.jsonl [--retrieval-only]   # ADR-097: DGO, QROO, COL, CAMP, GRO, PUE
 uv run python -m evals.run --file evals/golden/golden_mx_states5_v1.jsonl [--retrieval-only]   # ADR-098: TAB, HGO, TLAX
+uv run python -m evals.run --file evals/golden/golden_mx_states6_v1.jsonl [--retrieval-only]   # ADR-100: NAY, MOR, CDMX refusals
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
 uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)

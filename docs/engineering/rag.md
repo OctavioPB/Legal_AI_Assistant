@@ -62,6 +62,15 @@
   stray period also sits in CC_COL, CC_JAL, CC_QRO, CC_YUC and CE_CHIS (one line each), which get it with their next
   version (their stored text is not rewritten: live chunks, ADR-006). `page-headers` also drops Tabasco's electoral
   law title on every page.
+- ADR-100: declared preparation `morelos` for the Consejería Jurídica of Morelos: page footer (also glued mid-line),
+  heading asterisks ("ARTÍCULO *4.-", "ARTÍCULO *1365 PRESCRIPCIÓN", "Artículo *506:"), front matter, and every
+  "NOTAS:" block, which quotes the article's superseded wording ("Antes decía: ..."): superseded text is never stored
+  inside the article in force (a quotation of it would pass the verbatim check). Compared article by article with the
+  PDF's text layer: no text in force lost. The watcher reads Nayarit's "ÚLTIMA ENMIENDA PUBLICADA EN EL PERIÓDICO
+  OFICIAL: ..." date; no stored text's date changes. Declared preparation `nayarit`: page headers and the trailing
+  index dropped, "T R A N S I T O R I O S" read as "TRANSITORIOS", and after the editor's note each later decree's
+  "P.O. <date>." line opens its own transitorios block (otherwise a decree's numbered "ARTICULO 10.-" became the
+  Constitution's art. 10 and swallowed ~124 000 characters).
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

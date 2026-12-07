@@ -10,6 +10,8 @@
     uv run python -I scripts/prep_mx_state_text.py dotted-index <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py page-headers <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py ojp-front <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py morelos <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py nayarit <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -80,6 +82,31 @@ ojp-front (ADR-097): every file of the Orden Jurídico Poblano opens with a tabl
   ("Artículo 26 7") loses that number, and so does a heading whose number jumps far past the
   sequence while its leading digits are the next article ("Artículo 3532" after art. 34: art. 35,
   footnote 32); no article text changes.
+
+morelos (ADR-100): the Consejería Jurídica of Morelos prints its name and office on every page
+  (dropped), marks a reformed article with an asterisk in its heading ("ARTÍCULO *4.-": removed,
+  the heading restored, with its ".-" when it was printed without one, "ARTÍCULO *1365
+  PRESCRIPCIÓN"; so is a misspelled "ARTÍULO", and a colon after the number, "Artículo *506:",
+  becomes ".-"), opens each code with its observations, reform history and exposición de motivos
+  (front matter, dropped up to the headings of the first "Artículo 1" with text, as for Yucatán),
+  and follows a reformed article with a "NOTAS:" block of editorial notes that quote the wording it
+  replaced ("Antes decía: ..."). That superseded wording is not law in force and would be read as
+  part of the article (a quotation of it would pass the verbatim check), so each block is dropped
+  from "NOTAS:" (or a "REFORMA VIGENTE.-" / "REFORMA SIN VIGENCIA.-" line, when the header is
+  missing; a note glued to the end of an article's line is put on its own line first) up to the
+  next article or division heading (a heading with the number of the article the note belongs to
+  opens the wording it quotes, and stays in the note); the article's own text, which always comes
+  before its notes, is untouched.
+
+nayarit (ADR-100): the Congress of Nayarit prints "Poder Legislativo del Estado de Nayarit" and
+  "Secretaría General" at the top of pages (dropped), ends each file with an index with dot leaders
+  (dropped from its heading to the end of the file; refused if an article follows it), prints its
+  transitorios heading letter-spaced or as "ARTÍCULOS TRANSITORIOS:" (read as "TRANSITORIOS"), and,
+  after a "NOTA DE EDITOR: A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS DE LOS DECRETOS
+  ...", transcribes each reform decree's transitorios under its date ("P.O. 30 DE MARZO DE 1919."):
+  a "TRANSITORIOS" heading is put before each such date, so every decree's transitorios are a block
+  of their own instead of running into the previous article (a decree's "ARTICULO 10.-" otherwise
+  opened an article that swallowed every later decree). No text of an article changes.
 """
 
 from __future__ import annotations
@@ -88,6 +115,7 @@ import argparse
 import itertools
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 _BARE = re.compile(r"^(\d{1,3})(?:o|°|º)?(?:\s+(?:Bis|Ter|Quáter))?\.-\s+(?!…)\S")
@@ -340,6 +368,144 @@ def yucatan(lines: list[str]) -> tuple[list[str], int]:
     return [*keep, "", *lines[start:]], dropped
 
 
+# ADR-100: the Consejería Jurídica of Morelos (marcojuridico.morelos.gob.mx)
+_MOR_FURNITURE = {
+    "Consejería Jurídica del Poder Ejecutivo del Estado de Morelos.",
+    "Dirección General de Normatividad.",
+    "Subdirección de Jurismática.",
+    "Dirección General de Normatividad. Subdirección de Jurismática.",
+}
+# the same footer glued to a line that a page break cut
+_MOR_GLUED_FURNITURE = re.compile(
+    r"[ \t]*Consejería Jurídica del Poder Ejecutivo del Estado de Morelos\."
+    r"(?:[ \t]*Dirección General de Normatividad\.)?(?:[ \t]*Subdirección de Jurismática\.)?"
+    r"|[ \t]*Dirección General de Normatividad\.(?:[ \t]*Subdirección de Jurismática\.)?[ \t]*$"
+)
+_MOR_STAR = re.compile(r"^(\s*(?:ART[ÍI]CULO|Art[íi]culo))\s*\*\s*(?=\d)")
+# "ARTÍCULO *1365 PRESCRIPCIÓN ...": the asterisk marks a heading printed without its ".-"
+_MOR_STAR_BARE = re.compile(
+    r"^(\s*(?:ART[ÍI]CULO|Art[íi]culo)\s*\*\s*\d+(?:\s+(?:Bis|Ter|Quáter))?)\s+(?=[A-ZÁÉÍÓÚÑ]{2})"
+)
+_MOR_TYPO = re.compile(r"^(\s*)ART[ÍI]ULO(?=\s)")
+_MOR_COLON = re.compile(r"^(\s*(?:ART[ÍI]CULO|Art[íi]culo)\s+\d+(?:\s+(?:Bis|Ter))?)\s*:\s")
+_MOR_ART1 = re.compile(r"^(?:ART[ÍI]CULO|Art[íi]culo)\s+1(?:o|º|°)?\s*\.?-?\s+(?P<rest>.*)$")
+_NOTE_OPEN = r"(?:NOTAS?:|REFORMA (?:SIN )?VIGEN(?:TE|CIA)\s*[.:]-?)"
+_MOR_NOTE = re.compile(r"^\s*" + _NOTE_OPEN)
+_MOR_GLUED_NOTE = re.compile(r"(?<=\S)[ \t]+(?=" + _NOTE_OPEN + r"(?:\s|$))")
+_MOR_NUM = re.compile(r"^\s*(?:ART[ÍI]CULO|Art[íi]culo)\s+(\d+(?:\s+(?:Bis|Ter|Quáter))?)\b")
+_MOR_STOP = re.compile(
+    r"^\s*(?:(?:ART[ÍI]CULO|Art[íi]culo)\s+\d"
+    r"|(?:LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N|DISPOSICI[ÓO]N(?:ES)?|TRANSITORI[AO]S?)\b)"
+)
+
+
+def morelos(lines: list[str]) -> tuple[list[str], int]:
+    """Page furniture, heading asterisks, front matter and NOTAS blocks of Morelos' texts."""
+    body: list[str] = []
+    for ln in lines:
+        if ln.strip() in _MOR_FURNITURE:
+            continue
+        ln = _MOR_GLUED_FURNITURE.sub("", ln)
+        ln = _MOR_STAR_BARE.sub(r"\1.- ", _MOR_TYPO.sub(r"\1ARTÍCULO", ln))
+        ln = _MOR_COLON.sub(r"\1.- ", _MOR_STAR.sub(r"\1 ", ln))
+        body += _MOR_GLUED_NOTE.sub("\n", ln).split("\n")
+    first = next(
+        (
+            i
+            for i, ln in enumerate(body)
+            if (m := _MOR_ART1.match(ln.strip())) and len(m["rest"]) > 40
+        ),
+        None,
+    )
+    if first is None:
+        raise SystemExit("no 'Artículo 1' with text found")
+    start = first
+    while start > 0:  # the headings right above it travel with it
+        prev = body[start - 1].strip()
+        if not prev or _HEAD.match(prev) or (len(prev) < 60 and not prev.endswith((".", ":", ";"))):
+            start -= 1
+            continue
+        break
+    out: list[str] = []
+    in_notes = False
+    current = None  # the article the notes belong to
+    for ln in body[start:]:
+        if _MOR_NOTE.match(ln):
+            in_notes = True
+            continue
+        num = _MOR_NUM.match(ln)
+        # the wording a note quotes may open with the same heading: still the note
+        if in_notes and _MOR_STOP.match(ln) and (num is None or num[1] != current):
+            in_notes = False
+        if not in_notes:
+            if num:
+                current = num[1]
+            out.append(ln)
+    return out, len(lines) - len(out)
+
+
+# ADR-100: the Congress of Nayarit
+_NAY_PAGE = {
+    "Poder Legislativo del Estado de Nayarit",
+    "Secretaría General",
+    "Poder Legislativo del Estado de Nayarit Secretaría General",
+}
+_NAY_TRANS = re.compile(r"^\s*(?:T R A N S I T O R I O S|ART[ÍI]CULOS TRANSITORIOS:?)\s*$")
+_NAY_EDITOR = re.compile(
+    r"^NOTA DE EDITOR: A CONTINUACI[ÓO]N,? SE TRANSCRIBEN LOS ART[ÍI]CULOS TRANSITORIOS"
+)
+_NAY_DECREE_DATE = re.compile(
+    r"^P\.\s?O\.\s+\d{1,2}\s+(?:DE\s+)?[A-ZÁÉÍÓÚ]+\s+DE(?:L)?\s+\d{4}\.?\s*$"
+)
+_NAY_INDEX_HEAD = re.compile(r"^\s*(?:[ÍI]NDICE|[ÍI]ndice|Contenido)\s*$")
+_NAY_ARTICLE = re.compile(r"^\s*ART[ÍI]CULO\s+\d", re.I)
+# the page header glued inside a sentence ("los habitantes del Poder Legislativo del Estado de
+# Nayarit Secretaría General mismo, sean domiciliados")
+_NAY_GLUED_PAGE = re.compile(r"\s*Poder Legislativo del Estado de Nayarit\s+Secretaría General\s*")
+
+
+def _fold(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.strip().lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def nayarit(lines: list[str]) -> tuple[list[str], int]:
+    """Page headers, transitorios headings, the transcribed decrees' transitorios and the index."""
+    body = [ln for ln in lines if ln.strip() not in _NAY_PAGE]
+    glued = sum(1 for ln in body if _NAY_GLUED_PAGE.search(ln))
+    body = [
+        _NAY_GLUED_PAGE.sub(" ", ln).strip() if _NAY_GLUED_PAGE.search(ln) else ln for ln in body
+    ]
+    dotted = [i for i, ln in enumerate(body) if _DOTTED.search(ln)]
+    if dotted:
+        start = dotted[0]
+        if any(_NAY_ARTICLE.match(ln) for ln in body[start:]):
+            raise SystemExit("an article after the index: not the trailing index")
+        title = _fold(next((ln for ln in body if ln.strip()), ""))
+        while start > 0:  # its heading ("INDICE"), the law's title above it and blank lines
+            prev = body[start - 1].strip()
+            if not prev or _NAY_INDEX_HEAD.match(prev) or _fold(prev) == title:
+                start -= 1
+                continue
+            break
+        body = body[:start]
+    changed = len(lines) - len(body) + glued
+    out: list[str] = []
+    editor = False
+    for ln in body:
+        if _NAY_TRANS.match(ln):
+            out.append("TRANSITORIOS")
+            changed += 1
+            continue
+        if _NAY_EDITOR.match(ln.strip()):
+            editor = True
+        elif editor and _NAY_DECREE_DATE.match(ln.strip()):
+            out += ["TRANSITORIOS", ""]
+            changed += 2
+        out.append(ln)
+    return out, changed
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep_mx_state_text")
     ap.add_argument(
@@ -356,6 +522,8 @@ def main(argv: list[str] | None = None) -> int:
             "dotted-index",
             "page-headers",
             "ojp-front",
+            "morelos",
+            "nayarit",
         ],
     )
     ap.add_argument("src", type=Path)
@@ -374,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         "dotted-index": dotted_index,
         "page-headers": page_headers,
         "ojp-front": ojp_front,
+        "morelos": morelos,
+        "nayarit": nayarit,
     }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -389,6 +559,8 @@ def main(argv: list[str] | None = None) -> int:
         "dotted-index": "index lines dropped",
         "page-headers": "repeated page-header lines dropped",
         "ojp-front": "reform-table and index lines dropped or footnote marks removed",
+        "morelos": "page-furniture, front-matter and note lines dropped",
+        "nayarit": "lines dropped or added (page headers, index, transitorios headings)",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0
