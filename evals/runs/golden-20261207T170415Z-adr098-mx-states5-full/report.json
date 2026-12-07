@@ -1,0 +1,1022 @@
+{
+ "run_id": "golden-20261207T170415Z-adr098-mx-states5-full",
+ "ts": "20261207T170415Z",
+ "tag": "adr098-mx-states5-full",
+ "commit": "47fd9f8",
+ "dirty": true,
+ "suite": "golden_mx_states5_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "c201ec230e38b71c901f3f931fc4a2ed169caf960b64314f01ada7d496bbe20e",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 4,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 4
+ },
+ "n_cases": 13,
+ "n_by_category": {
+  "exact_identifier": 1,
+  "refusal_required": 2,
+  "jurisdiction_isolation": 9,
+  "cross_lingual": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 13,
+   "recall_at_k": 1.0,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.4545,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.0869,
+   "char_recall_at_k": 1.0,
+   "errors": 0
+  },
+  "by_category": {
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0475,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 9,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.4444,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0915,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 2,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0846,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "lower": 0.7151,
+    "upper": 1.0
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "gate_refusal_on_refuse": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 5,
+    "n": 11,
+    "rate": 0.4545,
+    "lower": 0.1675,
+    "upper": 0.7662
+   },
+   "citation_precision": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "lower": 0.7151,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 6,
+    "n": 6,
+    "rate": 1.0,
+    "lower": 0.5407,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 6,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.4593
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 9,
+     "n": 9,
+     "rate": 1.0,
+     "lower": 0.6637,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3363
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3363
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 4,
+     "n": 9,
+     "rate": 0.4444,
+     "lower": 0.137,
+     "upper": 0.788
+    },
+    "citation_precision": {
+     "k": 10,
+     "n": 10,
+     "rate": 1.0,
+     "lower": 0.6915,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3363
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 13,
+  "latency": {
+   "retrieval_p50": 3.67,
+   "retrieval_p95": 6.78,
+   "total_p50": 8.45,
+   "total_p95": 57.61
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge4-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAB-CPTAB-ART110-v2026.09.12",
+    "MX-TAB-CPTAB-ART115-v2026.09.12",
+    "MX-TAB-CPTAB-ART111-v2026.09.12",
+    "MX-TAB-CPTAB-ART116-v2026.09.12",
+    "MX-TAB-CPTAB-ART140-v2026.09.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TAB-CPTAB-ART110-v2026.09.12",
+    "MX-TAB-CPTAB-ART115-v2026.09.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.672000000020489,
+   "total_s": 72.95299999997951,
+   "request_id": "7ad07c2f-f40d-410c-be96-dcde17495aef",
+   "error": null,
+   "query": "¿Qué pena corresponde en Tabasco a quien prive de la vida a otro?",
+   "answer": "En el Estado de Tabasco, quien prive de la vida a otro persona será sancionado con prisión de ocho a veinte años, conforme al artículo 110 del Código Penal para el Estado de Tabasco [cite: MX-TAB-CPTAB-ART110-v2026.09.12]. Esta sanción se mantiene bajo las reformas vigentes, incluyendo las de 9 de marzo de 2024 y 6 de octubre de 2012 [cite: MX-TAB-CPTAB-ART110-v2026.09.12].  \n\nNo existe una excepción específica por motivos humanitarios o enfermedad terminal en el caso de privación de la vida, ya que el artículo 115, que contempla tales circunstancias, se refiere a privación de la vida por petición expresa de la víctima, no a la muerte provocada por un acto de violencia [cite: MX-TAB-CPTAB-ART115-v2026.09.12].  \n\nPor tanto, la pena de prisión de ocho a veinte años aplica directamente a cualquier caso de privación de la vida, sin distinción por circunstancias humanitarias o médicas, conforme a la norma vigente [cite: MX-TAB-CPTAB-ART110-v2026.09.12].",
+   "char_precision": 0.06488269794721407,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-TAB-CPTAB-ART110-v2026.09.12": [
+     "Artículo 110. Al que prive de la vida a otro, se le impondrá prisión de ocho a veinte años.\n\nREFORMADA P.O. 8505 SPTO. H 9-MARZO-2024 REFORMADA P.O. 7313 SPTO. H 06-OCTUBRE-2012"
+    ],
+    "MX-TAB-CPTAB-ART115-v2026.09.12": [
+     "Artículo 115. A quien prive de la vida a otra persona, por petición expresa, libre, reiterada, seria e inequívoca de la víctima, siempre que medien razones humanitarias o cuando bajo los mismos supuestos el sujeto pasivo padeciere una enfermedad incurable en fase terminal oficialmente comprobada, se le impondrán de dos a cuatro años de prisión.\n\nREFORMADA P.O. 8688 SPTO. K 10-DIC-2025\n\nREFORMADA P.O. 8125 SPTO. C 18-JULIO-2020\n\nREFORMADA P.O. 7313 SPTO. H 06-OCTUBRE-2012\n\nADICIONADA P.O. 7257 SPTO. F 24-MARZO-2012"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-HGO-CPHGO-ART136-v2026.08.06",
+    "MX-HGO-CPHGO-ART138-v2026.08.06",
+    "MX-HGO-CPHGO-ART139-v2026.08.06",
+    "MX-HGO-CPHGO-ART243BIS-v2026.08.06",
+    "MX-HGO-CPHGO-ART149-v2026.08.06"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-HGO-CPHGO-ART136-v2026.08.06",
+    "MX-HGO-CPHGO-ART138-v2026.08.06"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.25,
+   "total_s": 57.60899999999674,
+   "request_id": "ccd7c89c-63ba-4f32-8f34-bae3505818a4",
+   "error": null,
+   "query": "¿Qué pena tiene en Hidalgo quien dolosamente prive de la vida a otro?",
+   "answer": "Al que dolosamente prive de la vida a otro, se le impondrá de diez a treinta años de prisión y multa de 100 a 300 días [cite: MX-HGO-CPHGO-ART136-v2026.08.06].\n\nSi la privación de la vida ocurre dolosamente contra un ascendiente, descendiente, colateral hasta el segundo grado, cónyuge, concubino, adoptante, adoptado, o menor o incapaz bajo custodia, con conocimiento de ese parentesco o relación, la pena es de veinte a cuarenta años de prisión y multa de 200 a 500 días [cite: MX-HGO-CPHGO-ART138-v2026.08.06].\n\nEn el caso de que el homicidio sea cometido intencionalmente, a propósito de una violación o un robo por el sujeto activo de éstos, contra su víctima o víctimas; o cuando se cometa intencionalmente en casa habitación, habiéndose penetrado en la misma de manera furtiva, con engaño o violencia, o sin permiso de la persona autorizada para darlo, se impondrá de veinticinco a cuarenta años de prisión y multa de 300 a 500 días [cite: MX-HGO-CPHGO-ART138-v2026.08.06].",
+   "char_precision": 0.03497781258157139,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-HGO-CPHGO-ART136-v2026.08.06": [
+     "Artículo 136.- Al que dolosamente prive de la vida a otro, se le impondrá de diez a treinta años de prisión y multa de 100 a 300 días."
+    ],
+    "MX-HGO-CPHGO-ART138-v2026.08.06": [
+     "Artículo 138.- Al que dolosamente prive de la vida a cualquier ascendiente o descendiente o colateral hasta el segundo grado; a su cónyuge, concubino, adoptante o adoptado, o menor o incapaz bajo su custodia, con conocimiento de ese parentesco o relación, se le impondrá de veinte a cuarenta años de prisión y multa de 200 a 500 días.\n\nSe impondrá de veinticinco a cuarenta años de prisión y multa de 300 a 500 días, al responsable del homicidio calificado previsto en el artículo 147 de este Código.\n\nSe impondrán las mismas penas a que se refiere al párrafo anterior, cuando el homicidio sea cometido intencionalmente, a propósito de una violación o un robo por el sujeto activo de éstos, contra su víctima o víctimas; o cuando el homicidio se cometa intencionalmente en casa habitación, habiéndose penetrado en la misma de manera furtiva, con engaño o violencia, o sin permiso de la persona autorizada para darlo."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TLAX-CPTLAX-ART435-v2026.06.05",
+    "MX-TLAX-CPTLAX-ART228-v2026.06.05",
+    "MX-FED-CPF-ART302-v2026.11.13r200136",
+    "MX-TLAX-CPTLAX-ART224-v2026.06.05",
+    "MX-TLAX-CPTLAX-ART239-v2026.06.05"
+   ],
+   "gold_rank": 4,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.454000000027008,
+   "total_s": 8.454000000027008,
+   "request_id": "c292135c-d7f7-4a49-b243-fb767d0eaa4c",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Tlaxcala el delito de homicidio?",
+   "answer": null,
+   "char_precision": 0.028996422519299566,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAB-CCTAB-ART2723-v2026.09.02",
+    "MX-TAB-CCTAB-ART2664-v2026.09.02",
+    "MX-TAB-CCTAB-ART2724-v2026.09.02",
+    "MX-TAB-CCTAB-ART2665-v2026.09.02",
+    "MX-TAB-CCTAB-ART2672-v2026.09.02"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.5929999999934807,
+   "total_s": 3.5929999999934807,
+   "request_id": "ef8542f8-3b7c-4e76-b93f-c169715e8b67",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Tabasco?",
+   "answer": null,
+   "char_precision": 0.12248062015503876,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-HGO-CCHGO-ART2302-v2025.08.22",
+    "MX-HGO-CCHGO-ART2385-v2025.08.22",
+    "MX-HGO-CPCHGO-ART477-v2017.06.26",
+    "MX-HGO-CCHGO-ART2920-v2025.08.22",
+    "MX-HGO-CCHGO-ART2485-v2025.08.22"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-HGO-CCHGO-ART2385-v2025.08.22"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.452999999979511,
+   "total_s": 35.09399999998277,
+   "request_id": "ce09bb1c-675a-4bed-9024-01d132b5861a",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Hidalgo?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-HGO-CCHGO-ART2385-v2025.08.22].",
+   "char_precision": 0.13293846660085554,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-HGO-CCHGO-ART2385-v2025.08.22": [
+     "Artículo 2385.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación; de quince para las fincas destinadas al comercio y de veinte para las destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TLAX-CFTLAX-ART168-PARR1-FRACV-INCB-v2025.11.28",
+    "MX-TLAX-CCTLAX-ART2009-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART2008-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART2015-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART2018-v2024.06.18"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TLAX-CCTLAX-ART2008-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART2009-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART2015-v2024.06.18"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.7810000000172295,
+   "total_s": 53.43800000002375,
+   "request_id": "e04c9dbf-b2e1-42d0-bf09-7990e0281478",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Tlaxcala?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de un bien, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-TLAX-CCTLAX-ART2008-v2024.06.18].\n\nEl contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce del bien arrendado [cite: MX-TLAX-CCTLAX-ART2009-v2024.06.18].\n\nLa renta o precio del arrendamiento puede consistir en una suma de dinero o de cualquiera otra cosa equivalente con tal que sea cierta y determinada [cite: MX-TLAX-CCTLAX-ART2015-v2024.06.18].",
+   "char_precision": 0.12618841832324978,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-TLAX-CCTLAX-ART2008-v2024.06.18": [
+     "ARTICULO 2008. - Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de un bien, y la otra, a pagar por ese uso o goce un precio cierto.\n\nSe llama arrendador el que da el bien en arrendamiento y arrendatario el que lo recibe."
+    ],
+    "MX-TLAX-CCTLAX-ART2009-v2024.06.18": [
+     "ARTICULO 2009. - El contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce del bien arrendado."
+    ],
+    "MX-TLAX-CCTLAX-ART2015-v2024.06.18": [
+     "ARTICULO 2015. - La renta o precio del arrendamiento puede consistir en una suma de dinero o de cualquiera otra cosa equivalente con tal que sea cierta y determinada.\n\n(REFORMADO, P.O. 13 DE NOVIEMBRE DE 1980)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAB-CCTAB-ART399-v2026.09.02",
+    "MX-TAB-CCTAB-ART401-v2026.09.02",
+    "MX-TAB-CCTAB-ART154-v2026.09.02",
+    "MX-TAB-CCTAB-ART160-v2026.09.02",
+    "MX-TAB-CCTAB-TRANS11-SEGUNDO-v2026.09.02"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.967999999993481,
+   "total_s": 4.967999999993481,
+   "request_id": "afbf33e5-6945-4eae-8d16-a42f4a560a50",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Tabasco?",
+   "answer": null,
+   "char_precision": 0.09074464877901718,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-HGO-CFAMHGO-ART12-v2026.08.28",
+    "MX-HGO-CFAMHGO-ART19-v2026.08.28",
+    "MX-HGO-CFAMHGO-ART208-v2026.08.28",
+    "MX-HGO-CPHGO-ART241-v2026.08.06",
+    "MX-HGO-CPFHGO-ART598-P2-v2017.07.10"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-HGO-CFAMHGO-ART12-v2026.08.28",
+    "MX-HGO-CFAMHGO-ART19-v2026.08.28"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.8910000000032596,
+   "total_s": 43.57799999997951,
+   "request_id": "9f4f4d25-44f0-4554-8c73-99ebacac8233",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Hidalgo?",
+   "answer": "La edad mínima para contraer matrimonio es de dieciocho años cumplidos [cite: MX-HGO-CFAMHGO-ART12-v2026.08.28]. Asimismo, se establece como impedimento para contraer matrimonio ser menor de dieciocho años [cite: MX-HGO-CFAMHGO-ART19-v2026.08.28].",
+   "char_precision": 0.17207900903916973,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-HGO-CFAMHGO-ART12-v2026.08.28": [
+     "Artículo 12.- Son requisitos esenciales para contraer matrimonio:\n\nI.- Celebrarse ante el Oficial del Registro del Estado Familiar, habiendo satisfecho las formalidades exigidas por la Ley;\n\nII.- La edad mínima para contraer matrimonio será de dieciocho años cumplidos; y\n\nII Bis. Acreditar haber participado en las pláticas prematrimoniales, impartidas por los Sistemas Municipales o Juntas Municipales para el Desarrollo Integral de la Familia de los municipios del Estado de Hidalgo, relativas a los derechos y obligaciones que se contraen con el vínculo del matrimonio de acuerdo con la presente Ley, así como sobre la prevención, detección, atención, sanción y erradicación de la violencia familiar y de género.\n\nFracción adicionada, P.O. Alcance tres del 15 de junio de 2023.\n\nIII.- Expresar su voluntad de unirse en matrimonio y manifestar bajo protesta de decir verdad al Oficial del Registro del Estado familiar no encontrarse en ninguno de los supuestos del artículo 19 de la Ley para la Familia del Estado de Hidalgo."
+    ],
+    "MX-HGO-CFAMHGO-ART19-v2026.08.28": [
+     "Artículo 19.- Son impedimentos para contraer matrimonio:\n\nI.- Derogada.\n\nFracción derogada, P.O. Alcance cinco del 15 de diciembre de 2022.\n\nII.- El parentesco por consanguinidad sin limitación de grado en la línea recta ascendente o descendente;\nIII.- El parentesco en línea colateral, hasta el octavo grado.\nIV.- El parentesco por afinidad;\nV.- Haber sido autor o cómplice de homicidio o atentado contra la vida de uno de los cónyuges, para casarse con el otro;\nVI.- El consentimiento obtenido por error, violencia o miedo grave;\nVII.- (DEROGADA, P.O. ALCANCE, VOLUMEN II, 31 DE DICIEMBRE DE 2016).\nVIII.- La existencia de tutela entre los pretendientes;\nIX.- El adoptante no puede contraer matrimonio con el adoptado;\nX.- (DEROGADA. P.O. 15 DE JUNIO DE 2021, ALCANCE SEIS);\nXI.- El rapto cometido en los términos del Artículo 169 del Código Penal para el Estado de Hidalgo; y\nXII. Ser menor de dieciocho años."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-009",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TLAX-CCTLAX-ART51-v2024.06.18",
+    "MX-TLAX-CFTLAX-ART157-FRACXI-v2025.11.28",
+    "MX-TLAX-CFTLAX-ART157-FRACIV-v2025.11.28",
+    "MX-TLAX-CCTLAX-ART65-v2024.06.18",
+    "MX-TLAX-CCTLAX-ART46-v2024.06.18"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 6.063000000023749,
+   "total_s": 6.063000000023749,
+   "request_id": "bac1bf78-90f5-4df5-872b-1de35fee3920",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Tlaxcala?",
+   "answer": null,
+   "char_precision": 0.05033629854632241,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-010",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-HGO-CCHGO-ART2385-v2025.08.22",
+    "MX-HGO-CCHGO-ART6-P1-v2025.08.22",
+    "MX-HGO-CCHGO-ART8-DUP2-v2025.08.22",
+    "MX-HGO-CEHGO-ART295B-v2026.09.14",
+    "MX-HGO-CEHGO-ART295-DUP2-v2026.09.14"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-HGO-CCHGO-ART2385-v2025.08.22"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 2.3910000000032596,
+   "total_s": 41.78100000001723,
+   "request_id": "67683851-d275-4cbc-89f1-935e5cd85f5f",
+   "error": null,
+   "query": "¿Qué dice el artículo 2385 del Código Civil para el Estado de Hidalgo?",
+   "answer": "El artículo 2385 establece que existe arrendamiento cuando las partes se obligan recíprocamente a conceder el uso o goce temporal de una cosa y a pagar por dicho uso o goce un precio cierto [cite: MX-HGO-CCHGO-ART2385-v2025.08.22].\n\nRespecto a la duración, el arrendamiento no puede exceder de diez años para las fincas destinadas a habitación; de quince para las fincas destinadas al comercio y de veinte para las destinadas al ejercicio de una industria [cite: MX-HGO-CCHGO-ART2385-v2025.08.22].",
+   "char_precision": 0.04745683072947257,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-HGO-CCHGO-ART2385-v2025.08.22": [
+     "Artículo 2385.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación; de quince para las fincas destinadas al comercio y de veinte para las destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-011",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAB-CCTAB-ART399-v2026.09.02",
+    "MX-TAB-CCTAB-ART401-v2026.09.02",
+    "MX-TAB-CCTAB-ART164-v2026.09.02",
+    "MX-TAB-CCTAB-ART154-v2026.09.02",
+    "MX-TAB-CCTAB-ART160-v2026.09.02"
+   ],
+   "gold_rank": 4,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 6.530999999959022,
+   "total_s": 6.530999999959022,
+   "request_id": "6d17d46e-ee75-4550-9869-78ab3b332add",
+   "error": null,
+   "query": "What is the minimum age to marry in Tabasco?",
+   "answer": null,
+   "char_precision": 0.08462187236435198,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-012",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-TAB-CFTAB-TRANS12-DECIMOTERCERO-v2025.12.24",
+    "MX-TAB-CFTAB-TRANS12-NOVENO-v2025.12.24",
+    "MX-TAB-CPTAB-ART304BIS-DUP3-v2026.09.12",
+    "MX-TAB-CFTAB-TRANS9-NOVENO-v2025.12.24",
+    "MX-TAB-CFTAB-TRANS9-QUINTO-FRACI-v2025.12.24"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.3600000000442378,
+   "total_s": 1.3600000000442378,
+   "request_id": "6522f6a3-40a5-4ad7-80c3-c02ef99d945c",
+   "error": null,
+   "query": "¿Qué límite de velocidad fija la Ley de Tránsito del Estado de Tabasco en zonas escolares?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge4-013",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-HGO-CPCHGO-ART558-v2017.06.26",
+    "MX-HGO-CPHGO-LSEGUNDO-TDECIMOSEPTIMO-CXI-PARR9-v2026.08.06",
+    "MX-HGO-CPHGO-LSEGUNDO-TDECIMOSEPTIMO-CXI-PARR2-v2026.08.06",
+    "MX-HGO-CPCHGO-ART1-DUP2-v2017.06.26",
+    "MX-HGO-CPHGO-LSEGUNDO-TDECIMOSEPTIMO-CXI-PARR7-v2026.08.06"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.3439999999827705,
+   "total_s": 1.3439999999827705,
+   "request_id": "d2a60a81-70a9-4207-b8bf-d9b1de6711fb",
+   "error": null,
+   "query": "¿Qué tarifa cobra la Comisión de Agua y Alcantarillado de Pachuca por el servicio doméstico de agua potable?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 336.9
+}

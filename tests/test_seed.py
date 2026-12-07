@@ -20,8 +20,8 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "corpus"
 
 def test_the_registry_covers_every_downloaded_file_and_only_catalog_jurisdictions() -> None:
     # 8 + the expansion of 2026-11-28 (7) + ADR-095 (45 Mexican state and municipal, 39 US)
-    # + ADR-096 (47 Mexican state and municipal, 43 US)
-    assert len({d.key for d in CORPUS}) == len(CORPUS) == 230
+    # + ADR-096 (47 Mexican state and municipal, 43 US) + ADR-097 (41) + ADR-098 (23)
+    assert len({d.key for d in CORPUS}) == len(CORPUS) == 253
     for d in CORPUS:
         c, level, state, muni = d.jurisdiction
         assert c == d.country and level in ("federal", "state", "municipal")

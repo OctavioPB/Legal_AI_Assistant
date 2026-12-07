@@ -66,9 +66,10 @@ dotted-index (ADR-097): Quintana Roo's Constitution opens with an index ("ÍNDIC
 page-headers (ADR-097): Durango's codes repeat "FECHA DE ÚLTIMA REFORMA: ..." (sometimes wrapped
   onto a second line, "87/2026 DEL 28 DE SEPTIEMBRE DE 2026."), Quintana Roo's Constitution "XVIII
   Legislatura del Estado Libre y Soberano de Quintana Roo.", and Guerrero's codes their title in
-  fake bold ("C CCÓ ÓÓD DDI") at the top of every page; they end in a period, so the generic
-  clean-up keeps them. A line of one of those shapes that repeats at least 20 times is kept once,
-  its first time (the reform date is read from it), and dropped everywhere else; nothing else
+  fake bold ("C CCÓ ÓÓD DDI") at the top of every page, and (ADR-098) Tabasco's electoral law
+  "Ley Electoral y de Partidos Politicos del Estado de Tabasco."; they end in a period, so the
+  generic clean-up keeps them. A line of one of those shapes that repeats at least 20 times is kept
+  once, its first time (the reform date is read from it), and dropped everywhere else; nothing else
   changes.
 
 ojp-front (ADR-097): every file of the Orden Jurídico Poblano opens with a table of the law's
@@ -193,11 +194,12 @@ def dotted_index(lines: list[str]) -> tuple[list[str], int]:
     return lines[:start] + lines[end + 1 :], end + 1 - start
 
 
-# page headers of Durango, Quintana Roo and Guerrero that Docling leaves in the text
+# page headers of Durango, Quintana Roo, Guerrero and Tabasco that Docling leaves in the text
 _PAGE_HEADER = re.compile(
     r"^(?:FECHA DE [ÚU]LTIMA REFORMA\b.*"
     r"|\d+/\d{4} DEL \d{1,2} DE [A-ZÁÉÍÓÚ]+ DE \d{4}\.?"
-    r"|XVIII Legislatura del Estado Libre y Soberano de Quintana Roo\.)$"
+    r"|XVIII Legislatura del Estado Libre y Soberano de Quintana Roo\."
+    r"|Ley Electoral y de Partidos Politicos del Estado de Tabasco\.)$"
 )
 _HEADER_MIN_REPEATS = 20
 

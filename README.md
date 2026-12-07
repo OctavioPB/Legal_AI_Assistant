@@ -256,13 +256,13 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, each loaded with its legal structure: 248 documents. The first eight laws came with the
+The demo corpus is statutes, each loaded with its legal structure: 271 documents. The first eight laws came with the
 demo; seven state codes were added on 2026-11-28 ([ADR-053](docs/engineering/architecture.md)); five federal codes
 (ADR-076) and thirteen federal laws of four more branches (ADR-092) on 2026-11-29 and 30; on 2026-12-01 six more Mexican
 states, Yucatán and Mérida by branch, and US federal and state law for every branch the Mexican corpus covers (ADR-095);
 on 2026-12-02 five more Mexican states, Tijuana and León, and Illinois, Washington and New Mexico, with Arizona's
 selection by branch (ADR-096); on 2026-12-06 Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla by branch
-(ADR-097).
+(ADR-097); on 2026-12-07 Tabasco, Hidalgo and Tlaxcala by branch (ADR-098).
 Sources without a fixed official file are brought through the inbox ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
@@ -275,6 +275,7 @@ Sources without a fixed official file are brought through the inbox ([data/corpu
 | Mexico, federal: electoral | LGIPE, Ley General del Sistema de Medios de Impugnación en Materia Electoral, Ley General de Partidos Políticos, Ley General en Materia de Delitos Electorales |
 | Mexico, Aguascalientes / Estado de México / Querétaro / Baja California Sur / Zacatecas / Yucatán (states) | each state's Constitución, Código Civil (and Código Familiar in Zacatecas and Yucatán), Código Penal, Código de Procedimientos Civiles, Código Fiscal (Financiero in the State of Mexico), electoral code or law and, except Aguascalientes, its administrative procedure code or law |
 | Mexico, Durango / Quintana Roo / Colima / Campeche / Guerrero / Puebla (states) | each state's Constitución, Código Civil, Código Penal, Código de Procedimientos Civiles (except Quintana Roo, where it was abrogated), Código Fiscal, electoral code or law and its administrative procedure or justice code or law |
+| Mexico, Tabasco / Hidalgo / Tlaxcala (states) | each state's Constitución, Código Civil (and Ley para la Familia in Hidalgo), Código Penal, Código de Procedimientos Civiles (and Familiares in Hidalgo), Código Fiscal (Financiero in Tlaxcala), electoral code or law and its administrative procedure or justice law |
 | Mexico, Coahuila / Sinaloa / Chiapas / Sonora / Tamaulipas (states) | each state's Constitución (not Tamaulipas': no link on its Congress' site), Código Civil, family code or law, Código Penal, civil procedure (and family procedure in Coahuila and Sinaloa), Código Fiscal, electoral law and administrative procedure law |
 | Mexico, Nuevo León / Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |

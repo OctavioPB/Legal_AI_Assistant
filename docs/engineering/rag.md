@@ -56,6 +56,12 @@
   a quotation mark before a CAPITAL heading with its ".-" (Colima). Declared preparation rules `decree-notes`,
   `plural-headings`, `dotted-index`, `page-headers` and `ojp-front` (Puebla's reform table, index and footnote
   marks); each was checked to leave every loaded text's parse identical.
+- ADR-098: the Docling clean-up drops the "¬" glyph Hidalgo prints around headings (no other loaded text has it), a
+  stray period after "Artículo" at the start of a line ("Artículo.- 103.-", "Artículo. 179.") and a dash glued to a
+  CAPITAL heading ("-ARTÍCULO 220.-"). Re-cleaning all 148 stored Docling outputs changes exactly those lines; the
+  stray period also sits in CC_COL, CC_JAL, CC_QRO, CC_YUC and CE_CHIS (one line each), which get it with their next
+  version (their stored text is not rewritten: live chunks, ADR-006). `page-headers` also drops Tabasco's electoral
+  law title on every page.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

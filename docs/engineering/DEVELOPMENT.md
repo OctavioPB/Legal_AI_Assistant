@@ -81,6 +81,7 @@ uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-ite
 uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
 uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
 uv run python -m evals.run --file evals/golden/golden_mx_states4_v1.jsonl [--retrieval-only]   # ADR-097: DGO, QROO, COL, CAMP, GRO, PUE
+uv run python -m evals.run --file evals/golden/golden_mx_states5_v1.jsonl [--retrieval-only]   # ADR-098: TAB, HGO, TLAX
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
 uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)

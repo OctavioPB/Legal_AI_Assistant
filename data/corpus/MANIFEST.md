@@ -171,3 +171,16 @@ administrativa. Revisión pendiente por una persona: términos de uso y fechas d
 rechaza conexiones en 80 y 443. Reintentado el 2026-12-06 con el mismo resultado: caídas, no bloqueos. Las copias en
 portales de transparencia de otras dependencias (Fiscalía de Veracruz, SIPINNA de San Luis Potosí) no son la fuente
 que publica la ley y sus fechas no coinciden; no se usaron. Sesiones de VER y SLP ven solo la ley federal.
+
+## Ampliación 2026-12-07: Tabasco, Hidalgo y Tlaxcala (ADR-098)
+
+Mismas reglas (fuentes oficiales, robots.txt, una petición por archivo, User-Agent genérico, pausas). Ramas por
+estado: constitución, civil, penal, procedimientos civiles, fiscal, electoral y procedimiento o justicia
+administrativa; Hidalgo añade su Ley para la Familia y su Código de Procedimientos Familiares. Revisión pendiente
+por una persona: términos de uso y fechas de vigencia.
+
+| Entidad | Fuente oficial | Formato | Notas |
+|---|---|---|---|
+| Tabasco | congresotabasco.gob.mx/wp-content/uploads/<año>/<mes>/… (la carpeta del mes en que se subió cada reforma) | PDF | la fecha de reforma se lee de «Última reforma mediante Decreto N publicado en el Periódico Oficial … de fecha …» (la de publicación, nunca la del decreto); la ley electoral repite su título en cada página: `page-headers`; el Código de Procedimientos Civiles está en la lista con su última reforma de 2019 (uploads/2023/11) |
+| Hidalgo | www.congreso-hidalgo.gob.mx/biblioteca_legislativa/leyes_cintillo/<Nombre>.pdf (nombres fijos) | PDF | el Código Civil imprime un signo «¬» alrededor de los encabezados derogados («- ¬Artículo 3040.-¬»): la limpieza de Docling lo quita; tres textos escriben «Artículo.- 103.-»: la limpieza quita el punto sobrante |
+| Tlaxcala | congresodetlaxcala.gob.mx/archivo/leyes2020/pdf/<n>_<nombre>.pdf (nombres fijos) | PDF | la lista vieja (archivo/leyes/L036.pdf, L047.pdf) responde 404; la vigente es leyes2020. El Código Financiero es su código fiscal. Límites conocidos: el art. 218 del Código Financiero se imprime sin punto («Artículo 218 Serán») y queda dentro del 217; el art. 272 de la ley electoral (texto que la SCJN declaró en reviviscencia) no trae encabezado en la fuente |

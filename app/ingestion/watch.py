@@ -144,6 +144,17 @@ _REFORM_DATE_097 = re.compile(
     r"|[ÚU]ltima\s+reforma\s+publicada\s+POE\s+(\d{1,2})-(\d{1,2})-(\d{4})",
     re.IGNORECASE,
 )
+# ADR-098: Tabasco, "Última reforma mediante Decreto 287 publicado en el Periódico Oficial del
+# Estado número 8764 Suplemento "M", de fecha 2 de septiembre de 2026": the date that follows
+# "publicado", never the decree's own date ("Decreto 123 de fecha 10 de octubre de 2019, publicado
+# ... de fecha 16 de octubre de 2019"), on the same line.
+_REFORM_DATE_TAB = re.compile(
+    r"[ÚU]ltima\s+reforma\s+mediante\s+Decreto\b[^\n]{0,80}?\bpublicado\s+en\s+el\s+Peri[óo]dico"
+    r"\s+Oficial[^\n]{0,80}?\bde\s+fecha\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+de\s+(\d{4})",
+    re.IGNORECASE,
+)
 
 
 def published_on(text_: str) -> date | None:
@@ -167,6 +178,9 @@ def published_on(text_: str) -> date | None:
             return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
         if t:
             return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
+        b = _REFORM_DATE_TAB.search(head)
+        if b:
+            return date(int(b.group(3)), _MONTHS[b.group(2).lower()], int(b.group(1)))
     except ValueError:
         return None
     return None

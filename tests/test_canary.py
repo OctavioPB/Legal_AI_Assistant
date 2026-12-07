@@ -44,6 +44,8 @@ ROBOTS = {
     "https://site.legislaturaqueretaro.gob.mx/robots.txt", "https://www.congresozac.gob.mx/robots.txt",
     # ADR-097: Campeche and Guerrero publish fixed files
     "https://legislacion.congresocam.gob.mx/robots.txt", "https://congresogro.gob.mx/robots.txt",
+    # ADR-098: Hidalgo and Tlaxcala publish fixed files
+    "https://www.congreso-hidalgo.gob.mx/robots.txt", "https://congresodetlaxcala.gob.mx/robots.txt",
 }  # fmt: skip
 GTO = BY_KEY["CC_GTO"]
 # ADR-095: Baja California Sur (Word), Yucatán (prepared), Mérida and every new US source are inbox-only
@@ -66,11 +68,14 @@ ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_DGO", "_QROO", "_COL", "_PUE"
     "CP_GRO",
     "CE_GRO",
 }
+# ADR-098: Tabasco files each reform under its upload month
+ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB")}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
     | ADR095_INBOX
     | ADR096_INBOX
     | ADR097_INBOX
+    | ADR098_INBOX
 )
 
 

@@ -2495,6 +2495,78 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Veracruz and San Luis Potosí when their sites answer; the six live hidden articles at their next version or rebuild;
   Sonora's page headers (the `page-headers` dry run also matches CC_SON, already loaded; not applied).
 
+- ADR-098 (Accepted 2026-12-07, at the owner's request "agrega Tabasco Hidalgo y Tlaxcala"; sources and scope decided
+  by Claude under the owner's delegation): Tabasco, Hidalgo and Tlaxcala by branch, from official sources only.
+  Context: ADR-095/096/097's method (one code or law per branch the federal corpus covers) applied to three more
+  states, whose catalog rows exist since migration 0001 (no migration). Options per source: the Congress' own file
+  (taken), copies elsewhere (rejected, ADR-053). Decision: 23 documents into the live generation 4 (same embedder,
+  chunker version and thresholds; 24 643 chunks, 0 over the window). Tabasco 7 (its Código de Procedimientos Civiles
+  is listed with its 2019 reform; every file sits under its upload month, so all are inbox-only); Hidalgo 9 (with its
+  Ley para la Familia and Código de Procedimientos Familiares; fixed names); Tlaxcala 7 (its fiscal code is the Código
+  Financiero; the codes in archivo/leyes2020, fixed names; the older links archivo/leyes/L036.pdf and L047.pdf answer
+  404). Sources, dates and rules: data/corpus/MANIFEST.md.
+  Found while loading, each checked against every stored Docling output (148 `.raw.txt`, old and new clean-up
+  compared line by line): (1) Hidalgo's Civil Code prints a "¬" glyph around its repealed headings and some divisions
+  ("- ¬Artículo 3040.-¬ (DEROGADO, ...)"; 84 lines; no other text has the character): the clean-up drops it, and the
+  list marker rule then applies; (2) a stray period after "Artículo" at the start of a line ("Artículo.- 103.-",
+  "Artículo.-120.-", "Artículo. 179.") hid the heading from the grammar in Hidalgo (4), Tabasco (2) and Tlaxcala (2):
+  the clean-up removes it; (3) "-ARTÍCULO 220.-" (Tabasco): the marker rule of ADR-097 now accepts a dash with no
+  space. Rule (2) also matches one line in each of CC_COL, CC_JAL, CC_QRO, CC_YUC and CE_CHIS, which are stored and
+  live: their texts are NOT rewritten (live chunks, ADR-006) and get the fix with their next version, as ADR-053 did.
+  It is a clean-up rule, not a grammar change, so no stored text parses differently. (4) `page-headers` also drops
+  the title Tabasco's electoral law prints on every page (231 lines). (5) The watcher reads Tabasco's "Última reforma
+  mediante Decreto N publicado en el Periódico Oficial ... de fecha D de mes de AAAA" (the publication date, never the
+  decree's own: CPC_TAB's header has both); Hidalgo's and Tlaxcala's headers were already read; no stored text's date
+  changes. (6) The citation grammar names the 23 laws (states TAB, HGO, TLAX; "Ley Electoral y de Partidos
+  Políticos", "Ley Estatal del Procedimiento Administrativo"); the CPEUM and Código Civil lookaheads exclude the
+  three states. After the clean-up every text reads every article its source prints, except two known limits:
+  CF_TLAX art. 218 is printed without a period ("Artículo 218 Serán") and stays inside art. 217 (ADR-097's limit),
+  and CE_TLAX art. 272, whose text the SCJN revived, has no heading in the source.
+  Evidence. Suite `evals/golden/golden_mx_states5_v1.jsonl` (13 ai-draft cases: homicide, the lease contract and
+  marriage age in all three states with the other two and Puebla/Guerrero as distractors, an exact identifier, a
+  cross-lingual case, and two refusals on topics neither the state nor the federation covers, unlike ADR-097's
+  ge3-018): retrieval-only `golden-20261207T165828Z-adr098-mx-states5-retrieval` recall 11/11, leakage 0, distractor
+  rate 0, refusals 2/2 at the gate; full `golden-20261207T170415Z-adr098-mx-states5-full` (gemma4:26b): answered 6 of
+  11, refusals 2/2, citation precision 1.00, gold cited 6/6, regenerations 0, leakage 0. The five false refusals are
+  all tau-gate refusals (`retrieval.below_threshold`) with the gold at rank 2-5: the short-unit pattern of ADR-022 and
+  ADR-097, left as is (tuning tau on 11 ai-draft cases would overfit, ADR-033). Regression, retrieval-only, case by
+  case ignoring version suffixes against ADR-097's runs (`golden-20261207T1704..-1725..Z-adr098-regress-*`): 10 of 11
+  suites identical; golden_states_v1 differs only in gs1-007, whose context holds other paragraphs of Guanajuato's
+  art. 10 after that code's real reform of 2026-11-25 (gold still rank 1). The suites first differed in 5 cases
+  because the daily reform watcher had loaded new versions of CC_GTO and CA_LABOR_CODE that morning: 5 eval ids
+  (lineage `unchanged`) were re-pointed, and the CA_LABOR_CODE version turned out to be corrupt (ADR-099). tau
+  re-checked on probe set v3 (`tau-20261207T172831Z`): AUC 0.903, at 0.58 covered answered 87.1 %, absent refused
+  68.2 %, identical; 0.58 kept (record updated by hand); doctor 60/61 (CONST_ZAC's source failed, as before); 2 460
+  tests pass.
+  Consequences: (+) 23 documents (271 in all); (−) all cases ai-draft; gate refusals of short units with the gold
+  retrieved; Tabasco is inbox-only. Pending: a person reviews each site's terms of use and the version dates; lawyer
+  review of the 13 cases; the stray period in the five live texts at their next version.
+
+- ADR-099 (Accepted 2026-12-07, found while evaluating ADR-098, decided by Claude under the owner's delegation): A
+  cached California section text is reused only for the same row of the official table, and the Labor Code version
+  that the stale cache corrupted is replaced by the official text as a new version.
+  Context: the reform watcher reads California's yearly archive by byte ranges and caches each section text by its
+  `.lob` file name (ADR-026). On 2026-12-07 a rebuilt archive renumbered those files; the cache handed 656 of 2 636
+  Labor Code sections the text of ANOTHER section (§ 226, wage statements, carried § 510's overtime rule), and the
+  watcher ingested it as version 2026.12.07 (lineage: 574 amended, 392 removed, 326 added). A citation of § 226
+  would have shown § 510's text: correct provenance, wrong law, which the validator cannot see. Nothing in the run
+  flagged it; it was found because the ADR-098 regression saw California cases change. Options: (A) key the cache by
+  the row (`.lob` name, section number, row id, version id, effective date); (B) drop the cache and read every
+  section every week (~2 700 requests each time); (C) also re-activate the 2025 version in place (rejected: a data
+  step around invariant 3, with the lineage pointing the other way). Decision: A for the code (`_cache_key` in
+  `app/ingestion/leginfo.py`; a key of the old scheme never matches, so the next run reads every section once), and
+  the official text re-extracted with no cache (`scripts/extract_ca_code.py LAB`) and loaded through the inbox as
+  version `2026.12.07r091914`. That text is byte-identical to the 2025 seed: the archive changed file names, not law.
+  Every live unit now equals its 2025 text (5 643 units, 0 differences, 0 missing ids); the corrupt version keeps its
+  rows, retired (valid_to = 2026-12-07), and both changes stay in `corpus_changes`. No message, saved source or link
+  of any firm cites the California Labor Code, so no reform alert was shown for the false change. Evidence: the
+  regression test `test_a_renumbered_archive_never_serves_one_sections_cached_text_under_another` (fails with the old
+  key: § 200 came out with § 201's text); the comparison above; golden_v2, states and multi-issue re-run identical to
+  ADR-097's runs after re-pointing. Consequences: (+) a renumbered archive costs one full read instead of a silent
+  corruption; (−) the extraction has no independent check that a section's text belongs to it. Pending: a watcher
+  check that refuses a version in which many sections take another section's old text verbatim (the signature of
+  this failure: 656 moved, 0 genuinely new).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
