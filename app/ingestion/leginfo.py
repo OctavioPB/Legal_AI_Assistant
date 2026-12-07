@@ -9,8 +9,8 @@ is the official machine-readable route. This module:
   (`LAW_SECTION_TBL.dat`, ~6 MB compressed) and only the section texts (`.lob`) it needs;
 * rebuilds the code's text exactly as `scripts/extract_ca_code.py` did for the seed
   (`extract_code`), so an unchanged code compares equal;
-* keeps a cache of section texts by `.lob` name: a weekly update re-reads only the sections whose
-  row changed. The first run reads every section once.
+* keeps a cache of section texts by row (`.lob` name, section and row ids; ADR-099): a weekly
+  update re-reads only the sections whose row changed. The first run reads every section once.
 """
 
 from __future__ import annotations
@@ -129,6 +129,17 @@ def _clean(v: str) -> str | None:
     return None if v == "NULL" else v.strip("`")
 
 
+def _cache_key(c: list[str]) -> str:
+    """ADR-099: a cached section text belongs to one ROW, not to a file name. A new yearly archive
+    renumbers its .lob files (on 2026-12-07 a name-only key gave 656 of 2 636 Labor Code sections
+    another section's text), so the key holds the .lob name, the section number, the row id, the
+    version id and the effective date; a key written by the old scheme (a bare .lob name) never
+    matches, so the first run after this change reads every section again."""
+    return "\t".join(
+        (c[14], _clean(c[2]) or "", c[0], c[7] if len(c) > 7 else "", c[6] if len(c) > 6 else "")
+    )
+
+
 def _paragraphs(xml: str) -> list[str]:
     paras = [
         html.unescape(re.sub(r"<[^>]+>", "", p)).strip()
@@ -173,13 +184,14 @@ def extract_code(
     last: tuple[str | None, ...] | None = None
     for c in chosen:
         lob = c[14]
-        if lob in cache:
-            paras = list(cache[lob])
+        key = _cache_key(c)
+        if key in cache:
+            paras = list(cache[key])
         else:
             xml = z.read(lob).decode("utf-8", errors="replace") if lob in names else ""
             reads += lob in names
             paras = _paragraphs(xml)
-        used[lob] = paras
+        used[key] = paras
         head = tuple(_clean(c[i]) for i in (8, 9, 10, 11, 12))
         if head != last:
             d, t, p, ch, ar = (h or "-" for h in head)
