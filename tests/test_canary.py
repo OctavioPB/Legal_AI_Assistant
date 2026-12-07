@@ -42,6 +42,8 @@ ROBOTS = {
     "https://congresocoahuila.gob.mx/robots.txt", "https://gaceta.congresosinaloa.gob.mx:3001/robots.txt",
     "https://www.congresochiapas.gob.mx/robots.txt",
     "https://site.legislaturaqueretaro.gob.mx/robots.txt", "https://www.congresozac.gob.mx/robots.txt",
+    # ADR-097: Campeche and Guerrero publish fixed files
+    "https://legislacion.congresocam.gob.mx/robots.txt", "https://congresogro.gob.mx/robots.txt",
 }  # fmt: skip
 GTO = BY_KEY["CC_GTO"]
 # ADR-095: Baja California Sur (Word), Yucatán (prepared), Mérida and every new US source are inbox-only
@@ -58,7 +60,18 @@ ADR096_INBOX = {
     or k.startswith(("WA_", "IL_", "NM_"))
     or (k.startswith("AZ_") and k != "AZ_LABOR")
 } | {"CC_COAH", "CP_COAH", "CP_CHIS", "CF_CHIS", "CC_CHIS", "CPC_CHIS", "CONST_CHIS"}  # fmt: skip
-INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"} | ADR095_INBOX | ADR096_INBOX
+# ADR-097: Durango (prepared), Quintana Roo, Colima and Puebla (a new name per reform, or prepared) and
+# the two prepared Guerrero texts are inbox-only
+ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_DGO", "_QROO", "_COL", "_PUE"))} | {
+    "CP_GRO",
+    "CE_GRO",
+}
+INBOX_ONLY = (
+    {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+    | ADR095_INBOX
+    | ADR096_INBOX
+    | ADR097_INBOX
+)
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:

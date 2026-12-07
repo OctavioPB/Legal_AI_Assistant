@@ -48,6 +48,14 @@
   the PDF's own text layer, line breaks inside a paragraph joined, no word changed. Washington, Illinois and New Mexico
   are converted by `extract_us_statutes.py wa|wa-const|il|nm|nm-const`. A node with no text is no chunk (it would
   fail `chunks_span_ck`; no loaded text had one).
+- ADR-097: an article line that holds a form's blank ("el señor ....................") is an article, not an index
+  entry: the nav rule for an article line now needs it to be short (<= 300 characters; headings keep the old rule).
+  Found loaded: the holographic-will article (CCF 1555, CC_NL 1452, CC_BCS 1470, CC_QRO 1448), CONST_COAH 184 and
+  CPC_SIN 466 are stored hidden as navigation; they become citable with each document's next version or the next
+  index rebuild (the text checksum refuses re-ingesting identical text). The Docling clean-up drops a list marker or
+  a quotation mark before a CAPITAL heading with its ".-" (Colima). Declared preparation rules `decree-notes`,
+  `plural-headings`, `dotted-index`, `page-headers` and `ojp-front` (Puebla's reform table, index and footnote
+  marks); each was checked to leave every loaded text's parse identical.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

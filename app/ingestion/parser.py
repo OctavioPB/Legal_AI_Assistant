@@ -58,6 +58,14 @@ _ART_HEAD = r"Art(?:[ií]culo|\.)[ \t]*\d+(?:[ \t]*[oº°])?(?:[ \t-]*(?:Bis|Ter
 _LIST_BEFORE_ARTICLE = re.compile(
     rf"^[ \t]*(?:[-*•]|\d{{1,4}}\.)[ \t]+(?=(?:{_NOTE})?{_ART_HEAD})", re.M
 )
+# ADR-097: Colima's Civil Code writes its headings in capitals ("ART. 136.-") and Docling renders
+# some of them as list items ("- ART. 136.- ...") or opens them with the quotation mark of a reform
+# decree ('"ART. 35.- ...'). The marker or the quotation mark is dropped before a CAPITAL heading
+# that carries its ".-"; anything else is left alone. Measured on every stored Docling output.
+_ART_HEAD_UP = r"ART(?:[IÍ]CULO|\.)[ \t]*\d+(?:[ \t]*[oº°])?(?:[ \t-]*(?:BIS|TER|QU[AÁ]TER|[A-Z]))?"
+_MARK_BEFORE_ART_UP = re.compile(
+    rf"^[ \t]*(?:[-*•][ \t]+|[\"“])(?=(?:{_NOTE})?{_ART_HEAD_UP}[ \t]*\.[ \t]*-)", re.M
+)
 # not after ")": "(REFORMADO, P.O. ...) Art. 2o.-" is a note on its own heading line (the grammar's)
 _GLUED_ART = re.compile(
     rf"(?<=[.;:])[ \t]+(?=(?:{_NOTE})?{_ART_HEAD}[ \t]*\.[ \t]*-?[ \t]*[A-ZÁÉÍÓÚÑ(])"
@@ -175,6 +183,7 @@ def clean_docling_text_with_report(raw: str, *, pages: int | None = None) -> tup
     text = _PAGE_NUMBER.sub("", text)  # isolated page numbers would become loose "párrafos"
     text = _GLUED_HEADING.sub("\n", text)
     text = _LIST_BEFORE_ARTICLE.sub("", text)
+    text = _MARK_BEFORE_ART_UP.sub("", text)
     text = _GLUED_ART.sub("\n", text)
     text = _GLUED_AFTER_DATE.sub("\n", text)
     text = _GLUED_AFTER_REPEAL.sub("\n", text)

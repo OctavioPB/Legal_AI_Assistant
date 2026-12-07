@@ -151,3 +151,23 @@ bandeja.
 | Washington | lawfilesext.leg.wa.gov (servidor de archivos de la Legislatura; app.leg.wa.gov prohíbe todo en su robots.txt y no se usó), un archivo por sección: título 9A, cap. 10.01/10.31/10.73, 26.09/26.16/26.19, 4.16/4.22/4.28/4.84, 62A.2, 82.04/82.08, 29A.04/29A.08, 34.05, 49.12/49.46/49.48/49.60, 64.04; la Constitución combinada | `extract_us_statutes.py wa`, `wa-const` (las NOTES con textos superados se descartan) |
 | Illinois | www.ilga.gov/ftp/ILCS, un archivo por sección, `Crawl-delay: 10` respetado; la Constitución de lrb.ilga.gov (una página por artículo): 750 ILCS 5, 720 ILCS 5 (arts. 1, 2, 4, 6, 7, 9, 12, 16, 19), 725 ILCS 5 (103, 110), 735 ILCS 5 (XIII), 810 ILCS 5 (2), 35 ILCS 5 (201-203), 10 ILCS 5 (3, 4), 5 ILCS 100, 820 ILCS 105 y 115, 775 ILCS 5 (1, 2) | `extract_us_statutes.py il`, `il-const` (notas editoriales y «(Source: …)» descartadas) |
 | New Mexico | nmonesource.com (Compilation Commission), un PDF por capítulo del NMSA sin anotar (1, 7, 12, 28, 30, 31, 37, 40, 50, 55) y la Constitución, `Crawl-delay: 10` respetado | `extract_us_statutes.py nm`, `nm-const` (anotaciones e historia descartadas) |
+
+## Ampliación 2026-12-06: Durango, Quintana Roo, Colima, Campeche, Guerrero y Puebla (ADR-097)
+
+Mismas reglas (fuentes oficiales, robots.txt, una petición por archivo, User-Agent genérico, pausas). Ramas por
+estado: constitución, civil, penal, procedimientos civiles, fiscal, electoral y procedimiento o justicia
+administrativa. Revisión pendiente por una persona: términos de uso y fechas de vigencia.
+
+| Entidad | Fuente oficial | Formato | Notas |
+|---|---|---|---|
+| Durango | congresodurango.gob.mx/Archivos/legislacion/<NOMBRE>.pdf (nombres fijos) | PDF | cada página repite «FECHA DE ÚLTIMA REFORMA: …»: `prep_mx_state_text.py page-headers` en los siete textos |
+| Quintana Roo | documentos.congresoqroo.gob.mx/{leyes,codigos}/… (un nombre nuevo por reforma) | PDF | la Constitución abre con un índice de contenido: `dotted-index`, y repite «XVIII Legislatura …» en cada página: `page-headers`; el Código de Procedimientos Civiles está abrogado (rige el Código Nacional) y no se cargó |
+| Colima | congresocol.gob.mx/web/Sistema/uploads/LegislacionEstatal/… (nombres con la fecha de reforma); lista: `plantilla_datos.php` de la página de legislación (servicio de la página, autorizado el 2026-12-01) | PDF | el Código Civil escribe «ART. 136.-»: la limpieza de Docling quita la viñeta o la comilla que Docling pone antes de ese encabezado; el de Procedimientos Civiles escribe «Artículos 129.- Derogado»: `plural-headings` (12) |
+| Campeche | legislacion.congresocam.gob.mx/~documents/<sección>/<ley>/?layout=file (URL fija) | PDF | cada archivo dice «DOCUMENTO PARA CONSULTA, SIN VALIDEZ LEGAL» (como toda compilación; la validez es del Periódico Oficial) |
+| Guerrero | congresogro.gob.mx/legislacion/… (nombres fijos); su robots.txt solo trae comentarios de «content signals» de Cloudflare, sin señales ni prohibiciones | PDF | el Código Penal y la ley electoral ponen la nota de reforma y su decreto antes del encabezado en la misma línea: `decree-notes`; el título en falsa negrita («C CCÓ ÓÓD») en cada página: `page-headers` |
+| Puebla | ojp.puebla.gob.mx/media/k2/attachments/… (Orden Jurídico Poblano; robots.txt 404 = permitido) | PDF | cada archivo abre con la tabla de reformas y un índice con puntos: `ojp-front`, que también quita el número de nota al pie pegado al encabezado («Artículo 26 7»); el texto de las notas al pie («7 Artículo reformado el 14/sep/1998.») queda como párrafo, igual que las notas de reforma del DOF |
+
+**No se cargaron.** Veracruz: legisver.gob.mx no resuelve (DNS, SERVFAIL); San Luis Potosí: congresoslp.gob.mx
+rechaza conexiones en 80 y 443. Reintentado el 2026-12-06 con el mismo resultado: caídas, no bloqueos. Las copias en
+portales de transparencia de otras dependencias (Fiscalía de Veracruz, SIPINNA de San Luis Potosí) no son la fuente
+que publica la ley y sus fechas no coinciden; no se usaron. Sesiones de VER y SLP ven solo la ley federal.

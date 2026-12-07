@@ -2429,6 +2429,72 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Tamaulipas' Constitution, Guadalajara, Pénjamo and La Piedad by the inbox; the reversed constitution form for the
   other states.
 
+- ADR-097 (Accepted 2026-12-06, at the owner's request "agrega los estados en México de: Veracruz, Durango, San Luis
+  Potosí, Colima, Guerrero, Campeche, Puebla y Quintana Roo"; sources and scope decided by Claude under the owner's
+  delegation): Six more Mexican states by branch, from official sources only; Veracruz and San Luis Potosí are not
+  loaded because their Congress sites did not answer.
+  Context: ADR-095/096's method (one code or law per branch the federal corpus covers: constitution, civil, criminal,
+  civil procedure, fiscal, electoral, administrative procedure) applied to the owner's list. Options for Veracruz and
+  San Luis Potosí, whose Congress hosts failed (legisver.gob.mx: DNS SERVFAIL; congresoslp.gob.mx: connections refused
+  on 80 and 443, retried on 2026-12-06): (A) copies on other agencies' transparency portals (Fiscalía de Veracruz,
+  SIPINNA of San Luis Potosí), (B) unofficial copies (Justia, CNDH), (C) record them and wait. Decision: C. A copy on
+  another agency's portal is not the publishing source and their dates conflict (2021, 2022, 2025 for the same
+  Veracruz code); B was rejected in ADR-053. Their catalog rows exist since migration 0001; a session there sees
+  federal law only (jurisdictions.md).
+  Loaded (41 documents, 45 778 chunks, live generation 4, same embedder, chunker version and thresholds; no
+  migration): Durango 7, Quintana Roo 6 (its Code of Civil Procedure is abrogated in favour of the national code),
+  Colima 7 (its lists read through `plantilla_datos.php`, the service the official page calls, under the owner's
+  authorization of 2026-12-01), Campeche 7, Guerrero 7, Puebla 7 (Orden Jurídico Poblano). Campeche and the five
+  Guerrero texts without a preparation rule keep their official URL; the rest are inbox-only (a new file name per
+  reform, or a declared preparation rule). Sources, dates and rules: data/corpus/MANIFEST.md.
+  Found while loading and handled, each checked against every loaded text (`mx_snapshot` node lists, reform dates of
+  all stored texts): (1) the Docling clean-up drops a list marker or a quotation mark before a CAPITAL heading with its
+  ".-" (Colima's "- ART. 136.-", '"ART. 35.-'; of 93 stored Docling outputs only CC_COL and CC_CHIS change, and CC_CHIS
+  is stored from its text layer, ADR-096); (2) declared preparation rules `decree-notes` (Guerrero: "(REFORMADO ...)
+  DECRETO 686 ARTÍCULO 187."), `plural-headings` (Colima: "Artículos 129.- Derogado"), `dotted-index` (Quintana Roo's
+  Constitution), `page-headers` (Durango's "FECHA DE ÚLTIMA REFORMA" on every page, Quintana Roo's legislature line,
+  Guerrero's title in fake bold) and `ojp-front` (Puebla: the reform table and dotted index before the code, and the
+  footnote superscript on a heading, "Artículo 26 7" and once glued, "Artículo 3532" for art. 35); every Puebla text
+  then reads all its printed articles (CC_PUE 3 546); (3) the watcher reads Durango's, Colima's, Guerrero's and Quintana
+  Roo's header dates; no stored text's date changes; (4) the citation grammar names the 41 laws with their state,
+  Guerrero's "Número N" and Quintana Roo's "Procedimientos y de Justicia Administrativa" included.
+  FOUND IN LIVE DATA: the navigation rule read an article line holding a form's blank ("el señor ....................")
+  as an index entry. Colima's art. 1451 was swallowed; the same holographic-will article is stored hidden as
+  navigation in the CCF (art. 1555), Nuevo León (1452), Baja California Sur (1470) and Querétaro (1448), and so are
+  Coahuila's Constitution art. 184 and Sinaloa's Code of Civil Procedure art. 466. Options: (a) leave the rule;
+  (b) fix it for new parses and record the live units; (c) a new index generation now. Decision: b. An article line
+  is an index entry only if it is at most 300 characters (headings keep the old rule: Sonora's index has long
+  CAPÍTULO entries); the six live documents keep the hidden unit until their next version (the watcher refuses
+  identical text by checksum) or the next index rebuild, which re-parses live law from its source and is measured
+  like any rebuild (ADR-006). Tests in tests/ingestion/test_corpus_expansion_2026_12c.py.
+  Evidence. Suite `evals/golden/golden_mx_states4_v1.jsonl` (19 ai-draft cases: homicide and the lease contract in all
+  six states with the other five as distractors, marriage age, an exact identifier, a cross-lingual case, Veracruz and
+  San Luis Potosí as refusals): retrieval-only `golden-20261207T000613Z-adr097-mx-states4-retrieval` recall 14/17,
+  leakage 0/19, distractor rate 0; full `golden-20261207T002016Z-adr097-mx-states4-full` (gemma4:26b): answered 12 of
+  17 (false refusal 5/17), refusals 2/2, citation precision 1.00, gold cited 11/12, regenerations 3/19, leakage 0.
+  The misses: four refused by the tau gate although the gold is at rank 1-2 (short units: Colima's homicide definition,
+  Quintana Roo's lease, Colima's and Guerrero's marriage age), the pattern ADR-022 saw for short units; Puebla's
+  marriage age (art. 300) is never retrieved and the answer cites CCF art. 148, with ADR-054's notice; the cross-
+  lingual case refused by the validator. FOUND BY THE RUN: ge3-018 (homicide in Veracruz) was written as a refusal,
+  but a Veracruz session stacks federal law and the CPF defines homicide; it passed the gate and was refused by the
+  validator (the model declined): the case is wrong as written, left for a lawyer (as ADR-095's gs1-025).
+  Regression, retrieval-only, case by case ignoring version suffixes against ADR-096's runs
+  (`golden-20261207T0015..-0024..Z-adr097-regress-*`, `...-repointed-*`): MX states 2 and 3, US branches, US states 2,
+  federal codes, temporal and multi-issue identical; the main, states and branches suites differ only in units of
+  the LISR, LIVA and Baja California code, whose new versions the daily reform watcher loaded on 2026-12-03 (LISR
+  2026.11.13, CC_BC 2026.12.03, CONST_SIN and CP_SIN 2026.11.30), with every gold kept (two ranks better) once the
+  five eval ids those versions retired were re-pointed (four unchanged, one amended distractor). tau re-checked on
+  probe set v3 (`tau-20261207T003104Z`): AUC 0.903, one absent wording moved 0.532 -> 0.535, identical rates at 0.58
+  (covered answered 87.1 %, absent refused 68.2 %); 0.58 kept (record updated by hand); doctor 58 passed, 3
+  operational warnings (watcher and news last ran 2026-12-03; CONST_ZAC failed then).
+  Consequences: (+) 41 new documents (248 in all); (−) all cases ai-draft; Guerrero's Constitution art. 13 and
+  electoral law art. 212 are printed without the period after the number and stay inside the previous article
+  (a grammar limit); Puebla's footnote texts ("7 Artículo reformado el 14/sep/1998.") stay as paragraphs, like DOF
+  reform notes; Puebla's dates come from each file's reform table and are inbox data, not read by the watcher.
+  Pending: a person reviews each site's terms of use and the version dates; lawyer review of the 19 cases (ge3-018);
+  Veracruz and San Luis Potosí when their sites answer; the six live hidden articles at their next version or rebuild;
+  Sonora's page headers (the `page-headers` dry run also matches CC_SON, already loaded; not applied).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

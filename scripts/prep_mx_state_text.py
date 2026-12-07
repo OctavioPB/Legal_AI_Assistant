@@ -5,6 +5,11 @@
     uv run python -I scripts/prep_mx_state_text.py repealed-run <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py titled-articles <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py leading-notes <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py decree-notes <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py plural-headings <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py dotted-index <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py page-headers <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py ojp-front <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -41,11 +46,45 @@ titled-articles (ADR-096): Coahuila's Penal Code (2017) heads each article "Art�
 leading-notes (ADR-096): Chiapas' Penal Code prints an article's reform note on the same line,
   before its heading: "(REFORMA PUBLICADA EN EL P.O. NÚM. 267 ...) Artículo 7.- Cuando ...".
   The line is broken after the note, so the heading opens its own line; no character changes.
+
+decree-notes (ADR-097): Guerrero's Penal Code prints the reform note AND the decree number before
+  the heading, on one line: "(REFORMADO, P. O. EDICIÓN No. 21 ...) DECRETO 686 Artículo 189.
+  Reparación del daño". A line that opens with a note in parentheses is broken after "DECRETO
+  <number>" when a heading follows; no character changes.
+
+plural-headings (ADR-097): Colima's Code of Civil Procedure heads some repealed articles in the
+  plural, "Artículos 384.- DEROGADO P.O. ...", one article per line. Where the plural word opens a
+  line and a single number with ".-" follows, it becomes "Artículo" (the heading word restored);
+  nothing else changes.
+
+dotted-index (ADR-097): Quintana Roo's Constitution opens with an index ("ÍNDICE DE CONTENIDO")
+  whose entries carry a dot leader ("TITULO QUINTO ........ 41") or are bare headings and article
+  numbers ("Artículo 54.-"); the grammar would read them as real divisions and empty articles.
+  Before the first "Artículo 1", the lines from the "ÍNDICE" heading through the last line with a
+  dot leader are dropped (front matter); nothing after them changes.
+
+page-headers (ADR-097): Durango's codes repeat "FECHA DE ÚLTIMA REFORMA: ..." (sometimes wrapped
+  onto a second line, "87/2026 DEL 28 DE SEPTIEMBRE DE 2026."), Quintana Roo's Constitution "XVIII
+  Legislatura del Estado Libre y Soberano de Quintana Roo.", and Guerrero's codes their title in
+  fake bold ("C CCÓ ÓÓD DDI") at the top of every page; they end in a period, so the generic
+  clean-up keeps them. A line of one of those shapes that repeats at least 20 times is kept once,
+  its first time (the reform date is read from it), and dropped everywhere else; nothing else
+  changes.
+
+ojp-front (ADR-097): every file of the Orden Jurídico Poblano opens with a table of the law's
+  reforms ("REFORMAS / Publicación / Extracto del texto", whose extracts quote article numbers) and
+  then an index with dot leaders. The lines from "REFORMAS" through the last dot-leader line before
+  the first "Artículo 1" that is followed by its own text are dropped; the title lines above the
+  table and the code itself are kept. A bare heading followed by its footnote's superscript
+  ("Artículo 26 7") loses that number, and so does a heading whose number jumps far past the
+  sequence while its leading digits are the next article ("Artículo 3532" after art. 34: art. 35,
+  footnote 32); no article text changes.
 """
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -123,6 +162,142 @@ def leading_notes(lines: list[str]) -> tuple[list[str], int]:
     return out, n
 
 
+_DECREE_NOTE = re.compile(r"^(\(.*?\bDECRETO\s+\d+)\s+((?:Art[ií]culo|ART[ÍI]CULO)\s+\d+.*)$")
+
+
+def decree_notes(lines: list[str]) -> tuple[list[str], int]:
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        m = _DECREE_NOTE.match(line)
+        if m:
+            out += [m[1].rstrip(), m[2]]
+            n += 1
+        else:
+            out.append(line)
+    return out, n
+
+
+_DOTTED = re.compile(r"\.{5,}")
+_INDEX = re.compile(r"^\s*[ÍI]NDICE\b", re.I)
+_FIRST_ART = re.compile(r"^Art[ií]culo\s+1(?:o|º|°)?\s*\.?-?\s", re.I)
+
+
+def dotted_index(lines: list[str]) -> tuple[list[str], int]:
+    first = next((i for i, line in enumerate(lines) if _FIRST_ART.match(line)), 0)
+    start = next((i for i in range(first) if _INDEX.match(lines[i])), None)
+    dotted = [i for i in range(first) if _DOTTED.search(lines[i])]
+    if start is None or not dotted:
+        return lines, 0
+    end = dotted[-1]
+    return lines[:start] + lines[end + 1 :], end + 1 - start
+
+
+# page headers of Durango, Quintana Roo and Guerrero that Docling leaves in the text
+_PAGE_HEADER = re.compile(
+    r"^(?:FECHA DE [ÚU]LTIMA REFORMA\b.*"
+    r"|\d+/\d{4} DEL \d{1,2} DE [A-ZÁÉÍÓÚ]+ DE \d{4}\.?"
+    r"|XVIII Legislatura del Estado Libre y Soberano de Quintana Roo\.)$"
+)
+_HEADER_MIN_REPEATS = 20
+
+
+def _doubled(line: str) -> bool:
+    """Guerrero's titles in fake bold: every letter printed two or three times ("C CCÓ ÓÓD DDI")."""
+    s = line.replace(" ", "")
+    if len(s) < 20:
+        return False
+    same = sum(1 for a, b in itertools.pairwise(s) if a == b)
+    return same / (len(s) - 1) >= 0.45
+
+
+def page_headers(lines: list[str]) -> tuple[list[str], int]:
+    counts: dict[str, int] = {}
+    for line in lines:
+        counts[line.strip()] = counts.get(line.strip(), 0) + 1
+    seen: set[str] = set()
+    out: list[str] = []
+    for line in lines:
+        key = line.strip()
+        header = counts[key] >= _HEADER_MIN_REPEATS and (_PAGE_HEADER.match(key) or _doubled(key))
+        if header and key in seen:
+            continue
+        seen.add(key)
+        out.append(line)
+    return out, len(lines) - len(out)
+
+
+_PLURAL = re.compile(r"^Art[ií]culos(?=\s+\d+(?:\s+(?:Bis|Ter|Quáter))?\.-)")
+
+
+def plural_headings(lines: list[str]) -> tuple[list[str], int]:
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        new = _PLURAL.sub("Artículo", line)
+        n += new != line
+        out.append(new)
+    return out, n
+
+
+_OJP_REFORMS = re.compile(r"^\s*REFORMAS\s*$")
+_ART_ONE = re.compile(r"^\s*Art[ií]culo\s+1(?:o|º|°)?\s*(?:[.\-]+.*)?$", re.I)
+_ANY_ART = re.compile(r"^\s*Art[ií]culo\s+\d", re.I)
+
+
+def ojp_front(lines: list[str]) -> tuple[list[str], int]:
+    """Drop the reform table and the dotted index the Orden Jurídico Poblano prints first."""
+    start = next((i for i, line in enumerate(lines) if _OJP_REFORMS.match(line)), None)
+    if start is None:
+        return lines, 0
+    body = None
+    for i in range(start, len(lines)):
+        if not _ART_ONE.match(lines[i]):
+            continue
+        nxt = next((x for x in lines[i + 1 :] if x.strip()), "")
+        if not _DOTTED.search(nxt) and not _ANY_ART.match(nxt) and not _DOTTED.search(lines[i]):
+            body = i
+            break
+    if body is None:
+        return lines, 0
+    dotted = [i for i in range(start, body) if _DOTTED.search(lines[i])]
+    if not dotted:
+        return lines, 0
+    end = dotted[-1]
+    out = lines[:start] + lines[end + 1 :]
+    marks = 0
+    prev = 0
+    for i, line in enumerate(out):
+        m = _FOOTNOTE_MARK.match(line)
+        if m:
+            out[i] = m.group(1)
+            marks += 1
+            prev = int(re.findall(r"\d+", m.group(1))[0])
+            continue
+        g = _GLUED_MARK.match(line)
+        if g:
+            num = g.group(2)
+            if int(num) > prev + 20:
+                # "Artículo 3532": article 35 and its footnote 32 printed without a space
+                cut = next(
+                    (k for k in range(len(num) - 1, 0, -1) if prev < int(num[:k]) <= prev + 3), None
+                )
+                if cut is not None:
+                    out[i] = g.group(1) + num[:cut]
+                    marks += 1
+                    num = num[:cut]
+            prev = int(num)
+    return out, end + 1 - start + marks
+
+
+# "Artículo 26 7": the number after a bare heading is the superscript of its footnote
+_FOOTNOTE_MARK = re.compile(
+    r"^(\s*Art[ií]culo\s+\d+(?:[\s-]+(?:Bis|Ter|Qu[aá]ter|Quinquies|Sexies))?)\s+\d{1,4}\s*$",
+    re.IGNORECASE,
+)
+_GLUED_MARK = re.compile(r"^(\s*Art[ií]culo\s+)(\d+)\s*$", re.IGNORECASE)
+
+
 def bare_articles(lines: list[str]) -> tuple[list[str], int]:
     n = 0
     out = []
@@ -174,6 +349,11 @@ def main(argv: list[str] | None = None) -> int:
             "repealed-run",
             "titled-articles",
             "leading-notes",
+            "decree-notes",
+            "plural-headings",
+            "dotted-index",
+            "page-headers",
+            "ojp-front",
         ],
     )
     ap.add_argument("src", type=Path)
@@ -187,6 +367,11 @@ def main(argv: list[str] | None = None) -> int:
         "repealed-run": repealed_run,
         "titled-articles": titled_articles,
         "leading-notes": leading_notes,
+        "decree-notes": decree_notes,
+        "plural-headings": plural_headings,
+        "dotted-index": dotted_index,
+        "page-headers": page_headers,
+        "ojp-front": ojp_front,
     }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -197,6 +382,11 @@ def main(argv: list[str] | None = None) -> int:
         "repealed-run": "repealed headings separated or restored",
         "titled-articles": "article titles put on their own line",
         "leading-notes": "reform notes put on their own line",
+        "decree-notes": "reform notes with their decree put on their own line",
+        "plural-headings": "plural heading words restored",
+        "dotted-index": "index lines dropped",
+        "page-headers": "repeated page-header lines dropped",
+        "ojp-front": "reform-table and index lines dropped or footnote marks removed",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

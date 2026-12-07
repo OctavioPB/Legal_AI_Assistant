@@ -132,6 +132,20 @@ _REFORM_DATE_TAMPS = re.compile(
 )
 
 
+# ADR-097, read last, each on the same header line: Durango "FECHA DE ÚLTIMA REFORMA: DEC. 426 P.O.
+# 44 BIS DEL 31 DE MAYO DE 2026.", Colima "ÚLTIMA REFORMA DECRETO 89, P.O. NÚM. 48, SUPL. 5, 17 MAYO
+# 2025.", Guerrero "ÚLTIMA MODIFICACIÓN PUBLICADA EN EL PERIÓDICO OFICIAL ... DE FECHA MARTES 07 DE
+# ABRIL DE 2026." and Quintana Roo's Constitution "Ultima reforma publicada POE 22-06-2026".
+_REFORM_DATE_097 = re.compile(
+    r"(?:FECHA\s+DE\s+[ÚU]LTIMA\s+REFORMA\s*:[^\n]{0,60}?\b(?:DEL?|FECHA)\s+"
+    r"|[ÚU]LTIMA\s+REFORMA\s+DECRETO[^\n]{0,60}?(?:,\s*|\bDEL\s+)"
+    r"|[ÚU]LTIMAS?\s+(?:MODIFICACI(?:[ÓO]N|ONES)|REFORMAS)\s+PUBLICADAS?[^\n]{0,140}?\bFECHA\s+(?:[A-ZÁÉÍÓÚ]+\s+)?)"
+    r"(\d{1,2})\s+(?:DE\s+)?(" + "|".join(_MONTHS) + r")\s+(?:DEL?\s+)?(\d{4})"
+    r"|[ÚU]ltima\s+reforma\s+publicada\s+POE\s+(\d{1,2})-(\d{1,2})-(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -148,6 +162,11 @@ def published_on(text_: str) -> date | None:
         if s:
             mon = s.group(2).lower()
             return date(int(s.group(3)), _MONTHS.get(mon) or int(mon), int(s.group(1)))
+        t = _REFORM_DATE_097.search(head)
+        if t and t.group(1):
+            return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
+        if t:
+            return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
     except ValueError:
         return None
     return None

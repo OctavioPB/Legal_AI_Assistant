@@ -235,11 +235,11 @@ def test_every_static_source_has_an_official_url_now() -> None:
     """ADR-026 C: the four inbox-only sources got their official route. Since the expansion of
     2026-11-28 a source may instead be DECLARED inbox-only (no fixed official file)."""
     assert all((d.source_url or "").startswith("https://") != d.inbox_only for d in BY_KEY.values())
-    from tests.test_canary import ADR095_INBOX, ADR096_INBOX
+    from tests.test_canary import ADR095_INBOX, ADR096_INBOX, ADR097_INBOX
 
     assert {d.key for d in BY_KEY.values() if d.inbox_only} == {
         "CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR",
-    } | ADR095_INBOX | ADR096_INBOX  # fmt: skip
+    } | ADR095_INBOX | ADR096_INBOX | ADR097_INBOX  # fmt: skip
     assert BY_KEY["CA_LABOR_CODE"].fetch == "leginfo"
 
 

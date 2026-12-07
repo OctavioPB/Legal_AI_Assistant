@@ -69,6 +69,11 @@ _APARTADO = re.compile(r"^(?:Apartado\s+)?(?P<l>[A-Z])\s*[.)]\s+(?P<rest>\S.*)$"
 _INCISO = re.compile(r"^(?P<l>[a-z])\)\s*(?P<rest>.*)$")
 _NAV_TITLE = re.compile(r"^(?:[IÍ]NDICE|TABLA DE CONTENIDOS?|CONTENIDO)\s*$", re.IGNORECASE)
 _NAV_LINE = re.compile(r"(?:\.{3,}|\s{2,})\s*\d+\s*$|\.{4,}")
+# ADR-097: an article's index entry is short. An article whose text holds a form's blank ("el señor
+# ....................", the holographic-will article of several civil codes) is longer than any
+# entry and stays an article. A heading keeps the old rule (Sonora's index has long CAPÍTULO
+# entries).
+_NAV_ENTRY_MAX = 300
 # "(Se deroga)", "Artículo 611.- Se deroga.", "I. Se deroga." — derogation as the node's own text,
 # never a sentence that merely mentions it ("la ley que se deroga ...").
 _DEROGA = re.compile(r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?\s*$", re.IGNORECASE)
@@ -249,7 +254,9 @@ def parse(src: str) -> list[Node]:
                 roots.append(nav)
             nav.touch(end, own=True)
             continue
-        if _NAV_LINE.search(stripped) and (_HEADING.match(core) or _ARTICLE.match(core)):
+        if _NAV_LINE.search(stripped) and (
+            _HEADING.match(core) or (_ARTICLE.match(core) and len(stripped) <= _NAV_ENTRY_MAX)
+        ):
             if nav is None:
                 nav = _Open("parrafo", "Índice", "NAV", "n", start)
                 nav.nav = True

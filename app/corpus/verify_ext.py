@@ -30,6 +30,15 @@ _STATES = {
     "CHIS": r"chiapas",
     "SON": r"sonora",
     "TAMPS": r"tamaulipas",
+    # ADR-097
+    "DGO": r"durango",
+    "COL": r"colima",
+    "CAMP": r"campeche",
+    "GRO": r"guerrero",
+    "PUE": r"puebla",
+    "QROO": r"quintana\s+roo",
+    "VER": r"veracruz(?:\s+de\s+ignacio\s+de\s+la\s+llave)?",
+    "SLP": r"san\s+luis\s+potosi",
 }
 _KINDS = {
     "CONST": r"constitucion\s+politica",
@@ -40,10 +49,11 @@ _KINDS = {
     "CP": r"codigo\s+penal",
     "CPC": r"codigo\s+(?:de\s+procedimientos\s+civiles|procesal\s+civil)",
     "CF": r"codigo\s+(?:fiscal|financiero)",
-    "CE": r"(?:codigo\s+electoral|ley\s+electoral|ley\s+de\s+instituciones\s+y\s+procedimientos"
-    r"\s+electorales)",
-    "CPA": r"(?:(?:codigo|ley)\s+de\s+(?:actos\s+y\s+)?procedimientos?\s+administrativos?"
-    r"|ley\s+de\s+justicia\s+administrativa)",
+    "CE": r"(?:codigo\s+electoral|ley\s+electoral|(?:ley|codigo)\s+(?:numero\s+\d+\s+)?de\s+instituciones"
+    r"\s+y\s+(?:procedimientos|procesos)\s+electorales)",
+    "CPA": r"(?:(?:codigo|ley)\s+de(?:l)?\s+(?:actos\s+y\s+)?procedimientos?\s+(?:contencioso\s+)?administrativos?"
+    r"|ley\s+de\s+justicia\s+administrativa"
+    r"|codigo\s+de\s+procedimientos\s+(?:y\s+de|y|de)\s+justicia\s+administrativa)",
 }
 # ADR-096: the municipal regulations of Tijuana and León, named with their municipality
 _MUN = r"(?:\s+(?:para\s+el|del)\s+municipio)?\s+de\s+"

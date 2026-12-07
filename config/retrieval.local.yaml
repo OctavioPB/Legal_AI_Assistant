@@ -1,12 +1,12 @@
 tau: 0.58
-calibration_run: tau-20261202T215114Z
-calibrated_on: '20261201'
+calibration_run: tau-20261207T003104Z
+calibrated_on: '20261206'
 embedder:
   model: bge-m3
   revision: '790764642607'
 reranker: bge-m3-dense-cosine
-absent_refused: 0.712
-covered_answered: 0.878
-n_covered: 90
-n_absent: 66
-caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the NL, BC and JAL re-parse (ADR-087); probe set v2 after the procedural, immigration, tax and electoral laws (ADR-092), where v1's topics still absent refused 77.2% -> 75.4% (1 of 57 wordings), covered unchanged, so 0.58 is kept; probe set v3 after the six states, Mérida and the US branches (ADR-095) moves 'California Family Code' to covered, AUC 0.903, at 0.58 covered answered 87.1% and absent refused 68.2% (v2 before, 87.8% and 71.2%), 0.58 kept; re-checked after five more states, Tijuana, León, IL, WA, NM and Arizona (ADR-096), identical rates, 0.58 kept
+absent_refused: 0.682
+covered_answered: 0.871
+n_covered: 93
+n_absent: 63
+caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the NL, BC and JAL re-parse (ADR-087); probe set v2 after the procedural, immigration, tax and electoral laws (ADR-092), where v1's topics still absent refused 77.2% -> 75.4% (1 of 57 wordings), covered unchanged, so 0.58 is kept; probe set v3 after the six states, Mérida and the US branches (ADR-095) moves 'California Family Code' to covered, AUC 0.903, at 0.58 covered answered 87.1% and absent refused 68.2% (v2 before, 87.8% and 71.2%), 0.58 kept; re-checked after five more states, Tijuana, León, IL, WA, NM and Arizona (ADR-096), identical rates, 0.58 kept; re-checked after Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla (ADR-097), one absent wording moved 0.532 -> 0.535, identical rates, 0.58 kept

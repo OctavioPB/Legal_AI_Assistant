@@ -92,7 +92,8 @@ _LAWS: tuple[LawName, ...] = (
         r"|constitucion\s+(?:politica\s+)?federal|carta\s+magna"
         r"|\bconstitucion\b(?!\s+(?:politica\s+)?(?:del|de\s+la|para|de)\s+(?:estado|ciudad|nuevo|baja|"
         r"jalisco|california|guanajuato|michoacan|aguascalientes|queretaro|zacatecas|yucatan|"
-        r"coahuila|sinaloa|chiapas|sonora|tamaulipas))",
+        r"coahuila|sinaloa|chiapas|sonora|tamaulipas|durango|colima|campeche|guerrero|puebla|"
+        r"quintana|veracruz|san\s+luis))",
         "Constitución Política de los Estados Unidos Mexicanos",
     ),
     LawName(
@@ -235,7 +236,8 @@ _LAWS: tuple[LawName, ...] = (
 _LAWS = tuple(LawName(k, pat, label) for k, pat, label in mx_state_laws()) + _LAWS
 _AMBIGUOUS = re.compile(
     r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+(?:nuevo|aguascalientes|queretaro|zacatecas|"
-    r"yucatan|baja|coahuila|sinaloa|chiapas|sonora|tamaulipas)))"
+    r"yucatan|baja|coahuila|sinaloa|chiapas|sonora|tamaulipas|durango|colima|campeche|guerrero|"
+    r"puebla|quintana|veracruz|san\s+luis)))"
 )
 _ANY_LAW = re.compile("|".join(f"(?:{law.pattern})" for law in _LAWS))
 _ANAPHORA = re.compile(
