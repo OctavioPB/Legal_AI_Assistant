@@ -21,7 +21,8 @@ from app.ingestion.model import (
 )
 from app.ingestion.tokens import TokenCounter
 
-CHUNKER_VERSION = 5  # ADR-102: vigencia from the node's own text (ADR-049, 052 before it; ADR-006)
+# ADR-104: lead-ins glued when embedding (ADR-049, 052 and 102 before it; ADR-006)
+CHUNKER_VERSION = 6
 
 CITE_RE = re.compile(
     r"^(?P<country>[A-Z]{2})-(?P<scope>[A-Z0-9]+)-(?P<code>[A-Z0-9]+)-"
@@ -48,6 +49,26 @@ def _disambiguate(cite_id: str, count: int) -> str:
         head = cite_id[: m.start("version") - 2]  # strip "-v"
         return f"{head}-DUP{count}-v{m.group('version')}"
     return f"{cite_id}-DUP{count}"
+
+
+# ADR-104 (rag.md "lead-ins travel with what they introduce"): the sentence that introduces a list
+# ("Son causas de rescisión de la relación de trabajo, sin responsabilidad para el patrón:") is
+# glued to the EMBEDDED text of each item under it. `text` is never touched, so quotations and
+# citations still read the exact source. A lead-in longer than this keeps its last characters.
+LEADIN_MAX_CHARS = 400
+_SENTENCE_END = re.compile(r"(?<=[.;])\s+(?=\S)")
+
+
+def lead_in(own: str) -> str:
+    """The introducing sentence of a node's own text, or "" when it does not end in ':'."""
+    own = " ".join(own.split())
+    if not own.endswith(":"):
+        return ""
+    last = _SENTENCE_END.split(own)[-1]
+    if len(last) > LEADIN_MAX_CHARS:
+        cut = last[-LEADIN_MAX_CHARS:]
+        last = cut[cut.find(" ") + 1 :] if " " in cut else cut
+    return last
 
 
 def _blocks(src: str, start: int, end: int) -> list[tuple[int, int]]:
@@ -205,7 +226,11 @@ class Chunker:
             cite = f"{meta.country}-{meta.scope}-{meta.code}-{nodepart}-v{meta.version_label}"
         text = src[s:e]
         crumb = "[" + " › ".join([meta.title, *[n.label for n in chain]]) + "]"
-        embedded = f"{crumb}\n{text}"
+        # the lead-ins of the body nodes ABOVE this unit, outermost first (a caput unit is its own
+        # node's text, so its own lead-in is never repeated)
+        above = body[:-1] if body and body[-1] is node else body
+        glue = [g for n in above if (g := lead_in(src[n.start : n.own_end]))]
+        embedded = "\n".join([crumb, *glue, text])
         text_tok = self.counter.count(text)
         tok = self.counter.count(embedded)
         return Chunk(
