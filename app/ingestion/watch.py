@@ -278,6 +278,10 @@ class Watcher:
     history: Path = HISTORY
     dry_run: bool = False
     accept_moved: frozenset[str] = frozenset()  # ADR-103: keys whose renumbering a person checked
+    # ADR-106: keys whose inbox file (the version in use's own source) is re-read under today's
+    # grammar: a parsing fix enters as a NEW version (a cite_id's text never changes, invariant 3),
+    # and only when the parse really differs
+    reparse: frozenset[str] = frozenset()
     out: Any = sys.stdout
     _robots: dict[str, bool | None] = field(default_factory=dict)
 
@@ -459,7 +463,8 @@ class Watcher:
             return self._finish(o, source)
         o.sha256 = hashlib.sha256(body).hexdigest()
         baseline = last.sha256 if last else _baseline_sha(d)
-        if o.sha256 == baseline:
+        again = d.key in self.reparse and source.startswith("inbox:")
+        if o.sha256 == baseline and not again:
             o.outcome, o.detail = "unchanged", "same file as the version in use"
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         if cur is None and not d.approved:  # an approved source has no seed: this IS its first
@@ -482,13 +487,16 @@ class Watcher:
             return self._finish(o, source)
         normalize = normalize_us_text if d.grammar == "us" else normalize_mx
         checksum = hashlib.sha256(normalize(raw_text).encode("utf-8")).hexdigest()
-        if cur is not None and checksum == cur.checksum_sha256:
+        if cur is not None and checksum == cur.checksum_sha256 and not again:
             o.outcome, o.detail = "unchanged", "new file, same legal text"
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         pub = published_on(raw_text)
         label = pub.strftime("%Y.%m.%d") if pub else date.today().strftime("%Y.%m.%d")
         if cur is not None and label <= str(cur.version_label or ""):
             label = f"{label}r{stamp[-6:]}"  # never reuse a version label: cite_ids are immutable
+        if again and cur is not None and not self._reads_differently(d, cur.id, raw_text, label):
+            o.outcome, o.detail = "unchanged", "reparse: today's grammar reads the same units"
+            return self._finish(o, source, consumed=ext)
         if cur is not None and d.key not in self.accept_moved:
             held = self._moved_gate(d, cur.id, raw_text, label)
             if held:  # the inbox file stays and the bytes stay in history: nothing is written
@@ -510,11 +518,8 @@ class Watcher:
             language=d.language,
         )
 
-    def _moved_gate(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> str:
-        """ADR-103: the new text is parsed and chunked in memory (no embedding) and compared with
-        the version in use; a version in which many articles carry another article's previous text
-        is held (ADR-099: a stale cache handed 648 California sections another section's text,
-        and nothing else noticed). Returns the reason, or "" to go on."""
+    def _chunked(self, d: CorpusDoc, raw_text: str, label: str) -> list[Any]:
+        """The text parsed and chunked in memory, as ingestion would (nothing embedded)."""
         normalize, parse = {
             "us": (normalize_us_text, parse_us),
             "mx": (normalize_mx, parse_mx),
@@ -522,9 +527,40 @@ class Watcher:
         }[d.grammar]
         src = normalize(raw_text)
         th = ChunkThresholds.from_settings(self.settings, self.counter.name)
+        return list(Chunker(self.counter, th).chunk(src, parse(src), self._meta(d, label)))
+
+    def _reads_differently(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> bool:
+        """ADR-106: True when today's grammar reads units, texts, vigencia or navigation flags that
+        differ from the version in use (ids compared without their version suffix)."""
+
+        def stem(cite_id: str) -> str:
+            return cite_id.rsplit("-v", 1)[0]
+
+        new = sorted(
+            (stem(c.cite_id), c.text, c.is_current, c.is_navigation)
+            for c in self._chunked(d, raw_text, label)
+        )
+        with tenant_transaction(self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
+            old = sorted(
+                (stem(r.cite_id), r.text, r.is_current, r.is_navigation)
+                for r in conn.execute(
+                    text(
+                        "SELECT cite_id, text, is_current, is_navigation FROM chunks "
+                        "WHERE document_id = :d"
+                    ),
+                    {"d": current},
+                )
+            )
+        return new != old
+
+    def _moved_gate(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> str:
+        """ADR-103: the new text is parsed and chunked in memory (no embedding) and compared with
+        the version in use; a version in which many articles carry another article's previous text
+        is held (ADR-099: a stale cache handed 648 California sections another section's text,
+        and nothing else noticed). Returns the reason, or "" to go on."""
         new = [
             Unit(c.cite_id, c.text, c.citation_string)
-            for c in Chunker(self.counter, th).chunk(src, parse(src), self._meta(d, label))
+            for c in self._chunked(d, raw_text, label)
             if not c.is_navigation
         ]
         with tenant_transaction(self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
@@ -595,7 +631,10 @@ class Watcher:
                 for k, v in c.items():
                     totals[k] = totals.get(k, 0) + v
         o.outcome, o.counts = "ingested", totals
-        o.detail = f"version {label}: {stats.chunks_written} chunks; " + (
+        o.detail = (
+            f"version {label}: {stats.chunks_written} chunks "
+            f"({stats.vectors_reused} vectors reused); "
+        ) + (
             ", ".join(f"{k}={v}" for k, v in totals.items())
             if stats.retired_document_ids
             else "first version (approved source, ADR-026)"
@@ -744,6 +783,12 @@ def main(argv: list[str] | None = None) -> int:
         help="comma-separated keys whose new version may move article texts: a person checked "
         "that the reform renumbers them (ADR-103)",
     )
+    ap.add_argument(
+        "--reparse",
+        metavar="KEYS",
+        help="comma-separated keys whose inbox file is the version in use's own source, re-read "
+        "under today's grammar: ingested as a new version only if the parse differs (ADR-106)",
+    )
     a = ap.parse_args(argv)
     s = get_settings()
     fetcher = UrllibFetcher(
@@ -789,6 +834,7 @@ def main(argv: list[str] | None = None) -> int:
             counter=_offline_counter(HFTokenCounter),
             dry_run=a.dry_run,
             accept_moved=frozenset(a.accept_moved.split(",")) if a.accept_moved else frozenset(),
+            reparse=frozenset(a.reparse.split(",")) if a.reparse else frozenset(),
         )
         indexed = [] if (a.only or a.no_indexes) else w.run_indexes(tuple(INDEXES.values()))
         results = w.run(tuple(sources[k] for k in keys))

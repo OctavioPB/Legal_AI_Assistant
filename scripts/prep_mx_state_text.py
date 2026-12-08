@@ -244,7 +244,8 @@ _HEADER_MIN_REPEATS = 20
 
 def _doubled(line: str) -> bool:
     """Guerrero's titles in fake bold: every letter printed two or three times ("C CCÓ ÓÓD DDI")."""
-    s = line.replace(" ", "")
+    # letters only (ADR-106): an index entry's dotted leader ("CAPITULO II .........") is not bold
+    s = "".join(ch for ch in line if ch.isalpha())
     if len(s) < 20:
         return False
     same = sum(1 for a, b in itertools.pairwise(s) if a == b)

@@ -118,3 +118,57 @@ def test_a_real_reform_is_not_held(ingestor_engine: Engine, tmp_path: Path) -> N
     f = FakeFetcher({ROBOTS: FetchResult(404), LFT_URL: ok(pdf(v2()))})
     [o] = watcher(ingestor_engine, f, tmp_path).run(LFT)
     assert o.outcome == "ingested", o.detail
+
+
+def test_reparse_ingests_the_same_source_only_when_todays_grammar_reads_it_differently(
+    ingestor_engine: Engine, tmp_path: Path
+) -> None:
+    """ADR-106: a grammar fix enters as a new version of the SAME source (a cite_id's text never
+    changes, invariant 3); identical bytes are otherwise refused, and so is a reparse that reads
+    the same units."""
+    ingest_law(ingestor_engine, v1())
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    f = FakeFetcher({ROBOTS: FetchResult(404), LFT_URL: FetchResult(404)})
+
+    (inbox / "LFT.txt").write_text(v1(), encoding="utf-8")
+    [o] = watcher(ingestor_engine, f, tmp_path).run(LFT)
+    assert o.outcome == "unchanged", o.detail  # without --reparse: same legal text
+    (inbox / "LFT.txt").write_text(v1(), encoding="utf-8")
+    [o] = watcher(ingestor_engine, f, tmp_path, reparse=frozenset({"LFT"})).run(LFT)
+    assert o.outcome == "unchanged" and "same units" in o.detail, o.detail
+    assert versions(ingestor_engine) == ["2026.05.14"]
+
+    # the stored version was read by an older grammar: one unit hidden as repealed
+    with tenant_transaction(ingestor_engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as c:
+        c.execute(
+            text("UPDATE chunks SET is_current = false WHERE cite_id LIKE 'MX-FED-LFT-ART48-%'")
+        )
+    (inbox / "LFT.txt").write_text(v1(), encoding="utf-8")
+    [o] = watcher(ingestor_engine, f, tmp_path, reparse=frozenset({"LFT"})).run(LFT)
+    assert o.outcome == "ingested", o.detail
+    new = versions(ingestor_engine)
+    assert len(new) == 2 and new[1].startswith("2026.05.14r"), new
+    assert not (inbox / "LFT.txt").exists()
+
+
+def test_a_new_version_embeds_only_the_units_whose_embedded_text_changed(
+    ingestor_engine: Engine,
+) -> None:
+    """ADR-106: the version in use's vectors are reused by embedded text (same model and revision);
+    a reform of a few articles no longer re-embeds the whole law."""
+    first = ingest_law(ingestor_engine, v1())
+    assert first.vectors_reused == 0
+    second = ingest_law(ingestor_engine, v2(), version="2026.10.01")
+    assert 0 < second.vectors_reused < second.chunks_written
+    with tenant_transaction(ingestor_engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as c:
+        rows = c.execute(
+            text(
+                "SELECT d.version_label, c.embedded_text, c.embedding::text AS v FROM chunks c "
+                "JOIN documents d ON d.id = c.document_id WHERE d.official_id = 'LFT'"
+            )
+        ).all()
+    by_text: dict[str, set[str]] = {}
+    for r in rows:
+        by_text.setdefault(r.embedded_text, set()).add(r.v)
+    assert all(len(v) == 1 for v in by_text.values()), "a reused vector is the same vector"

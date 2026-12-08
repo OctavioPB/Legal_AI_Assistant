@@ -42,16 +42,35 @@ _HEADING = re.compile(
     rf"(?P<id>(?:[IVXLC]+|\d+|{_ORD_WORD})(?:\s+(?:Bis|Ter|Qu[aá]ter))?)(?![\wáéíóúñ])",
     re.IGNORECASE,
 )
+_SUF_WORDS = (
+    r"Bis|Bls|Ter|Qu[aá]ter|Cuarter|Quintus|Quinqui[eé]s|Sexies|Sextus|Septies|Septimus|Octies"
+    r"|Octavus|Nonies"
+    r"|Decies|Undecies|Duodecies"
+)
 _ARTICLE = re.compile(
     # ADR-095: the State of Mexico numbers its codes by book, "Artículo 2.345.-"
-    r"^Art(?:[ií]culo|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?)(?:\s*[º°o]\.?)?"
-    r"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:Bis|Ter|Qu[aá]ter|Quintus|Sexies)(?:\s+[IVXLC]+\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
+    # ADR-106: a stray period or ".-" after the word ("Artículo. 520.-", "Artículo.- 2583.-"; the
+    # Docling clean-up removes it since ADR-098, five live texts were stored before that)
+    r"^Art(?:[ií]culo(?:\.-?)?|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?)(?:\s*[º°o]\.?)?"
+    # ADR-106: "Bis 1.-" (an Arabic number: CPF, LGSM, Nuevo León, Jalisco), "Bis A." (a letter:
+    # Sinaloa), Quinquies/Septies/Octies (Guerrero, Jalisco) and Colima's misprinted "BlS" were
+    # never read: those articles sat inside the previous one
+    rf"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:{_SUF_WORDS})"
+    r"(?:\s+(?:[IVXLC]+|\d+|[A-ZÑ])\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
     # ADR-092: the LGSMIME prints "Artículo 1" alone on its line, with no ".-"; a bare heading is
     # accepted only when nothing else is on the line (no loaded text outside transitorios has one)
     # ADR-096: Sinaloa's Constitution prints "Art. 1º El Estado ...": after the ordinal sign "º"
     # (not the degree sign "°", which Zacatecas' transitorios print the same way), a space and a
     # capital letter open the article's text; every loaded text parses as before (checked)
-    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|(?<=º)\s+(?P<rest_o>[A-ZÁÉÍÓÚÑ].*)|\s*(?P<bare>))$",
+    # ADR-106: Guerrero (Constitution art. 13, electoral law art. 212) and Tlaxcala (Código
+    # Financiero art. 218) print "Artículo 13 El ..." with no period: right after an Arabic number
+    # (never an ordinal or degree sign), a space and a TRUE capital (case-sensitive) open the text
+    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|(?<=º)\s+(?P<rest_o>[A-ZÁÉÍÓÚÑ].*)"
+    # ... never a suffix word, never a word that is itself followed by ".-" (an unknown suffix),
+    # and only sentence text of four words or more (a table cell "Artículo 1 Define" is not one)
+    rf"|(?<=\d)\s+(?!(?:{_SUF_WORDS})\b)(?!\S+\s*[.\-–—])(?=(?:\S+\s+){{3}}\S)"
+    r"(?P<rest_n>(?-i:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]).*)"
+    r"|\s*(?P<bare>))$",
     re.IGNORECASE,
 )
 _TRANS_HEAD = re.compile(r"^TRANSITORIOS?\s*:?\s*$", re.IGNORECASE)
@@ -78,8 +97,14 @@ _NAV_ENTRY_MAX = 300
 # never a sentence that merely mentions it ("la ley que se deroga ...").
 _DEROGA = re.compile(r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?\s*$", re.IGNORECASE)
 # State codes (CC de Nuevo León) put the annotation on the same line, before the marker.
-_LEAD_NOTE = re.compile(r"^\((?:REFORMAD|ADICIONAD|DEROGAD|F\. DE E)[^)]*\)\s*", re.IGNORECASE)
-_LEAD_DEROGADO = re.compile(r"^\(DEROGAD", re.IGNORECASE)
+# ADR-106: Nuevo León also prints "(SE SUSPENDE LA VIGENCIA, P.O. 8 DE JULIO DE 1944) Art. 2372.-"
+# and "(DEROGADA LA SUSPENSIÓN DE LA VIGENCIA, P.O. 5 DE ENERO DE 1983) Art. 2373.-": both are notes
+# before the heading. Repealing a suspension puts the article back in force, so that note never
+# repeals it; a suspension with no later note lifting it means the article is not in force.
+_LEAD_NOTE = re.compile(
+    r"^\((?:REFORMAD|ADICIONAD|DEROGAD|F\. DE E|SE SUSPENDE)[^)]*\)\s*", re.IGNORECASE
+)
+_LEAD_DEROGADO = re.compile(r"^\((?:DEROGAD(?![AO]\s+LA\s+SUSPENSI)|SE SUSPENDE)", re.IGNORECASE)
 # Pure annotation lines the diputados PDFs print under a node: "Título recorrido DOF ...",
 # "Párrafo reformado DOF ...". They belong to the previous node and never open structure.
 _NOTE_LINE = re.compile(
@@ -423,8 +448,8 @@ def parse(src: str) -> list[Node]:
             node.end = node.own_end = end
             add(node, _RANK["articulo"])
             node.touch(end, own=True)
-            node.has_text = _live(m["rest"] or m["rest_o"] or "")
-            _flags(node, stripped, rest=m["rest"] or m["rest_o"] or "")
+            node.has_text = _live(m["rest"] or m["rest_o"] or m["rest_n"] or "")
+            _flags(node, stripped, rest=m["rest"] or m["rest_o"] or m["rest_n"] or "")
             continue
 
         top = stack[-1] if stack else None
@@ -533,12 +558,21 @@ def parse(src: str) -> list[Node]:
     return out
 
 
-_WORD_SUFFIX = {"bis", "ter", "quáter", "quater", "quintus", "sexies"}
+_WORD_SUFFIX = {
+    "bis", "ter", "quáter", "quater", "quintus", "quinquies", "sexies", "sextus", "septies",
+    "septimus", "octies", "octavus", "nonies", "decies", "undecies", "duodecies",
+}  # fmt: skip
+# ADR-106: misprints read as the suffix they stand for: Colima's "BlS" (an "l" for the "i"),
+# Aguascalientes' "Cuarter", the State of Mexico's accented "Quinquiés"
+_MISPRINT = {"bls": "Bis", "cuarter": "Quáter", "quinquiés": "Quinquies"}
 
 
 def _suffix(raw: str) -> str:
     """Closed-list words are title-cased, letters upper-cased: "F bis" -> "F Bis"."""
-    return " ".join(w.title() if w.lower() in _WORD_SUFFIX else w.upper() for w in raw.split())
+    return " ".join(
+        _MISPRINT.get(w.lower()) or (w.title() if w.lower() in _WORD_SUFFIX else w.upper())
+        for w in raw.split()
+    )
 
 
 def _next_letter(letter: str) -> str:
