@@ -16,7 +16,8 @@
 - Lead-ins travel with what they introduce: a fracción embedded without its caput
   ("Son causas de rescisión de la relación de trabajo, sin responsabilidad para el patrón:")
   is meaningless. Glue the caput lead-in (sentence ending in `:`) to each fracción's embedded
-  text — pending measurement on the golden suite (rule 2 in DEVELOPMENT.md), `chunker_version` bump.
+  text — measured and REJECTED on the embedded text (ADR-104: 4 cases better, 3 worse, the motivating amparo case
+  unchanged); not glued. A re-test belongs on lawyer-written cases, or on the lexical arm alone.
 - Derogated/“(Se deroga)” nodes, bis/ter/A-B articles, transitorios and reform notes are real
   node types, not noise; derogated text is stored with `is_current=false`, never dropped.
 - A reform decree's heading inside the transitorios ("DECRETO por el que ..." / "Publicado en el Diario Oficial de

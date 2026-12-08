@@ -2742,7 +2742,7 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   text corrupted in place (an article whose text is replaced by garbage or by text of no other article); the release
   of ADR-099's repair itself would have needed `--accept-moved` (179 articles return to their own text).
 
-- ADR-104 (Proposed 2026-12-08, by Claude under the owner's delegation; being measured): A list item is embedded with
+- ADR-104 (Rejected 2026-12-08 on measurement, decided by Claude under the owner's delegation): A list item is embedded with
   the sentence that introduces it (rag.md "lead-ins travel with what they introduce", pending since WS2).
   Context: ADR-092's gb1-002 ("¿cuándo procede el amparo indirecto?") misses because art. 107's caput is one line,
   "El amparo indirecto procede:", and the fracciones that answer carry no lead-in; the same holds for every list in the
@@ -2752,6 +2752,18 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   repeats its own lead-in; (C) also the lexical arm (the tsvector reads `text`, so it would need a second column).
   Decision pending the measurement: B as chunker v6 (`app/ingestion/chunker.py::lead_in`), built as index generation
   9 with vectors reused where the embedded text is identical; kept only if no golden case gets worse (ADR-006).
+  Measured 2026-12-08: generation 9 built in 77 min (310 documents, same ids and texts, 39 294 of 377 939 vectors
+  re-embedded: about 10 % of units sit under a lead-in ending in ":"). Retrieval-only, the 14 suites against
+  generation 8 (`golden-20261208T0605..-0613..Z-adr104-gen9-*` vs `...-adr102-gen8-*`), case by case: gold rank
+  better in 4 (gd2-018 3 -> 2, gu1-009 3 -> 2, gb1-010 4 -> 2, ge1-002 2 -> 1), worse in 3 (gf1-005 1 -> lost,
+  gb1-011 5 -> lost, ge3-003 2 -> 4); recall branches 0.84 -> 0.79, federal codes 0.89 -> 0.78, every other suite
+  equal; leakage 0 everywhere; char precision down in 6 suites, up in 4. The case that motivated it, gb1-002, retrieves
+  the same five units on both (the amparo fracciones do not reach the top 5 either way). Rejected under ADR-006's rule
+  (no case worse): rolled back to generation 8, the code kept as a commit and its revert (3f7a625, 1c06ed6),
+  generation 9 kept retired for a re-test. Reading: the lead-in adds the same sentence to every item of a list, which
+  pulls the items toward each other and toward the question's general wording; it helps a question phrased like
+  the lead-in and hurts one aimed at a specific item (gf1-005's CNPP art. 113 caput was displaced by its own fracción
+  I). Pending: a re-test on lawyer-written cases; the lead-in on the lexical arm only (option C), measured apart.
 
 - ADR-105 (Accepted 2026-12-08, decided by Claude under the owner's delegation; closes ADR-102's pending check): The
   doctor warns when a dated repeal has taken effect since its law was parsed.
