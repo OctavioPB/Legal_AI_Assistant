@@ -44,6 +44,7 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
+from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
@@ -58,10 +59,14 @@ from app.ingestion.leginfo import (
 from app.ingestion.listing import newest_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
+from app.ingestion.normalizer_generic import normalize_generic_text
+from app.ingestion.normalizer_generic import parse as parse_generic
 from app.ingestion.normalizer_mx import normalize_text as normalize_mx
+from app.ingestion.normalizer_mx import parse as parse_mx
 from app.ingestion.normalizer_us import normalize_us_text
+from app.ingestion.normalizer_us import parse as parse_us
 from app.ingestion.parser import PdfParser
-from app.ingestion.reform import missing_lineage, record
+from app.ingestion.reform import Unit, missing_lineage, moved, record, units
 from app.ingestion.store import Embedder, ingest_document
 from app.ingestion.tokens import TokenCounter
 from app.settings import Settings, get_settings
@@ -272,6 +277,7 @@ class Watcher:
     inbox: Path = INBOX
     history: Path = HISTORY
     dry_run: bool = False
+    accept_moved: frozenset[str] = frozenset()  # ADR-103: keys whose renumbering a person checked
     out: Any = sys.stdout
     _robots: dict[str, bool | None] = field(default_factory=dict)
 
@@ -483,11 +489,58 @@ class Watcher:
         label = pub.strftime("%Y.%m.%d") if pub else date.today().strftime("%Y.%m.%d")
         if cur is not None and label <= str(cur.version_label or ""):
             label = f"{label}r{stamp[-6:]}"  # never reuse a version label: cite_ids are immutable
+        if cur is not None and d.key not in self.accept_moved:
+            held = self._moved_gate(d, cur.id, raw_text, label)
+            if held:  # the inbox file stays and the bytes stay in history: nothing is written
+                o.outcome, o.detail = "failed", held
+                return self._finish(o, source)
         how = o.detail  # what obtaining it cost (California: sections read from the archive)
         o = self._ingest(d, o, kept, raw_text, label, pub)
         if how:
             o.detail = f"{o.detail} ({how})"
         return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
+
+    def _meta(self, d: CorpusDoc, label: str) -> DocMeta:
+        return DocMeta(
+            country=d.country,
+            scope=d.scope,
+            code=d.code,
+            title=d.title,
+            version_label=label,
+            language=d.language,
+        )
+
+    def _moved_gate(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> str:
+        """ADR-103: the new text is parsed and chunked in memory (no embedding) and compared with
+        the version in use; a version in which many articles carry another article's previous text
+        is held (ADR-099: a stale cache handed 648 California sections another section's text,
+        and nothing else noticed). Returns the reason, or "" to go on."""
+        normalize, parse = {
+            "us": (normalize_us_text, parse_us),
+            "mx": (normalize_mx, parse_mx),
+            "generic": (normalize_generic_text, parse_generic),
+        }[d.grammar]
+        src = normalize(raw_text)
+        th = ChunkThresholds.from_settings(self.settings, self.counter.name)
+        new = [
+            Unit(c.cite_id, c.text, c.citation_string)
+            for c in Chunker(self.counter, th).chunk(src, parse(src), self._meta(d, label))
+            if not c.is_navigation
+        ]
+        with tenant_transaction(self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
+            old = units(conn, current)
+        pairs, shared = moved(old, new)
+        s = self.settings
+        if len(pairs) < max(s.reform_moved_max, s.reform_moved_max_share * shared):
+            return ""
+        eg = "; ".join(
+            f"{a.rsplit('-', 1)[-1]} now reads as {b.rsplit('-', 1)[-1]}" for a, b in pairs[:3]
+        )
+        return (
+            f"held: {len(pairs)} of {shared} articles carry another article's previous text "
+            f"({eg}): the extraction may have shuffled them, nothing was ingested. If the reform "
+            f"really renumbers them, a person checks it and runs --accept-moved {d.key} (ADR-103)"
+        )
 
     def _ingest(
         self, d: CorpusDoc, o: Outcome, kept: Path, raw_text: str, label: str, pub: date | None
@@ -497,14 +550,7 @@ class Watcher:
                 self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True
             ) as conn:
                 jid = _jurisdiction_id(conn, d)
-            meta = DocMeta(
-                country=d.country,
-                scope=d.scope,
-                code=d.code,
-                title=d.title,
-                version_label=label,
-                language=d.language,
-            )
+            meta = self._meta(d, label)
             th = ChunkThresholds.from_settings(self.settings, self.counter.name)
             rel = (
                 kept.relative_to(DATA.parent.parent)
@@ -692,6 +738,12 @@ def main(argv: list[str] | None = None) -> int:
         metavar="HOURS",
         help="do nothing if the last check is newer than HOURS (scheduled/launch runs)",
     )
+    ap.add_argument(
+        "--accept-moved",
+        metavar="KEYS",
+        help="comma-separated keys whose new version may move article texts: a person checked "
+        "that the reform renumbers them (ADR-103)",
+    )
     a = ap.parse_args(argv)
     s = get_settings()
     fetcher = UrllibFetcher(
@@ -736,6 +788,7 @@ def main(argv: list[str] | None = None) -> int:
             embedder=OllamaEmbedder(s.embedder_model, base_url=s.ollama_url),
             counter=_offline_counter(HFTokenCounter),
             dry_run=a.dry_run,
+            accept_moved=frozenset(a.accept_moved.split(",")) if a.accept_moved else frozenset(),
         )
         indexed = [] if (a.only or a.no_indexes) else w.run_indexes(tuple(INDEXES.values()))
         results = w.run(tuple(sources[k] for k in keys))

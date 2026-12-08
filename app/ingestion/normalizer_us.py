@@ -85,7 +85,7 @@ def _sub_level(tok: str, top_level: int) -> int | None:
     return None
 
 
-def _repeal_date(line: str) -> date | None:
+def repeal_date(line: str) -> date | None:
     m = _REPEALED_BY.match(line)
     if m is None or m["m"] not in _MONTHS:
         return None
@@ -227,7 +227,7 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
             top.has_text = top.has_text or _live(s)
             if own and _DEROGA.match(s):
                 top.current = False
-            when = _repeal_date(s)
+            when = repeal_date(s)
             if when is not None and when <= today:
                 section = next(x for x in reversed(stack) if level[id(x)] == 5)
                 section.current = False

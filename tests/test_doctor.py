@@ -175,3 +175,37 @@ def test_the_residency_check_reads_the_variable_ollama_starts_with() -> None:
     assert doctor.check_model_residency({"OLLAMA_MAX_LOADED_MODELS": "x"}).status == "WARN"
     ok = doctor.check_model_residency({"OLLAMA_MAX_LOADED_MODELS": "3"})
     assert ok.status == "PASS" and ok.detail == "OLLAMA_MAX_LOADED_MODELS=3"
+
+
+def test_a_dated_repeal_that_took_effect_is_reported(
+    admin_engine: Engine, ingestor_engine: Engine
+) -> None:
+    """ADR-105: a Texas section repealed from a future date stays in force until a parse after
+    that date; the doctor says when the date has passed and the live index still shows it."""
+    from datetime import date
+
+    from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
+    from app.ingestion.model import DocMeta
+    from app.ingestion.store import ingest_document
+    from app.ingestion.tokens import ApproxCounter
+    from tests.fakes import FakeEmbedder
+
+    raw = (
+        "§ 5.02. DEFINITIONS. In this chapter, family violence has the meaning assigned by the "
+        "Family Code.\nRepealed by Acts 2025, 89th Leg., R.S., Ch. 202, Sec. 3.01, eff. April 1, "
+        "2099.\n§ 5.03. NOTICE. A peace officer shall give notice to the victim."
+    )
+    meta = DocMeta(country="US", scope="TX", code="CCP", title="Tex. Code Crim. Proc.",
+                   version_label="2026.12", language="en")  # fmt: skip
+    with tenant_transaction(ingestor_engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as c:
+        jid = helpers.jurisdiction_id(c, "US", "state", "TX")
+    ingest_document(
+        ingestor_engine, PUBLIC_CORPUS_TENANT_ID, meta=meta, doc_type="statute",
+        jurisdiction_id=jid, source_uri="file://tx-ccp.txt", raw_text=raw,
+        embedder=FakeEmbedder(), counter=ApproxCounter(), official_id="TX_CRIMPROC", grammar="us",
+    )  # fmt: skip
+    with admin_engine.connect() as conn:
+        [now] = doctor.check_dated_repeals(conn, today=date(2026, 12, 8))
+        [later] = doctor.check_dated_repeals(conn, today=date(2099, 4, 1))
+    assert now.status == "PASS"
+    assert later.status == "WARN" and "TX_CRIMPROC 1" in later.detail

@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
@@ -354,6 +355,34 @@ def check_reforms(conn: Connection, tau_path: Path | None = None) -> list[Check]
     return out
 
 
+def check_dated_repeals(conn: Connection, today: date | None = None) -> list[Check]:
+    """ADR-102/105: a Texas section repealed from a FUTURE date ("Repealed by Acts ..., eff.
+    April 1, 2027.") stays in force until then, because the grammar reads the date at parse time.
+    Once the date passes, the live index still shows it in force until the law is parsed again."""
+    from app.ingestion.normalizer_us import repeal_date
+
+    day = today or date.today()
+    rows = conn.execute(
+        text(
+            "SELECT d.official_id, c.text FROM chunks c JOIN documents d ON d.id = c.document_id "
+            "WHERE c.generation = (SELECT id FROM index_generations WHERE status = 'active') "
+            "AND c.country = 'US' AND c.is_current AND d.valid_to IS NULL "
+            "AND c.text ~ 'Repealed by .*eff\\.'"
+        )
+    ).all()
+    due: dict[str, int] = {}
+    for r in rows:
+        if any(
+            (d := repeal_date(ln.strip())) is not None and d <= day for ln in r.text.splitlines()
+        ):
+            due[r.official_id] = due.get(r.official_id, 0) + 1
+    detail = ", ".join(f"{k} {v}" for k, v in sorted(due.items()))
+    return [Check("no dated repeal has taken effect since its law was parsed (ADR-102)",
+                  "WARN" if due else "PASS",
+                  f"{detail}: python -m app.ingestion.rebuild build --tree-fallback, then activate"
+                  if due else "")]  # fmt: skip
+
+
 def check_news(conn: Connection) -> list[Check]:
     """ADR-027: the news feed was refreshed recently (it runs with the daily reform watcher). Press
     sources are not legal sources: one of them failing is reported here, never as a blocked law."""
@@ -373,7 +402,7 @@ def check_news(conn: Connection) -> list[Check]:
 
 DB_CHECKS: tuple[Callable[[Connection], list[Check]], ...] = (
     check_extensions, check_roles, check_rls, check_behaviour, check_search_config, check_generations,
-    check_reforms, check_news,
+    check_reforms, check_dated_repeals, check_news,
 )  # fmt: skip
 
 

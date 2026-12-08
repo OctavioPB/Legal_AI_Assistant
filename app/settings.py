@@ -99,6 +99,11 @@ class Settings(BaseSettings):
     reform_watch_user_agent: str = "LegalAI-ReformWatcher/1.0"
     reform_watch_max_bytes: int = 60 * 1024 * 1024
     reform_alert_days: int = 365  # a reform older than this no longer raises alerts
+    # ADR-103: a new version in which this many articles (and this share of the shared ones) carry
+    # another article's previous text is held, not ingested (every recorded reform: 0 or 1; the
+    # shuffled California extraction of ADR-099: 648 of 2 636)
+    reform_moved_max: int = 10
+    reform_moved_max_share: float = 0.02
     # ADR-026: California's archive is read by byte ranges; the first run reads every section of
     # the code once (~2 700 requests for the Labor Code), later runs only the changed ones.
     leginfo_max_requests: int = 4_000

@@ -2714,6 +2714,59 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   "[(4) Repealed. ...]" lines stay text of the previous unit. Pending: lawyer review of a sample of the flips; a
   watcher check that re-derives dated repeals when their date passes.
 
+- ADR-103 (Accepted 2026-12-08, decided by Claude under the owner's delegation; closes ADR-099's pending check): The
+  reform watcher holds a new version in which many articles carry another article's previous text; a person releases
+  it with `--accept-moved KEY`.
+  Context: in ADR-099 a stale cache handed 656 California Labor Code sections another section's text, the watcher
+  ingested it as a reform, and nothing flagged it: citations would have shown the wrong section's law under the
+  right number, which the validator (provenance) cannot see. Options: (A) rely on the per-source fixes (ADR-099's cache
+  key) and nothing else; (B) compare units of the new and current versions and count units whose new text is
+  another unit's old text; (C) the same per ARTICLE or SECTION, ignoring the heading ("§ 226.", "Artículo 47.-") and
+  subdivision marks ("(a)"), because a shuffled extraction also changes how a section splits into subsections.
+  Measured on every reform the watcher has recorded (16 changes, 15 laws): B finds 24 units in the corrupt California
+  version (0.5 %), drowned among real changes, since most corrupt units came out as added/removed; C finds 648 of 2 636
+  sections (24.6 %) there and 0 or 1 in every real reform (CPF, CCF, CCOM, CC_NL twice, CC_BC twice, CC_JAL, CONST_SIN,
+  CP_SIN, LISR, CC_GTO: 1, AZ_LABOR). Decision: C. `app/ingestion/reform.py::moved` compares articles (the cite_id stem
+  up to its ART/SEC/RULE/AMEND segment; a text under 60 characters, like "Se deroga.", never counts); the watcher
+  parses and chunks the new text in memory before embedding anything (`Watcher._moved_gate`) and, when the count is
+  at least `reform_moved_max` (10) and `reform_moved_max_share` (2 %) of the shared articles, records the check as
+  `failed` with the count and three examples, writes nothing, and leaves an inbox file where it is (the exact bytes
+  stay in `raw/history`, as for any change). A reform that really renumbers articles is released by a person with
+  `python -m app.ingestion.watch --only KEY --accept-moved KEY`. Evidence: replaying the gate on the stored files,
+  the corrupt `CA_LABOR_CODE-20261207-030403` is held ("648 of 2636 articles ..."), the official re-extraction
+  `...-091914` goes on; 3 tests in `tests/test_reform_moved.py` (heading and marks ignored, short texts never
+  counted; a version whose articles swapped texts held, its inbox file kept, released by `accept_moved`; a real reform
+  not held); the existing watcher tests unchanged. No chunk, embedding, prompt or retrieval change (no golden run).
+  Consequences: (+) the failure of ADR-099 now stops before the index; (−) a large real renumbering waits for a person
+  (as it should: the lineage would mark it amended everywhere); (−) the check sees text moved between articles, not
+  text corrupted in place (an article whose text is replaced by garbage or by text of no other article); the release
+  of ADR-099's repair itself would have needed `--accept-moved` (179 articles return to their own text).
+
+- ADR-104 (Proposed 2026-12-08, by Claude under the owner's delegation; being measured): A list item is embedded with
+  the sentence that introduces it (rag.md "lead-ins travel with what they introduce", pending since WS2).
+  Context: ADR-092's gb1-002 ("¿cuándo procede el amparo indirecto?") misses because art. 107's caput is one line,
+  "El amparo indirecto procede:", and the fracciones that answer carry no lead-in; the same holds for every list in the
+  corpus (art. 47 LFT, "Son causas de rescisión ...:"). Options: (A) leave it; (B) glue to the EMBEDDED text of each unit
+  the lead-ins of the body nodes above it, i.e. their own text when it ends in ":", last sentence only, at most
+  `LEADIN_MAX_CHARS` (400); `text` stays the exact slice (quotations and citations unchanged), a caput unit never
+  repeats its own lead-in; (C) also the lexical arm (the tsvector reads `text`, so it would need a second column).
+  Decision pending the measurement: B as chunker v6 (`app/ingestion/chunker.py::lead_in`), built as index generation
+  9 with vectors reused where the embedded text is identical; kept only if no golden case gets worse (ADR-006).
+
+- ADR-105 (Accepted 2026-12-08, decided by Claude under the owner's delegation; closes ADR-102's pending check): The
+  doctor warns when a dated repeal has taken effect since its law was parsed.
+  Context: ADR-102 reads Texas' "Repealed by Acts ..., eff. <date>" at parse time, so 53 articles of the Code of
+  Criminal Procedure repealed from April 1, 2027 are in force today and stay "in force" in the live index after that
+  date until the law is parsed again. Options: (A) a person remembers; (B) the watcher re-ingests the law on the date
+  (the text is identical, so the checksum refuses it, and a new version for a date is not a reform); (C) the doctor
+  scans the live US units still marked current for such a line whose date has passed and says what to run. Decision:
+  C. `app/doctor.py::check_dated_repeals` (active generation, live documents, `normalizer_us.repeal_date`, renamed
+  from `_repeal_date` to share it); the remedy is an index rebuild, which re-parses each law with today's date
+  (ADR-006). Evidence: on the live corpus PASS today; with the date set to 2027-04-02, WARN "TX_CRIMPROC 52" (52 units:
+  the repealed articles' units that hold the line); a DB test ingests a section repealed from 2099 (PASS now, WARN on
+  2099-04-01). Consequences: (+) the date cannot pass unnoticed by whoever runs the doctor (dev-up runs it at every
+  start); (−) only the Texas form is read; a repeal with a date written otherwise is not seen.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

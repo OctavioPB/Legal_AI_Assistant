@@ -95,7 +95,7 @@ uv run python -m app.accounts create-firm|list|add-user|set-plan|replace-admin|d
 uv run python -m evals.calibrate_tau [--reranker cross] [--write]   # calibrate the refusal threshold from the probe sets (also sweeps the m-fragment gate, ADR-007; records the index generation)
 TYPED_RECORDS_WORKFLOWS='[]' uv run python -m evals.run --suite golden --tag x   # ADR-033: typed records are the default for Dossier Builder on local clients; '[]' measures free text
 uv run pytest -m live                              # real local models (Ollama must be running)
-uv run python -m app.ingestion.watch [--only LFT] [--dry-run] [--check-urls] [--if-stale 20] [--no-indexes]   # reform watcher (ADR-017/026; the ONLY job with network: official URLs of corpus.py + indexes.py)
+uv run python -m app.ingestion.watch [--only LFT] [--dry-run] [--check-urls] [--if-stale 20] [--no-indexes] [--accept-moved KEY]   # reform watcher (ADR-017/026; the ONLY job with network: official URLs of corpus.py + indexes.py; a version whose articles swapped texts is held, ADR-103)
 uv run python -m evals.e2e.run_case laboral_01 --credentials .demo-credentials [--keep] && uv run python -m evals.e2e.review evals/e2e/runs/<run>.json   # end-to-end case + lawyer review packet (docs/EVALUACION-E2E.md)
 uv run python -m evals.e2e.debate laboral_01 --credentials .demo-credentials [--rounds 3] | --rescore <run.json>   # ADR-058: automatic debates scored by code
 uv run --no-project --isolated python -m app.ingestion.canary [--report r.md]   # ADR-029: read-only check of every official/news source with the real readers (daily in .github/workflows/etl-canary.yml)

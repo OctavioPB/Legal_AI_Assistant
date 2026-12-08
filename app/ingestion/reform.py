@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -70,6 +71,56 @@ def diff(old: list[Unit], new: list[Unit]) -> list[Line]:
         if stem_of(u.cite_id) not in seen:
             out.append(Line(None, u.cite_id, "added", u.citation_string))
     return out
+
+
+# ADR-103: articles and sections are compared, not units, because a shuffled extraction also
+# changes how a section splits into subsections; the heading ("§ 226.", "Artículo 47.-") and the
+# subdivision marks ("(a)", "(1)") are left out of the comparison, since they carry the number.
+_ARTICLE = re.compile(r"^(.*?-(?:ART|SEC|RULE|AMEND)[A-Z0-9]*?)(?:-|$)")
+_HEADING = re.compile(
+    r"^\W*(?:§+\s*[\w.\-]+|art[ií]culo\s+[\w.\-]+|art\.\s*[\w.\-]+|sec\.\s*[\w.\-]+"
+    r"|rule\s+[\w.\-]+)[.\-–:\s]*",
+    re.I,
+)
+_MARK = re.compile(r"\(\w{1,5}\)")
+# A text this short ("Se deroga.", "Repealed.") repeats legitimately across articles: it says
+# nothing about how the file was extracted.
+MOVED_MIN_CHARS = 60
+
+
+def _print(t: str) -> str:
+    t = unicodedata.normalize("NFKD", _MARK.sub(" ", _HEADING.sub("", t.strip())).lower())
+    return " ".join(re.findall(r"[a-z0-9]+", t))
+
+
+def _articles(us: list[Unit]) -> dict[str, str]:
+    parts: dict[str, list[str]] = {}
+    for u in us:
+        m = _ARTICLE.match(stem_of(u.cite_id))
+        if m:
+            parts.setdefault(m.group(1), []).append(_print(u.text))
+    return {k: " ".join(p for p in v if p) for k, v in parts.items()}
+
+
+def moved(old: list[Unit], new: list[Unit]) -> tuple[list[tuple[str, str]], int]:
+    """Articles or sections of both versions whose new text is the previous text of ONE other
+    article and not their own: [(article, article whose text it now carries)], and how many
+    articles both versions share. A reform that renumbers does this to a few; an extraction that
+    shuffled sections did it to 648 of 2 636 (ADR-099, California Labor Code). Measured on every
+    recorded reform (ADR-103): 0 or 1."""
+    before, after = _articles(old), _articles(new)
+    owners: dict[str, list[str]] = {}
+    for k, t in before.items():
+        if len(t) >= MOVED_MIN_CHARS:
+            owners.setdefault(t, []).append(k)
+    out: list[tuple[str, str]] = []
+    for k, t in after.items():
+        if k not in before or before[k] == t:
+            continue
+        who = owners.get(t)
+        if who is not None and len(who) == 1 and who[0] != k:
+            out.append((k, who[0]))
+    return out, len(before.keys() & after.keys())
 
 
 def counts(lines: list[Line]) -> dict[str, int]:
