@@ -13,6 +13,8 @@
     uv run python -I scripts/prep_mx_state_text.py morelos <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py nayarit <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py cdmx <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py veracruz <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py glued-articles <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -117,6 +119,16 @@ cdmx (ADR-101): the Consejería Jurídica of Mexico City prints its name on ever
   its own line. "ARTÍCULOS TRANSITORIOS" is read as "TRANSITORIOS", and after the editor's note
   ("N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ...") every decree's date
   line or "TRANSITORIOS DEL DECRETO ..." heading opens a block of its own. No text changes.
+
+veracruz (ADR-110): read from the PDF's own text layer (scripts/pdf_text_layer.py), because Docling
+  glued whole runs of articles into one list item. That layer carries the page header ("<the law's
+  title> H. CONGRESO DEL ESTADO DE VERACRUZ Secretaría General Coordinación de Investigaciones
+  Legislativas Última Actualización <date>") inside the paragraph it interrupts: it is kept once,
+  as the file's first line (the watcher reads the date from it), and dropped everywhere else. A
+  heading without ".-" ("ARTICULO 32 Son personas morales:", "ARTICULO 7° En las ...") and a
+  "TRANSITORIOS" heading glued to its first article ("TRANSITORIOS PRIMERO.- ...") are put on their
+  own line (the period or colon after "TRANSITORIOS" is dropped, so the grammar reads the heading:
+  4 headings in the seven texts). No word of the law changes; checked word by word.
 """
 
 from __future__ import annotations
@@ -656,6 +668,77 @@ def cdmx(lines: list[str]) -> tuple[list[str], int]:
     return out, changed
 
 
+_GLUED_CAND = re.compile(
+    r"[ \t]+(?=(?:Art(?:ículo|iculo|\.)|ART[IÍ]CULO)[ \t]*\d+(?:[ \t]*[oº°])?"
+    r"(?:[ \t-]*(?:Bis|Ter|Qu[aá]ter|[A-Z]))?"
+    r"\b[ \t]*\.(?:[ \t]*-)?[ \t]*(?:[A-ZÁÉÍÓÚÑ(\"“]|$))"
+)
+# the word before a cross-reference ("conforme al Artículo 75.", "la fracción V del Artículo 203.")
+_REF_WORD = re.compile(
+    r"(?:^|\s)(?:el|al|del|en|y|o|e|u|los|las|la|lo|que|por|a|de|conforme|este|esta|dicho|dicha|"
+    r"citado|citada|presente|mismo|misma|su|sus|con|según|segun|refiere|previsto|prevista|"
+    r"establecido|señalado|indicado|mencionado|fracción|fracciones|párrafo|inciso|reforma|"
+    r"reforman|adiciona|adicionan|deroga|derogan|tercero|segundo|cuarto|primero|último)$",
+    re.IGNORECASE,
+)
+
+
+def glued_articles(lines: list[str]) -> tuple[list[str], int]:
+    """A mixed-case "Artículo N." heading glued after a division name, a reform note or a repealed
+    article is put on its own line; never after a word that introduces a cross-reference."""
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        cut = [0]
+        for m in _GLUED_CAND.finditer(line):
+            before = line[cut[-1] : m.start()]
+            if not before.strip() or _REF_WORD.search(before):
+                continue
+            # a note on the heading's own line is the grammar's to read
+            if re.fullmatch(r"\s*\([^()]*\)\s*", before):
+                continue
+            cut.append(m.start())
+        parts = [line[a:b].strip() for a, b in itertools.pairwise([*cut, len(line)])]
+        n += len(parts) - 1
+        out.extend(parts if len(parts) > 1 else [line])
+    return out, n
+
+
+_VER_HEADER = re.compile(
+    r"H\. CONGRESO DEL ESTADO DE VERACRUZ Secretaría General Coordinación de Investigaciones "
+    r"Legislativas Última Actualización[^0-9]{0,30}\d{1,2} DE [A-ZÁÉÍÓÚ]+ DE \d{4}"
+)
+_VER_HEADING = re.compile(
+    r"^(ART[IÍ]CULO\s+\d+(?:\s*[°º])?(?:\s+(?:BIS|TER|QU[AÁ]TER|Bis|Ter|Qu[aá]ter))?)"
+    r"\s+(?=[A-ZÁÉÍÓÚÑ(\"“])"
+)
+_VER_TRANS = re.compile(r"^((?:ART[IÍ]CULOS\s+)?TRANSITORIOS?)[.:]?\s+(?=\S)")
+
+
+def veracruz(lines: list[str]) -> tuple[list[str], int]:
+    """Page headers dropped (the first kept as line 1), headings put on their own line."""
+    first = _VER_HEADER.search(lines[0]) if lines else None
+    if first is None:
+        raise SystemExit("veracruz: the first line holds no Congress header")
+    title = lines[0][: first.start()].strip()
+    header = re.compile(rf"[ \t]*{re.escape(title)}[ \t]+{_VER_HEADER.pattern}[ \t]*")
+    out: list[str] = [lines[0][: first.end()].strip()]
+    rest = [lines[0][first.end() :].strip(), *lines[1:]]
+    n = 0
+    for line in rest:
+        line, k = header.subn(" ", line)
+        n += k
+        line = line.strip()
+        for rule in (_VER_TRANS, _VER_HEADING):
+            m = rule.match(line)
+            if m:
+                out.append(m.group(1))
+                line = line[m.end() :]
+                n += 1
+        out.append(line)
+    return out, n
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep_mx_state_text")
     ap.add_argument(
@@ -675,6 +758,8 @@ def main(argv: list[str] | None = None) -> int:
             "morelos",
             "nayarit",
             "cdmx",
+            "veracruz",
+            "glued-articles",
         ],
     )
     ap.add_argument("src", type=Path)
@@ -696,6 +781,8 @@ def main(argv: list[str] | None = None) -> int:
         "morelos": morelos,
         "nayarit": nayarit,
         "cdmx": cdmx,
+        "veracruz": veracruz,
+        "glued-articles": glued_articles,
     }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -714,6 +801,8 @@ def main(argv: list[str] | None = None) -> int:
         "morelos": "page-furniture, front-matter and note lines dropped",
         "nayarit": "lines dropped or added (page headers, index, transitorios headings)",
         "cdmx": "headings split or transitorios headings added",
+        "veracruz": "page headers dropped or headings split",
+        "glued-articles": "glued article headings put on their own line",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0
