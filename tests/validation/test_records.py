@@ -116,3 +116,18 @@ def test_a_legal_claim_labelled_framing_is_never_allowed_and_is_reported() -> No
 def test_only_gaps_is_the_model_declining() -> None:
     assert declined([rec("gap", "", section="II")]) and declined([])
     assert not declined([rec("law", "x", (ART,))])
+
+
+def test_a_law_record_of_two_sentences_cites_both() -> None:
+    """ADR-109, golden gd2-021: LFT art. 47 fracc. I is two sentences; the record's citation was
+    written only after the second, so the first was reported as uncited."""
+    frac_i = "MX-FED-LFT-ART47-FRACI-v1"
+    body = (
+        "Engañarlo el trabajador con certificados falsos de capacidades de que carezca. "
+        "Esta causa de rescisión dejará de tener efecto después de treinta días."
+    )
+    rs = RetrievedSet.build([(frac_i, ["I. " + body])])
+    text = render([rec("law", body, (frac_i,))], {frac_i: "LFT, art. 47, fracc. I"})
+    assert f"carezca. [cite: {frac_i}] Esta causa" in text
+    v = validate(text, rs, workflow="dossier_builder")
+    assert v.grounded and not v.uncovered

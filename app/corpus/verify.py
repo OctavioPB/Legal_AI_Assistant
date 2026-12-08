@@ -254,10 +254,12 @@ _NUM = (
     r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
 )
 _ROMAN = r"[ivxlc]{1,7}"
+# ADR-109: a fracción may carry its suffix ("fracción XIV Bis", "XIII bis", "VIII Quáter").
+_FRAC = rf"{_ROMAN}(?:\s+(?:bis|ter|quater))?"
 _ART = re.compile(
     rf"\bart(?:iculos?|s?\.)\s*(?P<nums>{_NUM}(?:\s*(?:,|y|e|al|a)\s*{_NUM})*)"
     rf"(?:\s*,?\s*apartado\s+(?P<apart>[a-z])\b)?"
-    rf"(?:\s*,?\s*(?:fracc?(?:ion(?:es)?|\.)|fr\.)\s*(?P<fracs>{_ROMAN}(?:\s*(?:,|y|e)\s*{_ROMAN})*)\b)?"
+    rf"(?:\s*,?\s*(?:fracc?(?:ion(?:es)?|\.)|fr\.)\s*(?P<fracs>{_FRAC}(?:\s*(?:,|y|e)\s*{_FRAC})*)\b)?"
     rf"(?:\s*,?\s*inciso\s+(?P<inc>[a-z])\)?)?"
 )
 _SEC = r"(?:§§?|sec(?:tion|s?\.)?|s\.)\s*"
@@ -522,7 +524,7 @@ def extract(brief: str) -> list[Ref]:
             last_law = law
         nums = _split_list(m.group("nums"), _NUM)
         nums += [x.group(1) for x in _MORE_NUMS.finditer(window[:at])]
-        fracs = _split_list(m.group("fracs"), _ROMAN) if m.group("fracs") else [None]
+        fracs = _split_list(m.group("fracs"), _FRAC) if m.group("fracs") else [None]
         q = quotes_for(i)
         for n_i, num in enumerate(nums):
             for fr in fracs if n_i == 0 else [None]:  # "47, fracción II, y 48": II is of 47
@@ -533,7 +535,7 @@ def extract(brief: str) -> list[Ref]:
                         resolution=how,  # type: ignore[arg-type]
                         article=_norm_article(num),
                         apartado=(m.group("apart") or None),
-                        fraccion=fr.upper() if fr else None,
+                        fraccion="".join(fr.split()).upper() if fr else None,  # "XIVBIS"
                         inciso=m.group("inc") or None,
                         span=(m.start(), m.end()),
                         quotes=q,
@@ -637,7 +639,8 @@ def human_ref(ref: Ref) -> str:
     if ref.apartado:
         parts.append(f"apartado {ref.apartado.upper()}")
     if ref.fraccion:
-        parts.append(f"fracc. {ref.fraccion}")
+        frac = re.sub(r"(BIS|TER|QUATER)$", lambda m: " " + m.group(1).title(), ref.fraccion)
+        parts.append(f"fracc. {frac}")
     if ref.inciso:
         parts.append(f"inciso {ref.inciso})")
     if ref.law_label:

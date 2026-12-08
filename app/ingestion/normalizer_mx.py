@@ -86,8 +86,13 @@ _HISTORY = re.compile(
 )
 _TRANS_ITEM = re.compile(rf"^(?:Art[ií]culo\s+)?(?P<ord>{_ORD})\s*[.\-–—]+\s*(?P<rest>.*)$", re.I)
 _FRACCION = re.compile(
-    rf"^(?P<num>{_ROMAN})(?:[\s-]+(?P<suf>Bis|Ter|[A-ZÑ]))?\s*[.\-–—)]+\s*(?P<rest>.*)$"
+    rf"^(?P<num>{_ROMAN})(?:[\s-]+(?P<suf>[Bb]is|[Tt]er|Qu[aá]ter|[A-ZÑ]))?\s*[.\-–—)]+\s*(?P<rest>.*)$"
 )
+# ADR-109: Docling marks an added fracción as a list item ("- XIV Bis. La falta de documentos ...",
+# LFT art. 47; "- XXII Bis." CPEUM art. 123-A); the marker hid it, so its text was stored inside the
+# fracción before it. A "- " or "• " is dropped only before a fracción's own shape, never before a
+# letter suffix ("- I I. ." is fake bold in Nayarit's code, not "Fracción I I").
+_LIST_MARK = re.compile(rf"^[-•]\s+(?={_ROMAN}(?:[\s-]+(?:[Bb]is|[Tt]er|Qu[aá]ter))?\s*[.\-–—)])")
 _APARTADO = re.compile(r"^(?:Apartado\s+)?(?P<l>[A-Z])\s*[.)]\s+(?P<rest>\S.*)$")
 _INCISO = re.compile(r"^(?P<l>[a-z])\)\s*(?P<rest>.*)$")
 _NAV_TITLE = re.compile(r"^(?:[IÍ]NDICE|TABLA DE CONTENIDOS?|CONTENIDO)\s*$", re.IGNORECASE)
@@ -99,7 +104,13 @@ _NAV_LINE = re.compile(r"(?:\.{3,}|\s{2,})\s*\d+\s*$|\.{4,}")
 _NAV_ENTRY_MAX = 300
 # "(Se deroga)", "Artículo 611.- Se deroga.", "I. Se deroga." — derogation as the node's own text,
 # never a sentence that merely mentions it ("la ley que se deroga ...").
-_DEROGA = re.compile(r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?\s*$", re.IGNORECASE)
+# ADR-109: a repeal followed by its own publication note ("VIII.- DEROGADA. P.O. 25 DE MARZO DE
+# 2000.", Colima) is still the line's repeal.
+_DEROGA = re.compile(
+    r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?"
+    r"(?:\s*\(?(?:P\.\s?O\.|D\.\s?O\.(?:\s?F\.)?|DOF|G\.\s?O\.)[^()]{0,60}\)?\.?)?\s*$",
+    re.IGNORECASE,
+)
 # State codes (CC de Nuevo León) put the annotation on the same line, before the marker.
 # ADR-106: Nuevo León also prints "(SE SUSPENDE LA VIGENCIA, P.O. 8 DE JULIO DE 1944) Art. 2372.-"
 # and "(DEROGADA LA SUSPENSIÓN DE LA VIGENCIA, P.O. 5 DE ENERO DE 1983) Art. 2373.-": both are notes
@@ -230,7 +241,8 @@ def parse(src: str) -> list[Node]:
         for nxt in lines[idx:]:
             if nxt.strip():
                 lead_n = _LEAD_NOTE.match(nxt.strip())
-                nm = _FRACCION.match(nxt.strip()[lead_n.end() :] if lead_n else nxt.strip())
+                head = nxt.strip()[lead_n.end() :] if lead_n else nxt.strip()
+                nm = _FRACCION.match(_LIST_MARK.sub("", head, count=1))
                 return bool(nm and nm["num"] == "I" and not nm["suf"])
         return False
 
@@ -273,6 +285,7 @@ def parse(src: str) -> list[Node]:
         blank_before = False
         lead = _LEAD_NOTE.match(stripped)
         core = stripped[lead.end() :] if lead else stripped  # markers are matched on `core`
+        core = _LIST_MARK.sub("", core, count=1)
 
         # --- navigation (índice / tabla de contenidos): one flagged node, never structure ------
         if _NAV_TITLE.match(stripped) or (nav is not None and _NAV_LINE.search(stripped)):
@@ -554,6 +567,19 @@ def parse(src: str) -> list[Node]:
             # tercero. Se deroga." or "(DEROGADO ÚLTIMO PÁRRAFO ...)" repeals a part of it, and
             # the node stays in force.
             own = not target.has_text
+            tail = _REFORM.sub("", stripped).strip()  # "(ADICIONADO, P.O. ...) En cualquiera ..."
+            if (
+                not target.current
+                and target.ntype in ("fraccion", "inciso")
+                and _live(tail)
+                and not _DEROGA.search(tail)
+                and not _LEAD_DEROGADO.match(tail)
+                and not _TAIL_NOTE.match(tail)
+                and not _NOTE_LINE.match(tail)
+            ):
+                # ADR-109: live text after a repealed LAST item ("III. Derogada." then "Obra
+                # dolosamente el que ...") closes the article; hiding the item would hide that law.
+                target.current = True
             target.touch(end, own=True)
             target.has_text = target.has_text or _live(stripped)
             _flags(target, stripped, derogation=own)
@@ -582,6 +608,17 @@ def _suffix(raw: str) -> str:
 
 def _next_letter(letter: str) -> str:
     return chr(ord(letter) + 1)
+
+
+# ADR-109: a reform or publication note under a repealed item ("Nota: Se reformó mediante decreto
+# 50 ...", "REFORMADO POR DEC. 110 P.O. 50 ...", "(REFORMADO, G.O. ...)", "Fracción reformada DOF
+# ...") is not the article's closing text and never puts the item back in force.
+_TAIL_NOTE = re.compile(
+    r"^\(?\s*(?:nota\b|reformad|adicionad|derogad|modificad|recorrid|f\.\s?de\s?e|fe de erratas"
+    r"|(?:fracci[oó]n|inciso|p[aá]rrafo|art[ií]culo)\s+(?:reformad|adicionad|derogad)"
+    r"|p\.\s?o\.|d\.\s?o\.|g\.\s?o\.|dof\b|publicad|[uú]ltima\s+reforma|https?://)",
+    re.IGNORECASE,
+)
 
 
 def _live(text: str) -> bool:
