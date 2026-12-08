@@ -2779,6 +2779,51 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   2099-04-01). Consequences: (+) the date cannot pass unnoticed by whoever runs the doctor (dev-up runs it at every
   start); (−) only the Texas form is read; a repeal with a date written otherwise is not seen.
 
+- ADR-106 (Accepted 2026-12-08, at the owner's request "haz las correcciones menores de los estados"; the rules and the
+  route decided by Claude under the owner's delegation): The MX grammar reads compound article suffixes, headings
+  without a period and Nuevo León's suspension notes; a grammar fix reaches a live law as a NEW version through the
+  inbox (`watch --reparse KEY`), and a new version reuses the vectors of unchanged text. Closes ADR-087's "SE SUSPENDE
+  LA VIGENCIA" item, ADR-098's stray period in five live texts and ADR-097's Sonora page headers.
+  Context: an audit of every loaded MX text, parsed with the code before and after (node lists compared per
+  document), found headings the grammar did not read, so their text stayed inside the previous article or became a
+  loose paragraph under a chapter: compound suffixes ("Artículo 1720 Bis 1.-", "Bis A.", "160 Quinquies", Sextus,
+  Septies, Septimus, Octies, Octavus, Nonies, Decies, Undecies, Duodecies, and the misprints "BlS", "Cuarter",
+  "Quinquiés"); headings without a period ("Artículo 13 El Gobierno ..."); "Artículo. 520.-" (ADR-098's stray period,
+  live in CC_COL, CC_JAL, CC_QRO, CC_YUC, CE_CHIS); and Nuevo León's "(SE SUSPENDE LA VIGENCIA, ...)", which left
+  art. 2372 in force, while "(DEROGADA LA SUSPENSIÓN ...)" repealed arts. 2348 and 2373, which are in force. In the
+  State of Mexico's book-numbered codes a suffix after "4.146" was dropped and the article read as "Artículo 4" (11
+  false duplicates). Options: (A) fix the grammar for future versions only (the live text stays wrong until each
+  state's next reform, years for some); (B) an index rebuild (ADR-006) (rejected: it would change the text behind
+  existing cite_ids, invariant 3); (C) the ADR-063/067/078 route for every affected law: its own stored source dropped
+  in the inbox and ingested as a new version when today's grammar reads it differently. Decision: C, with two tools.
+  (1) `watch --reparse KEY`: for an inbox file only, skips the two "unchanged" checks, parses and chunks in memory and
+  ingests only if the units differ (stem without version, text, vigencia, navigation; else `unchanged`, "reparse:
+  today's grammar reads the same units"); the version keeps the label base and `valid_from` of the version in use
+  (same legal text) with an `r<time>` suffix; the ADR-103 gate still applies. (2) `ingest_document` reuses the vector
+  of the version in use when model, revision and embedded text are identical (`IngestStats.vectors_reused`), so a
+  re-parse costs minutes, not hours. Grammar rules (`normalizer_mx.py`): a heading without a period opens an article
+  only before sentence text of four words or more that starts with a capital and is no suffix word, and never before a
+  word followed by ".-" (references, ordinals and table cells stay text); the suspension note is a leading note that
+  marks its node not in force, "DEROGADA LA SUSPENSIÓN" does not repeal.
+  Evidence. Audit: 91 documents read differently, 877 articles become their own units, 39 old labels disappear (each
+  a false "Artículo N" for a suffixed or book-numbered article, e.g. CC_MEX "Artículo 4" for 4.146 Octies), 2
+  vigencia flips (CC_NL 2348, 2373 in force again), 2372 now suspended. Re-parse: 96 versions ingested (3 + 93,
+  0 failed, 0 held by ADR-103), ~99 % of vectors reused (most laws 10-45 s; the five PDFs through Docling, CC_BC 589 s);
+  non-navigation text per document preserved (-0.01 % to +0.10 %: whitespace at new unit edges), navigation unchanged;
+  the large lineages are split parts merged into articles (CP_YUC removed 325 / added 40: "LSEGUNDO-TVIGESIMO-CX-PARRn"
+  paragraphs became arts. 243 Bis 1-14 and others). 95 eval ids re-pointed through the lineage (all `unchanged`, 0
+  stuck). Retrieval-only, the 14 suites against generation 8 (`golden-20261208T1051..-1102..Z-adr106-*` vs
+  `*-adr102-gen8-*`), case by case ignoring version suffixes: 8 identical; in 7 cases a neighbouring unit becomes a
+  suffixed article, every gold at the same rank; gd2-006's gold now at rank 2 (missed before). τ
+  (`tau-20261208T110526Z`, probe set v3): identical rates, 0.58 kept; doctor 61/61; 5 grammar tests
+  (`tests/ingestion/test_headings_adr106.py`) and 2 watcher/store tests (`tests/test_reform_moved.py`). Sonora: the
+  `page-headers` dry run on CC_SON now drops 0 lines (the doubled-title check compares letters only), so ADR-097's
+  item was a false alarm.
+  Consequences: (+) about 900 articles citable as themselves; the suspended NL article no longer answers as law in
+  force; (−) CC_CAMP was re-parsed before the label rule and carries the load date ("2026.12.08") as its label (cite_ids
+  are immutable, so it stays); hyphenated numbers ("Artículo 449-1.-", CDMX Código Fiscal) are not read yet and stay
+  `-DUP` units. Pending: hyphenated article numbers; lawyer review of the suspension reading.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

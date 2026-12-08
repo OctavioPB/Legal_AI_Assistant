@@ -81,6 +81,13 @@
   "(DEROGADO ÚLTIMO PÁRRAFO, ...)", the SCJN compilations' note that announces the NEXT item, a sentence that
   mentions "repealed") no longer repeals the node. Texas' "Repealed by Acts ..., eff. <date>" line after a section
   repeals that section from its date (`parse(..., today=)`).
+- ADR-106: the MX grammar reads compound suffixes ("Bis 1.-", "Bis A.", "-Quinquies", Sextus, Septies, Septimus, Octies,
+  Octavus, Nonies, Decies, Undecies, Duodecies; the misprints "BlS", "Cuarter", "Quinquiés"), a heading with no period
+  only before sentence text of four words or more ("Artículo 13 El Gobierno ..."; never a suffix word or a table cell),
+  "Artículo. 520.-", and Nuevo León's "(SE SUSPENDE LA VIGENCIA, ...)" (not in force) / "(DEROGADA LA SUSPENSIÓN ...)"
+  (in force) notes. A grammar fix reaches a live law as a NEW version (`watch --reparse KEY`, the version in use's own
+  source in the inbox), never by rewriting the text behind a cite_id; a new version reuses the vectors of unchanged
+  embedded text. Not read yet: hyphenated numbers ("Artículo 449-1.-", CDMX Código Fiscal), kept as `-DUP` units.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
