@@ -2851,6 +2851,42 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   brief as article 10-15 (reported as not found where no such article exists) instead of art. 10; Spanish statutes
   write ranges as "10 a 15", so this is rare.
 
+- ADR-108 (Accepted 2026-12-08, at the owner's request "continúa con los ADRs pendientes"; decided by Claude under the
+  owner's delegation; closes ADR-102's "[(4) Repealed. ...]" item and ADR-095's flattened Texas "Sec. N." item):
+  Three US structure defects are fixed and the affected laws re-parsed as new versions (the ADR-106 route).
+  Context and decisions: (1) the United States Code keeps a repealed or transferred subdivision as a bracketed line,
+  "[(4) Repealed. Pub. L. 116-94, ...]", "[(b) Transferred]", "[(v), (w) Repealed. ...]". It was text of the previous
+  unit, so it was shown as law in force inside it, and the subdivisions after it hung from the wrong parent (26 U.S.C.
+  § 416(i)(1) "Key employee" sat under (g) as a second "(1)"). `normalizer_us._BRACKET_SUB`: a bracket that opens with
+  a marker AND says Repealed / Transferred / Omitted opens that unit, not current; a state code's "[one or more ...]"
+  form blank stays text. (2) Texas chapters numbered with a letter: `scripts/extract_us_statutes.py` converted
+  "Sec. 20.02." to "§ 20.02." but not "Sec. 20A.02.", so whole chapters (Penal Code ch. 20A, trafficking of persons;
+  Business and Commerce ch. 2A, UCC leases; Civil Practice ch. 14A ...) were text of the section before them, cited
+  as "Texas Penal Code, , Title 5, Paragraph(4)". `_TX_SEC` now takes "20A.02". The official zips are kept
+  (data/corpus/raw/tx), so each code was re-extracted: the old extractor reproduces every stored text byte for byte,
+  the new one changes only those lines (TX_PENAL 23, TX_BUSCOM 241, TX_CIVPRAC 321, TX_FAMILY 7, TX_TAX 26); raw
+  texts and SHA256SUMS updated. (3) An article of Texas' Code of Criminal Procedure is divided into "Sec. 1.",
+  "Sec. 2." ...; they were text, so "(b)" of Sec. 2 and "(b)" of Sec. 9 collided into `-DUPn` ids whose citation did
+  not name the section. Inside an "Art." article such a line now opens a division typed `parrafo` ("Art. 11.071,
+  Sec. 2"), like a Mexican apartado (ADR-023), between the article and its subsections; outside one it stays text.
+  Options weighed for (3): in the extractor (rejected: "Art. 11.071, § 2" would need a new section form in the
+  grammar) or in the grammar (chosen). The remaining `-DUP` ids of TX_CRIMPROC (604 chunks) are articles Texas prints
+  twice, each version in force for its own period, as in Illinois (ADR-096): left as is.
+  Evidence: audit of the 86 live US sources, old vs new grammar: only US_IRC (+141 units, 33 mis-nested paths gone),
+  US_CRIMES (+5), US_APA (+1) and TX_CRIMPROC (+1 284 / −920 paths) change, 0 vigencia flips of existing units.
+  Re-parse: 9 versions, 0 failed, 0 held by ADR-103 (US_IRC: amended 86, removed 28, added 108; TX_CRIMPROC: amended
+  26, removed 413, added 373; TX_CIVPRAC removed 301 / added 282; TX_BUSCOM 295 / 236), most vectors reused (US_IRC
+  9 946 of 10 140). 8 eval ids re-pointed through the lineage; gu1-015's gold (art. 38.22's (a) and (b), lineage
+  `removed`) re-pointed by hand to `ART38P22-SEC2`, whose text holds both (the chunker merged the two short items
+  into their section). Retrieval-only, 14 suites, after the federal laws (`golden-20261208T1818..-1829..Z-adr108-*`
+  vs `*-adr107-*`) and after Texas (`golden-20261208T1840..-1850..Z-adr108b-*` vs `*-adr108-*`): every case
+  identical except gu1-017 (a Nevada refusal, still refused, federal units reordered) and gu1-015 (gold rank 4 -> 3).
+  τ (`tau-20261208T185400Z`) identical, 0.58 kept; doctor 61/61; tests `tests/ingestion/test_bracketed_repeals_adr108.py`.
+  Consequences: (+) repealed US Code text is no longer shown as in force; Texas trafficking, UCC-leases and other
+  letter chapters are citable by section; Texas CCP citations name their section; (−) a Texas CCP "Sec." division is
+  not a context unit of its own (a hit still expands to its whole article, as before); "Tex. Code Crim. Proc.
+  art. 11.071" in a brief also yields an unnamed Mexican-style reference (pre-existing, seen while checking).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

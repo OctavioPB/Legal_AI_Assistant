@@ -88,7 +88,9 @@ def _ws(s: str) -> str:
 # --- Texas ---------------------------------------------------------------------------------------
 _TX_TITLE = re.compile(r"^TITLE (\d+[A-Z]?)\.")
 _TX_CHAPTER = re.compile(r"^CHAPTER (\d+[A-Z]?)\.")
-_TX_SEC = re.compile(r"^Sec\. (\d+\.\d+[A-Z]?)\.\s+(.*)$")
+# ADR-108: a chapter numbered with a letter ("Sec. 20A.02.", Penal Code trafficking; "Sec. 2A.101.",
+# the UCC's leases) was not converted, so its sections were text of the section before them
+_TX_SEC = re.compile(r"^Sec\. (\d+[A-Z]{0,2}\.\d+[A-Z]?)\.\s+(.*)$")
 # ADR-095: the Code of Criminal Procedure numbers "Art. 1.01."; the Constitution "ARTICLE 1." with
 # "Sec. 3." inside it (written "Art. 1, § 3." so the number is unique)
 _TX_ART = re.compile(r"^Art\. (\d+[A-Z]*\.\d+[A-Z]?)\.\s+(.*)$")

@@ -92,6 +92,10 @@
   token `ART449H1` (the hyphen as "H", as US "12-1-11"); only digits after the hyphen and only before the heading's
   ".-" ("15-A" stays a letter suffix). Before, each was a `-DUPn` duplicate of the base article. The citation grammar
   reads "artículo 449-1" too.
+- ADR-108: a US Code line "[(4) Repealed. ...]" / "[(b) Transferred]" is its own unit, not current (it was text of the
+  unit before it). Texas: "Sec. 20A.02." (a chapter with a letter) is a section like "Sec. 20.02."
+  (`extract_us_statutes.py`), and inside a Code of Criminal Procedure article "Sec. 2." opens a `parrafo` division
+  ("Art. 11.071, Sec. 2"), so its subsections no longer collide as `-DUPn`.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

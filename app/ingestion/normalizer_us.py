@@ -37,7 +37,24 @@ _SECTION = re.compile(
     r"(?P<num>\d+[A-Za-z]*(?:[.-]\d+[A-Za-z]*)*)\.?\s*(?P<rest>.*)$"
 )
 _WHOLE = re.compile(rf"^(?P<pre>{_PRE})\.\s+(?P<rest>.*)$")
+# ADR-108: an article of Texas' Code of Criminal Procedure is divided into "Sec. 1.", "Sec. 2." ...;
+# they were text, so "(b)" of Sec. 2 and "(b)" of Sec. 9 collided (-DUPn ids, a citation without its
+# section). Inside an "Art." article such a line opens a division typed `parrafo` (like a Mexican
+# apartado, ADR-023), between the article and its subsections.
+_ART_SEC = re.compile(r"^Sec\.\s+(?P<num>\d+[A-Za-z]?(?:-[A-Za-z0-9]+)?)\.\s*(?P<rest>.*)$")
+_ART_SEC_LEVEL = 5.5
 _SUB = re.compile(r"^\((?P<tok>[A-Za-z]{1,4}|\d{1,3})\)")
+# ADR-108: the United States Code keeps a repealed or transferred subdivision as a bracketed line,
+# "[(4) Repealed. Pub. L. 116-94, ...]", "[(b) Transferred]", "[(v), (w) Repealed. ...]": it was
+# text of the previous unit (shown as law in force); now its own unit, not current. Only a bracket
+# that opens with a marker AND says repealed / transferred / omitted (state codes print "[one or
+# more ...]" form blanks, never this).
+_GONE = r"(?:Repealed|Transferred|Omitted)\b"
+_BRACKET_SUB = re.compile(
+    r"^\[\((?P<tok>[A-Za-z]{1,4}|\d{1,3})\)"
+    rf"(?=(?:\s*,?\s*(?:and\s+|to\s+)?\([A-Za-z0-9-]{{1,5}}\))*\s*{_GONE})"
+)
+_GONE_TEXT = re.compile(rf"^(?:\s*,?\s*(?:and\s+|to\s+)?\([A-Za-z0-9-]{{1,5}}\))*\s*{_GONE}")
 _ROMAN_LOWER = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
 # ADR-102: a node is repealed when its OWN text is the repeal ("§ 1. Repealed.", "§ 5-45.1.
 # (Repealed).", "(c) Repealed by Acts 2023 ..."), never because a sentence mentions repeal ("as
@@ -72,7 +89,7 @@ def normalize_us_text(raw: str) -> str:
     return re.sub(r"\n[ \t]+", " ", normalize_text(raw))
 
 
-def _sub_level(tok: str, top_level: int) -> int | None:
+def _sub_level(tok: str, top_level: float) -> int | None:
     """Depth of a "(x)" marker given the depth of the node currently open; None = not a marker."""
     if tok.isdigit():
         return 7
@@ -100,10 +117,11 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
     today = today or date.today()
     roots: list[_Open] = []
     stack: list[_Open] = []
-    level: dict[int, int] = {}
+    level: dict[int, float] = {}
     chain: tuple[str | None, ...] = ()
+    texas_articles: set[int] = set()  # ids of "Art. 1.01." sections, the only ones with "Sec. N."
 
-    def add(node: _Open, lvl: int) -> None:
+    def add(node: _Open, lvl: float) -> None:
         while stack and level[id(stack[-1])] >= lvl:
             stack.pop()
         node.parent = stack[-1] if stack else None
@@ -111,7 +129,7 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
         level[id(node)] = lvl
         stack.append(node)
 
-    def new(ntype: NodeType, label: str, token: str, start: int, end: int, lvl: int) -> _Open:
+    def new(ntype: NodeType, label: str, token: str, start: int, end: int, lvl: float) -> _Open:
         n = _Open(ntype, label, token, ntype[0], start)
         n.end = n.own_end = end
         add(n, lvl)
@@ -185,6 +203,8 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
                 "articulo", label, token,
                 start + lead, start + lead + len(s[: len(s) - len(m["rest"])].rstrip()), 5,
             )  # fmt: skip
+            if whole is None and m["kind"] == "Art.":
+                texas_articles.add(id(node))
             rest = m["rest"]
             if rest:
                 rest_off = start + lead + (len(s) - len(rest))
@@ -197,7 +217,26 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
                         node.current = False
             return
         top = stack[-1] if stack else None
-        sm = _SUB.match(s)
+        am = _ART_SEC.match(s)
+        article = next((x for x in reversed(stack) if level[id(x)] == 5), None)
+        if am and article is not None and id(article) in texas_articles:
+            lead = len(text) - len(text.lstrip())
+            rest = am["rest"]
+            head_end = start + lead + len(s) - len(rest)
+            node = new(
+                "parrafo", f"Sec. {am['num']}", "SEC" + _ident(am["num"]).upper(),
+                start + lead, len(s[: len(s) - len(rest)].rstrip()) + start + lead, _ART_SEC_LEVEL,
+            )  # fmt: skip
+            if rest:
+                if _SUB.match(rest):
+                    feed(rest, head_end)
+                else:
+                    node.touch(head_end + len(rest), own=True)
+                    node.has_text = _live(rest)
+                    if _DEROGA.match(rest):
+                        node.current = False
+            return
+        sm = _SUB.match(s) or _BRACKET_SUB.match(s)
         if sm and top is not None and level[id(top)] >= 5:
             tok = sm["tok"]
             lvl = _sub_level(tok, level[id(top)])
@@ -217,7 +256,7 @@ def parse(src: str, *, today: date | None = None) -> list[Node]:
                     else:
                         node.touch(off + len(inner), own=True)
                         node.has_text = _live(inner)
-                        if _DEROGA.match(inner):
+                        if _DEROGA.match(inner) or (s[0] == "[" and _GONE_TEXT.match(inner)):
                             node.current = False
                 return
         # loose continuation text belongs to whatever is open
