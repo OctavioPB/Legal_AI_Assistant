@@ -171,6 +171,17 @@ _INLINE_ENUM_END = re.compile(r"(?:[;:]|,\s*[yeo])\s*(?:[IVXLC]{1,7}|[a-z]\)|\d{
 _ORDINAL_END = re.compile(r"\d{1,4}\s?[°º]\.$|\d{1,4}o\.$")
 _LOWER_START = re.compile(r"^[a-záéíóúñü]")
 
+# ADR-109: English legal abbreviations. The initials "U.S.", "U.S.C.", "U.S.A.", "D.C." and the
+# closed list of US citation abbreviations ("Fed. R. Civ. P.", "Tex. Code Crim. Proc.") never end a
+# sentence in an answer about US law (every such cut in the stored outputs was wrong:
+# "(29 U.S.C. | Section 206)", "the U.S. | Department of Labor"); a single initial does so only
+# before a digit ("P. 56"). A closed list, case-sensitive: "S.A. de C.V." can end a sentence.
+_US_ABBREV_END = re.compile(
+    r"(?:^|[\s(\[])(?:U\.S\.(?:C\.|A\.)?|D\.C\."
+    r"|(?:Fed|Civ|Crim|Evid|Proc|Stat|Stats|Ann|Const|Rev|Cal|Tex|Fla|Ill|Ariz|Wash|Nev)\.)$"
+)
+_INITIAL_END = re.compile(r"(?:^|\s)[A-Z]\.$")
+
 
 def _line_units(line: str) -> list[str]:
     pieces = [
@@ -182,6 +193,8 @@ def _line_units(line: str) -> list[str]:
     for piece in pieces:
         if merged and (
             (_ABBREV_END.search(merged[-1]) and _NUMBER_START.match(piece))
+            or _US_ABBREV_END.search(merged[-1])
+            or (_INITIAL_END.search(merged[-1]) and piece[:1].isdigit())
             or _INLINE_ENUM_END.search(merged[-1])
             or (_ORDINAL_END.search(merged[-1]) and _LOWER_START.match(piece))
         ):

@@ -76,3 +76,44 @@ def test_an_abbreviation_before_a_word_that_starts_like_a_numeral_still_splits()
 
     assert len(_units("Ver núm. Las partes acordaron el plazo.")) == 2
     assert _units("Ver fracc. VI del artículo citado.") == ["Ver fracc. VI del artículo citado."]
+
+
+# ADR-109: English legal abbreviations (sentences of the US golden runs of 2026-12-01/02).
+US = "US-TX-LAB-SEC62P051-v2025"
+RS_US = RetrievedSet.build([(US, ["Sec. 62.051. Each employer shall pay the federal minimum wage."])])
+
+
+def check_us(text: str):  # type: ignore[no-untyped-def]
+    return validate(text, RS_US, workflow="conversar")
+
+
+def test_us_code_initials_do_not_cut_a_cited_sentence() -> None:
+    """Seen (gs1-015): '... Fair Labor Standards Act of 1938 (29 U.S.C. | Section 206) [cite: X].'"""
+    v = check_us(
+        "Under Texas law, an employer must pay each employee the federal minimum wage as established "
+        f"under Section 6, Fair Labor Standards Act of 1938 (29 U.S.C. Section 206) [cite: {US}]."
+    )
+    assert v.grounded and not v.uncovered
+
+
+def test_the_us_before_a_proper_noun_does_not_end_the_sentence() -> None:
+    """Seen (gs1-017, gu1-003): 'as published by the U.S. | Department of Labor [cite: X]'."""
+    v = check_us(
+        "The rate is adjusted by the consumer price index as published by the U.S. Department of "
+        f"Labor [cite: {US}]. A person who served in the U.S. Armed Forces may apply [cite: {US}]."
+    )
+    assert v.grounded and not v.uncovered
+
+
+def test_a_federal_rule_citation_stays_one_sentence() -> None:
+    v = check_us(f"Under Fed. R. Civ. P. 56(a), summary judgment is granted on no dispute [cite: {US}].")
+    assert v.grounded and not v.uncovered
+
+
+def test_a_real_sentence_end_after_other_initials_still_splits() -> None:
+    """Only the closed list merges: 'S.A. de C.V.' at a sentence end leaves the next one its own."""
+    v = check(
+        "La demandada es Servicios del Norte, S.A. de C.V. "
+        f"El patrón debe pagar la indemnización [cite: {ART}]."
+    )
+    assert len(v.uncovered) == 1 and v.uncovered[0].startswith("La demandada")
