@@ -5,6 +5,7 @@ sections another section's text, the watcher ingested it, and nothing else notic
 from __future__ import annotations
 
 import io
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import Engine, text
@@ -149,6 +150,18 @@ def test_reparse_ingests_the_same_source_only_when_todays_grammar_reads_it_diffe
     assert o.outcome == "ingested", o.detail
     new = versions(ingestor_engine)
     assert len(new) == 2 and new[1].startswith("2026.05.14r"), new
+    with tenant_transaction(ingestor_engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as c:
+        froms = (
+            c.execute(
+                text(
+                    "SELECT valid_from FROM documents WHERE official_id = 'LFT' ORDER BY ingested_at"
+                )
+            )
+            .scalars()
+            .all()
+        )
+    # the date its own header prints (the version in use's dates only when it prints none)
+    assert froms[1] == date(2026, 5, 14), froms
     assert not (inbox / "LFT.txt").exists()
 
 

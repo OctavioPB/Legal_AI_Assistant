@@ -224,7 +224,8 @@ def _last_check(conn: Connection, key: str) -> Any:
 def _current_doc(conn: Connection, key: str) -> Any:
     return conn.execute(
         text(
-            "SELECT id, checksum_sha256, version_label FROM documents WHERE official_id = :o "
+            "SELECT id, checksum_sha256, version_label, valid_from FROM documents "
+            "WHERE official_id = :o "
             "AND tenant_id = public_corpus_id() AND valid_to IS NULL "
             "ORDER BY ingested_at DESC LIMIT 1"
         ),
@@ -492,6 +493,8 @@ class Watcher:
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         pub = published_on(raw_text)
         label = pub.strftime("%Y.%m.%d") if pub else date.today().strftime("%Y.%m.%d")
+        if again and cur is not None:  # ADR-106: the same legal text, so the same version and dates
+            label, pub = str(cur.version_label).split("r")[0], pub or cur.valid_from
         if cur is not None and label <= str(cur.version_label or ""):
             label = f"{label}r{stamp[-6:]}"  # never reuse a version label: cite_ids are immutable
         if again and cur is not None and not self._reads_differently(d, cur.id, raw_text, label):
