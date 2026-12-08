@@ -411,7 +411,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["transitorio"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         m = _ARTICLE.match(core) if not in_trans else None
@@ -424,7 +424,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["articulo"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"] or m["rest_o"] or "")
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"] or m["rest_o"] or "")
             continue
 
         top = stack[-1] if stack else None
@@ -448,7 +448,7 @@ def parse(src: str) -> list[Node]:
                 add(node, rank)
                 node.touch(end, own=True)
                 node.has_text = _live(m["rest"])
-                _flags(node, stripped)
+                _flags(node, stripped, rest=m["rest"])
                 continue
 
         m = _FRACCION.match(core)
@@ -467,7 +467,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["fraccion"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         m = _INCISO.match(core)
@@ -477,7 +477,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["inciso"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         # --- loose body text -----------------------------------------------------------------
@@ -519,9 +519,14 @@ def parse(src: str) -> list[Node]:
             stack.append(para)
             _flags(para, stripped)
         else:
+            # ADR-102: a derogation line repeals the node only while the node has no text of its
+            # own yet ("Artículo 611.-" / "Se deroga."). After its text, a line such as "Párrafo
+            # tercero. Se deroga." or "(DEROGADO ÚLTIMO PÁRRAFO ...)" repeals a part of it, and
+            # the node stays in force.
+            own = not target.has_text
             target.touch(end, own=True)
             target.has_text = target.has_text or _live(stripped)
-            _flags(target, stripped)
+            _flags(target, stripped, derogation=own)
 
     out: list[Node] = []
     _freeze(roots, None, "d", out)
@@ -543,13 +548,20 @@ def _next_letter(letter: str) -> str:
 def _live(text: str) -> bool:
     """True when `text` is real content, i.e. not empty and not just a derogation marker."""
     t = text.strip()
+    if _LEAD_DEROGADO.match(t):  # ADR-102: "(DEROGADO, G.O. 25 DE MAYO DE 2000)" is a note
+        return False
     return (bool(t) and not _DEROGA.search(t)) or (bool(t) and len(t.split()) > 3)
 
 
-def _flags(node: _Open, line: str) -> None:
-    if _LEAD_DEROGADO.match(line):
-        node.current = False
-    if _DEROGA.search(line):
+def _flags(node: _Open, line: str, *, derogation: bool = True, rest: str | None = None) -> None:
+    """`line` is the whole line; `rest` the text after a marker that opens the node. A
+    derogation note that IS the node's own text ("ARTICULO 152.- (DEROGADO, G.O. 25 DE MAYO DE
+    2000)", "VIII. (DEROGADA, ...)") repeals it."""
+    if derogation and (
+        _LEAD_DEROGADO.match(line)
+        or _DEROGA.search(line)
+        or (rest is not None and _LEAD_DEROGADO.match(rest.strip()))
+    ):
         node.current = False
     node.notes.extend(m.group(0) for m in _REFORM.finditer(line))
 

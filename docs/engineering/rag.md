@@ -71,6 +71,15 @@
   index dropped, "T R A N S I T O R I O S" read as "TRANSITORIOS", and after the editor's note each later decree's
   "P.O. <date>." line opens its own transitorios block (otherwise a decree's numbered "ARTICULO 10.-" became the
   Constitution's art. 10 and swallowed ~124 000 characters).
+- ADR-101: declared preparation `cdmx` (Mexico City, from the inbox): the Consejería's page header and a code's title
+  printed again on its table pages dropped; headings without ".-" or glued to a division, a reform note or the
+  previous sentence put on their own line; every transcribed decree's transitorios opened as their own block.
+- Vigencia (ADR-102, chunker v5): a node is repealed by its OWN text only: the rest of its opening line ("ARTICULO
+  152.- (DEROGADO, G.O. ...)", "II. Se deroga.", "§ 2. Repealed.", "(c), (d) Repealed by Acts ..."), or its first
+  line while it has no text yet. A derogation or repeal note AFTER a node's text ("Párrafo tercero. Se deroga.",
+  "(DEROGADO ÚLTIMO PÁRRAFO, ...)", the SCJN compilations' note that announces the NEXT item, a sentence that
+  mentions "repealed") no longer repeals the node. Texas' "Repealed by Acts ..., eff. <date>" line after a section
+  repeals that section from its date (`parse(..., today=)`).
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

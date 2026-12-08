@@ -15,6 +15,7 @@ demo corpus yet (PLAN WS2.T04 stays [~]).
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from app.ingestion.model import Node, NodeType
 from app.ingestion.normalizer_mx import _freeze, _ident, _live, _Open, normalize_text
@@ -38,7 +39,27 @@ _SECTION = re.compile(
 _WHOLE = re.compile(rf"^(?P<pre>{_PRE})\.\s+(?P<rest>.*)$")
 _SUB = re.compile(r"^\((?P<tok>[A-Za-z]{1,4}|\d{1,3})\)")
 _ROMAN_LOWER = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
-_DEROGA = re.compile(r"\b(?:repealed|inoperative)\b", re.IGNORECASE)
+# ADR-102: a node is repealed when its OWN text is the repeal ("§ 1. Repealed.", "§ 5-45.1.
+# (Repealed).", "(c) Repealed by Acts 2023 ..."), never because a sentence mentions repeal ("as
+# repealed by", "Amending and repealing.", "shall remain in effect only until ... and as of that
+# date is repealed").
+# A repeal of several subdivisions at once names the others first: "(c), (d) Repealed by Acts ...".
+_DEROGA = re.compile(
+    r"^(?:\s*,?\s*(?:and\s+|to\s+)?\([A-Za-z0-9-]{1,5}\))*\s*[\[(]?\s*(?:repealed|inoperative)\b",
+    re.IGNORECASE,
+)
+# Texas prints a section's own repeal as a line after its text: "Repealed by Acts 2025, 89th Leg.,
+# ..., eff. September 1, 2025." It repeals the section from that date; a later date (53 articles
+# of the Code of Criminal Procedure, eff. April 1, 2027) leaves it in force until then.
+_REPEALED_BY = re.compile(
+    r"^Repealed by\b.*?\beff\.\s+(?P<m>[A-Z][a-z]{2})[a-z]*\.?\s+(?P<d>\d{1,2}),\s+(?P<y>\d{4})"
+)
+_MONTHS = {
+    m: i
+    for i, m in enumerate(
+        ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1
+    )
+}
 
 # subdivision depth: 6 (a) / 7 (1) / 8 (A) / 9 (i)
 _SUB_TYPE: dict[int, NodeType] = {6: "fraccion", 7: "inciso", 8: "parrafo", 9: "parrafo"}
@@ -64,7 +85,19 @@ def _sub_level(tok: str, top_level: int) -> int | None:
     return None
 
 
-def parse(src: str) -> list[Node]:
+def _repeal_date(line: str) -> date | None:
+    m = _REPEALED_BY.match(line)
+    if m is None or m["m"] not in _MONTHS:
+        return None
+    try:
+        return date(int(m["y"]), _MONTHS[m["m"]], int(m["d"]))
+    except ValueError:
+        return None
+
+
+def parse(src: str, *, today: date | None = None) -> list[Node]:
+    """`today` decides whether a dated repeal ("Repealed by ..., eff. <date>") is in force yet."""
+    today = today or date.today()
     roots: list[_Open] = []
     stack: list[_Open] = []
     level: dict[int, int] = {}
@@ -160,7 +193,7 @@ def parse(src: str) -> list[Node]:
                 else:
                     node.touch(rest_off + len(rest), own=True)
                     node.has_text = _live(rest)
-                    if _DEROGA.search(rest):
+                    if _DEROGA.match(rest):
                         node.current = False
             return
         top = stack[-1] if stack else None
@@ -184,15 +217,20 @@ def parse(src: str) -> list[Node]:
                     else:
                         node.touch(off + len(inner), own=True)
                         node.has_text = _live(inner)
-                        if _DEROGA.search(inner):
+                        if _DEROGA.match(inner):
                             node.current = False
                 return
         # loose continuation text belongs to whatever is open
         if top is not None and level[id(top)] >= 5:
+            own = not top.has_text
             top.touch(end, own=True)
             top.has_text = top.has_text or _live(s)
-            if _DEROGA.search(s):
+            if own and _DEROGA.match(s):
                 top.current = False
+            when = _repeal_date(s)
+            if when is not None and when <= today:
+                section = next(x for x in reversed(stack) if level[id(x)] == 5)
+                section.current = False
         else:
             p = new("parrafo", "Paragraph", "PARR", start, end, 6)
             p.flagged = True

@@ -12,6 +12,7 @@
     uv run python -I scripts/prep_mx_state_text.py ojp-front <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py morelos <in.txt> <out.txt>
     uv run python -I scripts/prep_mx_state_text.py nayarit <in.txt> <out.txt>
+    uv run python -I scripts/prep_mx_state_text.py cdmx <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -107,6 +108,15 @@ nayarit (ADR-100): the Congress of Nayarit prints "Poder Legislativo del Estado 
   a "TRANSITORIOS" heading is put before each such date, so every decree's transitorios are a block
   of their own instead of running into the previous article (a decree's "ARTICULO 10.-" otherwise
   opened an article that swallowed every later decree). No text of an article changes.
+
+cdmx (ADR-101): the Consejería Jurídica of Mexico City prints its name on every page (dropped,
+  also as a line's prefix) and a code's own title again on its table pages (the Código Fiscal 38
+  times, inside sentences of its tariffs: dropped after the first). Its headings often lack ".-"
+  ("ARTÍCULO 4 PRINCIPIOS DE INTERPRETACIÓN", "ARTICULO 80" / text on the next line) and arrive
+  glued to a division, to a reform note or to the previous article's last sentence: each is put on
+  its own line. "ARTÍCULOS TRANSITORIOS" is read as "TRANSITORIOS", and after the editor's note
+  ("N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ...") every decree's date
+  line or "TRANSITORIOS DEL DECRETO ..." heading opens a block of its own. No text changes.
 """
 
 from __future__ import annotations
@@ -506,6 +516,145 @@ def nayarit(lines: list[str]) -> tuple[list[str], int]:
     return out, changed
 
 
+_CDMX_DIVISION_ART = re.compile(
+    r"^(?P<pre>(?:LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N|DISPOSICIONES|DE)\b[^a-záéíóúñ]*?\S)"
+    r"\s+(?P<art>ART[ÍI]CULO\s+\d+(?:\s+[^a-záéíóúñ.\-]*)?)$"
+)
+# a reform note with the NEXT article's heading glued after it: "... (REFORMADO, G.O. 10 DE
+# SEPTIEMBRE DE 2009) ARTICULO 81"
+_CDMX_NOTE_ART = re.compile(
+    r"^(?P<pre>.*\))\s+(?P<art>ART[ÍI]CULO\s+\d+(?:-?[A-Z]{1,7}|\s+[A-ZÁ]{3,7})?(?:\s+\(.+\))?)$"
+)
+# a word ending in ".-" or "." after the number is the heading's own suffix ("Octavus.-", "G.-")
+_CDMX_SUFFIX = r"(?![^\s.]{1,12}\.\s*-?)"
+_CDMX_TITLED = re.compile(
+    r"^(ART[ÍI]CULO\s+\d+)\s+(?!(?:BIS|TER|QU[ÁA]TER|QUINTUS|SEXTUS|[A-Z])(?:\s|$))"
+    + _CDMX_SUFFIX
+    + r"([A-ZÁÉÍÓÚÑ][^a-záéíóúñ]*)$"
+)
+_CDMX_NOTED = re.compile(r"^(ART[ÍI]CULO\s+\d+(?:\s+(?:BIS|TER|QU[ÁA]TER))?)\s+(\(.+\))\s*$")
+# an article heading run into the previous one or into a note, after a sentence end or ")":
+# "... ambos efectos. ARTICULO 436 (DEROGADO, ...) ARTICULO 437 (DEROGADO, ...)"
+_CDMX_RUN = re.compile(r"(?<=[.)])\s+(?=ART[ÍI]CULO\s+\d+(?![\d.])(?!\s*[o°º]?\.\s*-))")
+_CDMX_RUN_DIVISION = re.compile(
+    r"(?<=[.)])\s+(?=(?:LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N)\s+[IVXLC]+(?:\s|$))"
+)
+_CDMX_DIVISION_START = re.compile(r"^(?:LIBRO|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N)(?=\s|$)")
+_CDMX_AFTER_DIVISION = re.compile(r"(?<=\S)\s+(?=ART[ÍI]CULO\s+\d+(?![\d.])(?!\s*[o°º]?\.\s*-))")
+_CDMX_TEXTED = re.compile(
+    r"^(ART[ÍI]CULO\s+\d+(?:\s+(?:BIS|TER|QU[ÁA]TER))?)\s+"
+    r"(?!(?i:bis|ter|qu[áa]ter|quintus|sextus|sexties)(?![a-z]))"
+    + _CDMX_SUFFIX
+    + r"([A-ZÁÉÍÓÚ¿][a-záéíóúñ].*)$"
+)
+_CDMX_PAGE = "CONSEJERÍA JURÍDICA Y DE SERVICIOS LEGALES"
+_CDMX_TITLE = re.compile(
+    r"^C[ÓO]DIGO [A-ZÁÉÍÓÚÑ ]+ (?:DE LA CIUDAD DE M[ÉE]XICO|PARA EL DISTRITO FEDERAL)$"
+)
+_CDMX_TRANS_HEAD = re.compile(r"^ART[ÍI]CULOS\s+TRANSITORIOS:?$")
+_CDMX_EDITOR = re.compile(
+    r"^N\.\s?DE\s?E\.\s+A\s+CONTINUACI[ÓO]N,?\s+SE\s+TRANSCRIBEN\s+LOS\s+ART[ÍI]CULOS\s+TRANSITORIOS"
+)
+_CDMX_DECREE_DATE = re.compile(
+    r"^(?:D\.\s?O\.\s?F\.|G\.\s?O\.(?:\s?D\.\s?F\.|\s?C\.?\s?D\.?\s?M\.?\s?X\.?)?)\s+"
+    r"\d{1,2}(?:o\.)?\s+DE\s+[A-ZÁÉÍÓÚ]+\s+DE(?:L)?\s+\d{4}\.?$"
+)
+_CDMX_TRANS_TITLED = re.compile(r"^TRANSITORIOS?\s+(?:DEL|DE\s+LA|DE\s+LOS)\b")
+_CDMX_TRANS_GLUED = re.compile(r"^(.*\.)\s+(TRANSITORIOS?\s+DEL\s+DECRETO\b.*)$")
+
+
+def cdmx(lines: list[str]) -> tuple[list[str], int]:
+    """Headings without ".-", and every decree's transitorios as a block of their own."""
+    out: list[str] = []
+    changed = 0
+    trans = editor = False
+
+    def opened() -> bool:  # a "TRANSITORIOS" heading already opens this decree's block
+        prev = [x.strip() for x in out if x.strip()][-2:]
+        if not prev:
+            return False
+        if prev[-1] == "TRANSITORIOS":
+            return True
+        dated = len(prev) == 2 and bool(_CDMX_DECREE_DATE.match(prev[1]))
+        return dated and prev[0] == "TRANSITORIOS"
+
+    title: str | None = None
+    for ln in lines:
+        s = ln.strip()
+        if s == _CDMX_PAGE:  # the Consejería's page header
+            changed += 1
+            continue
+        # the code's own title, printed again on its table pages (Código Fiscal: 38 times, inside
+        # sentences of the predial and water tariffs): only its first line is kept
+        if title is None and _CDMX_TITLE.match(s):
+            title = s
+        elif title is not None and s == title:
+            changed += 1
+            continue
+        if s.startswith(_CDMX_PAGE + " "):
+            s = ln = s[len(_CDMX_PAGE) + 1 :]
+            changed += 1
+        marker = (
+            s == "TRANSITORIOS"
+            or _CDMX_TRANS_HEAD.match(s)
+            or _CDMX_EDITOR.match(s)
+            or _CDMX_TRANS_TITLED.match(s)
+        )
+        if not trans and not marker:
+            pieces = [p for x in _CDMX_RUN.split(s) for p in _CDMX_RUN_DIVISION.split(x)]
+            pieces = [
+                p
+                for x in pieces
+                for p in (_CDMX_AFTER_DIVISION.split(x) if _CDMX_DIVISION_START.match(x) else [x])
+            ]
+            if len(pieces) > 1:
+                changed += len(pieces) - 1
+            for i, piece in enumerate(pieces):
+                m = _CDMX_DIVISION_ART.match(piece) or _CDMX_NOTE_ART.match(piece)
+                if m:
+                    out += [m["pre"], ""]
+                    piece = m["art"]
+                    changed += 1
+                m = (
+                    _CDMX_TITLED.match(piece)
+                    or _CDMX_NOTED.match(piece)
+                    or _CDMX_TEXTED.match(piece)
+                )
+                if m:
+                    out += [m[1], "", m[2]]
+                    changed += 1
+                elif len(pieces) > 1 or piece != s:
+                    out.append(piece)
+                else:
+                    out.append(ln)
+                if i < len(pieces) - 1:
+                    out.append("")
+            continue
+        if _CDMX_TRANS_HEAD.match(s):
+            out.append("TRANSITORIOS")
+            trans = True
+            changed += 1
+            continue
+        if s == "TRANSITORIOS":
+            trans = True
+        elif _CDMX_EDITOR.match(s):
+            trans = editor = True
+        elif _CDMX_TRANS_TITLED.match(s):
+            if not opened():
+                out += ["TRANSITORIOS", ""]
+                changed += 1
+            trans = True
+        elif trans and (m := _CDMX_TRANS_GLUED.match(s)):
+            out += [m[1], "", "TRANSITORIOS", "", m[2]]
+            changed += 1
+            continue
+        elif editor and _CDMX_DECREE_DATE.match(s) and not opened():
+            out += ["TRANSITORIOS", ""]
+            changed += 1
+        out.append(ln)
+    return out, changed
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep_mx_state_text")
     ap.add_argument(
@@ -524,6 +673,7 @@ def main(argv: list[str] | None = None) -> int:
             "ojp-front",
             "morelos",
             "nayarit",
+            "cdmx",
         ],
     )
     ap.add_argument("src", type=Path)
@@ -544,6 +694,7 @@ def main(argv: list[str] | None = None) -> int:
         "ojp-front": ojp_front,
         "morelos": morelos,
         "nayarit": nayarit,
+        "cdmx": cdmx,
     }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -561,6 +712,7 @@ def main(argv: list[str] | None = None) -> int:
         "ojp-front": "reform-table and index lines dropped or footnote marks removed",
         "morelos": "page-furniture, front-matter and note lines dropped",
         "nayarit": "lines dropped or added (page headers, index, transitorios headings)",
+        "cdmx": "headings split or transitorios headings added",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

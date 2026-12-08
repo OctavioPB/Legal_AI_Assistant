@@ -201,3 +201,29 @@ términos de uso y fechas de vigencia.
 prohíbe `/images/`, donde están los PDF de los códigos, y congresocdmx.gob.mx falla su verificación TLS. No se evade.
 Una persona puede descargar los códigos desde https://data.consejeria.cdmx.gob.mx/index.php/leyes/codigos (y
 `/leyes/leyes`, `/leyes/constitucion`) y dejarlos en `data/corpus/inbox/`.
+
+## Ampliación 2026-12-07: Ciudad de México por el inbox (ADR-101)
+
+El dueño del producto descargó a mano los PDF oficiales de la Consejería Jurídica y de Servicios Legales
+(data.consejeria.cdmx.gob.mx, la misma fuente cuyo robots.txt impide a un programa leer `/images/`) y los dejó en
+`data/corpus/inbox/`. El programa no descargó nada de ese sitio. Archivos (nombre de la Consejería → clave):
+`CONSTITUCION_POLITICA_DE_LA_CDMX_14.7.pdf` → CONST_CDMX (última reforma G.O. 8 de octubre de 2026),
+`CODIGO_CIVIL_PARA_EL_DF_15.4.pdf` → CC_CDMX (20 de agosto de 2026), `Codigo_Procedimientos_Civiles_DF_2.2.pdf` →
+CPC_CDMX (18 de julio de 2018), `CODIGO_PENAL_PARA_EL_DF_12.9.pdf` → CP_CDMX (21 de agosto de 2026),
+`CODIGO_FISCAL_DE_LA_CDMX_26.2.pdf` → CF_CDMX (8 de octubre de 2026; 582 de sus 1 142 páginas son imágenes de
+tablas de manzanas catastrales dentro de transitorios, sin capa de texto: no se leen) y
+`CODIGO_DE_ETICA_DE_LA_AP_DE_LA_CIUDAD_DE_MEXICO_2.2.pdf` → CETICA_CDMX (publicado el 28 de agosto de 2024, sin
+reformas impresas). No se entregaron el Código de Instituciones y Procedimientos Electorales ni la Ley de
+Procedimiento Administrativo: esos ramos quedan sin ley local de la Ciudad.
+
+Preparación declarada `cdmx` (scripts/prep_mx_state_text.py): solo saltos de línea y encabezados «TRANSITORIOS»
+(ninguna palabra cambia, comparado palabra por palabra): la Constitución imprime «ARTÍCULO 8 CIUDAD EDUCADORA ...»
+(número y título sin «.-») y a veces lo pega a su capítulo; el Código de Procedimientos Civiles imprime «ARTICULO 33
+(DEROGADO, ...)», pega el encabezado del artículo siguiente al final de la nota de reforma («... (REFORMADO, G.O. 10
+DE SEPTIEMBRE DE 2009) ARTICULO 81») y en un caso una serie entera de artículos en una línea; «ARTICULOS
+TRANSITORIOS», «TRANSITORIOS DEL DECRETO ...» y, tras la nota «N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS
+TRANSITORIOS ...», cada línea «D.O.F./G.O. fecha» abren el bloque de transitorios de su decreto (sin ello, el
+art. 5 del Código Civil se tragaba ~127 000 caracteres de transitorios). También se quitan el encabezado de página
+de la Consejería y el título del código repetido en sus páginas de tablas («CÓDIGO FISCAL DE LA CIUDAD DE MÉXICO»
+38 veces, a veces en medio de una oración de la tarifa del predial; «CÓDIGO PENAL PARA EL DISTRITO FEDERAL» en el
+Penal): solo se conserva la primera línea del título. Todas son inbox-only.

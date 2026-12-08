@@ -3,6 +3,7 @@
     uv run python -m app.ingestion.rebuild status
     uv run python -m app.ingestion.rebuild build [--note TEXT] [--only LFT,CPF]
     uv run python -m app.ingestion.rebuild fill N          # documents added meanwhile
+    ... build|fill --tree-fallback   # ADR-102: a law without a local text that hashes: its tree
     uv run python -m app.ingestion.rebuild activate N
     uv run python -m app.ingestion.rebuild rollback        # back to the previous generation
     uv run python -m app.ingestion.rebuild prune N         # drop a retired generation's rows
@@ -72,6 +73,8 @@ class DocResult:
     removed: list[str] = field(default_factory=list)  # ids of the live generation not rebuilt
     added: list[str] = field(default_factory=list)
     text_changed: list[str] = field(default_factory=list)
+    reused: int = 0  # vectors copied from the live generation (same model, revision and text)
+    from_tree: bool = False
 
 
 @dataclass
@@ -141,6 +144,44 @@ def _public_source(row: Any) -> tuple[CorpusDoc, str]:
                 return d, old.text
         return d, doc.text
     return d, path.read_text(encoding="utf-8")
+
+
+def _public_spec(conn: Connection, key: str) -> CorpusDoc:
+    """A public law's registry entry: the static registry, or one approved from an index."""
+    d = BY_KEY.get(key)
+    if d is None:
+        from app.ingestion.discover import approved_sources
+
+        d = next((a for a in approved_sources(conn) if a.key == key), None)
+    if d is None:
+        raise RebuildError(f"{key}: in no registry, static or approved")
+    return d
+
+
+def _local_text(row: Any, grammar: str) -> str | None:
+    """The law's source when it is a local text file that still hashes to the stored checksum."""
+    uri = str(row.source_uri)
+    path = ROOT / uri.removeprefix("file://")
+    if not uri.startswith("file://") or path.suffix.lower() != ".txt" or not path.exists():
+        return None
+    raw = path.read_text(encoding="utf-8")
+    return raw if _hashes(raw, grammar, row.checksum_sha256) else None
+
+
+def _live_vectors(
+    conn: Connection, document_id: uuid.UUID, generation: int, embedder: Embedder
+) -> dict[str, list[float]]:
+    """The live generation's vectors of this document, by embedded text, when they were made by
+    the same model and revision: the same text gives the same vector (ADR-095 checked it bit for
+    bit), so a rebuild that changes no embedded text need not embed again (ADR-102)."""
+    rows = conn.execute(
+        text(
+            "SELECT embedded_text, embedding::text AS v FROM chunks WHERE document_id = :d "
+            "AND generation = :g AND embedding_model = :m AND embedding_revision = :r"
+        ),
+        {"d": document_id, "g": generation, "m": embedder.model, "r": embedder.revision},
+    ).all()
+    return {r.embedded_text: [float(x) for x in r.v.strip("[]").split(",")] for r in rows}
 
 
 def _hashes(raw: str, grammar: str, checksum: str) -> bool:
@@ -217,17 +258,30 @@ def _rebuild_one(
     embedder: Embedder,
     counter: TokenCounter,
     th: ChunkThresholds,
+    *,
+    tree_fallback: bool = False,
 ) -> DocResult:
     public = row.tenant_id == PUBLIC_CORPUS_TENANT_ID
     from_tree = False  # ADR-068: a retired law version whose source file no longer holds its text
     with engine.connect() as conn:
         old = _live_units(conn, row.id, live)
-        if public:
-            d, raw = _public_source(row)
+        reuse = _live_vectors(conn, row.id, live, embedder)
+        if public and tree_fallback:
+            # ADR-102: a law whose source is not a local text that still hashes (an official PDF,
+            # which only Docling reads, in minutes to hours; a law approved from an index) is
+            # rebuilt from its own tree, under the firm-document rule: same ids, same text.
+            d = _public_spec(conn, row.official_id or "")
             grammar: str = d.grammar
+            local = _local_text(row, grammar)
+            raw, from_tree = (local, False) if local is not None else (
+                _firm_text(conn, row.id, live), True)  # fmt: skip
+        elif public:
+            d, raw = _public_source(row)
+            grammar = d.grammar
             digest = hashlib.sha256(_GRAMMARS[grammar][0](raw).encode("utf-8")).hexdigest()
             if digest != row.checksum_sha256 and row.valid_to is not None:
                 raw, from_tree = _firm_text(conn, row.id, live), True
+        if public:
             meta = DocMeta(
                 country=d.country,
                 scope=d.scope,
@@ -280,10 +334,15 @@ def _rebuild_one(
             f"{len(result.added)} added and {len(result.text_changed)} changed "
             "units of a document rebuilt from its own tree; stopping (its source is not stored)"
         )
-    vectors: list[list[float]] = []
     texts = [c.embedded_text for c in chunks]
-    for i in range(0, len(texts), EMBED_BATCH):
-        vectors.extend(_embed_with_retry(embedder, texts[i : i + EMBED_BATCH]))
+    todo = [t for t in dict.fromkeys(texts) if t not in reuse]
+    fresh: dict[str, list[float]] = {}
+    for i in range(0, len(todo), EMBED_BATCH):
+        batch = todo[i : i + EMBED_BATCH]
+        fresh.update(zip(batch, _embed_with_retry(embedder, batch), strict=True))
+    vectors = [reuse[t] if t in reuse else fresh[t] for t in texts]
+    result.reused = sum(t in reuse for t in texts)
+    result.from_tree = from_tree
     validate_vectors([c.cite_id for c in chunks], vectors)
     with Session(engine) as s, s.begin():
         write_tree(
@@ -317,6 +376,7 @@ def build(
     note: str = "",
     only: set[str] | None = None,
     out: Any = sys.stdout,
+    tree_fallback: bool = False,
 ) -> BuildReport:
     t0 = time.monotonic()
     with engine.begin() as conn:
@@ -348,7 +408,10 @@ def build(
                 "n": note[:400] or None,
             },
         )
-    report = fill(engine, target, embedder, counter, th, only=only, out=out, live=live)
+    report = fill(
+        engine, target, embedder, counter, th, only=only, out=out, live=live,
+        tree_fallback=tree_fallback,
+    )  # fmt: skip
     report.seconds = time.monotonic() - t0
     return report
 
@@ -363,6 +426,7 @@ def fill(
     only: set[str] | None = None,
     out: Any = sys.stdout,
     live: int | None = None,
+    tree_fallback: bool = False,
 ) -> BuildReport:
     """Rebuild every live document that has no tree in `target` yet (all of them on a new build;
     the ones uploaded or reformed meanwhile afterwards)."""
@@ -381,9 +445,14 @@ def fill(
         if row.done or (only and (row.official_id or "") not in only):
             continue
         t = time.monotonic()
-        r = _rebuild_one(engine, row, live, target, embedder, counter, th)
+        r = _rebuild_one(
+            engine, row, live, target, embedder, counter, th, tree_fallback=tree_fallback
+        )
         report.docs.append(r)
-        out.write(f"{r.name:34} {r.chunks:6} chunks  {time.monotonic() - t:6.1f} s\n")
+        out.write(
+            f"{r.name:34} {r.chunks:6} chunks  {r.reused:6} reused  "
+            f"{'tree  ' if r.from_tree else 'source'}  {time.monotonic() - t:6.1f} s\n"
+        )
         out.flush()
     return report
 
@@ -476,7 +545,15 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build")
     b.add_argument("--note", default="")
     b.add_argument("--only", default="", help="comma-separated official ids (a trial build)")
-    for name in ("fill", "activate", "prune"):
+    tree_help = (
+        "ADR-102: a law whose source is not a local text that still hashes is rebuilt from its "
+        "own tree (same ids and text required)"
+    )
+    b.add_argument("--tree-fallback", action="store_true", help=tree_help)
+    f = sub.add_parser("fill")
+    f.add_argument("generation", type=int)
+    f.add_argument("--tree-fallback", action="store_true", help=tree_help)
+    for name in ("activate", "prune"):
         sub.add_parser(name).add_argument("generation", type=int)
     sub.add_parser("rollback")
     a = ap.parse_args(argv)
@@ -494,9 +571,14 @@ def main(argv: list[str] | None = None) -> int:
             embedder = OllamaEmbedder(settings.embedder_model, base_url=settings.ollama_url)
             only = {x.strip() for x in getattr(a, "only", "").split(",") if x.strip()} or None
             if a.cmd == "build":
-                rep = build(engine, embedder, counter, th, note=a.note, only=only)
+                rep = build(
+                    engine, embedder, counter, th, note=a.note, only=only,
+                    tree_fallback=a.tree_fallback,
+                )  # fmt: skip
             else:
-                rep = fill(engine, a.generation, embedder, counter, th)
+                rep = fill(
+                    engine, a.generation, embedder, counter, th, tree_fallback=a.tree_fallback
+                )
             print(rep.summary())
             return 0
         if a.cmd == "activate":

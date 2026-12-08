@@ -2620,6 +2620,100 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Pending: a person reviews both sites' terms of use and the version dates; lawyer review of the 13 cases (ge5-006);
   Mexico City through the inbox.
 
+- ADR-101 (Accepted 2026-12-08, at the owner's message "en inbox ya están los códigos y constitución de cdmx"; the
+  preparation and the cases decided by Claude under the owner's delegation): Mexico City's Constitution and five codes
+  are loaded from official PDFs a person placed in the inbox, read under a declared preparation.
+  Context: ADR-095 and ADR-100 recorded that Mexico City's official sources refuse automation (the Consejería's
+  robots.txt disallows `/images/`, the Congress' host fails its TLS check). ADR-100's option C was for a person to bring
+  the files. The owner downloaded six PDFs of the Consejería Jurídica y de Servicios Legales and placed them in
+  `data/corpus/inbox/`; the program downloaded nothing from that site. Options for the texts: (A) the PDFs as Docling
+  reads them; (B) a declared preparation of line breaks and headings only, as for Morelos and Nayarit; (C) the PDFs'
+  text layer (rejected: the Fiscal code's text layer has no spaces between words). Decision: B, as `cdmx`
+  (scripts/prep_mx_state_text.py, MANIFEST.md). Its rules: the Consejería's page header dropped, and a code's own title
+  printed again on its table pages (the Código Fiscal 38 times, sometimes inside a sentence of the predial tariff; the
+  Código Penal too) kept only once; headings without ".-" ("ARTÍCULO 4 PRINCIPIOS DE INTERPRETACIÓN", "ARTICULO 80" with
+  its text on the next line) or glued to a division, a reform note or the previous sentence put on their own line;
+  "ARTÍCULOS TRANSITORIOS" read as "TRANSITORIOS", and after the editor's note each decree's date line or
+  "TRANSITORIOS DEL DECRETO ..." heading opens its own block (without it, the Civil Code's art. 5 swallowed ~127 000
+  characters of transitorios). Compared word by word with the Docling text: only those lines change. Loaded (live
+  generation, chunker v5, see ADR-102): CONST_CDMX 611 chunks, CC_CDMX 3 777, CPC_CDMX 1 705, CP_CDMX 1 140, CF_CDMX
+  1 847, CETICA_CDMX 80; every printed article read (CC 3 071, CPC 1 077, CP 365, CONST 71, CF 504, CETICA 24). All six
+  are inbox-only. The citation grammar names them ("Código Civil para el Distrito Federal", "... de la Ciudad de
+  México", "CDMX", "D.F."). CP_CDMX, loaded hours before and cited by nothing, was deleted as an explicit superuser
+  step and loaded again once its page titles were found (as ADR-096/100). Not delivered by the owner, so not loaded:
+  the electoral code and the administrative procedure law. The Código Fiscal's 582 image pages (catastral block tables
+  inside transitorios, no text layer) are not read; Docling took 4.3 h on it.
+  Evidence. Suite `evals/golden/golden_mx_states7_v1.jsonl` (13 ai-draft cases: daño moral, lease, marriage age,
+  homicide, theft, the Constitution's right to a dignified life, the claim in civil procedure, the ethics code, the
+  predial tax, an exact identifier, a cross-lingual case, two refusals). Retrieval-only on generation 4 before ADR-102
+  (`golden-20261208T005858Z-adr102-before-mx-states7-retrieval`): recall 7/10; on generation 8
+  (`golden-20261208T020242Z-adr102-gen8-golden_mx_states7_v1`, with the Código Fiscal): 10/11, leakage 0. Full run
+  `golden-20261208T022019Z-adr102-gen8-full-golden_mx_states7_v1` (gemma4:26b): answered 10 of 11, refusals 3/3
+  (`gc1-011`, `gc1-012` and states6's `ge5-013` pass the τ gate on the Código Fiscal's fees and fines for transit and
+  public spaces, and the model declines: refused by the system, never answered), citation precision 1.00, gold cited
+  9/10, regenerations 0, leakage 0. The cross-lingual case is gate-refused; `gc1-007` (filing a claim) is answered from
+  art. 980, not 255. States6's `ge5-012` (predial tariff), written as a refusal by ADR-100, was re-pointed to CF art. 130
+  fracción I, the tariff table, which is never retrieved (the caput is, at rank 1 in `gc1-013`); a lawyer may credit it.
+  Consequences: (+) a CDMX session now stacks the city's own law; (−) every case ai-draft; the electoral and
+  administrative branches have no city law; the Código Fiscal's tariff tables parse as deep nested units with `-DUPn`
+  parts, and its catastral tables are unread; a reform is seen only when a person brings the new PDF. Pending: a person
+  reviews the Consejería's terms of use and the version dates; lawyer review of the 13 cases and of `ge5-012`.
+
+- ADR-102 (Accepted 2026-12-08, at the owner's request "arregla también lo de los artículos derogados", after
+  Claude reported the defect found while loading Mexico City; the rules and the rebuild decided by Claude under the
+  owner's delegation): A node is repealed by its own text only, not by a note after its text or a word that mentions
+  repeal. Built as chunker v5, index generation 8, rebuilt from sources and trees, with vectors reused.
+  Context: CDMX's golden case on daño moral (art. 1916) could not be retrieved: the article was stored as repealed
+  because the line "(DEROGADO ÚLTIMO PÁRRAFO, G.O. 19 DE MAYO DE 2006)" sits inside it. The MX grammar marked a whole
+  node not current when ANY of its lines matched a derogation pattern, and every unit under it went too (the chunker's
+  is_current is the AND of its chain): CPEUM art. 3 (education) and all its fracciones were hidden by "Párrafo
+  tercero. Se deroga.". The same compilations print the note BEFORE the item it annotates, so a note after an
+  article's text usually belongs to the next one. The reverse also held: an article whose whole text is "ARTICULO
+  152.- (DEROGADO, G.O. 25 DE MAYO DE 2000)" was searched as law in force, because the pattern only looked at the line
+  start or the line end. The US grammar hid any subsection whose text contained "repealed" or "inoperative" anywhere
+  ("Amending and repealing.", "as repealed by", a sunset clause in force until 2029), and showed Texas sections whose
+  own repeal ("Repealed by Acts 2025 ..., eff. September 1, 2025.") is printed after their text. Options: (A) leave
+  it; (B) fix the grammar for future loads only (rejected: invariant 5, the live index would keep the old vigencia);
+  (C) fix the grammar and rebuild the whole index as a new generation (ADR-006). Decision: C. Rules: a node is
+  repealed when the rest of its opening line is the repeal ("II. Se deroga.", "VIII. (DEROGADA, ...)", "§ 2.
+  Repealed.", "(c), (d) Repealed by Acts ..."), or when its first text line is, while it has no text yet ("Artículo
+  611.-" / "Se deroga."); a note after its text repeals nothing; a "(DEROGADO, ...)" note is not live text; Texas'
+  "Repealed by ..., eff. <date>" line after a section repeals that section from its date (`parse(..., today=)`: 53
+  articles of the Code of Criminal Procedure repealed effective April 1, 2027 stay in force until then). Tests:
+  `tests/ingestion/test_vigencia_own_text.py` (5).
+  The rebuild: the existing tool re-read every law's source and stopped on 24 official PDFs (Docling, hours each) and
+  on 18 laws approved from the federal index (not in the static registry). Added (`rebuild build|fill
+  --tree-fallback`): a law whose source is not a local text that still hashes is rebuilt from its own tree, under the
+  firm-document rule (same ids, same text, or it stops); and vectors are reused from the live generation when model,
+  revision and embedded text are identical (the same text gives the same vector, checked bit for bit in ADR-095).
+  Generation 8: 309 documents (25 from their trees) in 56 minutes, 376 093 chunks, 374 454 vectors reused; no text
+  changed. The other differences are those ADR-097 announced for the next rebuild: the holographic-will articles stored
+  as navigation (CCF 1555, CC_NL 1452, CC_BCS 1470, CC_QRO 1448, CONST_COAH 184, CPC_SIN 466) are now citable, and
+  the breadcrumbs that index had cut regain their LIBRO (1 632 chunks re-embedded); 18 heading-only or navigation ids
+  were replaced, none cited by any message, saved source, link or eval case. Effect on the vigencia of laws in force:
+  Mexico, 2 730 chunks now repealed (their whole text is a derogation note) and 491 in force again (419 of them over
+  25 words: CDMX art. 1916, CPEUM art. 3 and its fracciones, Hidalgo, Coahuila, Colima ...); United States, 605 in force
+  again (437 over 25 words) and 12 repealed (Texas sections repealed in 2025 and 2026).
+  Evidence. Retrieval-only, every suite on generation 8 against ADR-100's runs (`golden-20261208T0158..-0205..Z-
+  adr102-gen8-*` vs `*-adr100-regress-*`): golden_v2, MX states 3, branches, federal codes, temporal and multi-issue
+  identical case by case; in the other six only units next to an unchanged gold change (every gold at the same rank).
+  τ (`tau-20261208T020925Z`, probe set v3): AUC 0.903, at 0.58 covered answered 87.1 % and absent refused 68.2 %, as
+  before; 0.58 kept. Full main suite `golden-20261208T025408Z-adr102-gen8-full-golden_v2` vs
+  `golden-20261201T180605Z-adr095-main-full`: recall, leakage 0, refusal accuracy, citation precision 1.00 equal;
+  gd2-021 (cross-lingual) refused after a regeneration although its retrieved set and texts are identical in both
+  runs (the replay records show the same context); refused again 3 of 3 (`...-adr102-gen8-gd2021-rep{1,2,3}`) AND on
+  generation 4 re-activated for one run (`golden-20261208T030829Z-adr102-gen4-gd2021-check`), so ADR-102 is not the
+  cause: same model digest, Ollama 0.40.13, prompts and validator unchanged since its last answer on 2026-12-01;
+  the likely cause is the runtime's numeric variance with a different GPU memory layout (ADR-070 saw runs differ
+  after a restart). It fails closed (a refusal, never a wrong answer); left for prompt-lab. Full pytest 2 476 passed.
+  Consequences: (+) repealed text is no longer offered as law in force, and law in force is no longer hidden by a note
+  about one of its paragraphs; (+) a grammar-only change now rebuilds in under an hour; (−) a note that announces the
+  repeal of a whole chapter AFTER an article's text (Colima's "(DEROGADO CON LOS CAPÍTULOS Y ARTÍCULOS QUE LO
+  INTEGRAN ...)") repeals nothing by itself; the next items carry their own notes; (−) a Texas section repealed on a
+  future date turns repealed only when the law is next loaded or the index rebuilt; (−) the US Code's bracketed
+  "[(4) Repealed. ...]" lines stay text of the previous unit. Pending: lawyer review of a sample of the flips; a
+  watcher check that re-derives dated repeals when their date passes.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

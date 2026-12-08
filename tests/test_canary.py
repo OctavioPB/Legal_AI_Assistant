@@ -71,7 +71,7 @@ ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_DGO", "_QROO", "_COL", "_PUE"
 # ADR-098: Tabasco files each reform under its upload month
 ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB")}
 # ADR-100: Morelos' texts need the declared `morelos` preparation
-ADR100_INBOX = {k for k in BY_KEY if k.endswith(("_MOR", "_NAY"))}
+ADR100_INBOX = {k for k in BY_KEY if k.endswith(("_MOR", "_NAY", "_CDMX"))}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
     | ADR095_INBOX

@@ -46,6 +46,8 @@ _STATES = {
     # ADR-100
     "NAY": r"nayarit",
     "MOR": r"morelos",
+    # ADR-101: Mexico City's codes still carry "Distrito Federal" in their titles
+    "CDMX": r"(?:la\s+)?(?:ciudad\s+de\s+mexico|distrito\s+federal|cdmx|d\.?\s?f\.?)",
 }
 _KINDS = {
     "CONST": r"constitucion\s+politica",
@@ -61,6 +63,7 @@ _KINDS = {
     "CPA": r"(?:(?:codigo|ley(?:\s+estatal)?)\s+de(?:l)?\s+(?:actos\s+y\s+)?procedimientos?\s+(?:contencioso\s+)?administrativos?"
     r"|ley\s+de\s+justicia\s+(?:y\s+procedimientos\s+)?administrativ[ao]s?"
     r"|codigo\s+de\s+procedimientos\s+(?:y\s+de|y|de)\s+justicia\s+administrativa)",
+    "CETICA": r"codigo\s+de\s+etica\s+de\s+la\s+administracion\s+publica",
 }
 # ADR-096: the municipal regulations of Tijuana and León, named with their municipality
 _MUN = r"(?:\s+(?:para\s+el|del)\s+municipio)?\s+de\s+"
@@ -86,7 +89,10 @@ def mx_state_laws() -> list[tuple[str, str, str]]:
         kind, _, st = key.partition("_")
         if st not in _STATES or kind not in _KINDS:
             continue
-        connector = _OF_STATE if st == "MEX" else rf"(?:{_OF_STATE}|\s+de\s+)"
+        if st == "CDMX":  # "para el Distrito Federal", "de la Ciudad de México"
+            connector = r"\s+(?:para\s+el|para|del|de)\s+"
+        else:
+            connector = _OF_STATE if st == "MEX" else rf"(?:{_OF_STATE}|\s+de\s+)"
         out.append((key, _KINDS[kind] + connector + _STATES[st] + r"\b", d.title))
     for key, rx in _MUNICIPAL.items():
         if key in BY_KEY:

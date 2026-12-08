@@ -77,17 +77,18 @@ uv run python scripts/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>
 uv run python scripts/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
 uv run python -I scripts/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
 uv run python -I scripts/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
-uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
+uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit|cdmx <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
 uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
 uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
 uv run python -m evals.run --file evals/golden/golden_mx_states4_v1.jsonl [--retrieval-only]   # ADR-097: DGO, QROO, COL, CAMP, GRO, PUE
 uv run python -m evals.run --file evals/golden/golden_mx_states5_v1.jsonl [--retrieval-only]   # ADR-098: TAB, HGO, TLAX
 uv run python -m evals.run --file evals/golden/golden_mx_states6_v1.jsonl [--retrieval-only]   # ADR-100: NAY, MOR, CDMX refusals
+uv run python -m evals.run --file evals/golden/golden_mx_states7_v1.jsonl [--retrieval-only]   # ADR-101: Mexico City (inbox)
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
 uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)
 uv run python -m app.orchestration.pins [--check]  # (re)pin the local models from the Ollama runtime / detect drift
-uv run python -m app.ingestion.rebuild status|build [--note T]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
+uv run python -m app.ingestion.rebuild status|build [--note T] [--tree-fallback]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
 uv run python -m app.demo                          # demo firm + user (random password shown once -> .demo-credentials)
 uv run python -m evals.reviews summary|agreement|candidates ana.json=lawyer:ana [luis.json=lawyer:luis] [--out f.jsonl]   # ADR-094: lawyers' grades, downloaded by each lawyer from Ajustes
 uv run python -m app.accounts create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|reset-password|suspend|activate|offboard ...   # ADR-071: the operator's account command (one admin per firm, seats per plan)

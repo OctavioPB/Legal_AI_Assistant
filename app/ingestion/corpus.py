@@ -889,6 +889,34 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Ley de Procedimiento Administrativo para el Estado de Morelos",
               ('MX', 'state', 'MOR', None), ('administrative', 'procedural'),
               version_label="2023.02.08", inbox_only=True),
+    # ADR-101 (2026-12-07): Mexico City. Its sources refuse automation (ADR-095/100), so a person
+    # downloaded the official PDFs of the Consejería Jurídica (data.consejeria.cdmx.gob.mx) into the
+    # inbox; the texts need the declared `cdmx` preparation (headings printed without ".-", reform
+    # notes with the next heading glued after them, each decree's transitorios as a block).
+    CorpusDoc("CONST_CDMX", "text", "MX", "CDMX", "CONSTCDMX", "es", "ley",
+              "Constitución Política de la Ciudad de México",
+              ('MX', 'state', 'CDMX', None), ('constitutional',),
+              version_label="2026.10.08", inbox_only=True),
+    CorpusDoc("CC_CDMX", "text", "MX", "CDMX", "CCCDMX", "es", "codigo",
+              "Código Civil para el Distrito Federal",
+              ('MX', 'state', 'CDMX', None), ('civil',),
+              version_label="2026.08.20", inbox_only=True),
+    CorpusDoc("CPC_CDMX", "text", "MX", "CDMX", "CPCCDMX", "es", "codigo",
+              "Código de Procedimientos Civiles para el Distrito Federal",
+              ('MX', 'state', 'CDMX', None), ('procedural', 'civil'),
+              version_label="2018.07.18", inbox_only=True),
+    CorpusDoc("CP_CDMX", "text", "MX", "CDMX", "CPCDMX", "es", "codigo",
+              "Código Penal para el Distrito Federal",
+              ('MX', 'state', 'CDMX', None), ('criminal',),
+              version_label="2026.08.21", inbox_only=True),
+    CorpusDoc("CF_CDMX", "text", "MX", "CDMX", "CFCDMX", "es", "codigo",
+              "Código Fiscal de la Ciudad de México",
+              ('MX', 'state', 'CDMX', None), ('fiscal',),
+              version_label="2026.10.08", inbox_only=True),
+    CorpusDoc("CETICA_CDMX", "text", "MX", "CDMX", "CETICACDMX", "es", "codigo",
+              "Código de Ética de la Administración Pública de la Ciudad de México",
+              ('MX', 'state', 'CDMX', None), ('administrative',),
+              version_label="2024.08.28", inbox_only=True),
     # ADR-095 (2026-12-01): US law for every branch the Mexican corpus covers. Federal: the
     # Constitution (archives.gov), the United States Code titles and federal rules from the Law
     # Revision Counsel's release point 119-149 (uscode.house.gov, USLM XML,

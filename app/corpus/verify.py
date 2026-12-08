@@ -237,7 +237,7 @@ _LAWS = tuple(LawName(k, pat, label) for k, pat, label in mx_state_laws()) + _LA
 _AMBIGUOUS = re.compile(
     r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+(?:nuevo|aguascalientes|queretaro|zacatecas|"
     r"yucatan|baja|coahuila|sinaloa|chiapas|sonora|tamaulipas|durango|colima|campeche|guerrero|"
-    r"puebla|quintana|veracruz|san\s+luis|tabasco|hidalgo|tlaxcala|nayarit|morelos)))"
+    r"puebla|quintana|veracruz|san\s+luis|tabasco|hidalgo|tlaxcala|nayarit|morelos|la\s+ciudad)))"
 )
 _ANY_LAW = re.compile("|".join(f"(?:{law.pattern})" for law in _LAWS))
 _ANAPHORA = re.compile(

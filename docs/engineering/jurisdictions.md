@@ -30,9 +30,9 @@
   A law it cannot name from the closed catalog is reported as not loaded / not identified, never guessed.
 - A catalog row may have no sources (Nevada, migration 0018: its official site refuses automated downloads,
   ADR-053). A session there is refused for lack of sources; nothing from another state is offered instead.
-  Mexico City is the same since ADR-095: the Consejería's robots.txt disallows the folder of its codes and the
-  Congress' host fails its TLS check (checked again 2026-12-07, ADR-100). A CDMX session sees federal law only; a
-  person may bring the codes through the inbox.
+  Mexico City's official sources refuse automation (the Consejería's robots.txt disallows the folder of its codes,
+  the Congress' host fails its TLS check; ADR-095, ADR-100). Since ADR-101 a person brought its Constitution and five
+  codes through the inbox: a CDMX session stacks them and federal law.
 - Mérida (migration 0026, ADR-095) is the first municipality outside Nuevo León with sources: a Mérida session
   stacks Mérida, Yucatán and the federation.
 - Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +

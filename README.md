@@ -256,13 +256,14 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, each loaded with its legal structure: 287 documents. The first eight laws came with the
+The demo corpus is statutes, each loaded with its legal structure: 293 documents. The first eight laws came with the
 demo; seven state codes were added on 2026-11-28 ([ADR-053](docs/engineering/architecture.md)); five federal codes
 (ADR-076) and thirteen federal laws of four more branches (ADR-092) on 2026-11-29 and 30; on 2026-12-01 six more Mexican
 states, Yucatán and Mérida by branch, and US federal and state law for every branch the Mexican corpus covers (ADR-095);
 on 2026-12-02 five more Mexican states, Tijuana and León, and Illinois, Washington and New Mexico, with Arizona's
 selection by branch (ADR-096); on 2026-12-06 Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla by branch
-(ADR-097); on 2026-12-07 Tabasco, Hidalgo and Tlaxcala (ADR-098), and Nayarit and Morelos (ADR-100), by branch.
+(ADR-097); on 2026-12-07 Tabasco, Hidalgo and Tlaxcala (ADR-098), and Nayarit and Morelos (ADR-100), by branch, and
+Mexico City's Constitution and five codes, brought through the inbox by a person (ADR-101).
 Sources without a fixed official file are brought through the inbox ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
@@ -284,7 +285,7 @@ Sources without a fixed official file are brought through the inbox ([data/corpu
 | Mexico, Tijuana (municipal) | Bando de Policía y Gobierno, Reglamento de la Ley de Edificaciones, Reglamento de Justicia |
 | Mexico, León (municipal) | Reglamento de Policía y Vialidad, Reglamento de Justicia Cívica, Código Reglamentario de Desarrollo Urbano |
 | Mexico, Guadalajara / Pénjamo / La Piedad (municipal) | nothing: Guadalajara's transparency portal answers 404/500, Pénjamo's domain does not resolve, La Piedad's site publishes no regulations |
-| Mexico, Ciudad de México | nothing: the Consejería's robots.txt disallows its codes' folder and the Congress' host fails its TLS check (checked again 2026-12-07); a CDMX session sees federal law only, and a person may bring the codes through the inbox |
+| Mexico, Ciudad de México | Constitución Política, Códigos Civil, de Procedimientos Civiles, Penal y Fiscal, Código de Ética de la Administración Pública, from the Consejería Jurídica's PDFs, brought through the inbox by a person (its sites refuse automation: robots.txt, TLS; ADR-101) |
 | United States, federal | Constitution; U.S. Code Title 8 ch. 12 (immigration), Title 18 Part I (crimes), Title 26 Subtitle A (income taxes), Title 29 (NLRA, FLSA), Title 42 ch. 21 (§§ 1981-1996, Title VII), Title 52 (elections), APA (5 U.S.C. §§ 551-559, 701-706); Federal Rules of Civil and Criminal Procedure and of Evidence |
 | United States, California | Constitution; Civil, Family, Penal, Civil Procedure, Commercial, Elections and Labor codes; Revenue and Taxation Code (sales and use, personal income, corporation taxes); Government Code's APA |
 | United States, Texas | Constitution; Penal, Family, Civil Practice and Remedies, Business and Commerce, Election and Tax codes; Code of Criminal Procedure; Labor Code Title 2 |
