@@ -2824,6 +2824,33 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   are immutable, so it stays); hyphenated numbers ("Artículo 449-1.-", CDMX Código Fiscal) are not read yet and stay
   `-DUP` units. Pending: hyphenated article numbers; lawyer review of the suspension reading.
 
+- ADR-107 (Accepted 2026-12-08, at the owner's request "arregla también los números con guion"; decided by Claude under
+  the owner's delegation; closes ADR-106's pending hyphenated numbers): A hyphenated article number is its own article,
+  with the hyphen written "H" in its token.
+  Context: "ARTÍCULO 449-1.- El Procedimiento de e-Revocación ..." was read as art. 449 followed by the text "1.- El
+  ...", so every hyphenated article became a `-DUPn` duplicate of its base article, citable only under a meaningless
+  id and named "Artículo 449". Where: Mexico City's Código Fiscal (449-1 to 449-21 and others), Coahuila's Civil Code
+  (195-1 to 195-6, 385-1 to 385-16, 3587-n), Durango's Civil Code (34-n, 286-n, 304-1, 306-n, 318-n), Campeche's
+  Constitution (82-1, 82-2), Civil Code (426-6, 426-7) and electoral law (290-1 to 290-10), and the federal LFPCA
+  (58-1 to 58-30, the juicio en línea and sumario rules; found in its stored chunks, its source is a PDF). Options for
+  the token: (A) "449-1" -> `ART4491` (collides with a real art. 4491); (B) `ART449H1`, the rule US numbers already
+  follow (ADR-096); (C) `ART449D1` (a new convention). Decision: B. `normalizer_mx._ARTICLE` reads "-<digits>" after
+  the number only when the heading's own period or ".-" follows ("15-A" stays a letter suffix, a range "10-15 y 18"
+  inside text is not a heading); the citation grammar (`app/corpus/verify.py`) reads "artículo 449-1" and resolves it
+  to `...-ART449H1`. Applied by the ADR-106 route: the seven laws' own sources through the inbox with `--reparse`.
+  Evidence: audit of every live MX text source, old vs new grammar: exactly six texts change (CF_CDMX 34, CC_COAH 47,
+  CC_DGO 16, CE_CAMP 10, CONST_CAMP 2, CC_CAMP 2 articles become their own units, each replacing a false duplicate),
+  plus LFPCA; three vigencia readings change, all now right (CC_CAMP art. 426 "DEROGADO." and CC_COAH art. 385
+  "(DEROGADO ...)" are repealed, CONST_CAMP art. 82 is in force; before, the label was shared with duplicates of the
+  other kind). Re-parse: 7 versions, 0 failed, 0 held by ADR-103, 14 138 of 14 322 vectors reused; lineage removed =
+  added per law (the duplicate ids become the numbered ones). 11 eval ids re-pointed (`unchanged`, 0 stuck).
+  Retrieval-only, the 14 suites (`golden-20261208T1708..-1719..Z-adr107-*` vs `*-adr106-*`): every case identical.
+  τ (`tau-20261208T172110Z`) identical, 0.58 kept; doctor 61/61; tests `tests/ingestion/test_hyphen_numbers_adr107.py`
+  (headings, token, a letter suffix and a range untouched, the citation grammar).
+  Consequences: (+) about 140 articles citable by their own number; (−) the citation grammar now reads "10-15" in a
+  brief as article 10-15 (reported as not found where no such article exists) instead of art. 10; Spanish statutes
+  write ranges as "10 a 15", so this is rare.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

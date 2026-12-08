@@ -51,7 +51,11 @@ _ARTICLE = re.compile(
     # ADR-095: the State of Mexico numbers its codes by book, "Artículo 2.345.-"
     # ADR-106: a stray period or ".-" after the word ("Artículo. 520.-", "Artículo.- 2583.-"; the
     # Docling clean-up removes it since ADR-098, five live texts were stored before that)
-    r"^Art(?:[ií]culo(?:\.-?)?|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?)(?:\s*[º°o]\.?)?"
+    # ADR-107: a hyphenated number, "Artículo 449-1.-" (Mexico City's Código Fiscal), "Art. 426-6.-"
+    # (Campeche's Civil Code); only digits after the hyphen and only before the heading's own ".-"
+    # ("15-A" stays a letter suffix)
+    r"^Art(?:[ií]culo(?:\.-?)?|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?(?:-\d+(?=\s*[.\-–—]))?)"
+    r"(?:\s*[º°o]\.?)?"
     # ADR-106: "Bis 1.-" (an Arabic number: CPF, LGSM, Nuevo León, Jalisco), "Bis A." (a letter:
     # Sinaloa), Quinquies/Septies/Octies (Guerrero, Jalisco) and Colima's misprinted "BlS" were
     # never read: those articles sat inside the previous one
@@ -443,7 +447,8 @@ def parse(src: str) -> list[Node]:
         if m:
             suf = _suffix(m["suf"] or "")
             label = f"Artículo {m['num']}" + (f" {suf}" if suf else "")
-            num = m["num"].replace(".", "P")  # "2.345" -> ART2P345, as US sections "1102.5"
+            # "2.345" -> ART2P345, as US "1102.5"; "449-1" -> ART449H1, as US "12-1-11" (ADR-096)
+            num = m["num"].replace(".", "P").replace("-", "H")
             node = _Open("articulo", label, f"ART{num}{_ident(suf).upper()}", "a", start)
             node.end = node.own_end = end
             add(node, _RANK["articulo"])

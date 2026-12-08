@@ -250,6 +250,7 @@ _ANAPHORA = re.compile(
 # spaced single letter is NOT a suffix ("47 a la").
 _NUM = (
     r"\d{1,4}(?:\.\d{1,4}(?=\W|$))?(?:o\b\.?)?"  # ADR-095: "2.345" (State of Mexico)
+    r"(?:-\d{1,3}(?!\w))?"  # ADR-107: "449-1" (CDMX Código Fiscal, LFPCA 58-10)
     r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
 )
 _ROMAN = r"[ivxlc]{1,7}"
@@ -392,12 +393,13 @@ class Ref(BaseModel):
 
 def _norm_article(raw: str) -> str:
     m = re.match(
-        r"(\d+(?:\.\d+)?)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip()
+        r"(\d+(?:\.\d+)?(?:-\d+(?!\w))?)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?",
+        raw.strip(),
     )
     if not m:
         return raw.upper()
-    # the parser's own token: "2.345" -> 2P345 (normalizer_mx, ADR-095)
-    return m.group(1).replace(".", "P") + (m.group(2) or "").upper()
+    # the parser's own token: "2.345" -> 2P345 (normalizer_mx, ADR-095); "449-1" -> 449H1 (ADR-107)
+    return m.group(1).replace(".", "P").replace("-", "H") + (m.group(2) or "").upper()
 
 
 def _split_list(raw: str, item: str) -> list[str]:

@@ -87,7 +87,11 @@
   "Artículo. 520.-", and Nuevo León's "(SE SUSPENDE LA VIGENCIA, ...)" (not in force) / "(DEROGADA LA SUSPENSIÓN ...)"
   (in force) notes. A grammar fix reaches a live law as a NEW version (`watch --reparse KEY`, the version in use's own
   source in the inbox), never by rewriting the text behind a cite_id; a new version reuses the vectors of unchanged
-  embedded text. Not read yet: hyphenated numbers ("Artículo 449-1.-", CDMX Código Fiscal), kept as `-DUP` units.
+  embedded text.
+- ADR-107: a hyphenated article number ("ARTÍCULO 449-1.-", "Art. 426-6.-", LFPCA "58-10") is its own article,
+  token `ART449H1` (the hyphen as "H", as US "12-1-11"); only digits after the hyphen and only before the heading's
+  ".-" ("15-A" stays a letter suffix). Before, each was a `-DUPn` duplicate of the base article. The citation grammar
+  reads "artículo 449-1" too.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
