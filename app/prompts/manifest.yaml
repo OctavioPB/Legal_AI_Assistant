@@ -15,8 +15,8 @@ layers:
       version: v2
       sha256: c19f76e8920458dbeebf0682667d46d70dd2c29ce12a427366f251dab979546e
     conversar:
-      version: v1
-      sha256: d93edf14e90563a7f9a2819c37fa9f3671b9ab3b94649f55facfd57b9d7c1dba
+      version: v2
+      sha256: 02b226b3ae428d62c28c48589674c8192c824eaccbd364d294f707124856bc61
     argumentar:
       version: v2
       sha256: 8cd3afaf94b22e52fd6dcdd489d1e58ac07a18a6f6e83d716c5ba9fe812f3af4
