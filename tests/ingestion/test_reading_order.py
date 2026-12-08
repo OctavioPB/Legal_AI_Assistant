@@ -94,3 +94,19 @@ def test_a_quoted_article_far_from_its_neighbours_is_not_a_break() -> None:
              "Artículo 1778.- Los gastos de la partición."]  # fmt: skip
     body = [x for line in body for x in (line, "")]  # paragraphs, as Docling writes them
     assert breaks(body) == []
+
+
+def test_a_misnumbered_heading_already_in_the_layers_order_is_never_repaired() -> None:
+    """ADR-109: CPC_NL prints "Artículo 326 (sic)" before arts. 315-325; Docling's order is the text
+    layer's, so no window can change. It was 'repaired' 200 times in a loop; now each is reported once."""
+    lines = ["Artículo 225.- Las pruebas se ofrecen por escrito ante el juez del conocimiento.",
+             "Artículo 326 (sic).- Todas las pruebas podrán recibirse con asistencia de las partes.",
+             "Artículo 317.- El perito que nombre el juez puede ser recusado dentro de dos días.",
+             "Artículo 318.- En caso de ser desechada la recusación se impondrá una multa.",
+             "II.- Las demás que el juez estime necesarias para resolver la controversia.",
+             "Artículo 319.- El honorario de cada perito será pagado por la parte que lo nombró."]  # fmt: skip
+    text = "\n\n".join(lines)
+    out, report = repair(text, " ".join(lines))
+    assert out == text
+    assert report and len(report) <= len(breaks(text.split("\n")))
+    assert all("not repaired" in line for line in report)

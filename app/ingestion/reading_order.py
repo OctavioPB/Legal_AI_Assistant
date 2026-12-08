@@ -151,7 +151,10 @@ def repair(text: str, layer_text: str) -> tuple[str, list[str]]:
         s, e = _window(hs, k, len(lines))
         placed = _place(lines[s:e], layer)
         label = f"art. {hs[k][1]} after art. {max(n for _, n in hs[:k])}"
-        if placed is None or breaks(placed):
+        if placed is None or breaks(placed) or placed == lines[s:e]:
+            # ADR-109: a window already in the text layer's order is not a reading-order break (a
+            # misnumbered heading printed so in the source, "Artículo 326 (sic)"); repairing it again
+            # looped 200 times with no change.
             report.append(f"reading order: {label} not repaired (the text layer gave no order)")
             skipped.add(lines[hs[k][0]])
             continue
