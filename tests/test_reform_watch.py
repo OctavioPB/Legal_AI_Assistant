@@ -234,3 +234,17 @@ def test_state_headers_with_the_month_in_words_and_guanajuatos_form() -> None:
         is None
     )
     assert published_on("ÚLTIMA REFORMA PUBLICADA EL 31 DE FEBRERO DE 2026") is None  # no such day
+
+
+def test_a_pdf_served_from_an_extensionless_url_is_read_as_a_pdf(
+    ingestor_engine: Engine, tmp_path: Path
+) -> None:
+    """ADR-111: Morelos serves its laws from ".../download"; the file is known by its signature."""
+    from dataclasses import replace
+
+    url = LFT_URL.rsplit("/", 1)[0] + "/download"
+    law = replace(BY_KEY["LFT"], source_url=url)
+    ingest_law(ingestor_engine, v1())
+    f = FakeFetcher({ROBOTS: FetchResult(404), url: ok(pdf(v2()))})
+    [o] = watcher(ingestor_engine, f, tmp_path).run((law,))
+    assert o.outcome == "ingested", o.detail

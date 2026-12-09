@@ -365,7 +365,8 @@ class Watcher:
         if res.body is None or not (200 <= res.status < 300):
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
             return base, None, url, ""
-        ext = "pdf" if url.lower().endswith(".pdf") else "txt"
+        # a PDF is known by its signature too: Morelos serves its files from ".../download" (ADR-111)
+        ext = "pdf" if url.lower().endswith(".pdf") or res.body.startswith(b"%PDF-") else "txt"
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
