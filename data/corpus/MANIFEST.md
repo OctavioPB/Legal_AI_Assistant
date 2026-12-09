@@ -257,3 +257,23 @@ www.congresooaxaca.gob.mx no responde; la copia de la Constitución en la biblio
 (diputados.gob.mx/bibliot/infolegi/consedos/constitu/oaxaca.htm) está cotejada al Decreto 265 (P.O. 8 de agosto de
 1998), «Aviso Legal - Diciembre 2000»: no es el texto vigente y no se cargó como tal. Sesiones de SLP y OAX ven solo
 la ley federal; una persona puede dejar los PDF vigentes en `data/corpus/inbox/`.
+
+## Ampliación 2026-12-09: San Luis Potosí por el inbox (ADR-112)
+
+congresoslp.gob.mx no responde (conexiones rechazadas), así que una persona descargó del sitio oficial siete archivos y
+los dejó en `data/corpus/inbox/`; el programa no descargó nada. Todos inbox-only.
+
+| Ley | Archivo | Vigencia en el encabezado | Notas |
+|---|---|---|---|
+| Constitución Política del Estado de San Luis Potosí | PDF | 2026-09-28 | |
+| Código Civil del Estado de San Luis Potosí | PDF | 2026-11-19 | art. 877 impreso dos veces («(sic)»); art. 1400 (testamento ológrafo, línea con un espacio en blanco de formulario) queda como navegación (ADR-097) |
+| Código Familiar para el Estado de San Luis Potosí | PDF | 2026-12-03 | |
+| Código Penal del Estado de San Luis Potosí | PDF | 2026-12-01 | |
+| Código Fiscal del Estado de San Luis Potosí | PDF | 2025-12-24 | |
+| Código Procesal Administrativo para el Estado de San Luis Potosí | PDF | 2024-09-18 | |
+| Código de Procedimientos Civiles para el Estado de San Luis Potosí | Word (.doc), convertido con LibreOffice a UTF-8 | 2019-11-12 (nombre del archivo) | |
+
+Preparación declarada `slp` (`scripts/prep_mx_state_text.py`): Docling entrega los acentos descompuestos (NFC los
+compone) y rompe algunos encabezados («ARTCULO», «ART 12.-», «ART.-5.-», «ART. 7 · .-»); la regla solo recompone
+acentos y restaura esas palabras. No cargados: el Código de Procedimientos Penales (2017; lo sustituye el CNPP federal)
+y la ley electoral, que no se entregó.

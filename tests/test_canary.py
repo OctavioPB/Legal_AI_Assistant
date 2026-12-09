@@ -80,9 +80,12 @@ ADR110_INBOX = {
     and k.endswith(("_NL", "_GTO", "_JAL", "_BC", "_MICH", "_CHIH", "_VER"))
     and k not in {"CC_NL", "CC_BC", "CC_MICH", "CC_GTO", "CC_JAL", "CC_CHIH"}
 }
+# ADR-112: San Luis Potosí, brought through the inbox (its Congress does not answer)
+ADR112_INBOX = {k for k in BY_KEY if k.endswith("_SLP")}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
     | ADR110_INBOX
+    | ADR112_INBOX
     | ADR095_INBOX
     | ADR096_INBOX
     | ADR097_INBOX

@@ -739,6 +739,34 @@ def veracruz(lines: list[str]) -> tuple[list[str], int]:
     return out, n
 
 
+_SLP_FIXES = (
+    # a heading word with its accent lost by the PDF's encoding ("ARTCULO 188")
+    (re.compile(r"^ARTCULO(?=\s)"), "ARTÍCULO"),
+    # "ART 40.- (DEROGADO ...)": the abbreviation without its period
+    (re.compile(r"^ART\s+(?=\d+\s*\.-)"), "ART. "),
+    # "ART.- 567.- (DEROGADO ...)": a stray ".-" after the word
+    (re.compile(r"^ART\.-\s*(?=\d+\s*\.-)"), "ART. "),
+    # "ART.2502·.-Las asociaciones": a middle dot before the period, no space after
+    (re.compile(r"^ART\.\s*(\d+)\s*·\s*\.-\s*"), r"ART. \1.- "),
+)
+
+
+def slp(lines: list[str]) -> tuple[list[str], int]:
+    """San Luis Potosí's Congress files: the text layer writes accents as base letter + combining
+    mark (an "ARTÍCULO" with a decomposed Í is not a heading for the grammar), and a few headings
+    lose a letter or a period. Composed form first; then only those headings change."""
+    out: list[str] = []
+    n = 0
+    for line in lines:
+        fixed = unicodedata.normalize("NFC", line)
+        n += fixed != line
+        for pattern, repl in _SLP_FIXES:
+            fixed, k = pattern.subn(repl, fixed, count=1)
+            n += k
+        out.append(fixed)
+    return out, n
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="prep_mx_state_text")
     ap.add_argument(
@@ -760,6 +788,7 @@ def main(argv: list[str] | None = None) -> int:
             "cdmx",
             "veracruz",
             "glued-articles",
+            "slp",
         ],
     )
     ap.add_argument("src", type=Path)
@@ -783,6 +812,7 @@ def main(argv: list[str] | None = None) -> int:
         "cdmx": cdmx,
         "veracruz": veracruz,
         "glued-articles": glued_articles,
+        "slp": slp,
     }
     out, n = rule[a.rule](lines)
     a.out.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8", newline="\n")
@@ -803,6 +833,7 @@ def main(argv: list[str] | None = None) -> int:
         "cdmx": "headings split or transitorios headings added",
         "veracruz": "page headers dropped or headings split",
         "glued-articles": "glued article headings put on their own line",
+        "slp": "accents composed and broken headings restored",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

@@ -242,11 +242,12 @@ def test_every_static_source_has_an_official_url_now() -> None:
         ADR098_INBOX,
         ADR100_INBOX,
         ADR110_INBOX,
+        ADR112_INBOX,
     )
 
     assert {d.key for d in BY_KEY.values() if d.inbox_only} == {
         "CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR",
-    } | ADR095_INBOX | ADR096_INBOX | ADR097_INBOX | ADR098_INBOX | ADR100_INBOX | ADR110_INBOX  # fmt: skip
+    } | ADR095_INBOX | ADR096_INBOX | ADR097_INBOX | ADR098_INBOX | ADR100_INBOX | ADR110_INBOX | ADR112_INBOX  # fmt: skip
     assert BY_KEY["CA_LABOR_CODE"].fetch == "leginfo"
 
 

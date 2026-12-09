@@ -74,6 +74,8 @@ _KINDS = {
     r"|codigo\s+de\s+procedimientos?\s+(?:y\s+de|y|de)\s+justicia\s+administrativa"
     # ADR-110: Michoacán and Baja California
     r"|codigo\s+de\s+justicia\s+administrativa"
+    # ADR-112: San Luis Potosí
+    r"|codigo\s+procesal\s+administrativo"
     r"|ley\s+del\s+procedimiento\s+para\s+los\s+actos\s+de\s+la\s+administracion\s+publica)",
     "CETICA": r"codigo\s+de\s+etica\s+de\s+la\s+administracion\s+publica",
 }
