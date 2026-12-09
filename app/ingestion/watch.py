@@ -44,6 +44,7 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
+from app.ingestion import prep_mx
 from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
@@ -483,6 +484,8 @@ class Watcher:
         kept.write_bytes(body)  # public law: the exact bytes ingested are kept, like raw/
         try:
             raw_text = self.parser.parse(kept).text if ext == "pdf" else body.decode("utf-8")
+            if d.prep:  # ADR-111: the source's declared preparation, as when it was first loaded
+                raw_text = prep_mx.apply(d.prep, raw_text)
         except Exception as exc:  # one source failing never aborts the run
             o.outcome, o.detail = "failed", f"parse: {type(exc).__name__}: {str(exc)[:300]}"
             return self._finish(o, source)

@@ -64,14 +64,15 @@ ADR096_INBOX = {
 } | {"CC_COAH", "CP_COAH", "CP_CHIS", "CF_CHIS", "CC_CHIS", "CPC_CHIS", "CONST_CHIS"}  # fmt: skip
 # ADR-097: Durango (prepared), Quintana Roo, Colima and Puebla (a new name per reform, or prepared) and
 # the two prepared Guerrero texts are inbox-only
-ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_DGO", "_QROO", "_COL", "_PUE"))} | {
+ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_QROO", "_COL", "_PUE"))} | {
     "CP_GRO",
     "CE_GRO",
 }
 # ADR-098: Tabasco files each reform under its upload month
 ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB")}
 # ADR-100: Morelos' texts need the declared `morelos` preparation
-ADR100_INBOX = {k for k in BY_KEY if k.endswith(("_MOR", "_NAY", "_CDMX"))}
+# (ADR-111: Durango, Nayarit and Morelos now declare their preparation and are watched by URL)
+ADR100_INBOX = {k for k in BY_KEY if k.endswith("_CDMX")}
 # ADR-110: the new branches of BC, GTO, JAL, MICH and NL, Chihuahua and Veracruz: those without an official URL
 ADR110_INBOX = {
     k
