@@ -80,7 +80,9 @@ def test_an_abbreviation_before_a_word_that_starts_like_a_numeral_still_splits()
 
 # ADR-109: English legal abbreviations (sentences of the US golden runs of 2026-12-01/02).
 US = "US-TX-LAB-SEC62P051-v2025"
-RS_US = RetrievedSet.build([(US, ["Sec. 62.051. Each employer shall pay the federal minimum wage."])])
+RS_US = RetrievedSet.build(
+    [(US, ["Sec. 62.051. Each employer shall pay the federal minimum wage."])]
+)
 
 
 def check_us(text: str):  # type: ignore[no-untyped-def]
@@ -106,7 +108,9 @@ def test_the_us_before_a_proper_noun_does_not_end_the_sentence() -> None:
 
 
 def test_a_federal_rule_citation_stays_one_sentence() -> None:
-    v = check_us(f"Under Fed. R. Civ. P. 56(a), summary judgment is granted on no dispute [cite: {US}].")
+    v = check_us(
+        f"Under Fed. R. Civ. P. 56(a), summary judgment is granted on no dispute [cite: {US}]."
+    )
     assert v.grounded and not v.uncovered
 
 

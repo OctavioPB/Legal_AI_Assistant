@@ -72,8 +72,17 @@ ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_DGO", "_QROO", "_COL", "_PUE"
 ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB")}
 # ADR-100: Morelos' texts need the declared `morelos` preparation
 ADR100_INBOX = {k for k in BY_KEY if k.endswith(("_MOR", "_NAY", "_CDMX"))}
+# ADR-110: the new branches of BC, GTO, JAL, MICH and NL, Chihuahua and Veracruz: those without an official URL
+ADR110_INBOX = {
+    k
+    for k, d in BY_KEY.items()
+    if d.inbox_only
+    and k.endswith(("_NL", "_GTO", "_JAL", "_BC", "_MICH", "_CHIH", "_VER"))
+    and k not in {"CC_NL", "CC_BC", "CC_MICH", "CC_GTO", "CC_JAL", "CC_CHIH"}
+}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+    | ADR110_INBOX
     | ADR095_INBOX
     | ADR096_INBOX
     | ADR097_INBOX
