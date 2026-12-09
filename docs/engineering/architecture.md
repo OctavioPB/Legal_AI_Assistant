@@ -2965,6 +2965,48 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   site's terms of use (Chihuahua above) and the version dates; lawyer review of the 16 cases; Oaxaca and San Luis
   Potosí when their sites answer, or through the inbox.
 
+- ADR-111 (Accepted 2026-12-09 for the report, at the owner's question "cómo te aseguras de mantener actualizados todos los
+  códigos y constituciones" and request "haz el reporte de actualización y planea cómo agregar todos los estados de México que
+  puedas"; the plan for automation is Proposed, phase by phase): The corpus reports, law by law, whether a reform reaches it by
+  itself or only when a person brings the file, and the Mexican states are moved to the automatic side in measured phases.
+  Context: the watcher (ADR-017) follows 114 of 338 laws on its own (92 fixed URLs, 18 approved from the federal index, 3
+  listings, California); the other 224 are `inbox_only`: of the 139 Mexican ones, 0 has a `source_url` in the registry (the
+  official addresses live only in MANIFEST.md prose), so the canary cannot even check that they still exist, and 231 of 338
+  laws have no known validity date. Nothing told an operator which laws were stale, and a state reform is seen only if a
+  person drops the new PDF. Options: (A) leave it, MANIFEST.md as the record; (B) a read-only report from the registry,
+  `documents` and `source_checks`, exit 1 when an automatic source fails or is not checked; (C) B plus automation phases.
+  Decision: B now, C as a plan. `python -m app.ingestion.freshness [--out f.md] [--json f.json] [--country MX]`
+  (`app/ingestion/freshness.py`, 3 tests in `tests/test_freshness.py`): mode per law (url / listing / leginfo / approved /
+  manual), status (ok / stale / failing / never / manual), counts per jurisdiction, manual laws loaded for >= N days, and how
+  many have no validity date. First run 2026-12-09: 338 laws, 114 automatic (104 checked within 3 days; the 10 "never" are
+  ADR-110's NL and Chihuahua laws, not yet visited by the watcher), 224 manual (MX 139 across 22 jurisdictions; US 74 of 75
+  non-California laws), 0 failing.
+  Plan C (Mexican states; each phase measured on its own, none changes the chunker or a prompt, so no golden run; the check
+  for each law is that today's file run through the new route gives `unchanged` against the live version):
+  Phase 1, declared preparation in the registry. Why 139 are manual: most need a declared preparation (`prep_mx_state_text`:
+  `glued-articles`, `page-headers`, `nayarit`, `morelos`, `ojp-front`, ...) that the watcher does not apply, not an absent URL.
+  Add `CorpusDoc.prep` (closed list of rule names) and `source_url` for these laws; the watcher applies the same functions
+  after reading the file. Fixed-name sources first: Durango 7, Nayarit 7, Morelos 9, Coahuila 2, Nuevo León 2, Chihuahua 2,
+  Chiapas 5, Guerrero 2 (about 36 laws). Acceptance: `watch --only KEY --dry-run` reports `unchanged` on the live text.
+  Phase 2, listings (ADR-066/069 pattern): sources that publish a new file name per reform: Quintana Roo 6, Veracruz 7,
+  Michoacán 7, Colima 7 (the page's own `plantilla_datos.php` service, authorized 2026-12-01), Tabasco 7, Puebla 7 (OJP),
+  Yucatán 10, and the other laws of Baja California 6, Guanajuato 6 and Jalisco 6, which already have a listing for the civil
+  code (about 60 laws). A page with no matching link is a layout failure, never a fetch of the old file.
+  Phase 3, Word sources (Baja California Sur 7, Sonora 8, Tamaulipas 7, the Jalisco and San Luis Potosí .doc): the watcher reads
+  .docx with the standard library as for firm documents (ADR-025) and .doc through LibreOffice when present (about 25 laws).
+  Phase 4, detect-only: where robots.txt allows reading a listing but the text needs a person (Mexico City, whose
+  Consejería disallows the PDF folder; Tijuana, León, Mérida; Oaxaca and San Luis Potosí when their sites answer), the canary
+  reports "a newer file is listed" and the freshness report shows the law as manual with that signal; ingestion stays manual
+  (never evaded). Mexico City and Mérida (anti-bot) stay fully manual.
+  Rules for every phase: same robots.txt, one request per source, a block recorded and never evaded (ADR-017); a new version
+  goes through the ADR-103 gate; the cite_id of an existing unit is never changed (invariant 3), so a grammar-only difference
+  is a `--reparse` version (ADR-106); eval ids are re-pointed through the lineage when a law moves to a new version.
+  Consequences: (+) a state reform is seen within a day for about 120 of the 139 manual Mexican laws if all phases land; the
+  operator has one page to read; (-) each source's file name, listing and terms of use must be checked by a person; unknown
+  validity dates remain (231), which the report now counts. Tripwire: a law whose automatic check has not succeeded for
+  `--stale-days` (3) makes the report exit 1. Pending: phase 1 to 4; wiring the report into `dev-up.ps1 -WatchReforms` and
+  the doctor; the 10 never-visited laws of ADR-110 at the next watcher run.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
