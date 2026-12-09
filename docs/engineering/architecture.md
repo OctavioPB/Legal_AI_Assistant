@@ -2887,6 +2887,84 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   not a context unit of its own (a hit still expands to its whole article, as before); "Tex. Code Crim. Proc.
   art. 11.071" in a brief also yields an unnamed Mexican-style reference (pre-existing, seen while checking).
 
+- ADR-109 (Accepted 2026-12-09, at the owner's request "sí, sigue con el trabajo de prompts"; decided by Claude under the
+  owner's delegation): The US coverage refusals and gd2-021 are worked on at their causes: five grammar defects, one
+  validator rule, one rendering rule and one prompt version, each measured; `conversar@v2` is adopted.
+  Context: ADR-095/096 left the US answer rate as the weak point (regenerations 0.20-0.35, most refusals on coverage)
+  and gd2-021 (cross-lingual, LFT art. 47) refused since ADR-102 with an identical context. Reading the refused
+  attempts found causes in code, not in the model: (1) the validator cut a sentence at "U.S.", "U.S.C.", "Fed.",
+  "Civ.", "Proc.", "Tex." ..., so "(29 U.S.C. § 206)" left a half-sentence uncited; (2) Docling's list marker before a
+  fracción ("- XIV Bis. La falta de documentos ...", LFT art. 47; CPEUM 123-A-XXII Bis, 123-B-XIII bis; LFT 132; CNPP; 22
+  state texts) hid the fracción, whose text was stored inside the one before it; lower-case "bis"/"ter" and "Quáter"
+  were not read as fracción suffixes; "VIII.- DEROGADA. P.O. ..." was not read as the line's repeal; live closing
+  paragraphs after a repealed LAST item were hidden with it; (3) typed records (ADR-033) put a law record's citations
+  after its last sentence only, so a two-sentence record left its first sentence uncited (gd2-021); (4) a
+  reading-order window already in the text layer's order ("Artículo 326 (sic)", Nuevo León's Code of Civil Procedure)
+  was "repaired" 200 times with no change. Options: (A) a prompt change alone; (B) fix each cause in code, then measure
+  a prompt version on top; (C) relax coverage (rejected: ADR-015). Decision: B.
+  Built: `_US_ABBREV` in the sentence splitter (a single initial ends a sentence only before a digit: "Fed. R. Civ. P.
+  56"); the fracción rules in `normalizer_mx.py` (the marker is dropped only before a fracción's own shape; never before a
+  letter suffix: "- I I. ." is Nayarit's fake bold); the citation grammar reads "fracción XIV Bis"; typed records
+  repeat a law record's citations after each of its sentences; `reading_order` reports a window it cannot change once.
+  `workflow/conversar@v2`: three lines (each list item carries its own citation; no uncited introduction, transition or
+  summary sentences; only ids from `cite_id`/`also` go inside a citation, the `cita` attribute is a name to read).
+  Evidence. Validator: replaying every stored attempt changes exactly gs1-015#1 (rejected only for "(29 U.S.C. |
+  Section 206)", now grounded) and one uncovered flag of gu1-003#1 (still rejected for an invented id). Prompt A/B on
+  the 12 conversar suites (197 ai-draft cases, gemma4:26b, `golden-*-adr109-v1-*` vs `golden-*-adr109-v2-*`): false
+  refusal US branches 4/16 -> 2/16, US states 4/19 -> 3/19, every Mexican suite equal except states6 (ge5-006, answered
+  before from art. 93 instead of art. 144, now declined); 3 cases better, 1 worse (McNemar p = 0.63: noise level, no
+  gain claimed); citation precision 1.00 and leakage 0 in every suite; regenerations lower in 6 suites, higher in 1
+  (branches 0 -> 1); gold cited up in 5 suites. Adopted for that reason: no hard gate moved and the coverage failures
+  it targets fell. Data: the grammar reached the live laws by the ADR-106 route (`watch --reparse`, each law's own
+  stored source): 93 MX laws re-read, 51 new versions (46 of 72 text sources, 5 of 21 PDFs: CFF, CNPP, CONST_SIN, LISR,
+  LIVA), 42 unchanged, 0 held by ADR-103, vectors reused where the embedded text is identical. 74 eval ids re-pointed
+  through the lineage; CPEUM 123-A-XXII and 123-B-XIII (amended: their "bis" fracciones now stand alone) re-pointed by
+  hand. Retrieval-only, 14 suites (`golden-20261209T0333..-0345..Z-adr109-reparse-*` vs `*-adr108b-*`), case by case:
+  identical except gd2-025 (historical session: both identical LFT versions are shown, gold rank 1 -> 2), ge4-009 (gold
+  5 -> 4) and neighbouring units in 5 cases; every rate equal. FOUND BY THE RUN: the LFT and CPEUM versions re-parsed
+  took their validity start from their own headers ("Última reforma publicada DOF 14-05-2026", "07-10-2026"), as ADR-067
+  did for the CCF, so dated sessions after those dates now see them (gt-002, gt-003); a person should confirm both
+  dates (ADR-050). Full golden_v2 (`golden-20261209T044547Z-adr109-golden_v2-full` vs `golden-20261208T025408Z-adr102-gen8-full-golden_v2`): false refusal 1/22 (gd2-024, as before), refusal accuracy, citation precision 1.00 and leakage 0 unchanged; gd2-021 is now answered (LFT art. 47 with fracc. XIV Bis cited on its own); every other case has the same outcome. τ (`tau-20261209T044937Z`, probe set v3): AUC 0.905, at 0.58 covered answered 88.2 % (87.1 %) and absent refused 68.2 %; 0.58 kept (record updated by hand); doctor 62/62; pytest 2 513 passed.
+  Consequences: (+) the audit of the 72 text sources found 534 nodes added and 465 gone (fracciones that were text of another unit now stand alone); US citations no longer split
+  sentences; (−) all cases ai-draft; the prompt gain is within noise.
+
+- ADR-110 (Accepted 2026-12-09, at the owner's request "sí, haz las tres opciones" (load Chihuahua and Oaxaca, complete
+  BC, GTO, JAL, MICH and NL by branch, retry Veracruz and San Luis Potosí); sources decided by Claude under the owner's
+  delegation): 45 state laws by branch from official sources: the remaining branches of the first five states,
+  Chihuahua and Veracruz; Oaxaca and San Luis Potosí are not loaded.
+  Context: ADR-053 loaded only the civil codes of BC, GTO, JAL, MICH and NL; Chihuahua had no sources and Veracruz's
+  site was down (ADR-097). Options per source: the Congress' own file (taken), copies elsewhere (rejected, ADR-053),
+  an outdated official compilation (rejected below). Decision: 45 documents into the live generation (same embedder,
+  chunker version and thresholds; 36 135 chunks, 0 over the window): NL, GTO, JAL, BC, MICH 6 each (constitution,
+  penal, civil procedure, fiscal, electoral, administrative procedure), Chihuahua 8 (with its civil code and Código de
+  Procedimientos Familiares), Veracruz 7 (with its civil code). Sources, rules and limits: data/corpus/MANIFEST.md.
+  Found while loading and handled: (1) declared preparation `glued-articles`: a heading Docling glued after a
+  division name, a reform note or a repealed article starts its own line, never after a word that introduces a
+  cross-reference (12 texts); `leading-notes` on four Guanajuato texts; (2) Veracruz: Docling glued arts. 2-9 of its
+  Code of Civil Procedure into one list item, so the seven texts are read from the PDF's text layer with the
+  declared preparation `veracruz` (the Congress' page header kept once; headings without ".-" on their own line; only
+  the header and the punctuation of four "TRANSITORIOS." change, compared word by word); (3) Jalisco's Code of Civil
+  Procedure PDF has a broken text encoding: the official .doc of the same version was used (BCS precedent); (4) the
+  citation grammar names the 45 laws with their state (Baja California never matches Baja California Sur; the five
+  civil codes keep their earlier names; "Código de Justicia Administrativa", Baja California's "Ley del Procedimiento
+  para los Actos de la Administración Pública"); (5) three seeds failed on a transient local socket error of the
+  embedding server (Windows `bind`) and were re-run. Chihuahua's congress robots.txt allows `*` but names AI crawlers
+  (GPTBot, ChatGPT-User, ...) as disallowed: the reader's generic agent is none of them; flagged for a person's
+  review of the site's terms. Oaxaca: its Congress does not answer; the Cámara de Diputados' library copy of its
+  Constitution is cotejada to Decreto 265 (P.O. 8-08-1998, "Aviso Legal - Diciembre 2000"): loading it as current law
+  would make outdated text citable as in force, which the validator cannot see; not loaded. San Luis Potosí still
+  refuses connections. Sessions there see federal law only.
+  Evidence. Suite `evals/golden/golden_mx_states8_v1.jsonl` (16 ai-draft cases: homicide in all seven states with the
+  others' articles as distractors, lease and marriage age in Chihuahua and Veracruz, a constitution lookup, an exact
+  identifier, a cross-lingual case, refusals for Oaxaca and San Luis Potosí): retrieval-only
+  `golden-20261209T040858Z-adr110-mx-states8-retrieval` recall 10/14, leakage 0, distractor rate 0, refusals 2/2 at
+  the gate; the misses are the one-line homicide definitions out-ranked by longer articles of the same code (the
+  short-unit pattern of ADR-096/097). Full run `golden-20261209T041936Z-adr110-mx-states8-full` (gemma4:26b): answered 11 of 14, refusals 2/2, citation precision 1.00, gold cited 8/11, regenerations 1/16, leakage 0; the 3 false refusals are τ-gate refusals (ge6-001 Nuevo León homicide, gold rank 5; ge6-011 Veracruz marriage age, gold rank 2, CCF art. 148 first; ge6-014 the cross-lingual case, gold not retrieved). Regression, retrieval-only, the 14 suites after the load vs after the re-parse (`golden-20261209T05..Z-adr110-regress-*` vs `*-adr109-reparse-*`): recall, leakage 0 and distractor rate equal in every suite; only units of the new laws enter the contexts of NL, GTO, JAL, BC, MICH and VER sessions (gs1-010: Jalisco gold rank 1 -> 2 behind CPJAL art. 102, a same-subject competitor); no other session changes.
+  Consequences: (+) 45 documents (338 laws in force in all); (−) all cases ai-draft; most texts are inbox-only (a declared
+  preparation or a file name that changes per reform); Michoacán's site is http only. Pending: a person reviews each
+  site's terms of use (Chihuahua above) and the version dates; lawyer review of the 16 cases; Oaxaca and San Luis
+  Potosí when their sites answer, or through the inbox.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

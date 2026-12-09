@@ -38,9 +38,11 @@
 - Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +
   Guanajuato + federation). Illinois, Washington and New Mexico are US state rows (0027). Guadalajara is a catalog
   row with no municipal sources: a Guadalajara session sees Jalisco's and federal law only.
-- Veracruz and San Luis Potosí (ADR-097) have catalog rows and no sources: their Congress sites did not answer
-  (DNS / refused connections). A session there sees federal law only, so a question the federal codes also answer
-  (homicide, CPF) is answered from federal law, with ADR-054's notice.
+- San Luis Potosí (ADR-097) and Oaxaca (ADR-110) have catalog rows and no sources: their Congress sites do not
+  answer (refused connections), and Oaxaca's only reachable copy (the Cámara de Diputados library) is a 1998
+  compilation, not law in force. A session there sees federal law only, so a question the federal codes also answer
+  (homicide, CPF) is answered from federal law, with ADR-054's notice. Veracruz has sources since ADR-110 (its site
+  answers again), as do Chihuahua and the remaining branches of BC, GTO, JAL, MICH and NL.
 - Matter scope (ADR-025) lives in the same predicate: a chunk that belongs to a matter is searched only by a
   session of that matter (`SessionContext.matter_id`, taken from the conversation, never from text). A firm
   document is filed under a catalog jurisdiction and stacks like any other source.

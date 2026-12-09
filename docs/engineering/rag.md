@@ -96,6 +96,15 @@
   unit before it). Texas: "Sec. 20A.02." (a chapter with a letter) is a section like "Sec. 20.02."
   (`extract_us_statutes.py`), and inside a Code of Criminal Procedure article "Sec. 2." opens a `parrafo` division
   ("Art. 11.071, Sec. 2"), so its subsections no longer collide as `-DUPn`.
+- ADR-109: a list marker before a fracción's own shape ("- XIV Bis. La falta de ...") is dropped so the fracción is its
+  own unit (never before a letter suffix: "- I I. ." is fake bold); lower-case "bis"/"ter" and "Quáter" are fracción
+  suffixes; "VIII.- DEROGADA. P.O. ..." repeals its own line; live closing paragraphs after a repealed LAST item stay
+  visible. The sentence splitter does not cut at "U.S.", "U.S.C.", "Fed.", "Civ." and the closed list of US citation
+  abbreviations. Typed records repeat a law record's citations after each of its sentences. `conversar@v2` (adopted).
+- ADR-110: declared preparations `glued-articles` (a heading Docling glued after a division name, a reform note or a
+  repealed article starts its own line, never after a word that introduces a cross-reference) and `veracruz` (the
+  Congress' page header kept once, headings without ".-" on their own line; read from the PDF's text layer). Every
+  rule was checked to change only line breaks, the header and punctuation of four headings.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
