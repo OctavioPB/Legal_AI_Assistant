@@ -112,3 +112,30 @@ def test_glued_articles_leaves_cross_references_and_notes_on_their_heading() -> 
     out, changed = _prep().glued_articles(lines)
     assert changed == 0
     assert out == lines
+
+
+def test_every_new_law_is_named_by_its_own_title() -> None:
+    from app.corpus.verify import extract
+    from app.ingestion.corpus import BY_KEY
+
+    branches = {
+        f"{kind}_{st}"
+        for kind in ("CONST", "CP", "CPC", "CF", "CE", "CPA")
+        for st in ("NL", "GTO", "JAL", "BC", "MICH")
+    }
+    keys = [k for k in BY_KEY if k in branches or k.endswith(("_CHIH", "_VER"))]
+    assert len(keys) == 45
+    for key in keys:
+        found = [r.official_id for r in extract("artículo 10 del " + BY_KEY[key].title)]
+        assert found == [key], key
+
+    def ids(text: str) -> list[str | None]:
+        return [r.official_id for r in extract(text)]
+
+    # Baja California never names Baja California Sur's code, and the civil codes keep their names
+    assert ids("artículo 2 del Código Penal de Baja California Sur") == ["CP_BCS"]
+    assert ids("artículo 2 del Código Penal de Baja California") == ["CP_BC"]
+    assert ids("artículo 2 del Código Civil de Nuevo León") == ["CC_NL"]
+    assert ids("artículo 5 de la Ley Electoral de Nuevo León") == ["CE_NL"]
+    # a state constitution named without "Política" is never read as the federal one
+    assert ids("artículo 2 de la Constitución de Chihuahua") != ["CPEUM"]

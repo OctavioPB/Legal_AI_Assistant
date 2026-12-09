@@ -48,7 +48,16 @@ _STATES = {
     "MOR": r"morelos",
     # ADR-101: Mexico City's codes still carry "Distrito Federal" in their titles
     "CDMX": r"(?:la\s+)?(?:ciudad\s+de\s+mexico|distrito\s+federal|cdmx|d\.?\s?f\.?)",
+    # ADR-110: the other branches of the first five states, and Chihuahua (their civil codes keep
+    # their own names in verify.py and are not generated here: _NAMED_ELSEWHERE)
+    "NL": r"nuevo\s+leon",
+    "GTO": r"guanajuato",
+    "JAL": r"jalisco",
+    "BC": r"baja\s+california(?!\s+sur)",
+    "MICH": r"michoacan(?:\s+de\s+ocampo)?",
+    "CHIH": r"chihuahua",
 }
+_NAMED_ELSEWHERE = frozenset({"CC_NL", "CC_BC", "CC_MICH", "CC_GTO", "CC_JAL"})
 _KINDS = {
     "CONST": r"constitucion\s+politica",
     "CC": r"codigo\s+civil",
@@ -62,7 +71,10 @@ _KINDS = {
     r"\s+y\s+(?:procedimientos|procesos)\s+electorales)",
     "CPA": r"(?:(?:codigo|ley(?:\s+estatal)?)\s+de(?:l)?\s+(?:actos\s+y\s+)?procedimientos?\s+(?:contencioso\s+)?administrativos?"
     r"|ley\s+de\s+justicia\s+(?:y\s+procedimientos\s+)?administrativ[ao]s?"
-    r"|codigo\s+de\s+procedimientos\s+(?:y\s+de|y|de)\s+justicia\s+administrativa)",
+    r"|codigo\s+de\s+procedimientos?\s+(?:y\s+de|y|de)\s+justicia\s+administrativa"
+    # ADR-110: Michoacán and Baja California
+    r"|codigo\s+de\s+justicia\s+administrativa"
+    r"|ley\s+del\s+procedimiento\s+para\s+los\s+actos\s+de\s+la\s+administracion\s+publica)",
     "CETICA": r"codigo\s+de\s+etica\s+de\s+la\s+administracion\s+publica",
 }
 # ADR-096: the municipal regulations of Tijuana and León, named with their municipality
@@ -87,7 +99,7 @@ def mx_state_laws() -> list[tuple[str, str, str]]:
     out = []
     for key, d in BY_KEY.items():
         kind, _, st = key.partition("_")
-        if st not in _STATES or kind not in _KINDS:
+        if st not in _STATES or kind not in _KINDS or key in _NAMED_ELSEWHERE:
             continue
         if st == "CDMX":  # "para el Distrito Federal", "de la Ciudad de México"
             connector = r"\s+(?:para\s+el|para|del|de)\s+"

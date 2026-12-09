@@ -227,3 +227,33 @@ art. 5 del Código Civil se tragaba ~127 000 caracteres de transitorios). Tambi�
 de la Consejería y el título del código repetido en sus páginas de tablas («CÓDIGO FISCAL DE LA CIUDAD DE MÉXICO»
 38 veces, a veces en medio de una oración de la tarifa del predial; «CÓDIGO PENAL PARA EL DISTRITO FEDERAL» en el
 Penal): solo se conserva la primera línea del título. Todas son inbox-only.
+
+## Ampliación 2026-12-08: las demás ramas de BC, GTO, JAL, MICH y NL; Chihuahua y Veracruz (ADR-110)
+
+Mismas reglas (fuentes oficiales, robots.txt, una petición por archivo, User-Agent genérico, pausas). Para los cinco
+primeros estados, que solo tenían su Código Civil, se agregaron constitución, penal, procedimientos civiles, fiscal,
+electoral y procedimiento o justicia administrativa; Chihuahua llega con su Código Civil y su Código de
+Procedimientos Familiares, Veracruz con su Código Civil. Las URL de cada archivo están en el registro
+(`app/ingestion/corpus.py`) o, para las inbox-only, abajo. Revisión pendiente por una persona: términos de uso y
+fechas de vigencia.
+
+| Entidad | Fuente oficial | Formato | Notas |
+|---|---|---|---|
+| Nuevo León | hcnl.gob.mx/trabajo_legislativo/leyes/pdf/<NOMBRE>.pdf (nombres fijos) | PDF | Constitución, Penal, Fiscal y ley electoral con URL fija en el registro; Procedimientos Civiles y Justicia Administrativa con `glued-articles` (Docling pega encabezados tras el nombre de una división, una nota de reforma o un artículo derogado), por eso inbox-only. Procedimientos Civiles imprime «Artículo 326 (sic)» fuera de orden: la reparación del orden de lectura lo reporta una vez y no lo toca (ADR-109) |
+| Guanajuato | congreso-gto.s3.amazonaws.com/uploads/reforma/pdf/<id>/<archivo>.pdf, enlazado desde las páginas de cada ley en congresogto.gob.mx (un id nuevo por reforma) | PDF | `glued-articles` en la ley electoral, Fiscal y Procedimientos Civiles; `leading-notes` (la nota de reforma antes del encabezado) en la ley electoral, Penal, Procedimiento y Justicia Administrativa y Procedimientos Civiles. Inbox-only |
+| Jalisco | congresoweb.congresojal.gob.mx/BibliotecaVirtual/legislacion/… (el nombre lleva la fecha, ddmmaa) | PDF; Procedimientos Civiles en Word (.doc) | la capa de texto del PDF de Procedimientos Civiles está mal codificada («aœn», «dueæo»): se usó el .doc oficial de la misma versión (250424), convertido con LibreOffice, como en Baja California Sur; `glued-articles` en Penal y la ley electoral. Inbox-only |
+| Baja California | congresobc.gob.mx/Documentos/ProcesoParlamentario/Leyes/TOMO_<n>/<fecha>_<NOMBRE>.PDF; la lista sale de la página de leyes con su selector (constitución = 4, leyes = 1, códigos = 2), como en ADR-069 | PDF | `glued-articles` en Penal y la ley electoral. Inbox-only |
+| Michoacán | congresomich.gob.mx/file/<NOMBRE>-REF-<fecha>.pdf (solo http, como su Código Civil) | PDF | `glued-articles` en el Código de Justicia Administrativa. Inbox-only |
+| Chihuahua | Constitución: www.congresochihuahua.gob.mx/biblioteca/constitucion/archivosConstitucion/actual.pdf; códigos y leyes: www.congresochihuahua2.gob.mx/biblioteca/{codigos,leyes}/archivos…/<n>.pdf (números fijos) | PDF | robots.txt de congresochihuahua2: `User-agent: *` sin prohibiciones. El de congresochihuahua.gob.mx permite `*` fuera de carpetas técnicas pero **prohíbe por nombre a rastreadores de IA** (GPTBot, ChatGPT-User, OAI-SearchBot, meta-externalagent y otros); el lector usa un User-Agent genérico y no es ninguno de ellos, pero una persona debe revisar si el sitio admite este uso. `glued-articles` en Procedimientos Civiles y Procedimientos Familiares. Límites conocidos: el art. 257 del Código Civil se imprime sin «Artículo»; los rangos derogados («ARTÍCULOS 379 al 383 Bis. Derogados») quedan como una unidad |
+| Veracruz | legisver.gob.mx/leyes/LeyesPDF/<NOMBRE><fecha>.pdf (el sitio volvió a responder el 2026-12-08; un nombre nuevo por reforma) | PDF | Docling pega los artículos 2 a 9 de Procedimientos Civiles en un solo elemento de lista: los siete textos se leen de la capa de texto del PDF (`scripts/pdf_text_layer.py`) con la preparación `veracruz`, que deja una vez el encabezado de página del Congreso («H. CONGRESO DEL ESTADO DE VERACRUZ … Última Actualización …») y pone en su línea los encabezados sin «.-»; comparado palabra por palabra, solo cambian ese encabezado y la puntuación de cuatro «TRANSITORIOS.». Inbox-only |
+
+Otros límites conocidos: Penal de Nuevo León, arts. 257, 332 y 349 (texto en mayúsculas leído como encabezado); Fiscal
+de Nuevo León, art. 207 («ARTICULO 207 (DEROGADO…» sin punto); electoral de Jalisco, art. 50 (sin punto); Penal de
+Baja California, art. 191 (derogado). Las fechas de reforma que el vigilante no lee del encabezado se tomaron del
+nombre del archivo o, sin él, de la descarga (vigencia desconocida, ADR-050).
+
+**No se cargaron.** San Luis Potosí: congresoslp.gob.mx sigue rechazando conexiones (2026-12-08). Oaxaca:
+www.congresooaxaca.gob.mx no responde; la copia de la Constitución en la biblioteca de la Cámara de Diputados
+(diputados.gob.mx/bibliot/infolegi/consedos/constitu/oaxaca.htm) está cotejada al Decreto 265 (P.O. 8 de agosto de
+1998), «Aviso Legal - Diciembre 2000»: no es el texto vigente y no se cargó como tal. Sesiones de SLP y OAX ven solo
+la ley federal; una persona puede dejar los PDF vigentes en `data/corpus/inbox/`.
