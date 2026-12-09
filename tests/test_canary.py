@@ -69,7 +69,8 @@ ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_QROO", "_COL", "_PUE"))} | {
     "CE_GRO",
 }
 # ADR-098: Tabasco files each reform under its upload month
-ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB")}
+# (ADR-111: six of the seven are now followed from the official laws page; the Civil Procedure Code is not on it)
+ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB") and BY_KEY[k].inbox_only}
 # ADR-100: Morelos' texts need the declared `morelos` preparation
 # (ADR-111: Durango, Nayarit and Morelos now declare their preparation and are watched by URL)
 ADR100_INBOX = {k for k in BY_KEY if k.endswith("_CDMX")}
@@ -101,14 +102,24 @@ def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
         if d.fetch == "file" and d.source_url:
             routes[d.source_url] = FetchResult(200, b"", size=1000)
     routes[LEGINFO] = ok(LISTING)
-    routes[GTO.listing_url or ""] = ok(f'<a href="{GTO.source_url}">vigente</a>'.encode())
-    # ADR-069: Jalisco's codes list and Baja California's laws page with its codes postback
-    from tests.ingestion.test_listing import BC_CODES, BC_FORM_PAGE, JAL_PAGE
+    # ADR-066/069/111: every official listing page links the file each of its laws is held at; the
+    # Baja California page shows its codes only after the selector's postback
+    from tests.ingestion.test_listing import BC_FORM_PAGE
 
-    routes[BY_KEY["CC_JAL"].listing_url or ""] = ok(JAL_PAGE)
-    bc = BY_KEY["CC_BC"].listing_url or ""
-    routes[bc] = ok(BC_FORM_PAGE)
-    routes[f"POST {bc}"] = ok(BC_CODES)
+    pages: dict[str, list[str]] = {}
+    forms: set[str] = set()
+    for d in CORPUS:
+        if d.listing_url and d.source_url:
+            pages.setdefault(d.listing_url, []).append(d.source_url)
+            if d.listing_form:
+                forms.add(d.listing_url)
+    for url, links in pages.items():
+        body = "".join(f'<a href="{u}">vigente</a>' for u in links).encode()
+        if url in forms:
+            routes[url] = ok(BC_FORM_PAGE)
+            routes[f"POST {url}"] = ok(body)
+        else:
+            routes[url] = ok(body)
     routes[DIP.url] = ok(PAGE)
     routes[BY_ID["scjn"].url or ""] = ok(SCJN)
     routes[BY_ID["juego_corte"].url or ""] = ok(NEXOS)

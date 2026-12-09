@@ -2,7 +2,7 @@
 source file (data/corpus/raw/KEY.pdf) like the watcher does (Docling, then the source's `prep`),
 and compares the normalized text's checksum with the document in use. Read-only.
 
-    uv run python scripts/verify_prep.py KEY [KEY ...]
+    uv run python scripts/verify_prep.py KEY[=rule,rule] [...]   (rules override the registry's)
 """
 
 import hashlib
@@ -28,18 +28,20 @@ def main(keys: list[str]) -> int:
     engine = create_engine(get_settings().ingestor_url())
     parser = DoclingParser()
     bad = 0
-    for key in keys:
+    for arg in keys:
+        key, _, override = arg.partition("=")
         d = BY_KEY[key]
+        rules = tuple(override.split(",")) if override else d.prep
         pdf = Path("data/corpus/raw") / f"{key}.pdf"
         with tenant_transaction(engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
             cur = _current_doc(conn, key)
         text = parser.parse(pdf).text
-        if d.prep:
-            text = prep_mx.apply(d.prep, text)
+        if rules:
+            text = prep_mx.apply(rules, text)
         sha = hashlib.sha256(normalize_text(text).encode("utf-8")).hexdigest()
         same = cur is not None and sha == cur.checksum_sha256
         bad += not same
-        print(f"{key:12s} {'SAME' if same else 'DIFFERENT'}  prep={list(d.prep)}", flush=True)
+        print(f"{key:12s} {'SAME' if same else 'DIFFERENT'}  prep={list(rules)}", flush=True)
     return 1 if bad else 0
 
 

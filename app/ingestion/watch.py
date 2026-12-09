@@ -286,6 +286,8 @@ class Watcher:
     reparse: frozenset[str] = frozenset()
     out: Any = sys.stdout
     _robots: dict[str, bool | None] = field(default_factory=dict)
+    # ADR-111: one read per listing page and run
+    _listings: dict[Any, FetchResult] = field(default_factory=dict)
 
     def backfill(self) -> int:
         """Record the lineage of versions ingested by a run that died before its diff."""
@@ -365,7 +367,7 @@ class Watcher:
         if res.body is None or not (200 <= res.status < 300):
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
             return base, None, url, ""
-        # a PDF is known by its signature too: Morelos serves its files from ".../download" (ADR-111)
+        # a PDF is known by its signature too: Morelos serves ".../download" (ADR-111)
         ext = "pdf" if url.lower().endswith(".pdf") or res.body.startswith(b"%PDF-") else "txt"
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
@@ -380,7 +382,7 @@ class Watcher:
         if gate is not None:
             return gate
         form = dict(d.listing_form) if d.listing_form else None
-        res = read_listing(self.fetcher, d.listing_url, form)
+        res = read_listing(self.fetcher, d.listing_url, form, self._listings)
         o = Outcome(d.key, "pending", http_status=res.status or None)
         if self._refused(o, res) or res.body is None:
             if o.outcome == "pending":
@@ -465,9 +467,11 @@ class Watcher:
         if body is None:
             return self._finish(o, source)
         o.sha256 = hashlib.sha256(body).hexdigest()
-        baseline = last.sha256 if last else _baseline_sha(d)
+        # the last check's sha, or the seed's file (SHA256SUMS): a past check can hold no sha (the
+        # source was inbox-only then) or the sha of an inbox TEXT a re-parse (ADR-106) was made from
+        baselines = {s for s in ((last.sha256 if last else None), _baseline_sha(d)) if s}
         again = d.key in self.reparse and source.startswith("inbox:")
-        if o.sha256 == baseline and not again:
+        if o.sha256 in baselines and not again:
             o.outcome, o.detail = "unchanged", "same file as the version in use"
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         if cur is None and not d.approved:  # an approved source has no seed: this IS its first

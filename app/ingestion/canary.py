@@ -28,7 +28,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from functools import partial
-from typing import Literal
+from typing import Any, Literal
 
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
@@ -67,6 +67,7 @@ class Canary:
     def __init__(self, fetcher: Fetcher) -> None:
         self.fetcher = fetcher
         self._robots: dict[str, bool | None] = {}
+        self._listings: dict[Any, FetchResult] = {}  # ADR-111: one read per listing page
 
     def _robots_gate(self, key: str, kind: Kind, url: str) -> Check | None:
         host = urllib.parse.urlsplit(url).netloc
@@ -124,7 +125,7 @@ class Canary:
             if gate:
                 return gate
             form = dict(d.listing_form) if d.listing_form else None
-            page = read_listing(self.fetcher, d.listing_url, form)
+            page = read_listing(self.fetcher, d.listing_url, form, self._listings)
             bad = self._refused(d.key, "law", d.listing_url, page)
             if bad:
                 return bad

@@ -89,13 +89,28 @@ def form_fields(page: bytes, overrides: dict[str, str]) -> dict[str, str]:
     return {**fields, **overrides}
 
 
-def read_listing(fetcher: Fetcher, url: str, form: dict[str, str] | None) -> FetchResult:
+def read_listing(
+    fetcher: Fetcher,
+    url: str,
+    form: dict[str, str] | None,
+    cache: dict[tuple[str, tuple[tuple[str, str], ...]], FetchResult] | None = None,
+) -> FetchResult:
     """The listing as the official site shows it: one GET, plus one POST of the page's own form
-    when the list sits behind a selector. A refused or failed GET is returned as it came."""
+    when the list sits behind a selector. A refused or failed GET is returned as it came.
+
+    ADR-111: several laws of a state share one listing page; a run passes `cache` so the page is
+    read once per run, not once per law (one request per source, ADR-017)."""
+    key = (url, tuple(sorted((form or {}).items())))
+    if cache is not None and key in cache:
+        return cache[key]
     first = fetcher.get(url)
     if form is None or not (200 <= first.status < 300) or first.body is None:
-        return first
-    return fetcher.get(url, form=form_fields(first.body, form))
+        res = first
+    else:
+        res = fetcher.get(url, form=form_fields(first.body, form))
+    if cache is not None:
+        cache[key] = res
+    return res
 
 
 __all__ = ["canonical", "decode", "form_fields", "listed_links", "newest_listed", "read_listing"]
