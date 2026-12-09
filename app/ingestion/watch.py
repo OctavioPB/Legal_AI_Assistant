@@ -216,7 +216,7 @@ def _baseline_shas(d: CorpusDoc) -> set[str]:
 def _last_check(conn: Connection, key: str) -> Any:
     return conn.execute(
         text(
-            "SELECT sha256, etag, last_modified FROM source_checks WHERE official_id = :o "
+            "SELECT sha256, etag, last_modified, source FROM source_checks WHERE official_id = :o "
             "AND outcome IN ('unchanged','ingested','indexed') AND sha256 IS NOT NULL "
             "ORDER BY checked_at DESC LIMIT 1"
         ),
@@ -342,6 +342,8 @@ class Watcher:
                 if gate is not None:
                     return gate, None, url, ""
                 last = None
+        if last is not None and str(last.source) != url:
+            last = None  # validators belong to the file they came from (ADR-111)
         res = self.fetcher.get(
             url,
             etag=last.etag if last else None,
@@ -475,7 +477,9 @@ class Watcher:
         o.sha256 = hashlib.sha256(body).hexdigest()
         # the last check's sha, or the seed's file (SHA256SUMS): a past check can hold no sha (the
         # source was inbox-only then) or the sha of an inbox TEXT a re-parse (ADR-106) was made from
-        baselines = _baseline_shas(d) | ({last.sha256} if last and last.sha256 else set())
+        baselines = {last.sha256} if last and last.sha256 else set()
+        if not baselines or str(last.source).startswith("inbox:"):  # no check of this URL yet
+            baselines |= _baseline_shas(d)
         again = d.key in self.reparse and source.startswith("inbox:")
         if o.sha256 in baselines and not again:
             o.outcome, o.detail = "unchanged", "same file as the version in use"

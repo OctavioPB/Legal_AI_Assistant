@@ -248,3 +248,29 @@ def test_a_pdf_served_from_an_extensionless_url_is_read_as_a_pdf(
     f = FakeFetcher({ROBOTS: FetchResult(404), url: ok(pdf(v2()))})
     [o] = watcher(ingestor_engine, f, tmp_path).run((law,))
     assert o.outcome == "ingested", o.detail
+
+
+def test_validators_of_one_file_are_not_sent_for_another(
+    ingestor_engine: Engine, tmp_path: Path
+) -> None:
+    """ADR-111: a listing that moves to a NEWER file (Guanajuato's errata) must not send the old
+    file's ETag: a server that answered 304 would hide the reform."""
+    from dataclasses import replace
+
+    class Strict(FakeFetcher):
+        def get(self, url: str, **kw: object) -> FetchResult:  # type: ignore[override]
+            if kw.get("etag"):
+                return FetchResult(304)
+            return super().get(url, **kw)  # type: ignore[arg-type]
+
+    ingest_law(ingestor_engine, v1())
+    [o1] = watcher(
+        ingestor_engine, Strict({ROBOTS: FetchResult(404), LFT_URL: ok(pdf(v2()))}), tmp_path
+    ).run(LFT)
+    assert o1.outcome == "ingested", o1.detail
+    url2 = LFT_URL.rsplit("/", 1)[0] + "/newer.pdf"
+    law = replace(BY_KEY["LFT"], source_url=url2)
+    [o2] = watcher(
+        ingestor_engine, Strict({ROBOTS: FetchResult(404), url2: ok(pdf(v3()))}), tmp_path
+    ).run((law,))
+    assert o2.outcome == "ingested", o2.detail

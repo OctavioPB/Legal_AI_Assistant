@@ -1451,10 +1451,10 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Municipios de Guanajuato",
               ('MX', 'state', 'GTO', None), ('administrative', 'procedural'),
               version_label="2025.11.05",
-              source_url="https://congreso-gto.s3.amazonaws.com/uploads/reforma/pdf/3659/CPJAEG_REF_03Nov2025.pdf",
+              source_url="https://congreso-gto.s3.amazonaws.com/uploads/reforma/pdf/3660/CPJAEG_FDE_05Nov2025.pdf",
               listing_url="https://www.congresogto.gob.mx/codigos/codigo-de-procedimiento-y-justicia-administrativa-para-el-estado-y-los-municipios-de-guanajuato",
               listing_pattern=r"^https://congreso-gto\.s3\.amazonaws\.com/uploads/reforma/pdf/"
-                              r"(?P<order>\d+)/CPJAEG_REF[^/]*\.pdf$",
+                              r"(?P<order>\d+)/CPJAEG_(?:REF|FDE)[^/]*\.pdf$",  # a fe de erratas (FDE) is the newest full text
               prep=('leading-notes',)),
     CorpusDoc("CONST_JAL", "text", "MX", "JAL", "CONSTJAL", "es", "ley",
               "Constitución Política del Estado de Jalisco",
