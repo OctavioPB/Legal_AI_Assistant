@@ -107,6 +107,8 @@
   rule was checked to change only line breaks, the header and punctuation of four headings.
 - ADR-112: declared preparation `slp` (San Luis Potosí, from the inbox): Docling's decomposed accents are NFC-composed and
   the mangled headings ("ARTCULO", "ART 12.-", "ART.-5.-", "ART. 7 · .-") restored; nothing else changes.
+- ADR-113: the declared preparations live in `app/ingestion/prep_mx.py` and a source names them in `CorpusDoc.prep`; the watcher
+  applies them after Docling (or, for Word, LibreOffice: `app/ingestion/word.py`), so a reform of a prepared law is read like its seed.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

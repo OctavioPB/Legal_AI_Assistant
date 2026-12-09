@@ -277,3 +277,26 @@ Preparación declarada `slp` (`scripts/prep_mx_state_text.py`): Docling entrega 
 compone) y rompe algunos encabezados («ARTCULO», «ART 12.-», «ART.-5.-», «ART. 7 · .-»); la regla solo recompone
 acentos y restaura esas palabras. No cargados: el Código de Procedimientos Penales (2017; lo sustituye el CNPP federal)
 y la ley electoral, que no se entregó.
+
+## Seguimiento automático 2026-12-09 (ADR-113, fases 1 a 3 del ADR-111)
+
+47 leyes mexicanas pasaron de «solo con archivo en el inbox» a seguirse por su URL oficial; el vigilante aplica la
+preparación declarada (`CorpusDoc.prep`) y lee Word con LibreOffice. El registro (`app/ingestion/corpus.py`) tiene la URL
+exacta de cada una.
+
+| Entidad | Leyes | Fuente | Preparación |
+|---|---|---|---|
+| Durango | 7 | congresodurango.gob.mx/Archivos/legislacion/<NOMBRE>.pdf (nombres fijos) | `page-headers` |
+| Nayarit | 7 | congresonayarit.gob.mx/wp-content/uploads/QUE_HACEMOS/LEGISLACION_ESTATAL/… (nombres fijos) | `nayarit` |
+| Morelos | 9 | marcojuridico.morelos.gob.mx/documentos/<id>/download (se reconoce el PDF por su firma) | `morelos` |
+| Guanajuato | 4 | página de cada código en congresogto.gob.mx/codigos/…; gana el id más alto (los archivos de fe de erratas, FDE, cuentan) | Penal y Procedimiento Administrativo `leading-notes`; Fiscal `glued-articles`; Proc. Civiles ambos |
+| Baja California | 3 | lista de códigos de congresobc.gob.mx (selector «CÓDIGOS VIGENTES») | Penal `glued-articles` |
+| Jalisco | 4 | lista de códigos de la Biblioteca Virtual (el Código de Procedimientos Civiles, su .doc) | Penal, Electoral y Proc. Civiles `glued-articles` |
+| Tabasco | 6 | congresotabasco.gob.mx/leyes/ (el año ordena, el mes desempata); falta Procedimientos Civiles, que no está en esa página | Electoral `page-headers` |
+| Baja California Sur | 7 | cbcs.gob.mx/LEYES-BCS/<nombre>.doc (nombres fijos; robots.txt 404 = permitido) | Constitución `bare-articles` |
+| Tamaulipas | 7 | páginas de códigos y leyes vigentes de congresotamaulipas.gob.mx (un archivo por ley; el nombre trae la fecha en formas distintas) | — |
+
+Aceptación de cada ley: los bytes del archivo oficial son los de la semilla (`watch --only KEY --dry-run`) y la
+preparación declarada sobre una lectura nueva del archivo guardado da el checksum de la versión en uso
+(`scripts/verify_prep.py KEY`). Resultado: 22 de 23 (fase 1), 9 de 9 (fase 2) y 15 de 15 (fase 3); CC_DGO difiere solo en
+líneas de regla de tabla de su lectura actual. Informe: `docs/reports/freshness-2026-12-09-after-phase-3.md`.

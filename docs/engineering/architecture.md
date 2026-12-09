@@ -3040,6 +3040,45 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   name); a reform is seen only when a person brings the new file. Pending: a person reviews the site's terms of use and
   the dates; lawyer review of the 10 cases.
 
+- ADR-113 (Accepted 2026-12-09, at the owner's instructions "sigue con la Fase 1 / 2 / 3 del ADR-111"; decided by Claude under
+  the owner's delegation): ADR-111's phases 1-3 are built for the states whose official files can be read by code: 47 more
+  Mexican laws are followed by the daily watcher, and the watcher reads a source's declared preparation, Word files and
+  shared listing pages.
+  Context: after ADR-111's report, 139 of the Mexican laws moved only when a person dropped a file. Options: (A) leave the
+  plan Proposed; (B) build the phases for the sources that can be verified one by one; (C) every state at once without a per-law
+  acceptance test. Decision: B. Acceptance for each law is two checks: the source's file at its official address has the
+  bytes of the stored seed (`watch --only KEY --dry-run` says "same file"), and the declared preparation applied to a fresh
+  parse of the stored file gives the checksum of the version in use (`scripts/verify_prep.py KEY`, read-only).
+  Built. (1) Phase 1: `CorpusDoc.prep` (closed list of rules) and `app/ingestion/prep_mx.py` (the former script, now the
+  library: `RULES`, `apply`; the command line is a thin wrapper); the watcher applies the rules after parsing. Durango (7,
+  `page-headers`), Nayarit (7, `nayarit`) and Morelos (9, `morelos`) got their official URLs: 22 of 23 reproduce their stored
+  checksum with the PDF's own file; CC_DGO differs only in table-rule lines of its newer parse. Real runs: only CC_DGO
+  changed (a reform: 85 articles amended, 3 repealed); every other new file was the same legal text. (2) Phase 2: listings
+  (ADR-066/069): Guanajuato (Penal, Fiscal, Procedimientos Civiles, Procedimiento y Justicia Administrativa), Baja California
+  (Penal, Procedimientos Civiles, Fiscal, through its codes selector), Jalisco (Penal, Fiscal, Electoral) and Tabasco (six laws,
+  one page, the year as the order and the month by URL); all 9 prepared ones reproduce their checksum. One listing page shared
+  by several laws is now read once per run (`read_listing(..., cache)`, watcher and canary). (3) Phase 3: Word files
+  (`app/ingestion/word.py`, LibreOffice headless with a private profile, the same reader the seeds used, the byte-order mark
+  kept) for Baja California Sur (7), Tamaulipas (7, one file per law on its page: `order` is now optional) and Jalisco's Code
+  of Civil Procedure; 15 of 15 reproduce their checksum. A file is a PDF or Word by signature too (Morelos serves
+  ".../download").
+  Found by running it, each fixed with a test: (a) a PDF without ".pdf" in its URL was decoded as text (Morelos); (b) the
+  baseline of "same file" ignored the seed's file when a past check held no sha or the sha of an inbox text (the check recorded
+  by a re-parse), and took only the first SHA256SUMS line of a law that keeps two files (Jalisco); (c) Guanajuato publishes
+  the corrected text ("fe de erratas", FDE) as a later id than the reform file: the first pattern moved the Code of
+  Administrative Procedure BACK one id (version 2025.11.03r141749); the pattern now includes FDE and the text of the errata
+  file was re-ingested through the inbox (`--reparse`, version 2025.11.03r142240); (d) validators (ETag) of one file were sent
+  for another when a listing moved to a newer one, which a server could answer with 304. Real run of a reform found by
+  Phase 2: CC_BCS (6 amended, 1 added).
+  Evidence. Report after the phases: 167 of 259 Mexican laws followed by themselves (were 120 of 259), 92 manual (were 139).
+  Retrieval-only, 16 suites against `adr112-regress` runs: see the PLAN log line. 2 531 tests pass.
+  Not done: Quintana Roo (the page does not list its laws in static HTML), Puebla (OJP file names carry ddmmyyyy, which the
+  numeric `order` cannot rank), Colima (its list is a service), Michoacán (http only), Veracruz and Chiapas (read from the PDF's
+  text layer, not Docling), Sonora (uuid downloads), Coahuila, Chihuahua, Guerrero, Nuevo León (their remaining laws), Phase 4
+  (detect-only) and Mexico City, Mérida, Oaxaca, SLP (no readable listing). Wiring the report into `dev-up.ps1 -WatchReforms`
+  and the doctor stays pending. Consequence: a reform of any of the 47 laws is ingested by the next daily run, gated by ADR-103;
+  a person still reviews each site's terms of use.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
