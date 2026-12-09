@@ -1,0 +1,1247 @@
+{
+ "run_id": "golden-20261209T041936Z-adr110-mx-states8-full",
+ "ts": "20261209T041936Z",
+ "tag": "adr110-mx-states8-full",
+ "commit": "676c0e9",
+ "dirty": false,
+ "suite": "golden_mx_states8_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 16,
+ "n_by_category": {
+  "jurisdiction_isolation": 11,
+  "statutory_lookup": 1,
+  "refusal_required": 2,
+  "cross_lingual": 1,
+  "exact_identifier": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 16,
+   "recall_at_k": 0.7143,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.2143,
+   "citation_precision": 1.0,
+   "gold_citation": 0.7273,
+   "regeneration_rate": 0.0625,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1057,
+   "char_recall_at_k": 0.7143,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1225,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2889,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 11,
+    "recall_at_k": 0.7273,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.1818,
+    "citation_precision": 1.0,
+    "gold_citation": 0.6667,
+    "regeneration_rate": 0.0909,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0971,
+    "char_recall_at_k": 0.7273,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 2,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 10,
+    "n": 14,
+    "rate": 0.7143,
+    "lower": 0.419,
+    "upper": 0.9161
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "gate_refusal_on_refuse": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 3,
+    "n": 14,
+    "rate": 0.2143,
+    "lower": 0.0466,
+    "upper": 0.508
+   },
+   "citation_precision": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "lower": 0.7941,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 8,
+    "n": 11,
+    "rate": 0.7273,
+    "lower": 0.3903,
+    "upper": 0.9398
+   },
+   "regeneration_rate": {
+    "k": 1,
+    "n": 16,
+    "rate": 0.0625,
+    "lower": 0.0016,
+    "upper": 0.3023
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 11,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2849
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 8,
+     "n": 11,
+     "rate": 0.7273,
+     "lower": 0.3903,
+     "upper": 0.9398
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 2,
+     "n": 11,
+     "rate": 0.1818,
+     "lower": 0.0228,
+     "upper": 0.5178
+    },
+    "citation_precision": {
+     "k": 14,
+     "n": 14,
+     "rate": 1.0,
+     "lower": 0.7684,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 6,
+     "n": 9,
+     "rate": 0.6667,
+     "lower": 0.2993,
+     "upper": 0.9251
+    },
+    "regeneration_rate": {
+     "k": 1,
+     "n": 11,
+     "rate": 0.0909,
+     "lower": 0.0023,
+     "upper": 0.4128
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 9,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3363
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 16,
+  "latency": {
+   "retrieval_p50": 9.3,
+   "retrieval_p95": 11.02,
+   "total_p50": 46.5,
+   "total_p95": 64.5
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge6-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NL-CPNL-ART312-v2026.11.13",
+    "MX-NL-CPNL-ART320-v2026.11.13",
+    "MX-NL-CPNL-ART314-v2026.11.13",
+    "MX-NL-CPNL-ART316-CAPUT-v2026.11.13",
+    "MX-NL-CPNL-ART308-v2026.11.13"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.639999999955762,
+   "total_s": 4.639999999955762,
+   "request_id": "0cc5d4d3-d9c0-4fbf-8ecd-caf1141616ba",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Nuevo León el delito de homicidio?",
+   "answer": null,
+   "char_precision": 0.0851063829787234,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GTO-CPGTO-ART141A-v2026.05.14",
+    "MX-GTO-CPGTO-ART153-v2026.05.14",
+    "MX-FED-CPF-ART302-v2026.11.13r182646",
+    "MX-GTO-CPGTO-ART154A-v2026.05.14",
+    "MX-GTO-CPGTO-ART154-v2026.05.14"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GTO-CPGTO-ART153-v2026.05.14",
+    "MX-FED-CPF-ART302-v2026.11.13r182646"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 1.6880000000237487,
+   "total_s": 84.21900000004098,
+   "request_id": "812029df-e9fa-4dea-b81d-67c9d5952cde",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Guanajuato el homicidio?",
+   "answer": "El Código Penal del Estado de Guanajuato no contiene una definición general de homicidio, pero establece que el homicidio es un delito que puede ser calificado cuando:\n* Se cometa con premeditación, alevosía, ventaja o traición [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se ejecute por retribución dada o prometida [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cause por inundación, incendio, minas, bombas o explosivos [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se dé tormento al ofendido [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cause por envenenamiento, contagio, estupefacientes o psicotrópicos [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cometa en agravio de periodistas, de su cónyuge o de sus parientes en línea recta o colateral hasta el cuarto grado, si la finalidad es obstaculizar o impedir el ejercicio de la libertad de expresión del ofendido, o en razón del desempeño de su profesión [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cometa en agravio de personas defensoras de derechos humanos, de su cónyuge o de sus parientes en línea recta o colateral hasta el cuarto grado, si la finalidad es obstaculizar o impedir el ejercicio de sus actividades de promoción o defensa de los derechos humanos o se realice en represalia a las mismas [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cause por la asistencia y con motivo de la realización de un espectáculo público, ya sea con inmediatez previa a su desarrollo, durante éste o con posterioridad inmediata al mismo [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n* Se cometa dolosamente en contra de un menor de dieciocho años de edad [cite: MX-GTO-CPGTO-ART153-v2026.05.14].\n\n[análisis propio] Cabe señalar que la definición de \"el que priva de la vida a otro\" corresponde al Código Penal Federal [cite: MX-FED-CPF-ART302-v2026.11.13r182646].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-GTO-CPGTO-ART153-v2026.05.14": [
+     "Artículo 153.- Se entiende que el homicidio y las lesiones son calificados cuando:\n\nI. Se cometan con premeditación, alevosía, ventaja o traición.\n\nHay premeditación cuando se obra después de haber reflexionado sobre el delito que se va a cometer.\n\nHay ventaja cuando el activo no corre riesgo de ser muerto ni lesionado por el pasivo.\n\nHay alevosía cuando se sorprende al pasivo, anulando su defensa.\n\nHay traición cuando se viola la fe o la seguridad que la víctima debía esperar del activo.\n\nII. Se ejecuten por retribución dada o prometida.\nIII. Se causen por inundación, incendio, minas, bombas o explosivos.\nIV. Se dé tormento al ofendido.\nV. Se causen por envenenamiento, contagio, estupefacientes o psicotrópicos.\n5. (ADICIONADA, P.O. 26 DE OCTUBRE DE 2017) VI. Se cometan en agravio de periodistas, de su cónyuge o de sus parientes en línea recta o colateral hasta el cuarto grado, si tuvieren como finalidad obstaculizar o impedir el ejercicio de la libertad de expresión del ofendido, o en razón del desempeño de su profesión.\n\n(ADICIONADA, P.O. 26 DE JUNIO DE 2025)\n\nVII. Se cometan en agravio de personas defensoras de derechos humanos, de su cónyuge o de sus parientes en línea recta o colateral hasta el cuarto grado, si tuvieren como finalidad obstaculizar o impedir el ejercicio de sus actividades de promoción o defensa de los derechos humanos o se realicen en represalia a las mismas.\n2. (ADICIONADA, P.O. 7 DE JULIO DE 2015)\nVIII. Se causen por la asistencia y con motivo de la realización de un espectáculo público, bien sea con inmediatez previa a su desarrollo, durante éste o con posterioridad inmediata al mismo.\n\n(ADICIONADA, P.O. 18 DE DICIEMBRE DE 2023)\n\nIX. Se cometan dolosamente en contra de un menor de dieciocho años de edad.\n\n(REFORMADO, P.O. 26 DE JUNIO DE 2025)\n\nEn el caso a que se refiere la fracción VIII, además de las punibilidades previstas por los artículos 140 y 150 de este Código, según corresponda, se aplicará la relativa a la prohibición de asistir a eventos con fines de espectáculo público hasta por un tiempo igual al de la pena de prisión impuesta.\n\nExpidió: LVII Legislatura Publicada: P.O. 2da Parte, 02-11-2001 Reforma: P.O. Número 96; Tercera Parte; 14-05-2026"
+    ],
+    "MX-FED-CPF-ART302-v2026.11.13r182646": [
+     "Artículo 302.- Comete el delito de homicidio: el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BC-CPBC-ART130-v2026.11.13",
+    "MX-BC-CPBC-ART126-v2026.11.13",
+    "MX-BC-CPBC-ART147-v2026.11.13",
+    "MX-BC-CPBC-ART124BIS-v2026.11.13",
+    "MX-BC-CPBC-ART152-v2026.11.13"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-BC-CPBC-ART147-v2026.11.13",
+    "MX-BC-CPBC-ART124BIS-v2026.11.13",
+    "MX-BC-CPBC-ART152-v2026.11.13"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 11.625,
+   "total_s": 61.625,
+   "request_id": "e8112465-0b49-4cf0-ada0-fc40a9e4d41f",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Baja California el delito de homicidio?",
+   "answer": "El Código Penal para el Estado de Baja California no contiene una definición general del delito de homicidio, pero establece las siguientes modalidades y precisiones:\n\n*   Se considera homicidio calificado cuando se cometa con premeditación, con ventaja, con alevosía o traición o con odio [cite: MX-BC-CPBC-ART147-v2026.11.13].\n*   También se consideran calificados cuando se cometan frente a niñas, niños y adolescentes; familiares de la víctima; en contra de personas menores de dieciocho años; en contra de periodistas en ejercicio o como consecuencia del desempeño de su actividad o profesión; en contra de miembros de las instituciones policiales del Estado en ejercicio o como consecuencia del desempeño de sus funciones (incluyendo elementos de empresas privadas y servicios de seguridad debidamente registrados); en contra de servidores públicos encargados de funciones de seguridad pública, investigación de delitos, administración o procuración de justicia y de ejecución de penas en el ejercicio de sus funciones; o en perjuicio de personas que ejerzan la abogacía con motivo de su desempeño en un asunto legal determinado [cite: MX-BC-CPBC-ART147-v2026.11.13].\n*   Existe la modalidad de homicidio en modalidad de dolo eventual cuando una persona prive de la vida a otra causada por una conducta deliberadamente riesgosa y/o temeraria al conducir un vehículo de motor bajo el estado de ebriedad, psicotrópicos, exceso de velocidad y/o en la utilización de aparatos telefónicos, habiendo previsto como posible la ocurrencia del resultado letal y actuando aceptándolo [cite: MX-BC-CPBC-ART124BIS-v2026.11.13].\n*   El homicidio puede ser culposo [cite: MX-BC-CPBC-ART152-v2026.11.13].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-BC-CPBC-ART147-v2026.11.13": [
+     "ARTÍCULO 147.- Homicidio y lesiones calificados.- Se entiende que las lesiones y el homicidio son calificados, cuando se cometan con premeditación, con ventaja, con alevosía o traición o con odio; de igual manera serán considerados calificados, cuando se cometan frente a niñas, niños y adolescentes; familiares de la víctima; en contra de personas menores de dieciocho años; en contra de periodistas en ejercicio o como consecuencia del desempeño de su actividad o profesión; así como también; en contra de miembros de las instituciones policiales del Estado en ejercicio o como consecuencia del desempeño de sus funciones, incluyendo a los elementos de las empresas privadas y a los que de manera independiente presten servicios de seguridad, protección, vigilancia o custodia de personas, lugares o establecimientos, así como de bienes o valores incluido su traslado, siempre y cuando estén debidamente registrados ante los organismos públicos correspondientes; también se consideran calificados cuando se cometan en contra de personas que tenga el carácter de servidores públicos que se encarguen de funciones de seguridad pública, de investigación de delitos, de la administración o procuración de justicia y de ejecución de penas, en el acto de ejercer lícitamente sus funciones o como consecuencia del desempeño de ellas, así como cuando se cometan en perjuicio de personas que ejerzan la abogacía, con motivo de su desempeño en un asunto legal determinado. La presente disposición no surtirá efectos en el caso de delitos no graves por culpa.\n\nPárrafo Reformado\n\nSe consideran periodistas aquellas personas que tengan como actividad profesional o laboral, el buscar, investigar, sintetizar, redactar, jerarquizar, editar, fotografiar, videograbar, divulgar, publicar o difundir informaciones, noticias, ideas u opiniones para conocimiento del público en general, a través de cualquier medio de comunicación impreso, radioeléctrico, digital, electrónico o imagen. Esta actividad puede realizarse de manera habitual o esporádica, remunerada o no y sin que necesariamente exista una relación laboral con un medio de comunicación.\n\nPárrafo Adicionado\n\nConcepto de premeditación.- Hay premeditación, siempre que el imputado cause intencionalmente una lesión, después de haber reflexionado sobre el delito que va a cometer. Se presumirá que existe premeditación cuando las lesiones o el homicidio se cometan por inundación, incendio, minas, bombas o explosivos; por medio de venenos o cualquier otra substancia nociva a la salud, contagio venéreo, asfixia o enervantes o por retribución económica o de cualquier otra especie dada o prometida; por tormento, motivos depravados o brutal ferocidad, o bien, mediante atropello, colisión o vuelco intencional con vehículo de motor.\n\nPárrafo Reformado\n\nEn los casos de homicidio frente a menores de edad, o familiares de la víctima, cuando medie retribución en los términos que señala el párrafo que antecede, se aplicara al responsable invariablemente, la sanción máxima que señala el artículo 126 de este código.\n\nArtículo Reformado"
+    ],
+    "MX-BC-CPBC-ART124BIS-v2026.11.13": [
+     "ARTÍCULO 124 BIS.- Homicidio en modalidad de dolo eventual.- Cuando una persona prive de la vida a otra persona causada por una conducta deliberadamente riesgosa y/o temeraria realizada por el sujeto activo, al conducir un vehículo de motor bajo el estado de ebriedad, psicotrópicos, exceso de velocidad y/o en la utilización de aparatos telefónicos, quien habiendo previsto como posible la ocurrencia del resultado letal actuó aceptándolo, este hecho se considerará homicidio doloso en la modalidad de dolo eventual. En estos casos se impondrá una pena para los delitos dolosos en modalidad de dolo eventual de ocho a quince años de prisión cuando se produzca la muerte de una persona, así como en caso de lesiones que pongan en peligro la vida, lesiones permanentes, secuelas definitivas o pérdida de funciones. Cuando no ponga en peligro la vida, y tarde en sanar hasta quince días, y no se encuentre en alguna de las hipótesis mencionadas anteriormente, se le impondrá de un año a tres años de prisión y hasta doscientos días de multa. Si tarda en sanar más de quince días se le impondrá prisión de cuatro a ocho años y hasta quinientos días de multa, todo lo anterior sin perjuicio de las agravantes especiales que pudieran concurrir. Dicho lo anterior, cuando existan dos o más víctimas o la víctima sea menor de edad, persona adulta mayor o persona con discapacidad, las penas previstas en el párrafo anterior\n\nse incrementarán hasta en dos terceras partes.\n\nProcederán, tratándose de delitos cometidos con dolo eventual, mecanismos de solución alterna, como el perdón del ofendido o los acuerdos reparatorios.\n\nArtículo Adicionado"
+    ],
+    "MX-BC-CPBC-ART152-v2026.11.13": [
+     "ARTÍCULO 152.- Homicidio o lesiones culposos.- Son punibles el homicidio y las lesiones causados culposamente."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CPVER-ART42-FRACI-v2026.11.27",
+    "MX-FED-CPF-ART302-v2026.11.13r182646",
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART144-v2026.11.27",
+    "MX-VER-CPVER-ART129-v2026.11.27"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART302-v2026.11.13r182646"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 1,
+   "retrieval_s": 10.10999999998603,
+   "total_s": 47.39100000000326,
+   "request_id": "f4e45524-55c1-4e12-b070-c3d7628ed781",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Veracruz el delito de homicidio?",
+   "answer": "El Código Penal para el Estado Libre y Soberano de Veracruz de Ignacio de Llave no contiene una definición del delito de homicidio en los fragmentos proporcionados [análisis propio]. El Código Penal Federal define el homicidio como \"el que priva de la vida a otro\" [cite: MX-FED-CPF-ART302-v2026.11.13r182646].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART302-v2026.11.13r182646": [
+     "Artículo 302.- Comete el delito de homicidio: el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CPJAL-ART213-v2026.10.27",
+    "MX-JAL-CPJAL-ART154-FRACXX-v2026.10.27",
+    "MX-JAL-CPJAL-ART154B-v2026.10.27",
+    "MX-JAL-CPJAL-ART223-v2026.10.27",
+    "MX-JAL-CPJAL-ART154H-v2026.10.27"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CPJAL-ART213-v2026.10.27",
+    "MX-JAL-CPJAL-ART223-v2026.10.27"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.73399999999674,
+   "total_s": 61.07799999997951,
+   "request_id": "432a7627-d7b3-4498-b93e-1e5de4953e89",
+   "error": null,
+   "query": "¿Qué pena corresponde en Jalisco a quien prive de la vida a otra persona?",
+   "answer": "Se impondrán de doce a dieciocho años de prisión a la persona que prive de la vida a otra [cite: MX-JAL-CPJAL-ART213-v2026.10.27].\n\nExisten agravantes en la sanción según las siguientes circunstancias:\n* Si el homicidio es calificado, la sanción será de veinte a cuarenta años de prisión [cite: MX-JAL-CPJAL-ART213-v2026.10.27].\n* Cuando el hecho se cometa en contra personas que desarrollen funciones de seguridad pública, impartición o procuración de justicia, con motivo del cumplimiento de dichas funciones o por consecuencia del encargo, se impondrá de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la Unidad de Medida y Actualización [cite: MX-JAL-CPJAL-ART213-v2026.10.27].\n* Si se priva de la vida dolosamente a una persona con quien se tenga un parentesco consanguíneo en línea recta o colateral hasta en cuarto grado, con quien tenga una relación conyugal o de concubinato, o se trate de su adoptante o adoptado, tutor o pupilo, sabiendo el sujeto activo la existencia de esta relación, la pena será de veinticinco a cuarenta y cinco años de prisión [cite: MX-JAL-CPJAL-ART223-v2026.10.27].",
+   "char_precision": 0.06326669695592912,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-JAL-CPJAL-ART213-v2026.10.27": [
+     "Artículo 213. Se impondrán de doce a dieciocho años de prisión a la persona que prive de la vida a otra. Pero, cuando el homicidio sea calificado, la sanción será de veinte a cuarenta años de prisión.\n\nCuando se cometa en contra personas que desarrollen funciones de seguridad pública, impartición o procuración de justicia, con motivo del cumplimiento de dichas funciones o por consecuencia del encargo, en este caso se impondrá de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la Unidad de Medida y Actualización."
+    ],
+    "MX-JAL-CPJAL-ART223-v2026.10.27": [
+     "Artículo 223. Se impondrán de veinticinco a cuarenta y cinco años de prisión al que dolosamente prive de la vida a la persona con quien tenga un parentesco consanguíneo en línea recta o colateral hasta en cuarto grado, o con quien tenga una relación conyugal o de concubinato, o se trate de su adoptante o adoptado, tutor o pupilo, sabiendo el sujeto activo del delito la existencia de esta relación."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CPMICH-ART117-v2023.03.30",
+    "MX-FED-CPF-ART307-v2026.11.13r182646",
+    "MX-MICH-CONSTMICH-ART162-v2022.07.13",
+    "MX-MICH-CPMICH-ART119-v2023.03.30",
+    "MX-MICH-CPMICH-ART125-v2023.03.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CPMICH-ART117-v2023.03.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 10.25,
+   "total_s": 44.45299999997951,
+   "request_id": "3d92af16-7432-431e-af73-1b6a597021a2",
+   "error": null,
+   "query": "¿Qué pena corresponde en Michoacán al homicidio simple?",
+   "answer": "A quien prive de la vida a otra persona, se le impondrá de quince a treinta años de prisión [cite: MX-MICH-CPMICH-ART117-v2023.03.30]. Siempre que la víctima sea una mujer, se aplicará la perspectiva de género en la conducción de investigaciones, integración de carpetas, servicios periciales y procesos judiciales para determinar el tipo penal aplicable o el concurso de delitos [cite: MX-MICH-CPMICH-ART117-v2023.03.30].",
+   "char_precision": 0.3840104849279161,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CPMICH-ART117-v2023.03.30": [
+     "Artículo 117. Homicidio simple\n\nA quien prive de la vida a otra persona, se le impondrá de quince a treinta años de prisión.\n\n(ADICIONADO, P.O. 22 DE ENERO DE 2021)\n\nSiempre que una mujer sea víctima de homicidio se aplicaraì (sic) la perspectiva de género en la conducción de investigaciones e integración de carpetas de investigación, servicios periciales y procesos judiciales, a fin de determinar el tipo penal aplicable al caso y, en su caso, el concurso de delitos; las omisiones o acciones de los servidores públicos que resulten contrarias a lo dispuesto en el presente párrafo constituirán un delito contra la administración de justicia y se sancionarán conforme a ese tipo penal contenido en este Código. Para aplicar la perspectiva de género se estará a lo dispuesto en los tratados internacionales de los que el Estado Mexicano sea parte, en la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia y en la Ley General en Materia de Desaparición Forzada de Personas, Desaparición Cometida por Particulares y del Sistema Nacional de Búsqueda de Personas, así como a las normas oficiales mexicanas en materia de violencia y protección a las mujeres."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CONSTCHIH-ART5-v2026.10.17",
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART125-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART128-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART140-v2026.12.08"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 10.89000000001397,
+   "total_s": 44.32800000003772,
+   "request_id": "535cf2a5-8b9a-425b-8e8d-b0a6551751e4",
+   "error": null,
+   "query": "¿Qué pena corresponde en Chihuahua a quien prive de la vida a otra persona?",
+   "answer": "A quien prive de la vida a otra persona se le impondrá de doce a veinticinco años de prisión [cite: MX-CHIH-CPCHIH-ART123-v2026.12.08]. La pérdida de la vida se entenderá en los términos de la Ley General de Salud [cite: MX-CHIH-CPCHIH-ART123-v2026.12.08].",
+   "char_precision": 0.09639667385278719,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08": [
+     "Artículo 123.\n\nA quien prive de la vida a otra persona, se le impondrá de doce a veinticinco años de prisión. Se entenderá la pérdida de la vida en los términos de la Ley General de Salud.\n\n[Artículo reformado mediante Decreto No. LXV/RFCOD/0730/2018 II P.O. publicado en el P.O.E. No. 26 del 31 de marzo de 2018]"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CCCHIH-ART2349-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2298-v2024.08.24",
+    "MX-CHIH-CFCHIH-ART11-v2026.12.08"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.75,
+   "total_s": 42.23399999999674,
+   "request_id": "cc7ae305-1187-4a19-91fc-20d93bda7b92",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Chihuahua?",
+   "answer": "Hay arrendamiento cuando una persona, llamada arrendador, se obliga a conceder el uso o goce temporal de un bien y la otra, llamada arrendatario, se obliga a pagar por ello un precio cierto y determinado [cite: MX-CHIH-CCCHIH-ART2296-v2024.08.24]. El contrato de arrendamiento deberá otorgarse por escrito [cite: MX-CHIH-CCCHIH-ART2305-v2024.08.24].",
+   "char_precision": 0.20817417876241406,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24": [
+     "ARTÍCULO 2296. Hay arrendamiento cuando una persona, llamada arrendador, se obliga a conceder el uso o goce temporal de un bien y la otra, llamada arrendatario, se obliga a pagar por ello un precio cierto y determinado.\n\nEl arrendamiento de bienes muebles no podrá exceder de cinco años.\n\nTratándose de fincas destinadas a habitación no podrá exceder de diez años y de veinte para las fincas destinadas al comercio o a la industria.\n\n[Artículo reformado mediante Decreto No. 432-00 III P.E. publicado en el P.O.E. No. 8 del 26 de enero del 2000]"
+    ],
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24": [
+     "ARTÍCULO 2305. El contrato de arrendamiento deberá otorgarse por escrito. [Artículo reformado mediante Decreto No. 432-00 III P.E. publicado en el P.O.E. No. 8 del 26 de enero del 2000]"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-009",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CCVER-ART2331-v2025.10.08",
+    "MX-VER-CCVER-ART2419-v2025.10.08",
+    "MX-VER-CFVER-ART220-v2026.11.05",
+    "MX-VER-CCVER-ART2339-v2025.10.08",
+    "MX-VER-CCVER-ART2418-v2025.10.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CCVER-ART2331-v2025.10.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.702999999979511,
+   "total_s": 47.0,
+   "request_id": "5c3b978b-eddc-4666-87e0-77ba17ecc152",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Veracruz?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto [cite: MX-VER-CCVER-ART2331-v2025.10.08].\n\nEl arrendamiento tiene los siguientes límites de duración:\n* No puede exceder de diez años para las fincas destinadas a habitación [cite: MX-VER-CCVER-ART2331-v2025.10.08].\n* No puede exceder de quince años para las fincas destinadas al comercio [cite: MX-VER-CCVER-ART2331-v2025.10.08].\n* No puede exceder de veinte años para las fincas destinadas al ejercicio de una industria [cite: MX-VER-CCVER-ART2331-v2025.10.08].",
+   "char_precision": 0.14747548129313476,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-VER-CCVER-ART2331-v2025.10.08": [
+     "ARTICULO 2331\nHay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto. El arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio, y de veinte para las fincas destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CCCHIH-TRANS9-UNICO-DUP2-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24",
+    "MX-FED-CCF-ART148-v2025.11.14r224727",
+    "MX-CHIH-CPFCHIH-ART544-P3-v2026.12.08",
+    "MX-CHIH-CCCHIH-TRANS9-SEGUNDO-DUP4-v2024.08.24"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.937999999965541,
+   "total_s": 46.5,
+   "request_id": "fd188c3b-5bdf-444e-a6f4-de990d176623",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Chihuahua?",
+   "answer": "La edad mínima para contraer matrimonio en el Estado de Chihuahua es de dieciocho años de edad [cite: MX-CHIH-CCCHIH-ART136-v2024.08.24].",
+   "char_precision": 0.04796055580457194,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24": [
+     "ARTÍCULO 136. La edad mínima para contraer matrimonio son los dieciocho años de edad.\n\n[Artículo reformado mediante Decreto No. LXV/RFCOD/0459/2017 I P.O. publicado en el P.O.E. No. 102 del 23 de diciembre de 2017]"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-011",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-FED-CCF-ART148-v2025.11.14r224727",
+    "MX-VER-CCVER-ART86-v2025.10.08",
+    "MX-VER-CCVER-ART320-v2025.10.08",
+    "MX-VER-CCVER-ART92-v2025.10.08",
+    "MX-VER-CCVER-ART725-v2025.10.08"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 9.59399999998277,
+   "total_s": 9.59399999998277,
+   "request_id": "ba047aa6-d1b2-48dc-b105-de043bd24409",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Veracruz?",
+   "answer": null,
+   "char_precision": 0.03577148958889482,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04",
+    "MX-JAL-CEJAL-ART10-v2026.09.30",
+    "MX-JAL-CEJAL-ART11-v2026.09.30",
+    "MX-JAL-CONSTJAL-ART74-v2026.12.04",
+    "MX-JAL-CONSTJAL-ART6-v2026.12.04"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 2.5310000000172295,
+   "total_s": 52.28100000001723,
+   "request_id": "1cf258ec-69ca-4729-93da-28717c95cf28",
+   "error": null,
+   "query": "¿Qué requisitos establece la Constitución de Jalisco para ser Gobernador?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado se requiere:\n\n* Tener ciudadanía mexicana por nacimiento, en pleno ejercicio de sus derechos [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* Tener cuando menos treinta años de edad el día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* Ser persona nacida en el Estado o avecindada cuando menos los dos años anteriores al día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No tener sentencia condenatoria que haya causado estado, por el delito de violencia política contra las mujeres por razón de género, abuso sexual infantil, violación, feminicidio o violencia familiar, así como, no ser deudor alimentario declarado judicialmente moroso o, en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No ser Magistrada o Magistrado del Tribunal Electoral del Estado, ni consejera o consejero del Instituto Electoral y de Participación Ciudadana del Estado, salvo que se separe definitivamente de sus funciones, cuando menos dos años antes del día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No ser servidora o servidor público federal, estatal o municipal, salvo que se separe temporal o definitivamente de sus funciones, cuando menos noventa días antes del día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].",
+   "char_precision": 0.12250773003518499,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04": [
+     "Artículo 37. Para ser Gobernadora o Gobernador del Estado se requiere:\n\nI. Tener ciudadanía mexicana por nacimiento, en pleno ejercicio de sus derechos;\nII. Tener cuando menos treinta años de edad el día de la elección;\n\nIII. Ser persona nacida en el Estado o avecindada cuando menos los dos años anteriores al día de la elección;\n\nIV. No tener sentencia condenatoria que haya causado estado, por el delito de violencia política contra las mujeres por razón de género, abuso sexual infantil, violación, feminicidio o violencia familiar, así como, no ser deudor alimentario declarado judicialmente moroso o, en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios;\nV. No ser Magistrada o Magistrado del Tribunal Electoral del Estado, ni consejera o consejero del Instituto Electoral y de Participación Ciudadana del Estado, salvo que se separe definitivamente de sus funciones, cuando menos dos años antes del día de la elección; y\n\nVI. No ser servidora o servidor público federal, estatal o municipal, salvo que se separe temporal o definitivamente de sus funciones, cuando menos noventa días antes del día de la elección."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-013",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NL-CONSTNL-ART118-v2026.07.06",
+    "MX-NL-CONSTNL-ART215-v2026.07.06",
+    "MX-NL-CENL-ART218-FRACI-v2026.12.08",
+    "MX-NL-CONSTNL-ART172-INCB-P16-v2026.07.06",
+    "MX-NL-CONSTNL-ART61-v2026.07.06"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-NL-CONSTNL-ART118-v2026.07.06"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 11.01600000000326,
+   "total_s": 64.5,
+   "request_id": "7851ca9b-0699-4e24-a49d-d07881c57d17",
+   "error": null,
+   "query": "¿Qué dice el artículo 118 de la Constitución Política del Estado Libre y Soberano de Nuevo León?",
+   "answer": "Para ser Gobernador del Estado se requiere lo siguiente:\n\n*   Ser ciudadano mexicano por nacimiento, en pleno goce de sus derechos, nativo del Estado o con residencia efectiva no menor de cinco años inmediatamente anteriores al día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   Tener cuando menos veintiocho años cumplidos al día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No pertenecer al estado eclesiástico ni ser ministro de algún culto [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No estar en servicio activo, en caso de pertenecer al Ejército, seis meses antes del día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No ser Secretario de una dependencia, Órgano Desconcentrado, Descentralizado o Paraestatal en la Federación o en la Entidad, Titular del Órgano Interno de Control Estatal, Senador o Diputado del Congreso de la Unión, Diputado del Congreso del Estado, Magistrado del Tribunal Superior de Justicia, del Tribunal de Justicia Administrativa, o del Tribunal Electoral, Consejero de la Judicatura del Estado, Consejero Electoral del Instituto Estatal Electoral y de Participación Ciudadana, Presidente de la Comisión Estatal de Derechos Humanos, Consejero del Instituto Estatal de Transparencia, Acceso a la Información y Protección de Datos Personales, Fiscal General del Estado, Fiscal Especializado en Combate a la Corrupción, Fiscal Especializado en Delitos Electorales o Presidente Municipal [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n\nLos servidores públicos mencionados en las fracciones anteriores, con excepción de los consejeros electorales y los magistrados electorales, podrán ser electos si se separan de su cargo cuando menos cien días naturales antes del día de la elección correspondiente [cite: MX-NL-CONSTNL-ART118-v2026.07.06].",
+   "char_precision": 0.28887264754248126,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-NL-CONSTNL-ART118-v2026.07.06": [
+     "Artículo 118.- Para ser Gobernador del Estado se requiere lo siguiente:\n\nI. Ser ciudadano mexicano por nacimiento, en pleno goce de sus derechos, nativo del Estado o con residencia efectiva no menor de cinco años inmediatamente anteriores al día de la elección.\n\nII. Tener cuando menos veintiocho años cumplidos al día de la elección.\n\nIII. No pertenecer al estado eclesiástico ni ser ministro de algún culto.\n\nIV. No estar en servicio activo, en caso de pertenecer al Ejército, seis meses antes del día de la elección.\n\nV. No ser Secretario de una dependencia, Órgano Desconcentrado, Descentralizado o Paraestatal en la Federación o en la Entidad, Titular del Órgano Interno de Control Estatal, Senador o Diputado del Congreso de la Unión, Diputado del Congreso del Estado, Magistrado del Tribunal Superior de Justicia, del Tribunal de Justicia Administrativa, o del Tribunal Electoral, Consejero de la Judicatura del Estado, Consejero Electoral del Instituto Estatal Electoral y de Participación Ciudadana, Presidente de la Comisión Estatal de Derechos Humanos, Consejero del Instituto Estatal de Transparencia, Acceso a la Información y Protección de Datos Personales, Fiscal General del Estado, Fiscal Especializado en Combate a la Corrupción, Fiscal Especializado en Delitos Electorales o Presidente Municipal.\n\nLos servidores públicos mencionados en las fracciones anteriores, con excepción de los consejeros electorales y los magistrados electorales, podrán ser electos si se separan de su cargo cuando menos cien días naturales antes del día de la elección correspondiente."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-014",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART367QUATER-v2026.11.27",
+    "MX-VER-CPVER-ART144-v2026.11.27",
+    "MX-VER-CPVER-ART130-v2026.11.27",
+    "MX-VER-CPVER-ART129-v2026.11.27"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 9.296999999962281,
+   "total_s": 9.296999999962281,
+   "request_id": "b52e45d9-ff79-4c28-8aa7-ccec5bf4786e",
+   "error": null,
+   "query": "How does the Veracruz Penal Code define homicide?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-015",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-FED-CPEUM-TRANS22-OCTAVO-v2026.11r182619",
+    "MX-FED-LFT-ART176-v2026.11r182832",
+    "MX-FED-CPEUM-ART31-v2026.11r182619",
+    "MX-FED-CPEUM-TRANS62-CUARTO-v2026.11r182619",
+    "MX-FED-CPEUM-TRANS96-DECIMOOCTAVO-v2026.11r182619"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.6410000000032596,
+   "total_s": 1.6410000000032596,
+   "request_id": "a3c8a7dc-2913-4360-8a31-b652d0859b63",
+   "error": null,
+   "query": "¿Qué límite de velocidad fija la Ley de Movilidad de Oaxaca en zonas escolares?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-016",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-FED-CPF-ART163-v2026.11.13r182646",
+    "MX-FED-LFT-ART240-v2026.11r182832",
+    "MX-FED-CPF-ART161-v2026.11.13r182646",
+    "MX-FED-CCOM-TRANS15-TERCERO-v2025.11.14r181615",
+    "MX-FED-LFT-ART560-v2026.11r182832"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.5780000000377186,
+   "total_s": 1.5780000000377186,
+   "request_id": "f2c6e684-170c-4c48-8a05-e443e8c222f0",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Tránsito de San Luis Potosí para la licencia de motociclista?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 622.6
+}
