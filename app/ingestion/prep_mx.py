@@ -791,7 +791,7 @@ RULES = {
 def apply(rules: tuple[str, ...], text: str) -> str:
     """ADR-111: the declared rules of a source, in order, over a text (what the watcher runs after
     parsing; the same functions the command line applies when a person prepares a file)."""
-    lines = text.splitlines()
+    lines = text.lstrip("\ufeff").splitlines()  # the command line reads files as utf-8-sig
     for name in rules:
         lines, _ = RULES[name](lines)
     return "\n".join(lines).rstrip() + "\n"

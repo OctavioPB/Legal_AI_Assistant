@@ -44,7 +44,7 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
-from app.ingestion import prep_mx
+from app.ingestion import prep_mx, word
 from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
@@ -199,16 +199,18 @@ def published_on(text_: str) -> date | None:
     return None
 
 
-def _baseline_sha(d: CorpusDoc) -> str | None:
-    """The sha256 of the file the seed was built from (SHA256SUMS), the first run's baseline."""
+def _baseline_shas(d: CorpusDoc) -> set[str]:
+    """The sha256 of every file the seed was built from (SHA256SUMS: a law may keep two, a PDF it
+    was not read from and the Word file it was), the first run's baseline."""
     sums = DATA / "SHA256SUMS"
     if not sums.exists():
-        return None
+        return set()
+    out: set[str] = set()
     for line in sums.read_text("utf-8").splitlines():
         parts = line.split()
         if len(parts) == 2 and Path(parts[1].lstrip("*")).stem == d.key:
-            return parts[0].lower()
-    return None
+            out.add(parts[0].lower())
+    return out
 
 
 def _last_check(conn: Connection, key: str) -> Any:
@@ -308,7 +310,7 @@ class Watcher:
 
     def _obtain(self, d: CorpusDoc, last: Any) -> tuple[Outcome, bytes | None, str, str]:
         """(outcome-so-far, body, source, extension). Inbox first, then the official URL."""
-        for ext in ("pdf", "txt"):
+        for ext in ("pdf", "txt", "docx", "doc"):
             f = self.inbox / f"{d.key}.{ext}"
             if f.exists():
                 return Outcome(d.key, "pending"), f.read_bytes(), f"inbox:{f.name}", ext
@@ -368,7 +370,11 @@ class Watcher:
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
             return base, None, url, ""
         # a PDF is known by its signature too: Morelos serves ".../download" (ADR-111)
-        ext = "pdf" if url.lower().endswith(".pdf") or res.body.startswith(b"%PDF-") else "txt"
+        ext = (
+            "pdf"
+            if url.lower().endswith(".pdf") or res.body.startswith(b"%PDF-")
+            else word.kind_of(res.body) or "txt"
+        )
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
@@ -469,7 +475,7 @@ class Watcher:
         o.sha256 = hashlib.sha256(body).hexdigest()
         # the last check's sha, or the seed's file (SHA256SUMS): a past check can hold no sha (the
         # source was inbox-only then) or the sha of an inbox TEXT a re-parse (ADR-106) was made from
-        baselines = {s for s in ((last.sha256 if last else None), _baseline_sha(d)) if s}
+        baselines = _baseline_shas(d) | ({last.sha256} if last and last.sha256 else set())
         again = d.key in self.reparse and source.startswith("inbox:")
         if o.sha256 in baselines and not again:
             o.outcome, o.detail = "unchanged", "same file as the version in use"
@@ -488,7 +494,12 @@ class Watcher:
             return o
         kept.write_bytes(body)  # public law: the exact bytes ingested are kept, like raw/
         try:
-            raw_text = self.parser.parse(kept).text if ext == "pdf" else body.decode("utf-8")
+            if ext == "pdf":
+                raw_text = self.parser.parse(kept).text
+            elif ext in ("doc", "docx"):  # ADR-111 phase 3: read as the seeds were, by LibreOffice
+                raw_text = word.to_text(kept)
+            else:
+                raw_text = body.decode("utf-8")
             if d.prep:  # ADR-111: the source's declared preparation, as when it was first loaded
                 raw_text = prep_mx.apply(d.prep, raw_text)
         except Exception as exc:  # one source failing never aborts the run

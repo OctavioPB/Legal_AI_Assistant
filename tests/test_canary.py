@@ -51,16 +51,18 @@ GTO = BY_KEY["CC_GTO"]
 # ADR-095: Baja California Sur (Word), Yucatán (prepared), Mérida and every new US source are inbox-only
 ADR095_INBOX = {
     k for k in BY_KEY
-    if k.endswith(("_BCS", "_YUC", "_MER"))
-    or (k.startswith(("US_", "CA_", "TX_", "FL_")) and k not in ("CA_LABOR_CODE", "TX_LABOR_CODE", "FL_LABOR"))
+    if BY_KEY[k].inbox_only  # ADR-111: Baja California Sur is now followed (its Word files)
+    and (k.endswith(("_BCS", "_YUC", "_MER"))
+    or (k.startswith(("US_", "CA_", "TX_", "FL_")) and k not in ("CA_LABOR_CODE", "TX_LABOR_CODE", "FL_LABOR")))
 }  # fmt: skip
 # ADR-096: Sonora (a new file per version), Tamaulipas (Word), Tijuana and León, the texts prepared by a
 # declared rule or read from the PDF's text layer, and every new US source are inbox-only
 ADR096_INBOX = {
     k for k in BY_KEY
-    if k.endswith(("_SON", "_TAMPS", "_TIJ", "_LEON"))
-    or k.startswith(("WA_", "IL_", "NM_"))
-    or (k.startswith("AZ_") and k != "AZ_LABOR")
+    if BY_KEY[k].inbox_only  # ADR-111: Tamaulipas is now followed (its Word files)
+    and (k.endswith(("_SON", "_TAMPS", "_TIJ", "_LEON"))
+         or k.startswith(("WA_", "IL_", "NM_"))
+         or (k.startswith("AZ_") and k != "AZ_LABOR"))
 } | {"CC_COAH", "CP_COAH", "CP_CHIS", "CF_CHIS", "CC_CHIS", "CPC_CHIS", "CONST_CHIS"}  # fmt: skip
 # ADR-097: Durango (prepared), Quintana Roo, Colima and Puebla (a new name per reform, or prepared) and
 # the two prepared Guerrero texts are inbox-only

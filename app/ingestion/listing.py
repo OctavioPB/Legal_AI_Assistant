@@ -66,14 +66,15 @@ def listed_links(page: bytes, base_url: str) -> list[str]:
 
 
 def newest_listed(page: bytes, base_url: str, pattern: str) -> str | None:
-    """The matching https link with the highest ``order`` group; ties break by the URL itself."""
+    """The matching https link with the highest ``order`` group; ties break by the URL itself.
+    A pattern with no ``order`` group (a law with one file on its page, Tamaulipas) ranks them equal."""
     rx = re.compile(pattern, re.IGNORECASE)
     best: tuple[int, str] | None = None
     for url in listed_links(page, base_url):
         m = rx.search(url)
         if m is None or urllib.parse.urlsplit(url).scheme != "https":
             continue
-        key = (int(m.group("order")), url)
+        key = (int(m.groupdict().get("order") or 0), url)
         if best is None or key > best:
             best = key
     return best[1] if best else None

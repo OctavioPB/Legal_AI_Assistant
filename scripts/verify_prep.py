@@ -16,7 +16,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 from sqlalchemy import create_engine
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
-from app.ingestion import prep_mx
+from app.ingestion import prep_mx, word
 from app.ingestion.corpus import BY_KEY
 from app.ingestion.normalizer_mx import normalize_text
 from app.ingestion.parser import DoclingParser
@@ -32,10 +32,10 @@ def main(keys: list[str]) -> int:
         key, _, override = arg.partition("=")
         d = BY_KEY[key]
         rules = tuple(override.split(",")) if override else d.prep
-        pdf = Path("data/corpus/raw") / f"{key}.pdf"
+        src = next(Path("data/corpus/raw").glob(f"{key}.*"))
         with tenant_transaction(engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
             cur = _current_doc(conn, key)
-        text = parser.parse(pdf).text
+        text = word.to_text(src) if src.suffix in (".doc", ".docx") else parser.parse(src).text
         if rules:
             text = prep_mx.apply(rules, text)
         sha = hashlib.sha256(normalize_text(text).encode("utf-8")).hexdigest()
