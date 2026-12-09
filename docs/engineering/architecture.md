@@ -3007,6 +3007,39 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   `--stale-days` (3) makes the report exit 1. Pending: phase 1 to 4; wiring the report into `dev-up.ps1 -WatchReforms` and
   the doctor; the 10 never-visited laws of ADR-110 at the next watcher run.
 
+- ADR-112 (Accepted 2026-12-09, at the owner's request "terminar San Luis Potosí primero", after the owner placed eight
+  official files in the inbox; the preparation and the cases decided by Claude under the owner's delegation): San Luis
+  Potosí's Constitution and six codes are loaded from official files a person brought through the inbox.
+  Context: ADR-097/110 recorded that congresoslp.gob.mx refuses connections; a SLP session saw federal law only. The
+  owner downloaded the files from the site and placed them in `data/corpus/inbox/`; the program downloaded nothing.
+  Options: (A) the files as Docling reads them; (B) a declared preparation of accents and broken headings only, as for
+  Morelos, Nayarit and Mexico City; (C) copies elsewhere (rejected, ADR-053). Decision: B, as `slp`
+  (scripts/prep_mx_state_text.py, MANIFEST.md). Docling returns decomposed accents and a few mangled headings
+  ("ARTCULO", "ART 12.-", "ART.-5.-", "ART. 7 · .-"): NFC-composing and restoring those words only; without it most
+  headings were not read. Loaded (live generation, 6 861 chunks, 0 over the window, same embedder, chunker version and
+  thresholds; every document inbox-only): Constitution 459, Código Civil 2 893, Código Familiar 769, Código Penal 784,
+  Código de Procedimientos Civiles 1 280 (from the official .doc, converted with LibreOffice), Código Fiscal 308,
+  Código Procesal Administrativo 368. Not loaded: the 2017 Código de Procedimientos Penales (superseded by the
+  federal CNPP) and an electoral law (not delivered). Known limits: Civil Code art. 877 printed twice ("(sic)") and
+  art. 1400 (holographic will, a line with a form blank) stored as navigation (ADR-097, until the next version or
+  rebuild). The citation grammar names the seven laws ("Código Procesal Administrativo" added to the CPA form).
+  Evidence. Suite `evals/golden/golden_mx_states9_v1.jsonl` (10 ai-draft cases: homicide, lease, marriage age,
+  governor requirements, an exact identifier, fiscal, administrative and civil procedure, a cross-lingual case and a
+  refusal, with Chihuahua, Veracruz, Jalisco and Nuevo León articles as distractors): retrieval-only
+  `golden-20261209T145825Z-adr112-mx-states9-retrieval` recall 8/9, leakage 0, refusal at the gate 1/1; full
+  `golden-20261209T150256Z-adr112-mx-states9-full` (gemma4:26b): false refusal 2/9, refusal accuracy 1/1, citation
+  precision 1.00, gold cited 6/7, regenerations 0, leakage 0. Regression, retrieval-only, 15 suites against the ADR-110
+  runs: identical case by case except neighbouring units: ge3-019 (Veracruz/Chihuahua lease) gains SLP civil articles in its
+  context. A first run of the branches suite returned empty hits for gb1-011 (a transient local socket error on the
+  embedding call, ADR-078); repeated, identical. ge6-016 (a SLP refusal written while SLP had no law) still passes
+  only the gate refusal. tau re-checked (probe set v3, `tau-20261209T151920Z`): AUC 0.905, at 0.58 covered answered
+  88.2 %, absent refused 68.2 %, identical; 0.58 kept; doctor 62/62.
+  Consequences: (+) 7 documents (a SLP session now stacks the state's own law); (-) all cases ai-draft; Oaxaca still
+  has none; dates come from each file's header (Constitution 2026-09-28, Civil 2026-11-19, Familiar 2026-12-03, Penal
+  2026-12-01, Fiscal 2025-12-24, Procesal Administrativo 2024-09-18, Procedimientos Civiles 2019-11-12 from the file
+  name); a reform is seen only when a person brings the new file. Pending: a person reviews the site's terms of use and
+  the dates; lawyer review of the 10 cases.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

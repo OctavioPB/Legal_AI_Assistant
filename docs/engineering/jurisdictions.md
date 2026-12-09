@@ -38,7 +38,7 @@
 - Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +
   Guanajuato + federation). Illinois, Washington and New Mexico are US state rows (0027). Guadalajara is a catalog
   row with no municipal sources: a Guadalajara session sees Jalisco's and federal law only.
-- San Luis Potosí (ADR-097) and Oaxaca (ADR-110) have catalog rows and no sources: their Congress sites do not
+- San Luis Potosí has sources since ADR-112 (a person brought its Constitution and six codes through the inbox). Oaxaca (ADR-110) and, before ADR-112, San Luis Potosí (ADR-097) had catalog rows and no sources: their Congress sites do not
   answer (refused connections), and Oaxaca's only reachable copy (the Cámara de Diputados library) is a 1998
   compilation, not law in force. A session there sees federal law only, so a question the federal codes also answer
   (homicide, CPF) is answered from federal law, with ADR-054's notice. Veracruz has sources since ADR-110 (its site
