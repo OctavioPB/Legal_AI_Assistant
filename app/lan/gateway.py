@@ -6,6 +6,11 @@ forwards every other request, streamed both ways (answers arrive as server-sent 
 bodies of up to 25 MB), to the web server on loopback. The web server, the API, Postgres, Redis and
 the models never listen on the network. The device cookie is removed before forwarding; the client's
 real address replaces any X-Forwarded-For it sent.
+
+Remote mode (ADR-117, `public_host` given): the same app bound to loopback behind Tailscale Funnel.
+The socket is the tunnel's, so access is decided by the public Host and the device cookie only
+(`decide_remote`); the cookie is `Secure` (the tunnel serves HTTPS) and forwarded requests are
+marked `remote`, so the web's PC-only pages (ADR-088) refuse them like a phone on the home network.
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ from app.lan.access import (
     DeviceStore,
     cross_site,
     decide,
+    decide_remote,
     device_name,
 )
 from app.settings import Settings
@@ -49,6 +55,12 @@ _PAGES = {
     "forbidden_host": (
         "Dirección no reconocida. Abra la dirección que muestra el equipo.",
         "Unrecognised address. Open the address shown on the computer.",
+    ),
+    "not_paired_remote": (
+        "Este dispositivo no está autorizado. Abra el enlace de acceso que le enviaron; si ya lo "
+        "usó o venció, pida uno nuevo a quien le dio acceso.",
+        "This device is not authorised. Open the access link you were sent; if it was already "
+        "used or has expired, ask the person who gave you access for a new one.",
     ),
     "not_paired": (
         "Este dispositivo no está emparejado. En el equipo, ejecute «python -m app.lan pair» y "
@@ -100,7 +112,10 @@ def build_app(
     local_ip: str | None,
     *,
     transport: httpx.AsyncBaseTransport | None = None,
+    public_host: str | None = None,
 ) -> Starlette:
+    """`public_host` switches on remote mode (ADR-117): the tunnel's public name, e.g.
+    `pc.tailnet.ts.net`. Without it the gateway is the home-network one of ADR-083."""
     _assert_loopback(s.lan_web_url)
     upstream = s.lan_web_url.rstrip("/")
     client = httpx.AsyncClient(
@@ -111,25 +126,41 @@ def build_app(
     for default in ("accept-encoding", "accept", "user-agent"):
         del client.headers[default]
     max_age = s.lan_device_days * 86400
+    remote = public_host is not None
+    mark = "remote" if remote else "1"
 
     async def handle(request: Request) -> Response:
         client_ip = request.client.host if request.client else ""
         host = request.headers.get("host", "")
         token = request.cookies.get(COOKIE)
-        access = decide(client_ip, host, local_ip, s.lan_port, request.url.path, store.check(token))
+        path = request.url.path
+        if remote:
+            access = decide_remote(host, public_host or "", path, store.check(token))
+            if access.reason == "not_paired":
+                access = type(access)(False, "not_paired_remote")
+        else:
+            access = decide(client_ip, host, local_ip, s.lan_port, path, store.check(token))
         if not access.allowed:
-            return _page(access.reason, 403)
-        if cross_site(request.method, request.headers.get("origin"), host):
-            return _page("cross_site", 403)
-        if request.url.path == PAIR_PATH:
+            return _secure(_page(access.reason, 403))
+        origin = request.headers.get("origin")
+        if cross_site(request.method, origin, host, "https" if remote else "http"):
+            return _secure(_page("cross_site", 403))
+        if path == PAIR_PATH:
             code = request.query_params.get("code", "")
-            new = store.redeem(code, device_name(request.headers.get("user-agent", "")))
+            name = device_name(request.headers.get("user-agent", ""))
+            new = store.redeem(code, name, "remote" if remote else "lan")
             if new is None:
-                return _page("bad_code", 403)
+                return _secure(_page("bad_code", 403))
             out = RedirectResponse("/login", status_code=303)
-            out.set_cookie(COOKIE, new, max_age=max_age, httponly=True, samesite="strict", path="/")
-            return out
-        return await _forward(request, client_ip)
+            out.set_cookie(COOKIE, new, max_age=max_age, httponly=True, samesite="strict",
+                           path="/", secure=remote)  # fmt: skip
+            return _secure(out)
+        return _secure(await _forward(request, client_ip))
+
+    def _secure(response: Response) -> Response:
+        if remote:  # the tunnel serves HTTPS only; browsers keep to it for this name
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        return response
 
     async def _forward(request: Request, client_ip: str) -> Response:
         headers = [
@@ -141,8 +172,9 @@ def build_app(
         if cookies:
             headers.append(("cookie", "; ".join(cookies)))
         headers += [("host", request.headers.get("host", "")), ("x-forwarded-for", client_ip)]
-        # ADR-088: the web tells the API that this request came through the LAN (never a client)
-        headers.append(("x-legalai-gateway", "1"))
+        # ADR-088: the web tells the API that this request came through the gateway (never a
+        # client); ADR-117: "remote" when it came through the tunnel
+        headers.append(("x-legalai-gateway", mark))
         url = upstream + request.url.path + (f"?{request.url.query}" if request.url.query else "")
         req = client.build_request(request.method, url, headers=headers, content=_body(request))
         try:

@@ -126,6 +126,10 @@ class Settings(BaseSettings):
     lan_pairing_minutes: int = 10  # a pairing link works once, for this long
     lan_device_days: int = 30  # a paired device pairs again after this
     lan_devices_path: str = ".run/lan_devices.json"  # SHA-256 digests only; git-ignored
+    # ADR-117: remote mode, the same gateway bound to loopback behind Tailscale Funnel (HTTPS)
+    remote_port: int = 3190  # loopback only; the tunnel connects here
+    remote_host: str | None = None  # the tunnel's public name; None = asked from `tailscale status`
+    remote_pairing_hours: int = 72  # a link sent to a lawyer elsewhere works once, for this long
     # ADR-028: key-points sheet of a matter (its own cited sources only; one page)
     cheatsheet_conversations_max: int = 12  # newest conversations of the matter read
     cheatsheet_turns_per_conversation: int = 3  # last exchanges of each, in the USER turn

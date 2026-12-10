@@ -1119,7 +1119,15 @@
     "confirm": "¿Quitar este dispositivo? Pierde el acceso al instante.",
     "remove": "Quitar",
     "keep": "Conservar",
-    "help": "Un dispositivo vuelve a emparejarse cuando vence. El tráfico en la red va sin cifrar: úselo solo en su red privada."
+    "help": "Un dispositivo vuelve a emparejarse cuando vence. El tráfico en la red va sin cifrar: úselo solo en su red privada.",
+    "remote": "Acceso por internet",
+    "remoteOn": "Modo remoto encendido. Dirección pública:",
+    "remoteOff": "El modo remoto está apagado. Para encenderlo, inicie la aplicación con dev-up.ps1 -Remote (requiere Tailscale conectado en este equipo).",
+    "remotePair": "Crear enlace de acceso",
+    "remoteLink": "Envíe este enlace a una sola persona (WhatsApp o correo):",
+    "remoteOnce": "Sirve una sola vez, hasta {when}. Después, la persona inicia sesión con su cuenta.",
+    "remoteHelp": "Es para demostraciones y pruebas: las respuestas salen de una en una de este equipo, que debe estar encendido. No suba documentos reales de clientes.",
+    "viaRemote": "por internet"
   },
   "firmUsers": {
     "title": "Usuarios del despacho",

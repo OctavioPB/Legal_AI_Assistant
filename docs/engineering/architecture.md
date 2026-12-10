@@ -3177,6 +3177,44 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Consequences: (+) a new test or script has an obvious home, and the docs have an index; (−) links into the old
   paths from outside the repository (bookmarks, an old clone's notes) break; this entry is their map.
 
+- ADR-117 (Accepted 2026-12-10, option A chosen by the product owner): Lawyers elsewhere in Mexico test the app on
+  this PC through Tailscale Funnel, behind a remote mode of the LAN gateway: a one-time access link, then their account.
+  Amends ADR-014 and ADR-083: while remote mode is on, the app is reachable from the internet.
+  Context: the owner wants demos and user tests with lawyers in several states, cannot install the app at their
+  offices, has no budget for cloud hosting, and the lawyers have no IT staff. Options (checked 2026-12-10): (A) Tailscale
+  Funnel: free, installed on this PC only, a fixed `https://<pc>.<tailnet>.ts.net` name, TLS ending on this PC; beta,
+  with bandwidth limits Tailscale does not publish; (B) Cloudflare quick tunnels: no account, but Cloudflare documents
+  that they carry no server-sent events (every answer is streamed that way) and the name changes on every start;
+  (C) a named Cloudflare Tunnel: stable, needs a domain (~USD 10/year), and Cloudflare terminates TLS; (D) a port
+  forwarded on the home router: exposes the home address and needs certificates (rejected). Decision: A.
+  The hole it had to close: Funnel connects to a local port from 127.0.0.1, so pointing it at the web server, or at the
+  LAN gateway, would make every visitor from the internet look like someone sitting at this PC (ADR-083 lets loopback
+  in without pairing, and ADR-088's "Dispositivos" page trusts requests without the gateway mark). Built: a remote mode
+  of the same gateway (`python -m app.lan remote`, `app/lan/access.py::decide_remote`, `build_app(public_host=)`), bound
+  to `127.0.0.1:remote_port` (3190) only: the socket address is never a reason to let a request in; the Host must be
+  the tunnel's public name (from `tailscale status --json`, or `remote_host`); every path but `/pair` needs a paired
+  device; the device cookie is `Secure`; responses carry HSTS; the cross-site check expects `https://`; forwarded
+  requests are marked `remote`, which the web turns into `x-legalai-origin: remote`, so the PC-only pages refuse them.
+  Access is two locks, as on the LAN: a one-time link (`python -m app.lan pair --remote` or "Dispositivos" › "Crear
+  enlace de acceso"), valid `remote_pairing_hours` (72: it is sent, not scanned) and spent on first use, then the
+  person's account; devices paired this way are listed "por internet" and revoked at once. `dev-up.ps1 -Remote` starts
+  the gateway, checks it listens on loopback only, runs `tailscale funnel --bg 3190` and prints a link; `-Stop` runs
+  `tailscale funnel reset` first. The gateway keeps Windows awake while it runs (`SetThreadExecutionState`), since
+  nobody elsewhere can wake the PC. Testers get one firm each (`app.accounts create-firm`), so RLS keeps their work
+  apart.
+  Evidence: 7 tests in `tests/lan/test_remote.py` (loopback never trusted, foreign and loopback Host refused, link
+  once then login, `Secure` cookie and HSTS, `remote` mark, device token kept from the web server, revocation, the CLI
+  without Tailscale, the page's remote links refused to a remote visitor); the LAN suites unchanged (22 pass); ruff,
+  mypy, web guards 73/73 and tsc clean. Tailscale 1.106.4 installed with winget; its CLI syntax checked.
+  Consequences: (+) a lawyer anywhere tries the app with a link and a password, nothing installed, at no cost;
+  (−) the PC is reachable from the internet while the mode is on: the attack surface is the gateway's refusal page and
+  `/pair`'s 128-bit one-time codes, then the login (which has no rate limit of its own, ADR-074: only authorised
+  browsers reach it); (−) one GPU: answers queue, one at a time; (−) testers' questions and uploads reach this PC with
+  no privacy notice or data-processing terms: demos with fictional matters only, said in the guide and on the page;
+  (−) Funnel is a beta with unpublished bandwidth limits. Pending: the live check through the real tunnel (the owner's
+  Tailscale sign-in comes first): answers streamed, an upload, a revoked device; a login rate limit before any wider
+  pilot; a privacy notice before real client data is ever used.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

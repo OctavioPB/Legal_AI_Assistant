@@ -897,15 +897,22 @@ export interface LanDevice {
   created: string;
   last_seen: string;
   expires: string;
+  via?: "lan" | "remote";
 }
 export interface LanState {
   enabled: boolean;
   url: string | null;
+  remote_enabled?: boolean; // ADR-117: the remote gateway (Tailscale Funnel) is on
+  remote_url?: string | null;
   devices: LanDevice[];
 }
 export const getLanDevices = () => json<LanState>("lan/devices");
-export const pairLanDevice = async () =>
-  (await (await send("lan/pair", "POST")).json()) as { link: string; expires: string; qr_svg: string };
+export const pairLanDevice = async (via: "lan" | "remote" = "lan") =>
+  (await (await send(via === "remote" ? "lan/pair?via=remote" : "lan/pair", "POST")).json()) as {
+    link: string;
+    expires: string;
+    qr_svg: string;
+  };
 export const revokeLanDevice = async (id: string) => {
   await send(`lan/devices/${encodeURIComponent(id)}`, "DELETE");
 };

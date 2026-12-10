@@ -1119,7 +1119,15 @@
     "confirm": "Remove this device? It loses access at once.",
     "remove": "Remove",
     "keep": "Keep",
-    "help": "A device pairs again when it expires. Traffic on the network is not encrypted: use it only on your private network."
+    "help": "A device pairs again when it expires. Traffic on the network is not encrypted: use it only on your private network.",
+    "remote": "Access over the internet",
+    "remoteOn": "Remote mode is on. Public address:",
+    "remoteOff": "Remote mode is off. To turn it on, start the app with dev-up.ps1 -Remote (Tailscale must be connected on this computer).",
+    "remotePair": "Create an access link",
+    "remoteLink": "Send this link to one person only (WhatsApp or email):",
+    "remoteOnce": "It works once, until {when}. Then the person signs in with their account.",
+    "remoteHelp": "It is for demos and testing: answers come one at a time from this computer, which must stay on. Do not upload real client documents.",
+    "viaRemote": "over the internet"
   },
   "firmUsers": {
     "title": "The firm's users",

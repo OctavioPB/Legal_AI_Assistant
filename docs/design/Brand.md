@@ -517,6 +517,11 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - "Dispositivos emparejados": name, seen, expires, "Quitar", which asks first in words ("Pierde el acceso al
   instante") with "Quitar" / "Conservar". One muted line: plain HTTP, private network only.
 - Opened from a phone, the page says it only works on the PC (notice style), and the API refuses it anyway.
+- ADR-117, "Acceso por internet" (`h2`, after "Estado"): "Modo remoto encendido. Dirección pública: `https://…`" or,
+  off, one muted sentence with the command that turns it on. "Crear enlace de acceso" (primary, disabled when off) shows
+  the link as text, "Envíe este enlace a una sola persona", and "Sirve una sola vez, hasta …" (no QR: it is sent, not
+  scanned). One muted line: demos and tests only, one answer at a time, no real client documents. In the device list a
+  device paired this way carries the badge "por internet".
 
 ### 9.16 Usuarios del despacho (ADR-089, 2026-11-30)
 - Reached from "Ajustes" › "Administración del despacho". `h1`, one sentence: the administrator adds members, only

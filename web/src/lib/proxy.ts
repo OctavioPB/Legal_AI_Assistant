@@ -90,7 +90,7 @@ export const ALLOWED: Route[] = [
   r("GET", "matters-search/search", { query: { q: text(200) } }), // ADR-090: every visible matter
   // ADR-088: LAN devices (the API also refuses any request that did not come from this PC)
   r("GET", "lan/devices"),
-  r("POST", "lan/pair"),
+  r("POST", "lan/pair", { query: { via: oneOf("lan", "remote") } }), // ADR-117: via=remote
   r("DELETE", "lan/devices/[0-9a-f]{12}"),
   // ADR-074/089: the firm administrator's users
   r("GET", "firm/users"),

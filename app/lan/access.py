@@ -8,6 +8,12 @@ one-time pairing link created on the PC. Only SHA-256 digests of codes and token
 `lan_devices_path`. A paired device still has to log in: pairing opens the door to the login page,
 never to a firm's data.
 
+Remote mode (ADR-117): the same gateway, a second process, bound to loopback only, behind a tunnel
+(Tailscale Funnel) that brings requests from the internet. There every request arrives from
+127.0.0.1 (the tunnel's own connection), so the socket address proves nothing: no request is
+trusted for coming from loopback, the Host must be the tunnel's public name, and every path but the
+pairing link needs a paired device.
+
 Everything here is pure or file-based (no network), so every rule is tested.
 """
 
@@ -93,11 +99,24 @@ def decide(
     return Access(True)
 
 
-def cross_site(method: str, origin: str | None, host: str) -> bool:
+def decide_remote(host: str, public_host: str, path: str, token_ok: bool) -> Access:
+    """Remote mode (ADR-117): whether a request that came through the tunnel is forwarded. The
+    socket is always the tunnel's loopback connection, so it is never a reason to let one in."""
+    allowed = {public_host.lower(), f"{public_host.lower()}:443"}
+    if not public_host or host.lower() not in allowed:
+        return Access(False, "forbidden_host")
+    if path.split("?", 1)[0] == PAIR_PATH:
+        return Access(True)  # the pairing link checks its own code
+    if not token_ok:
+        return Access(False, "not_paired")
+    return Access(True)
+
+
+def cross_site(method: str, origin: str | None, host: str, scheme: str = "http") -> bool:
     """A state-changing request whose Origin is not the address it was sent to."""
     if method.upper() in ("GET", "HEAD", "OPTIONS") or origin is None:
         return False
-    return origin.lower() != f"http://{host.lower()}"
+    return origin.lower() != f"{scheme}://{host.lower()}"
 
 
 def device_name(user_agent: str) -> str:
@@ -130,6 +149,7 @@ class Device:
     created: str
     last_seen: str
     expires: str
+    via: str = "lan"  # "lan" (home network) or "remote" (through the tunnel, ADR-117)
 
 
 class DeviceStore:
@@ -160,10 +180,12 @@ class DeviceStore:
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(self._path)
 
-    def new_code(self) -> tuple[str, datetime]:
+    def new_code(self, minutes: int | None = None) -> tuple[str, datetime]:
+        """A one-time pairing code. `minutes` overrides the default validity: a link sent to a
+        lawyer elsewhere (ADR-117) may be opened hours later; it still works only once."""
         code = secrets.token_urlsafe(16)  # 128 bits
         now = _now()
-        expires = now + self._pairing
+        expires = now + (timedelta(minutes=minutes) if minutes else self._pairing)
         with self._lock:
             data = self._load()
             data["codes"] = [c for c in data["codes"] if datetime.fromisoformat(c["expires"]) > now]
@@ -171,7 +193,7 @@ class DeviceStore:
             self._save(data)
         return code, expires
 
-    def redeem(self, code: str, name: str) -> str | None:
+    def redeem(self, code: str, name: str, via: str = "lan") -> str | None:
         """A device token for a valid, unused, unexpired code; the code is spent either way."""
         digest = _hash(code)
         now = _now()
@@ -188,6 +210,7 @@ class DeviceStore:
                     "id": secrets.token_hex(6),
                     "token_sha256": _hash(token),
                     "name": name[:120] or "Dispositivo",
+                    "via": via,
                     "created": now.isoformat(timespec="seconds"),
                     "last_seen": now.isoformat(timespec="seconds"),
                     "expires": (now + self._lifetime).isoformat(timespec="seconds"),
@@ -216,7 +239,14 @@ class DeviceStore:
     def devices(self) -> list[Device]:
         with self._lock:
             return [
-                Device(d["id"], d["name"], d["created"], d["last_seen"], d["expires"])
+                Device(
+                    d["id"],
+                    d["name"],
+                    d["created"],
+                    d["last_seen"],
+                    d["expires"],
+                    d.get("via", "lan"),
+                )
                 for d in self._load()["devices"]
             ]
 

@@ -97,6 +97,46 @@ on your own private network, not on a shared one. Windows may ask once to allow 
 phone cannot connect, check that the PC's network is marked **Private** in Windows settings. If the PC's address
 changes (DHCP), paired devices keep their pairing and only need the new address.
 
+## Lawyers in other cities, over the internet (remote mode, ADR-117)
+
+For demos and user tests with lawyers who cannot come to this PC: they open an `https://` address in their browser and
+the app runs here, on this machine's models. Nothing is installed on their side. Off by default.
+
+Once, on this PC:
+
+1. Tailscale is installed (`winget install Tailscale.Tailscale`). Sign in with **your** account: open Tailscale from the
+   tray and log in, or run `tailscale up`. The free Personal plan is enough; the lawyers do not need Tailscale.
+2. The first `dev-up.ps1 -Remote` asks Tailscale to turn on Funnel; if it prints a link to allow Funnel for your
+   tailnet, open it and accept, then run the command again.
+
+For each lawyer:
+
+```powershell
+# one firm per tester, so testers never see each other's work (RLS); the password is printed once
+uv run python -m app.accounts create-firm --slug prueba-ana --name "Prueba Ana" --plan esencial --admin-email ana@correo.mx --admin-name "Ana"
+powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Remote   # also the remote gateway + Tailscale Funnel
+uv run python -m app.lan pair --remote      # a one-time https link, valid 72 hours (or: Dispositivos › Crear enlace de acceso)
+```
+
+Send the lawyer, separately, the access link and the account (firm, email, password). They open the link once (their
+browser is then authorised for 30 days), then sign in. `python -m app.lan devices` lists who has access (`por internet`),
+and `revoke <id>` ends it at once. `dev-up.ps1 -Stop` turns Funnel off before closing the gateway.
+
+How it stays private: a second gateway listens on `127.0.0.1:3190` only, and Tailscale Funnel connects to it and serves
+`https://<this PC>.<tailnet>.ts.net` (the HTTPS certificate and its encryption end on this PC). Because every request
+reaches the gateway from the tunnel's loopback connection, remote mode never trusts loopback: the host name must be the
+tunnel's, and every page but the access link needs an authorised browser; then the account. Requests from the tunnel are
+marked `remote`, so the "Dispositivos" page refuses them (it works only at this PC). While the remote gateway runs,
+Windows does not sleep.
+
+Tell every tester before they start:
+
+- It is a demo: no real client documents or data. Their questions and uploads travel to this PC, and no privacy notice
+  or contract covers them yet.
+- Answers come one at a time from one GPU (about half a minute to a minute each): with several people asking at once,
+  each waits for the ones before.
+- It works only while this PC is on, connected, with the app running.
+
 ## The three pages (ADR-016)
 - **Conversar** (`/conversar`): questions and follow-ups. Each message is searched as it is written; the sources already
   cited in the conversation remain available for the follow-up and the model sees the last turns.
