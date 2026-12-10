@@ -1,6 +1,6 @@
 tau: 0.58
 calibration_run: tau-20261209T044937Z
-calibrated_on: '20261209'
+calibrated_on: '20261210'
 embedder:
   model: bge-m3
   revision: '790764642607'
