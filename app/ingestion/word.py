@@ -34,7 +34,7 @@ def soffice() -> str | None:
 
 
 def kind_of(body: bytes) -> str | None:
-    """"docx" (a ZIP with word/document.xml), "doc" (an OLE2 container) or None, by signature."""
+    """ "docx" (a ZIP with word/document.xml), "doc" (an OLE2 container) or None, by signature."""
     if body.startswith(b"PK\x03\x04") and b"word/" in body[:4096] + body[-4096:]:
         return "docx"
     if body.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):

@@ -3,7 +3,7 @@
 [![CI](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/ci.yml)
 [![ETL canary](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml/badge.svg)](https://github.com/OctavioPB/Legal_AI_Assistant/actions/workflows/etl-canary.yml)
 [![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
-[![Academic review](https://img.shields.io/badge/review-3rd%20edition%20PDF-C8982A)](docs/Thesis-v3.pdf)
+[![Academic review](https://img.shields.io/badge/review-3rd%20edition%20PDF-C8982A)](docs/research/thesis/Thesis-v3.pdf)
 [![Architecture decisions](https://img.shields.io/badge/ADRs-94-003366)](docs/engineering/architecture.md)
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -11,7 +11,7 @@
 [![PostgreSQL 16 + pgvector](https://img.shields.io/badge/PostgreSQL%2016-pgvector%200.8-4169E1?logo=postgresql&logoColor=white)](docker-compose.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](web/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](web/tsconfig.json)
-[![Ollama: local models](https://img.shields.io/badge/models-local%20%28Ollama%29-1C1C2E?logo=ollama&logoColor=white)](docs/LOCAL_DEMO.md)
+[![Ollama: local models](https://img.shields.io/badge/models-local%20%28Ollama%29-1C1C2E?logo=ollama&logoColor=white)](docs/operations/LOCAL_DEMO.md)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
 [![mypy strict](https://img.shields.io/badge/types-mypy%20strict-2A6DB2)](pyproject.toml)
@@ -28,16 +28,16 @@ bilingual (es-MX / en-US), and the demo runs entirely on one machine with local 
 ![A conversation with three citations checked against the statute text](docs/img/conversar.png)
 
 *Every screenshot in this README comes from the running app with sample data: the fictional labor
-case E2E-LAB-01 ([docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md)) under the Mexican Ley Federal del
+case E2E-LAB-01 ([docs/evaluation/EVALUACION-E2E.md](docs/evaluation/EVALUACION-E2E.md)) under the Mexican Ley Federal del
 Trabajo. The interface is shown in Spanish (es-MX); English (en-US) is one click away in "Ajustes".
 Each numbered citation opens the source with the cited passage highlighted.*
 
 **Academic review.** The third edition (31 pages, 30 Nov 2026) covers the 94 decisions with their evidence, the corpus
 grown to 33 laws in eight branches, seven evaluation suites with exact intervals, the verification receipt, the interface
 rebuilt for lawyers, grading by lawyers inside the product and what none of it proves:
-[Thesis-v3.pdf](docs/Thesis-v3.pdf) (English) · [Thesis-v3-esp.pdf](docs/Thesis-v3-esp.pdf) (español); sources in [docs/thesis/](docs/thesis/).
-Earlier editions: second (28 Nov 2026, 64 decisions) [Thesis-v2.pdf](docs/Thesis-v2.pdf) · [Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf);
-first (18 Nov 2026, 29 decisions) [Thesis.pdf](docs/Thesis.pdf) · [Thesis-esp.pdf](docs/Thesis-esp.pdf).
+[Thesis-v3.pdf](docs/research/thesis/Thesis-v3.pdf) (English) · [Thesis-v3-esp.pdf](docs/research/thesis/Thesis-v3-esp.pdf) (español); sources in [docs/research/thesis/](docs/research/thesis/).
+Earlier editions: second (28 Nov 2026, 64 decisions) [Thesis-v2.pdf](docs/research/thesis/Thesis-v2.pdf) · [Thesis-v2-esp.pdf](docs/research/thesis/Thesis-v2-esp.pdf);
+first (18 Nov 2026, 29 decisions) [Thesis.pdf](docs/research/thesis/Thesis.pdf) · [Thesis-esp.pdf](docs/research/thesis/Thesis-esp.pdf).
 
 ## Contents
 
@@ -62,7 +62,7 @@ The side rail has five entries: **Inicio**, **Mis asuntos**, **Boletín** (refor
 reform alerts that touch the user's work), **Biblioteca** (laws, the firm's documents, comparisons across states)
 and **Revisar un escrito**, plus **Ajustes**. A search-or-ask bar sits at the top of every page. The three
 workspaces (**Conversar**, **Investigación**, **Argumentar**) are reached from the start page, a matter or the bar.
-The design rules are in [docs/Brand.md](docs/Brand.md) (v4, ADR-093).
+The design rules are in [docs/design/Brand.md](docs/design/Brand.md) (v4, ADR-093).
 
 ### Entry page
 
@@ -338,7 +338,7 @@ The order is fixed: the predicate runs before vector search, the validator after
 
 All 94 decisions, with the options considered and the measurements behind them, are in
 [docs/engineering/architecture.md](docs/engineering/architecture.md). The full design is in
-[docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md), which opens with
+[docs/architecture/LegalAI-System-Architecture.md](docs/architecture/LegalAI-System-Architecture.md), which opens with
 a table of where the build departs from it.
 
 ## Measured results
@@ -376,7 +376,7 @@ Read these with their limits:
 - **Lawyers can now grade answers inside the product** (ADR-094), which is how these rates are meant to move from
   "drafted by AI" to "graded by lawyers"; no grade exists yet.
 
-**End-to-end case for lawyer review** ([docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md)). A fictional
+**End-to-end case for lawyer review** ([docs/evaluation/EVALUACION-E2E.md](docs/evaluation/EVALUACION-E2E.md)). A fictional
 labor case under Mexican law (a pregnant worker dismissed verbally, without written notice) run through
 every tool with the local model, then packaged for a practising lawyer to grade each answer against the
 full text of every cited article. First run, 2026-11-17: 8 of 9 answers delivered; the brief verifier
@@ -423,7 +423,7 @@ cd web && npm install && npm run build && npx next start -H 127.0.0.1 -p 3100
 ```
 
 Everything binds to `127.0.0.1`. Details and troubleshooting:
-[docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md).
+[docs/operations/LOCAL_DEMO.md](docs/operations/LOCAL_DEMO.md).
 
 **Regenerate the screenshots** with the app running and the demo account created:
 `cd web && node e2e/readme-shots.mjs ../docs/img` (it reads `.demo-credentials`, which is never committed,
@@ -433,7 +433,7 @@ makes no model call, and fills in the grading form without saving it).
 
 ```bash
 uv run pytest                                  # needs Postgres; an unreachable database fails, never skips
-uv run pytest tests/test_tenant_isolation.py   # the cross-tenant leak test
+uv run pytest tests/tenancy/test_tenant_isolation.py   # the cross-tenant leak test
 uv run ruff check && uv run mypy app
 uv run python -m app.doctor                    # invariants as checks: roles, RLS, extensions, pinned models
 uv run python -m evals.run --suite golden      # required before any prompt, chunker or retrieval change
@@ -449,16 +449,19 @@ browser checks on every pull request. A daily read-only canary
 
 ## Documentation
 
+An index of every document, by topic, is in [docs/README.md](docs/README.md). How to set up, test and
+contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 | Document | What it is |
 |---|---|
-| [docs/Thesis-v3.pdf](docs/Thesis-v3.pdf) | Academic review, third edition (31 pages): 94 decisions, 33 laws in eight branches, seven suites with exact intervals, the verification receipt, the interface rebuilt for lawyers, grading by lawyers, a gateway defect the tests could not see, threats to validity |
-| [docs/Thesis-v3-esp.pdf](docs/Thesis-v3-esp.pdf) | The third edition in Spanish |
-| [docs/Thesis-v2.pdf](docs/Thesis-v2.pdf) | Academic review, second edition (27 pages): 64 decisions, 15 laws, five suites with exact intervals, agent features, a live data defect traced and fixed, threats to validity |
-| [docs/Thesis-v2-esp.pdf](docs/Thesis-v2-esp.pdf) | The second edition in Spanish |
-| [docs/Thesis.pdf](docs/Thesis.pdf) | Academic review, first edition (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
-| [docs/Thesis-esp.pdf](docs/Thesis-esp.pdf) | The first edition in Spanish |
-| [docs/PITCH.md](docs/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
-| [docs/LegalAI-System-Architecture.md](docs/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
+| [docs/research/thesis/Thesis-v3.pdf](docs/research/thesis/Thesis-v3.pdf) | Academic review, third edition (31 pages): 94 decisions, 33 laws in eight branches, seven suites with exact intervals, the verification receipt, the interface rebuilt for lawyers, grading by lawyers, a gateway defect the tests could not see, threats to validity |
+| [docs/research/thesis/Thesis-v3-esp.pdf](docs/research/thesis/Thesis-v3-esp.pdf) | The third edition in Spanish |
+| [docs/research/thesis/Thesis-v2.pdf](docs/research/thesis/Thesis-v2.pdf) | Academic review, second edition (27 pages): 64 decisions, 15 laws, five suites with exact intervals, agent features, a live data defect traced and fixed, threats to validity |
+| [docs/research/thesis/Thesis-v2-esp.pdf](docs/research/thesis/Thesis-v2-esp.pdf) | The second edition in Spanish |
+| [docs/research/thesis/Thesis.pdf](docs/research/thesis/Thesis.pdf) | Academic review, first edition (22 pages): context, business value, engineering, the 29 decisions and their evidence, evaluation, an end-to-end case and an honest conclusion on the project's value |
+| [docs/research/thesis/Thesis-esp.pdf](docs/research/thesis/Thesis-esp.pdf) | The first edition in Spanish |
+| [docs/product/PITCH.md](docs/product/PITCH.md) | The problem, the solution, why it can be trusted, the engineering spec and the current state |
+| [docs/architecture/LegalAI-System-Architecture.md](docs/architecture/LegalAI-System-Architecture.md) | The full design blueprint: data model, multi-tenancy, retrieval, prompts, validation. Opens with where the build departs from it |
 | [docs/engineering/architecture.md](docs/engineering/architecture.md) | Component map and the append-only log of the 94 architecture decisions (ADR) |
 | [docs/engineering/DEVELOPMENT.md](docs/engineering/DEVELOPMENT.md) | The non-negotiable invariants, every command, and the per-session workflow |
 | [docs/engineering/rag.md](docs/engineering/rag.md) | Chunker rules, retrieval defaults, and the citation validator specification |
@@ -466,15 +469,15 @@ browser checks on every pull request. A daily read-only canary
 | [docs/engineering/jurisdictions.md](docs/engineering/jurisdictions.md) | Jurisdiction catalog semantics and the predicate builder contract |
 | [docs/engineering/prompts.md](docs/engineering/prompts.md) | Prompt layers, versioning, pinning and injection rules |
 | [docs/engineering/style.md](docs/engineering/style.md) | Code, test and i18n conventions |
-| [docs/PLAN.md](docs/PLAN.md) | Workstreams and tasks from zero to demo, with a dated log of what was done |
-| [docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md) | The end-to-end labor case and how a lawyer reviews it |
+| [docs/planning/PLAN.md](docs/planning/PLAN.md) | Workstreams and tasks from zero to demo, with a dated log of what was done |
+| [docs/evaluation/EVALUACION-E2E.md](docs/evaluation/EVALUACION-E2E.md) | The end-to-end labor case and how a lawyer reviews it |
 | [evals/e2e/README.md](evals/e2e/README.md) | How to run an end-to-end case and build the review packet |
 | [evals/golden/README.md](evals/golden/README.md) | The golden set: schema, status and commands |
-| [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md) | Running the demo on one machine, with troubleshooting |
-| [docs/Brand.md](docs/Brand.md) | The source of truth for the interface: colour, type, components, screens |
-| [docs/RESEARCH.md](docs/RESEARCH.md) | Techniques proposed to close the review's weaknesses (applicability, faithfulness, calibrated refusal, statistics, retrieval, value study) to improve speed and precision, and to retrieve the law as of a date, with sources and ADR-031 to ADR-050 |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Future work in three horizons, and the anti-roadmap of what will not be built |
-| [docs/lessons-from-library-rag.md](docs/lessons-from-library-rag.md) | Lessons imported from the sibling project, and what was deliberately not imported |
+| [docs/operations/LOCAL_DEMO.md](docs/operations/LOCAL_DEMO.md) | Running the demo on one machine, with troubleshooting |
+| [docs/design/Brand.md](docs/design/Brand.md) | The source of truth for the interface: colour, type, components, screens |
+| [docs/research/RESEARCH.md](docs/research/RESEARCH.md) | Techniques proposed to close the review's weaknesses (applicability, faithfulness, calibrated refusal, statistics, retrieval, value study) to improve speed and precision, and to retrieve the law as of a date, with sources and ADR-031 to ADR-050 |
+| [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md) | Future work in three horizons, and the anti-roadmap of what will not be built |
+| [docs/research/lessons-from-library-rag.md](docs/research/lessons-from-library-rag.md) | Lessons imported from the sibling project, and what was deliberately not imported |
 | [docs/engineering/procedures/](docs/engineering/procedures/) | Working procedures: eval runner, prompt lab, decision records, legal chunking, onboarding a jurisdiction, running the golden suite |
 | [LICENSE](LICENSE) | Proprietary, all rights reserved |
 
@@ -488,23 +491,43 @@ and the law use.
 
 ## Repository map
 
-| Path | Contents |
-|---|---|
-| `app/api/` | Thin FastAPI routers: auth, session validation, delegation |
-| `app/rag/` | Jurisdiction predicate, hybrid search, fusion, gate, context assembly |
-| `app/validation/` | Citation parser, verbatim and coverage checks, decree-list check, typed records (Dossier Builder), regeneration loop |
-| `app/prompts/` | Versioned prompt layers, pinned by hash |
-| `app/ingestion/` | Legal-structure grammars, chunker, reform watcher, firm documents, source canary |
-| `app/news/` | The legal news feed: sources, fixed-rule scoring, pipeline |
-| `app/chat/` | The conversation turn (retrieve, generate, validate), the key-points sheet, impact notes and the verification receipt |
-| `app/agents/` | Code-orchestrated pipelines: comparisons across states, background runs, debates, the planner (off) |
-| `app/lan/` | LAN mode: the gateway and paired devices |
-| `app/corpus/` | Reading the corpus without a model: reform lineage and the brief verifier's grammar |
-| `app/db/` | Models, RLS policy templates, migrations |
-| `app/orchestration/` | Model profiles, pinned model ids, clients |
-| `evals/` | Golden suite, threshold calibration, review sheets, end-to-end cases, run records |
-| `web/` | Next.js app, unit guards, browser tests and the screenshot script |
-| `docs/` | Design, plan, roadmap, brand rules, screenshots (`docs/img/`) |
+```text
+app/                    the backend (Python 3.12, FastAPI); run from the repo root, never installed
+  api/                  thin routers: auth, session validation, delegation (no business logic)
+  rag/                  jurisdiction predicate, hybrid search, fusion, rerank, tau gate, context assembly
+  validation/           citation parser, verbatim / coverage / decree-list checks, typed records, regeneration loop
+  prompts/              versioned prompt layers (core, workflow, persona, session), pinned by hash in manifest.yaml
+  orchestration/        model profiles, pinned model ids, LLM clients behind task aliases
+  chat/                 the conversation turn, key-points sheet, impact notes, verification receipt
+  agents/               code-orchestrated pipelines: comparisons, background runs, debates, planner (off)
+  ingestion/            parser, legal grammars, chunker, embedder, reform watcher, canary, firm documents
+  corpus/               reading the corpus without a model: reform lineage, the brief verifier's grammar, regimes
+  news/                 the legal news feed: sources, fixed-rule scoring, pipeline
+  db/                   SQLAlchemy models, RLS policy templates, Alembic migrations
+  tenancy/              firms, seats and accounts; the registry of tenant data stores (offboarding)
+  lan/                  LAN mode: the gateway and paired devices
+  observability/ ops/   traces; ADR tripwires as alerts
+  storage/              object storage keyed by tenant
+  main.py settings.py   the API app; typed settings validated at startup
+  doctor.py             executable invariants (python -m app.doctor)
+  accounts.py demo.py   operator commands: firms and users; the demo account
+tests/                  pytest, one package per area of app/ (api, rag, validation, ingestion, reforms, db,
+                        tenancy, ...) plus shared fakes and fixtures; see CONTRIBUTING.md
+evals/                  golden suites, probe sets, tau calibration, replay, review sheets, end-to-end cases;
+  runs/                 run records cited by the decision log (most runs are scratch and ignored)
+web/                    Next.js app: src/, unit guards (tests/), browser checks and screenshot script (e2e/)
+docs/                   documentation by topic; index in docs/README.md
+  engineering/          the rules, the decision log (ADR) and the procedures: the tracked source of the
+                        agent's local .claude/ copy (scripts/sync_agent_docs.py)
+scripts/                developer tools (dev-up.ps1, sync_agent_docs.py, mutation_check.py);
+  corpus/               extraction and declared preparation of official texts; see scripts/README.md
+  embed_adapt/          the embedder-adaptation experiment of ADR-046 (rejected, kept to re-test)
+config/                 pinned models, measurements, the calibrated tau
+data/corpus/            MANIFEST.md and SHA256SUMS of the official sources (the texts themselves are not committed)
+docker/initdb/          database roles and extensions created at first start
+docker-compose.yml      PostgreSQL 16 + pgvector and Redis, loopback only
+Iniciar / Detener Legal AI.cmd   double-click launchers for non-technical users (wrap scripts/dev-up.ps1)
+```
 
 ## Known limits
 
@@ -520,7 +543,7 @@ and the law use.
   firm's own contract fell just under it in the end-to-end case. The same threshold gives the same rates on
   the current index (ADR-007), and requiring a second fragment above it separates worse.
 - A citation can be real and verified yet point to an article that does not govern the case. Only a
-  lawyer's review catches that today ([docs/EVALUACION-E2E.md](docs/EVALUACION-E2E.md)). Code catches two
+  lawyer's review catches that today ([docs/evaluation/EVALUACION-E2E.md](docs/evaluation/EVALUACION-E2E.md)). Code catches two
   narrow cases: an LFT article from a special or collective regime cited for an ordinary relationship
   (ADR-031, a warning), and a decree credited with a change its own list does not make (ADR-051).
 - Rebuilding the index after a chunker change takes about 15 minutes on this machine (ADR-006); on Windows the

@@ -45,7 +45,7 @@
   Tighter option for the enterprise tier: signed context verified in-database (future ADR).
 - Object storage: `s3://bucket/{tenant_id}/...` with IAM policy mirroring RLS. Presigned URLs only.
 - LiteLLM budgets/rate limits keyed by tenant_id (team = tenant).
-- REQUIRED TEST: `tests/test_tenant_isolation.py` seeds tenants A/B with overlapping content and
+- REQUIRED TEST: `tests/tenancy/test_tenant_isolation.py` seeds tenants A/B with overlapping content and
   asserts zero cross-tenant rows in retrieval results AND in raw SQL under each context. CI-blocking.
 - Tenant erasure/offboarding enumerates EVERY store holding tenant data from one registry:
   Postgres tables, `s3://bucket/{tenant_id}/`, Redis keys/caches, Langfuse traces, LiteLLM

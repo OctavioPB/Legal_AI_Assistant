@@ -8,7 +8,7 @@ Los PDFs viven en `raw/` (ignorado por git); `SHA256SUMS` fija los bytes ingerid
 | CCF.pdf, CPF.pdf | diputados.gob.mx/LeyesBiblio/pdf/{CCF,CPF}.pdf | MX federal |
 | CC_NL.pdf | hcnl.gob.mx (Código Civil para el Estado de Nuevo León) | MX-NL |
 | REG_JUSTICIA_CIVICA_MTY.pdf | monterrey.gob.mx/pdf/reglamentos/1/Reglamento_de_Justicia_Civica_Municipal_de_Monterrey_Nuevo_Leon.pdf (39 pp.; sustituye al Reglamento de Policía y Buen Gobierno, abrogado según dictamen de cabildo 2026) | MX-NL / Monterrey |
-| CA_LABOR_CODE.txt | Extraído de `downloads.leginfo.legislature.ca.gov/pubinfo_2025.zip` (volcado oficial, 2026-11-01): `LAW_SECTION_TBL` con `LAW_CODE=LAB`, `ACTIVE_FLG=Y`, 2 636 secciones en orden natural (versión vigente por fecha; ver scripts/extract_ca_code.py), con cabeceras Division/Title/Part/Chapter/Article | US-CA |
+| CA_LABOR_CODE.txt | Extraído de `downloads.leginfo.legislature.ca.gov/pubinfo_2025.zip` (volcado oficial, 2026-11-01): `LAW_SECTION_TBL` con `LAW_CODE=LAB`, `ACTIVE_FLG=Y`, 2 636 secciones en orden natural (versión vigente por fecha; ver scripts/corpus/extract_ca_code.py), con cabeceras Division/Title/Part/Chapter/Article | US-CA |
 | REG_ADMIN_MTY.pdf | monterrey.gob.mx/pdf/reglamentos/1/ (Reglamento de la Administración Pública Municipal) | MX-NL / Monterrey |
 
 Nota: leginfo.legislature.ca.gov y Justia devuelven 403 a descargas automáticas; no se evadió el bloqueo, se usó el volcado oficial. El .zip (1.2 GB) se borró tras extraer.
@@ -30,7 +30,7 @@ respetado; ningún bloqueo se evadió. Revisión pendiente por una persona: los 
 | FL_LABOR.txt | Online Sunshine (leg.state.fl.us), capítulos 448 (General Labor Regulations), 450 (Child Labor) y 760 (Civil Rights), Florida Statutes 2026 (96 secciones) | US-FL | 2026 |
 | AZ_LABOR.txt | azleg.gov, una página por sección del título 23, capítulo 2, artículos 7, 8 y 8.1 (23-350 a 23-381: salarios, salario mínimo, días de enfermedad pagados); robots.txt pide `Crawl-delay: 120`, respetado (30 páginas en ~1 h) | US-AZ | 2026 |
 
-Los textos de EE. UU. se convierten con `scripts/extract_us_statutes.py` al formato del volcado de California
+Los textos de EE. UU. se convierten con `scripts/corpus/extract_us_statutes.py` al formato del volcado de California
 (`Division … Title … Part … Chapter … Article …` y `§ N.`); se descartan las notas de historia legislativa
 («Acts 1993…», «History.—»), como en California.
 
@@ -101,7 +101,7 @@ procedimientos civiles, fiscal, electoral y procedimiento administrativo.
 | Aguascalientes | congresoags.gob.mx, `agenda_legislativa/leyes/descargarPdf/<id>` | PDF | 6 leyes (sin ley de procedimiento administrativo propia en el listado) |
 | Estado de México | legislacion.edomex.gob.mx, `files/pdf/{cod,ley}/vig/*.pdf` | PDF | numeración por libro («Artículo 2.345»): la gramática la lee (ADR-095) |
 | Querétaro | site.legislaturaqueretaro.gob.mx/CloudPLQ/InvEst (enlazado desde legislaturaqueretaro.gob.mx, que solo responde por http) | PDF | cada PDF abre con una «Ficha genealógica»; sin fecha de última reforma legible |
-| Baja California Sur | cbcs.gob.mx/LEYES-BCS/*.doc | Word 97 | convertidos con LibreOffice a texto; la Constitución imprime «1o.-» sin la palabra «Artículo»: `scripts/prep_mx_state_text.py bare-articles` la restituye (189 encabezados) |
+| Baja California Sur | cbcs.gob.mx/LEYES-BCS/*.doc | Word 97 | convertidos con LibreOffice a texto; la Constitución imprime «1o.-» sin la palabra «Artículo»: `scripts/corpus/prep_mx_state_text.py bare-articles` la restituye (189 encabezados) |
 | Zacatecas | congresozac.gob.mx/65/ley&cual=<id>&tipo=pdf | PDF | incluye el Código Familiar |
 | Yucatán | congresoyucatan.gob.mx/storage/... | PDF y RTF | cada archivo trae el decreto de expedición, su exposición de motivos y a veces un índice antes del texto vigente: `prep_mx_state_text.py yucatan` los quita (no son ley); el Código de Procedimientos Civiles en PDF es un escaneo y se tomó el RTF oficial |
 | Mérida (municipal) | portalciudadano.merida.gob.mx/regulaciones_archivos/<id>/... | PDF | Bando de Policía y Gobierno, Reglamento de Construcciones; www.merida.gob.mx responde con un desafío anti-bots: no se usó |
@@ -114,11 +114,11 @@ registra y no se evade; una persona puede traer los códigos a `data/corpus/inbo
 
 | Jurisdicción | Fuente oficial | Extracción |
 |---|---|---|
-| Federal: Constitución | archives.gov/founding-docs (tres transcripciones; Crawl-delay 10 respetado) | `scripts/extract_us_constitution.py` |
-| Federal: U.S. Code y reglas | uscode.house.gov, release point 119-149 (23 nov 2026), USLM XML: títulos 5 (APA), 8 cap. 12 (INA), 18 parte I, 18a (FRCrP), 26 subtítulo A, 28a (FRCP, FRE), 29 (NLRA, FLSA), 42 cap. 21 (§§ 1981-1996, Título VII), 52 | `scripts/extract_uscode.py` |
-| California | volcado oficial `pubinfo_2025.zip` (1.3 GB, una petición, borrado tras extraer): CONS, CIV, FAM, PEN, CCP, COM, ELEC, RTC (§§ 6001-7176, 17001-19802, 23001-25141), GOV (§§ 11340-11529, APA) | `scripts/extract_ca_code.py [--sections]`, `scripts/extract_ca_constitution.py` |
-| Texas | tcss.legis.texas.gov/resources/Zips: CN, PE, FA, CP, BC, EL, TX, CR | `scripts/extract_us_statutes.py tx --prefix` |
-| Florida | leg.state.fl.us, un capítulo por página (53 capítulos) y la Constitución en una página | `extract_us_statutes.py fl`, `scripts/extract_fl_constitution.py` |
+| Federal: Constitución | archives.gov/founding-docs (tres transcripciones; Crawl-delay 10 respetado) | `scripts/corpus/extract_us_constitution.py` |
+| Federal: U.S. Code y reglas | uscode.house.gov, release point 119-149 (23 nov 2026), USLM XML: títulos 5 (APA), 8 cap. 12 (INA), 18 parte I, 18a (FRCrP), 26 subtítulo A, 28a (FRCP, FRE), 29 (NLRA, FLSA), 42 cap. 21 (§§ 1981-1996, Título VII), 52 | `scripts/corpus/extract_uscode.py` |
+| California | volcado oficial `pubinfo_2025.zip` (1.3 GB, una petición, borrado tras extraer): CONS, CIV, FAM, PEN, CCP, COM, ELEC, RTC (§§ 6001-7176, 17001-19802, 23001-25141), GOV (§§ 11340-11529, APA) | `scripts/corpus/extract_ca_code.py [--sections]`, `scripts/corpus/extract_ca_constitution.py` |
+| Texas | tcss.legis.texas.gov/resources/Zips: CN, PE, FA, CP, BC, EL, TX, CR | `scripts/corpus/extract_us_statutes.py tx --prefix` |
+| Florida | leg.state.fl.us, un capítulo por página (53 capítulos) y la Constitución en una página | `extract_us_statutes.py fl`, `scripts/corpus/extract_fl_constitution.py` |
 | Arizona | azleg.gov, una página por sección, `Crawl-delay: 120` respetado | selección acotada (Declaración de Derechos y secciones centrales por rama): los títulos completos tomarían días |
 
 ## Ampliación 2026-12-02: cinco estados, Tijuana, León, Illinois, Washington y New Mexico (ADR-096)
@@ -133,7 +133,7 @@ administrativo. Revisión pendiente por una persona: términos de uso y fechas d
 |---|---|---|---|
 | Coahuila | congresocoahuila.gob.mx/transparencia/03/Leyes_Coahuila/coaNN.pdf (lista estática) | PDF | el Código Civil imprime sus artículos derogados seguidos en una línea: `prep_mx_state_text.py repealed-run` (434 encabezados); el Código Penal escribe «Artículo 21 (Título)»: `titled-articles` (474) |
 | Sinaloa | gaceta.congresosinaloa.gob.mx:3001/pdfs/leyes/Ley_<id>.pdf; lista: `api/obtenerLeyes` de la Gaceta (servicio de la página) | PDF | la Constitución escribe «Art. 1º El…»: la gramática lo lee (ordinal «º», no el signo de grados) |
-| Chiapas | congresochiapas.gob.mx/new/Info-Parlamentaria/LEY_00NN.pdf (tabla en la página de legislación vigente) | PDF | el Código Penal y el Fiscal ponen la nota de reforma antes del encabezado en la misma línea: `leading-notes` (119 y 85); Docling mezcló líneas de dos artículos en el Código Civil: el Civil, el de Procedimientos Civiles y la Constitución se leyeron de la capa de texto del propio PDF con `scripts/pdf_text_layer.py` |
+| Chiapas | congresochiapas.gob.mx/new/Info-Parlamentaria/LEY_00NN.pdf (tabla en la página de legislación vigente) | PDF | el Código Penal y el Fiscal ponen la nota de reforma antes del encabezado en la misma línea: `leading-notes` (119 y 85); Docling mezcló líneas de dos artículos en el Código Civil: el Civil, el de Procedimientos Civiles y la Constitución se leyeron de la capa de texto del propio PDF con `scripts/corpus/pdf_text_layer.py` |
 | Sonora | gestion.api.congresoson.gob.mx (servicio público del Congreso: `publico/ley`, `publico/descarga?uuid=`) | PDF y Word | los PDF de la Constitución, el Código Penal, el Fiscal y la ley electoral traen la capa de texto con la codificación rota («Art'culo»): se usaron los Word oficiales de la misma versión |
 | Tamaulipas | congresotamaulipas.gob.mx/Parlamentario/Archivos/{Codigos,Leyes}/*.docx | Word | la Constitución no tiene enlace en el sitio del Congreso: no se cargó |
 | Tijuana (municipal) | apps.tijuana.gob.mx/NormatividadPublico (lista), tijuana.gob.mx/normatividad/documentos/Reglamentos/*.pdf | PDF | Bando de Policía y Gobierno, Reglamento de la Ley de Edificaciones, Reglamento de Justicia |
@@ -195,7 +195,7 @@ términos de uso y fechas de vigencia.
 | Entidad | Fuente oficial | Formato | Notas |
 |---|---|---|---|
 | Nayarit | congresonayarit.gob.mx/wp-content/uploads/QUE_HACEMOS/LEGISLACION_ESTATAL/{constitucion,codigos,leyes}/<nombre>.pdf (nombres fijos; robots.txt no responde reglas) | PDF | la fecha de reforma se lee de «ÚLTIMA ENMIENDA PUBLICADA EN EL PERIODICO OFICIAL: D DE MES DE AAAA» (el Código Penal escribe «PÉRIODICO»); el Código Penal vigente es `codigo_penal_nuevo-1.pdf`, no el abrogado; el Código Fiscal (2022) no imprime enmiendas: su etiqueta es su publicación. Preparación declarada `nayarit`: quita los encabezados de página («Poder Legislativo del Estado de Nayarit», «Secretaría General») y el índice final; «T R A N S I T O R I O S» y «ARTÍCULOS TRANSITORIOS:» pasan a «TRANSITORIOS»; tras la «NOTA DE EDITOR» que transcribe los transitorios de los decretos de reforma, cada línea «P.O. D DE MES DE AAAA.» abre su propio bloque de transitorios (sin ello, un «ARTICULO 10.-» de un decreto abría el art. 10 de la Constitución y se tragaba ~124 000 caracteres de transitorios). Por la preparación, todas son inbox-only |
-| Morelos | marcojuridico.morelos.gob.mx/documentos/<id>/download, la compilación de la Consejería Jurídica (robots.txt 404 = permitido). Ids: Constitución 3 (el 2 es el decreto de erección del Estado), Código Civil 1778, Familiar 1782, Procesal Civil 1776, Procesal Familiar 1774, Penal 1815, Fiscal 1773, de Instituciones y Procedimientos Electorales 1781, Ley de Procedimiento Administrativo 2734 | PDF | preparación declarada `morelos` (scripts/prep_mx_state_text.py): quita el pie de página de la Consejería (también pegado a mitad de línea), el asterisco de los encabezados reformados («ARTÍCULO *4.-», «ARTÍCULO *1365 PRESCRIPCIÓN», «Artículo *506:», «ARTÍULO»), las observaciones, historia de reformas y exposición de motivos antes del código, y cada bloque «NOTAS:» que cita la redacción anterior («Antes decía: …»), hasta el siguiente encabezado; la redacción superada no es ley vigente y el control de citas textuales la aceptaría. Comparado artículo por artículo contra la capa de texto del PDF: ningún texto vigente perdido. El encabezado «Última Reforma» de varios archivos dice «Texto Original» aunque el archivo trae reformas: esas versiones llevan como etiqueta la fecha de descarga. Por la preparación, todas son inbox-only |
+| Morelos | marcojuridico.morelos.gob.mx/documentos/<id>/download, la compilación de la Consejería Jurídica (robots.txt 404 = permitido). Ids: Constitución 3 (el 2 es el decreto de erección del Estado), Código Civil 1778, Familiar 1782, Procesal Civil 1776, Procesal Familiar 1774, Penal 1815, Fiscal 1773, de Instituciones y Procedimientos Electorales 1781, Ley de Procedimiento Administrativo 2734 | PDF | preparación declarada `morelos` (scripts/corpus/prep_mx_state_text.py): quita el pie de página de la Consejería (también pegado a mitad de línea), el asterisco de los encabezados reformados («ARTÍCULO *4.-», «ARTÍCULO *1365 PRESCRIPCIÓN», «Artículo *506:», «ARTÍULO»), las observaciones, historia de reformas y exposición de motivos antes del código, y cada bloque «NOTAS:» que cita la redacción anterior («Antes decía: …»), hasta el siguiente encabezado; la redacción superada no es ley vigente y el control de citas textuales la aceptaría. Comparado artículo por artículo contra la capa de texto del PDF: ningún texto vigente perdido. El encabezado «Última Reforma» de varios archivos dice «Texto Original» aunque el archivo trae reformas: esas versiones llevan como etiqueta la fecha de descarga. Por la preparación, todas son inbox-only |
 
 **Ciudad de México sigue sin cargarse** (revisado de nuevo el 2026-12-07): el robots.txt de data.consejeria.cdmx.gob.mx
 prohíbe `/images/`, donde están los PDF de los códigos, y congresocdmx.gob.mx falla su verificación TLS. No se evade.
@@ -216,7 +216,7 @@ tablas de manzanas catastrales dentro de transitorios, sin capa de texto: no se 
 reformas impresas). No se entregaron el Código de Instituciones y Procedimientos Electorales ni la Ley de
 Procedimiento Administrativo: esos ramos quedan sin ley local de la Ciudad.
 
-Preparación declarada `cdmx` (scripts/prep_mx_state_text.py): solo saltos de línea y encabezados «TRANSITORIOS»
+Preparación declarada `cdmx` (scripts/corpus/prep_mx_state_text.py): solo saltos de línea y encabezados «TRANSITORIOS»
 (ninguna palabra cambia, comparado palabra por palabra): la Constitución imprime «ARTÍCULO 8 CIUDAD EDUCADORA ...»
 (número y título sin «.-») y a veces lo pega a su capítulo; el Código de Procedimientos Civiles imprime «ARTICULO 33
 (DEROGADO, ...)», pega el encabezado del artículo siguiente al final de la nota de reforma («... (REFORMADO, G.O. 10
@@ -245,7 +245,7 @@ fechas de vigencia.
 | Baja California | congresobc.gob.mx/Documentos/ProcesoParlamentario/Leyes/TOMO_<n>/<fecha>_<NOMBRE>.PDF; la lista sale de la página de leyes con su selector (constitución = 4, leyes = 1, códigos = 2), como en ADR-069 | PDF | `glued-articles` en Penal y la ley electoral. Inbox-only |
 | Michoacán | congresomich.gob.mx/file/<NOMBRE>-REF-<fecha>.pdf (solo http, como su Código Civil) | PDF | `glued-articles` en el Código de Justicia Administrativa. Inbox-only |
 | Chihuahua | Constitución: www.congresochihuahua.gob.mx/biblioteca/constitucion/archivosConstitucion/actual.pdf; códigos y leyes: www.congresochihuahua2.gob.mx/biblioteca/{codigos,leyes}/archivos…/<n>.pdf (números fijos) | PDF | robots.txt de congresochihuahua2: `User-agent: *` sin prohibiciones. El de congresochihuahua.gob.mx permite `*` fuera de carpetas técnicas pero **prohíbe por nombre a rastreadores de IA** (GPTBot, ChatGPT-User, OAI-SearchBot, meta-externalagent y otros); el lector usa un User-Agent genérico y no es ninguno de ellos, pero una persona debe revisar si el sitio admite este uso. `glued-articles` en Procedimientos Civiles y Procedimientos Familiares. Límites conocidos: el art. 257 del Código Civil se imprime sin «Artículo»; los rangos derogados («ARTÍCULOS 379 al 383 Bis. Derogados») quedan como una unidad |
-| Veracruz | legisver.gob.mx/leyes/LeyesPDF/<NOMBRE><fecha>.pdf (el sitio volvió a responder el 2026-12-08; un nombre nuevo por reforma) | PDF | Docling pega los artículos 2 a 9 de Procedimientos Civiles en un solo elemento de lista: los siete textos se leen de la capa de texto del PDF (`scripts/pdf_text_layer.py`) con la preparación `veracruz`, que deja una vez el encabezado de página del Congreso («H. CONGRESO DEL ESTADO DE VERACRUZ … Última Actualización …») y pone en su línea los encabezados sin «.-»; comparado palabra por palabra, solo cambian ese encabezado y la puntuación de cuatro «TRANSITORIOS.». Inbox-only |
+| Veracruz | legisver.gob.mx/leyes/LeyesPDF/<NOMBRE><fecha>.pdf (el sitio volvió a responder el 2026-12-08; un nombre nuevo por reforma) | PDF | Docling pega los artículos 2 a 9 de Procedimientos Civiles en un solo elemento de lista: los siete textos se leen de la capa de texto del PDF (`scripts/corpus/pdf_text_layer.py`) con la preparación `veracruz`, que deja una vez el encabezado de página del Congreso («H. CONGRESO DEL ESTADO DE VERACRUZ … Última Actualización …») y pone en su línea los encabezados sin «.-»; comparado palabra por palabra, solo cambian ese encabezado y la puntuación de cuatro «TRANSITORIOS.». Inbox-only |
 
 Otros límites conocidos: Penal de Nuevo León, arts. 257, 332 y 349 (texto en mayúsculas leído como encabezado); Fiscal
 de Nuevo León, art. 207 («ARTICULO 207 (DEROGADO…» sin punto); electoral de Jalisco, art. 50 (sin punto); Penal de
@@ -273,7 +273,7 @@ los dejó en `data/corpus/inbox/`; el programa no descargó nada. Todos inbox-on
 | Código Procesal Administrativo para el Estado de San Luis Potosí | PDF | 2024-09-18 | |
 | Código de Procedimientos Civiles para el Estado de San Luis Potosí | Word (.doc), convertido con LibreOffice a UTF-8 | 2019-11-12 (nombre del archivo) | |
 
-Preparación declarada `slp` (`scripts/prep_mx_state_text.py`): Docling entrega los acentos descompuestos (NFC los
+Preparación declarada `slp` (`scripts/corpus/prep_mx_state_text.py`): Docling entrega los acentos descompuestos (NFC los
 compone) y rompe algunos encabezados («ARTCULO», «ART 12.-», «ART.-5.-», «ART. 7 · .-»); la regla solo recompone
 acentos y restaura esas palabras. No cargados: el Código de Procedimientos Penales (2017; lo sustituye el CNPP federal)
 y la ley electoral, que no se entregó.
@@ -298,8 +298,8 @@ exacta de cada una.
 
 Aceptación de cada ley: los bytes del archivo oficial son los de la semilla (`watch --only KEY --dry-run`) y la
 preparación declarada sobre una lectura nueva del archivo guardado da el checksum de la versión en uso
-(`scripts/verify_prep.py KEY`). Resultado: 22 de 23 (fase 1), 9 de 9 (fase 2) y 15 de 15 (fase 3); CC_DGO difiere solo en
-líneas de regla de tabla de su lectura actual. Informe: `docs/reports/freshness-2026-12-09-after-phase-3.md`.
+(`scripts/corpus/verify_prep.py KEY`). Resultado: 22 de 23 (fase 1), 9 de 9 (fase 2) y 15 de 15 (fase 3); CC_DGO difiere solo en
+líneas de regla de tabla de su lectura actual. Informe: `docs/operations/reports/freshness-2026-12-09-after-phase-3.md`.
 
 ## Vigilancia sin descarga 2026-12-10 (ADR-114, fase 4 del ADR-111)
 

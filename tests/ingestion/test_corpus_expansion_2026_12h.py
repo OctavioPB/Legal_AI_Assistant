@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _prep():  # type: ignore[no-untyped-def]
     spec = importlib.util.spec_from_file_location(
-        "prep_mx_state_text", ROOT / "scripts" / "prep_mx_state_text.py"
+        "prep_mx_state_text", ROOT / "scripts" / "corpus" / "prep_mx_state_text.py"
     )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)

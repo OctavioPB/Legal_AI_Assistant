@@ -96,8 +96,17 @@ def provisioner_engine(settings: Settings, migrated_db: str) -> Iterator[Engine]
 
 
 @pytest.fixture(autouse=True)
-def clean_data(admin_engine: Engine) -> Iterator[None]:
-    """Every test starts from the migrated baseline (catalogs + PUBLIC_CORPUS tenant only)."""
+def clean_data(db_cleanup: None) -> None:
+    """Every test starts from the migrated baseline (catalogs + PUBLIC_CORPUS tenant only).
+
+    A package of pure-logic suites overrides this with `pure_package_clean_data`, which still runs
+    the cleanup for any of its tests that use the database (ADR-116).
+    """
+
+
+@pytest.fixture
+def db_cleanup(admin_engine: Engine) -> Iterator[None]:
+    """Truncates every data table after the test."""
     yield
     with admin_engine.begin() as conn:
         # replica role disables user triggers (audit_log is append-only even for the owner).

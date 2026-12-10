@@ -5,7 +5,8 @@
 For each argument of the case (`case.rounds[*].text` and `case.debate_arguments`), it creates a case
 conversation with the case's facts, runs one debate of `--rounds` rounds through the real API and
 model, and records every step with its validator verdicts. Nothing is graded for legal quality here
-(that is the lawyer's job, docs/EVALUACION-E2E.md); the summary reports only what code can count:
+(that is the lawyer's job, docs/evaluation/EVALUACION-E2E.md); the summary reports only what code
+can count:
 
 - steps answered / refused / not run, rounds completed, why each debate stopped, seconds;
 - citations: invalid ids caught and regenerated, and invalid ids in a DELIVERED answer (must be 0);

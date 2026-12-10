@@ -39,7 +39,7 @@ def test_a_letter_suffix_and_a_range_in_text_are_unchanged() -> None:
 
 
 def test_a_reference_to_a_hyphenated_article_resolves_to_its_own_stem() -> None:
-    from tests.test_verify_extract import refs
+    from tests.corpus.test_verify_extract import refs
 
     assert refs(
         "artículo 58-10 de la Ley Federal de Procedimiento Contencioso Administrativo."

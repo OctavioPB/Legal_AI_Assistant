@@ -1,6 +1,6 @@
 // Screenshots for the README (not a test). Signs in with the demo account (../.demo-credentials, never
 // committed) against the running local app and saves PNGs of the main screens, from the sample data of
-// the fictional E2E-LAB-01 case (docs/EVALUACION-E2E.md).
+// the fictional E2E-LAB-01 case (docs/evaluation/EVALUACION-E2E.md).
 //   node e2e/readme-shots.mjs <out-dir>        (BASE_URL defaults to http://127.0.0.1:3100)
 // Needs the API (:8000) and the built web app (:3100) running; takes no model call.
 import { readFileSync, mkdirSync } from "node:fs";

@@ -5,7 +5,7 @@
 - Stacking semantics: municipal selection ⇒ include its state + federal. State ⇒ + federal.
   NEVER include sibling states/municipalities. Federal-only sessions see federal only.
 - All predicate logic lives in `app/rag/jurisdiction.py::build_jurisdiction_predicate()`.
-  Property tests in `tests/test_jurisdiction_predicate.py` enumerate: (a) no sibling leakage,
+  Property tests in `tests/rag/test_jurisdiction_predicate.py` enumerate: (a) no sibling leakage,
   (b) stacking correctness, (c) US/MX symmetry, (d) is_current default.
 - Cross-jurisdiction questions: do not silently widen scope. The assistant tells the user to
   change the jurisdiction selector. Widening is a user action, never an inference.
