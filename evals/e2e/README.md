@@ -52,4 +52,4 @@ read on the same page (the «Revisiones recibidas» panel, visible to the owner)
    `authored_by: ai-draft` and `reviewed_by: <lawyer>`.
 2. Each «No» on «¿Esta fuente dice lo que la respuesta le atribuye?» is a fidelity error: it is recorded with its
    citation and used to measure improvement (the validator proves provenance, not fidelity; blueprint §12).
-3. The results are noted in `docs/PLAN.md` with the date and the run id.
+3. The results are noted in `docs/planning/PLAN.md` with the date and the run id.

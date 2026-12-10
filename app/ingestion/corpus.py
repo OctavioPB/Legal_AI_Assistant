@@ -160,7 +160,7 @@ CORPUS: tuple[CorpusDoc, ...] = (
     # ADR-095 (2026-12-01): six more states and Merida, by branch: constitution, civil (and family),
     # criminal, civil procedure, fiscal, electoral and administrative procedure, from the official
     # congress sites only (MANIFEST.md). Baja California Sur (Word files), Yucatan (front matter
-    # removed by scripts/prep_mx_state_text.py) and Merida (a new file name per reform) are
+    # removed by scripts/corpus/prep_mx_state_text.py) and Merida (a new file name per reform) are
     # inbox-only. Mexico City is not loaded: the Consejeria's robots.txt disallows its files and the
     # Congress' host fails its TLS check (recorded, never evaded).
     CorpusDoc("CONST_AGS", "text", "MX", "AGS", "CONSTAGS", "es", "ley",
@@ -1052,7 +1052,7 @@ CORPUS: tuple[CorpusDoc, ...] = (
     # ADR-095 (2026-12-01): US law for every branch the Mexican corpus covers. Federal: the
     # Constitution (archives.gov), the United States Code titles and federal rules from the Law
     # Revision Counsel's release point 119-149 (uscode.house.gov, USLM XML,
-    # scripts/extract_uscode.py).
+    # scripts/corpus/extract_uscode.py).
     # California from the leginfo bulk dump, Texas from its code zips, Florida from Online Sunshine;
     # all inbox-only (a zip, a dump or many pages: a new version is brought to the inbox).
     CorpusDoc("US_CONST", "raw", "US", "FED", "CONST", "en", "statute",
@@ -1234,7 +1234,7 @@ CORPUS: tuple[CorpusDoc, ...] = (
     # ADR-096 (2026-12-02): Washington (the Legislature's file server lawfilesext.leg.wa.gov,
     # one file per section), Illinois (www.ilga.gov/ftp/ILCS, one file per section, crawl-delay
     # 10 s) and New Mexico (NMOneSource of the Compilation Commission, one PDF per chapter);
-    # many files per law, so all inbox-only (scripts/extract_us_statutes.py wa|wa-const|il|nm).
+    # many files per law, so all inbox-only (scripts/corpus/extract_us_statutes.py wa|wa-const|il|nm).
     CorpusDoc("WA_CONST", "raw", "US", "WA", "CONST", "en", "statute",
               "Washington State Constitution",
               ("US", "state", "WA", None), ('constitutional',),

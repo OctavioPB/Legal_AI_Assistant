@@ -77,13 +77,15 @@ ignore_missing_imports = true
 "app/db/models.py" = ["E501"]
 "tests/*.py" = ["E501", "RUF012", "SIM117", "S608"]
 # imports the `corpus` fixture from test_retrieval and uses it as a parameter name
-"tests/test_chat_service.py" = ["F811"]
-"tests/test_api.py" = ["F811"]
-"tests/test_conversations.py" = ["F811"]  # pytest fixtures imported by name
-"tests/test_lawyer_features.py" = ["F811"]  # pytest fixtures imported by name
-"tests/test_explicit_reference.py" = ["F811"]  # pytest fixtures imported by name
-"tests/test_model_profiles.py" = ["F811", "RUF028", "RUF059", "E501"]  # fixtures by name; table-style dicts
+"tests/chat/test_chat_service.py" = ["F811"]
+"tests/api/test_api.py" = ["F811"]
+"tests/api/test_conversations.py" = ["F811"]  # pytest fixtures imported by name
+"tests/api/test_lawyer_features.py" = ["F811"]  # pytest fixtures imported by name
+"tests/rag/test_explicit_reference.py" = ["F811"]  # pytest fixtures imported by name
+"tests/orchestration/test_model_profiles.py" = ["F811", "RUF028", "RUF059", "E501"]  # fixtures by name; table-style dicts
 "app/doctor.py" = ["E501"]
+# the registry of official sources: one URL per line reads better than a wrapped string
+"app/ingestion/corpus.py" = ["E501"]
 "evals/probes/make_probes.py" = ["E501"]
 "evals/run.py" = ["E501", "RUF028"]  # report lines read better unwrapped
 "evals/review_sheet.py" = ["E501"]

@@ -268,9 +268,10 @@ _SUBS = r"(?P<subs>(?:\([a-z0-9]{1,4}\))*)"
 _SUBS2 = r"(?P<subs2>(?:\([a-z0-9]{1,4}\))*)"
 
 
-# How many "(x)" levels of a reference exist as units (scripts/extract_us_statutes.py): Arizona's
-# sections are whole units (A./1. are not markers), Florida keeps only its subsections "(1)" (its
-# "(a)" and "1." are joined to them). A deeper reference resolves to the unit that holds it.
+# How many "(x)" levels of a reference exist as units (scripts/corpus/extract_us_statutes.py):
+# Arizona's sections are whole units (A./1. are not markers), Florida keeps only its subsections
+# "(1)" (its "(a)" and "1." are joined to them). A deeper reference resolves to the unit that
+# holds it.
 _US_SUB_DEPTH = {"AZ_LABOR": 0, "FL_LABOR": 1}
 # ADR-096: Arizona's other titles are whole sections too
 _US_SUB_DEPTH.update(

@@ -1,4 +1,4 @@
-"""scripts/extract_us_statutes.py: official Texas, Florida and Arizona HTML -> the dump format of the US
+"""scripts/corpus/extract_us_statutes.py: official Texas, Florida and Arizona HTML -> the dump format of the US
 grammar, and the tree that grammar builds from it (corpus expansion 2026-11-28)."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _script() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        "extract_us_statutes", ROOT / "scripts" / "extract_us_statutes.py"
+        "extract_us_statutes", ROOT / "scripts" / "corpus" / "extract_us_statutes.py"
     )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)

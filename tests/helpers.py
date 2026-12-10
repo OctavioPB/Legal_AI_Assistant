@@ -14,6 +14,19 @@ from app.db.models import Chunk, DocNode, Document
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_session, tenant_transaction
 from tests.fakes import fake_embedding, vector_literal
 
+# The fixtures of tests/conftest.py that open the test database: a test that uses any of them gets the
+# data cleanup even inside a package of pure-logic suites (ADR-116).
+DB_FIXTURES = frozenset(
+    {
+        "migrated_db",
+        "admin_engine",
+        "migrator_engine",
+        "app_engine",
+        "ingestor_engine",
+        "provisioner_engine",
+    }
+)
+
 THRESHOLDS = {"min": 80, "target": 450, "max": 800}
 
 

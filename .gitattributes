@@ -1,0 +1,26 @@
+# Text files are stored with LF in the repository; the working tree follows core.autocrlf.
+* text=auto
+
+# Windows-only scripts keep CRLF in every checkout.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Run inside Linux containers.
+*.sh text eol=lf
+
+# Binary files: never diffed or converted.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.zip binary
+*.docx binary
+*.doc binary
+*.woff binary
+*.woff2 binary
+*.pt binary
+*.gguf binary

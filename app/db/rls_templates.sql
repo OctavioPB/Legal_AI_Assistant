@@ -1,5 +1,5 @@
 -- RLS policy templates (multi-tenancy.md). Single source: app/db/rls.py renders these for the
--- migrations; tests/test_tenant_isolation.py proves them. Placeholders: {table}.
+-- migrations; tests/tenancy/test_tenant_isolation.py proves them. Placeholders: {table}.
 --
 -- Fail-closed rule: without `app.tenant_id` (NULL) NOTHING is visible, not even PUBLIC_CORPUS.
 -- Writes by `legalai_app` can never target PUBLIC_CORPUS; only `corpus_ingestor` writes it.

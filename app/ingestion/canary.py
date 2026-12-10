@@ -157,12 +157,17 @@ class Canary:
         bad = self._refused(d.key, "law", d.listing_url, page)
         if bad:
             return bad
-        kind, urls = detection(page.body or b"", d.listing_url, d.listing_pattern, d.source_url or "")
+        body = page.body or b""
+        kind, urls = detection(body, d.listing_url, d.listing_pattern, d.source_url or "")
         if kind == "layout":
             return Check(d.key, "law", d.listing_url, "layout", page.status,
                          detail="no link on the listing matches the law's pattern")  # fmt: skip
-        note = "the held file is the only one listed" if kind == "unchanged" else (
-            f"a DIFFERENT file is listed (a reform?): {urls[0] if urls else 'the held one is gone'}")  # fmt: skip
+        listed = urls[0] if urls else "the held one is gone"
+        note = (
+            "the held file is the only one listed"
+            if kind == "unchanged"
+            else f"a DIFFERENT file is listed (a reform?): {listed}"
+        )
         return Check(d.key, "law", d.listing_url, "ok", page.status, detail=note)
 
     def index(self, spec: IndexSpec) -> Check:

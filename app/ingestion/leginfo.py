@@ -7,7 +7,7 @@ is the official machine-readable route. This module:
 * picks the newest yearly archive from the directory listing (`latest_archive`);
 * reads the zip through HTTP range requests (`RangeFile`): the central directory, the section table
   (`LAW_SECTION_TBL.dat`, ~6 MB compressed) and only the section texts (`.lob`) it needs;
-* rebuilds the code's text exactly as `scripts/extract_ca_code.py` did for the seed
+* rebuilds the code's text exactly as `scripts/corpus/extract_ca_code.py` did for the seed
   (`extract_code`), so an unchanged code compares equal;
 * keeps a cache of section texts by row (`.lob` name, section and row ids; ADR-099): a weekly
   update re-reads only the sections whose row changed. The first run reads every section once.

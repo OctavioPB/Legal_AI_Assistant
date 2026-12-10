@@ -855,7 +855,7 @@
       "generation_mismatch": "The search index changed version and this document cannot be mixed with it. Tell whoever administers the system.",
       "interrupted": "Processing was interrupted (the application was closed). Delete it and upload it again.",
       "internal": "An error occurred while processing it. Delete it and try again.",
-      "ocr_unavailable": "The PDF has scanned pages and text recognition (Tesseract) is not installed on this machine. Ask whoever runs the system to install it (docs/LOCAL_DEMO.md).",
+      "ocr_unavailable": "The PDF has scanned pages and text recognition (Tesseract) is not installed on this machine. Ask whoever runs the system to install it (docs/operations/LOCAL_DEMO.md).",
       "ocr_failed": "Text recognition failed on a page. Check that the file opens correctly and upload it again.",
       "ocr_low_confidence": "Every scanned page was read with very low quality, so nothing was kept. Scan the document again at 300 dpi or more.",
       "too_many_scanned_pages": "The document has too many scanned pages to read at once. Split it into parts and upload them separately."

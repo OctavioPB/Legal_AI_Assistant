@@ -1,20 +1,20 @@
 """Declared, per-source preparation of a state's official text before the MX grammar (ADR-095).
 
-    uv run python -I scripts/prep_mx_state_text.py bare-articles <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py yucatan <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py repealed-run <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py titled-articles <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py leading-notes <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py decree-notes <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py plural-headings <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py dotted-index <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py page-headers <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py ojp-front <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py morelos <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py nayarit <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py cdmx <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py veracruz <in.txt> <out.txt>
-    uv run python -I scripts/prep_mx_state_text.py glued-articles <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py bare-articles <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py yucatan <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py repealed-run <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py titled-articles <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py leading-notes <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py decree-notes <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py plural-headings <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py dotted-index <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py page-headers <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py ojp-front <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py morelos <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py nayarit <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py cdmx <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py veracruz <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py glued-articles <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -120,15 +120,16 @@ cdmx (ADR-101): the Consejería Jurídica of Mexico City prints its name on ever
   ("N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ...") every decree's date
   line or "TRANSITORIOS DEL DECRETO ..." heading opens a block of its own. No text changes.
 
-veracruz (ADR-110): read from the PDF's own text layer (scripts/pdf_text_layer.py), because Docling
-  glued whole runs of articles into one list item. That layer carries the page header ("<the law's
-  title> H. CONGRESO DEL ESTADO DE VERACRUZ Secretaría General Coordinación de Investigaciones
-  Legislativas Última Actualización <date>") inside the paragraph it interrupts: it is kept once,
-  as the file's first line (the watcher reads the date from it), and dropped everywhere else. A
-  heading without ".-" ("ARTICULO 32 Son personas morales:", "ARTICULO 7° En las ...") and a
-  "TRANSITORIOS" heading glued to its first article ("TRANSITORIOS PRIMERO.- ...") are put on their
-  own line (the period or colon after "TRANSITORIOS" is dropped, so the grammar reads the heading:
-  4 headings in the seven texts). No word of the law changes; checked word by word.
+veracruz (ADR-110): read from the PDF's own text layer (scripts/corpus/pdf_text_layer.py), because
+  Docling glued whole runs of articles into one list item. That layer carries the page header
+  ("<the law's title> H. CONGRESO DEL ESTADO DE VERACRUZ Secretaría General Coordinación de
+  Investigaciones Legislativas Última Actualización <date>") inside the paragraph it interrupts:
+  it is kept once, as the file's first line (the watcher reads the date from it), and dropped
+  everywhere else. A heading without ".-" ("ARTICULO 32 Son personas morales:", "ARTICULO 7° En
+  las ...") and a "TRANSITORIOS" heading glued to its first article ("TRANSITORIOS PRIMERO.- ...")
+  are put on their own line (the period or colon after "TRANSITORIOS" is dropped, so the grammar
+  reads the heading: 4 headings in the seven texts). No word of the law changes; checked word by
+  word.
 """
 
 from __future__ import annotations

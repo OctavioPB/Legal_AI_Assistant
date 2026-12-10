@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Legal AI Assistant: una revisión académica, segunda edición</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #003366; --primary-80: #1A4D80; --primary-60: #336699; --primary-30: #99BBDD; --primary-10: #E0EAF4;
+  --gold: #C8982A; --gold-light: #E8C46A; --dark: #1C1C2E; --mid: #6B7280; --light: #F4F6F9; --white: #FFFFFF;
+  --green: #27B97C; --green-ice: #E0F7EF; --red: #E03448; --red-ice: #FDE7EA; --orange: #F07020; --orange-ice: #FEF0E6;
+  --purple: #7C4DBD; --purple-ice: #EFE8F8;
+  --fd: 'Fraunces', Georgia, serif; --fb: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--white); color: var(--dark); font-family: var(--fb);
+  font-size: 9.1pt; line-height: 1.43; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.5in 0.6in 0.66in; position: relative; overflow: hidden;
+  page-break-after: always; break-after: page; }
+.page::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); }
+.foot { position: absolute; bottom: 0.32in; left: 0.62in; right: 0.62in; display: flex; justify-content: space-between;
+  font-size: 7.2pt; color: var(--mid); border-top: 1px solid var(--primary-10); padding-top: 5px; }
+.foot b { font-family: var(--fd); color: var(--primary); font-weight: 600; letter-spacing: .5px; }
+.foot b i { color: var(--gold); }
+.eyebrow { font-size: 7.4pt; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); font-weight: 600;
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--gold); display: inline-block; }
+h1 { font-family: var(--fd); font-weight: 300; font-size: 19pt; line-height: 1.1; color: var(--primary); margin: 0 0 6px; }
+h1 em { font-style: italic; color: var(--gold); }
+h2 { font-family: var(--fd); font-weight: 400; font-size: 11.6pt; color: var(--primary); margin: 8px 0 2px; }
+h3 { font-size: 9.6pt; font-weight: 600; color: var(--primary-80); margin: 8px 0 2px; }
+p { margin: 0 0 5px; text-align: justify; hyphens: auto; }
+.lead { font-size: 9.7pt; color: var(--primary-80); margin-bottom: 6px; }
+code, .mono { font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 8.2pt; color: var(--primary-80);
+  background: var(--primary-10); padding: 0 3px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; margin: 3px 0 6px; }
+th { background: var(--primary); color: #fff; font-weight: 500; font-size: 6.9pt; letter-spacing: 1.1px; text-transform: uppercase;
+  text-align: left; padding: 3px 5px; }
+td { padding: 2.6px 5px; border-bottom: 1px solid var(--primary-10); vertical-align: top; }
+tr:nth-child(even) td { background: #F7FAFD; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.cap { font-size: 7.6pt; color: var(--mid); margin: -2px 0 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.box { background: var(--primary-10); border-left: 3px solid var(--primary); padding: 7px 11px; border-radius: 0 6px 6px 0; margin: 6px 0 8px; }
+.box.gold { background: #FBF4E4; border-left-color: var(--gold); }
+.box.red { background: var(--red-ice); border-left-color: var(--red); }
+.box.green { background: var(--green-ice); border-left-color: var(--green); }
+.box h4 { margin: 0 0 3px; font-size: 7.2pt; letter-spacing: 2.4px; text-transform: uppercase; color: var(--primary); }
+.box.gold h4 { color: #8A6512; } .box.red h4 { color: #9B1C2C; } .box.green h4 { color: #0D5C3A; }
+.box p, .box li { font-size: 8.1pt; margin-bottom: 2px; }
+ul, ol { margin: 0 0 6px 16px; padding: 0; } li { margin-bottom: 2px; }
+.badge { display: inline-block; padding: 0 7px; border-radius: 10px; font-size: 7pt; font-weight: 600; white-space: nowrap; }
+.b-acc { background: var(--green-ice); color: #0D5C3A; } .b-rej { background: var(--red-ice); color: #9B1C2C; }
+.b-pro { background: var(--orange-ice); color: #8A3A08; } .b-sup { background: #ECEEF2; color: #4B5563; }
+.b-na { background: var(--purple-ice); color: #4B2A85; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
+.stat { background: var(--light); border-radius: 6px; padding: 7px 9px; }
+.stat .v { font-family: var(--fd); font-size: 17pt; font-weight: 300; color: var(--dark); line-height: 1; }
+.stat .v small { font-size: 8pt; color: var(--gold); font-family: var(--fb); }
+.stat .l { font-size: 6.8pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mid); margin-top: 3px; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 7.8pt; }
+.bar .lab { width: 190px; text-align: right; color: var(--mid); flex-shrink: 0; }
+.bar .track { flex: 1; height: 15px; background: var(--light); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; color: #fff; font-size: 7pt; font-weight: 600; display: flex; align-items: center; padding-left: 6px; }
+.flow { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; margin: 6px 0; }
+.flow .st { flex: 1 1 0; min-width: 0; background: var(--primary-10); border-radius: 5px; padding: 5px 6px; font-size: 7.2pt; line-height: 1.3; }
+.flow .st b { display: block; color: var(--primary); font-size: 7.6pt; }
+.flow .st.g { background: #FBF4E4; } .flow .st.r { background: var(--red-ice); } .flow .st.gr { background: var(--green-ice); }
+.flow .ar { align-self: center; color: var(--gold); font-weight: 700; }
+img.shot { width: 100%; border: 1px solid var(--primary-10); border-radius: 5px; display: block; }
+.fig { margin: 4px 0 8px; }
+/* cover */
+.cover { background: var(--primary); color: #fff; padding: 0.9in 0.8in;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px; }
+.cover::before { height: 6px; }
+.cover .series { font-size: 8pt; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light); }
+.cover h1 { color: #fff; font-size: 34pt; margin-top: 1.2in; }
+.cover h1 em { color: var(--gold-light); }
+.cover .sub { font-family: var(--fd); font-weight: 300; font-size: 13pt; color: #D7E3F0; max-width: 5.6in; margin-top: 14px; }
+.cover .ed { display: inline-block; margin-top: 22px; border: 1px solid var(--gold); color: var(--gold-light); padding: 4px 12px;
+  border-radius: 14px; font-size: 8pt; letter-spacing: 2.5px; text-transform: uppercase; }
+.cover .meta { position: absolute; bottom: 0.9in; left: 0.8in; right: 0.8in; display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+.cover .meta .k { font-size: 7pt; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-light); margin-bottom: 4px; }
+.cover .meta .vv { font-size: 10pt; color: #fff; } .cover .meta .vv span { display: block; font-size: 8.5pt; color: #B8CBE0; }
+.cover .mono-mark { position: absolute; top: 0.85in; right: 0.8in; font-family: var(--fd); font-weight: 600; font-size: 22pt; color: #fff; }
+.cover .mono-mark i { color: var(--gold-light); }
+.cover .disc { margin-top: 26px; max-width: 5.8in; font-size: 8.4pt; color: #C9D7E6; border-left: 2px solid var(--gold); padding-left: 12px; }
+.toc { columns: 1; font-size: 9pt; }
+.toc div { display: flex; gap: 8px; padding: 3.2px 0; border-bottom: 1px dotted var(--primary-30); }
+.toc div span:first-child { width: 26px; color: var(--gold); font-weight: 600; }
+.toc div span:nth-child(2) { flex: 1; } .toc div span:last-child { color: var(--mid); }
+.kw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.kw span { font-size: 7pt; padding: 1px 8px; border-radius: 10px; background: var(--primary-10); color: var(--primary-80); }
+.small { font-size: 8pt; } .muted { color: var(--mid); }
+.page.tight { font-size: 8.75pt; line-height: 1.38; }
+.page.tight table { font-size: 7.5pt; } .page.tight td { padding: 2.2px 5px; }
+.page.tight .box p, .page.tight .box li { font-size: 7.8pt; }
+.page.tighter { font-size: 8.45pt; line-height: 1.34; }
+.page.tighter table { font-size: 7.2pt; } .page.tighter td { padding: 1.8px 4px; }
+.page.tighter .box p, .page.tighter .box li { font-size: 7.6pt; }
+.page.tighter h2 { margin: 6px 0 1px; }
+</style>
+</head>
+<body>
+<!-- ============================ PORTADA ============================ -->
+<section class="page cover">
+  <div class="series">OPB Reference Series · Revisión académica</div>
+  <div class="mono-mark">O<i>PB</i></div>
+  <h1>¿Verificable por construcción?<br><em>Segunda edición</em></h1>
+  <div class="sub">Revisión de ingeniería de un asistente jurídico de IA anclado en citas: diseño, implementación y evaluación de un sistema de
+    investigación bilingüe, multijurisdiccional y multiinquilino para derecho mexicano y estadounidense, ahora con funciones de agentes en varios pasos,
+    y una valoración de lo que demuestra y de lo que no.</div>
+  <div class="ed">Edición 2 · sustituye a la revisión del 18 de noviembre de 2026</div>
+  <div class="disc">Este documento es una revisión técnica y crítica, no una propuesta comercial. Cada cifra proviene de los registros de corridas del
+    propio proyecto (<span class="mono" style="background:transparent;color:#E8C46A">evals/runs/</span>) y de la investigación publicada citada en las
+    referencias. Todos los casos de evaluación fueron redactados con IA y ninguno ha sido revisado todavía por un abogado; cada resultado se lee con esa
+    reserva. Entre ambas ediciones, la mayoría de las decisiones de arquitectura las tomó un agente de programación de IA por delegación escrita del
+    responsable del producto; el §5.6 y el §18 lo tratan como una amenaza a la validez.</div>
+  <div class="meta">
+    <div><div class="k">Autor</div><div class="vv">Octavio Pérez Bravo<span>Data &amp; AI Strategy Architect</span></div></div>
+    <div><div class="k">Sistema estudiado</div><div class="vv">Legal AI Assistant<span>Estado del repositorio al 28 nov 2026</span></div></div>
+    <div><div class="k">Fecha</div><div class="vv">Noviembre de 2026<span>Edición 2</span></div></div>
+  </div>
+</section>
+
+<!-- ============================ ÍNDICE + RESUMEN ============================ -->
+<section class="page tight" id="sabs">
+  <div class="eyebrow">Contenido</div>
+  <h1>Índice</h1>
+  <div class="toc">
+    <div><span>—</span><span>Resumen</span><span class="tp" data-ref="sabs"></span></div>
+    <div><span>—</span><span>Qué cambió desde la primera edición</span><span class="tp" data-ref="schanges"></span></div>
+    <div><span>1</span><span>Introducción: problema, preguntas de investigación y alcance</span><span class="tp" data-ref="s1"></span></div>
+    <div><span>2</span><span>Contexto: el sistema jurídico, la profesión y el registro de alucinaciones</span><span class="tp" data-ref="s2"></span></div>
+    <div><span>3</span><span>Valor de negocio: hipótesis, segmentos, costos y posición</span><span class="tp" data-ref="s3"></span></div>
+    <div><span>4</span><span>Marco teórico: recuperación, abstención, estadística y agentes</span><span class="tp" data-ref="s4"></span></div>
+    <div><span>5</span><span>Metodología: ciencia del diseño, decisiones delegadas e higiene del protocolo</span><span class="tp" data-ref="s5"></span></div>
+    <div><span>6</span><span>Arquitectura: la ruta de consulta tal como quedó en la edición 2</span><span class="tp" data-ref="s6"></span></div>
+    <div><span>7</span><span>El perímetro: inquilinos, asuntos y generaciones del índice</span><span class="tp" data-ref="s7"></span></div>
+    <div><span>8</span><span>Jurisdicción, fechas y el derecho propio del estado</span><span class="tp" data-ref="s8"></span></div>
+    <div><span>9</span><span>Ingesta: del PDF oficial a unidades citables, y el corpus ampliado a 15 leyes</span><span class="tp" data-ref="s9"></span></div>
+    <div><span>10</span><span>Recuperación, latencia y el umbral de rechazo</span><span class="tp" data-ref="s10"></span></div>
+    <div><span>11</span><span>Generación: registros tipados, prompts y el motor que perdió</span><span class="tp" data-ref="s11"></span></div>
+    <div><span>12</span><span>Verificación: el validador, sus nuevas comprobaciones y la prueba de que funcionan</span><span class="tp" data-ref="s12"></span></div>
+    <div><span>13</span><span>Agentes bajo contrato: comparación, corridas en segundo plano, planificador, debate, notas de impacto</span><span class="tp" data-ref="s13"></span></div>
+    <div><span>14</span><span>La superficie del producto</span><span class="tp" data-ref="s14"></span></div>
+    <div><span>15</span><span>Registro de decisiones: 64 decisiones y su evidencia</span><span class="tp" data-ref="s15"></span></div>
+    <div><span>16</span><span>Evaluación: cinco suites, intervalos exactos y lo que establecen</span><span class="tp" data-ref="s16"></span></div>
+    <div><span>17</span><span>Hallazgos de extremo a extremo: E2E-LAB-01, debates, notas de impacto y un defecto del corpus</span><span class="tp" data-ref="s17"></span></div>
+    <div><span>18</span><span>Revisión crítica: amenazas a la validez y límites</span><span class="tp" data-ref="s18"></span></div>
+    <div><span>19</span><span>Conclusión: respuestas a las preguntas de investigación y valor real</span><span class="tp" data-ref="s19"></span></div>
+    <div><span>—</span><span>Referencias</span><span class="tp" data-ref="sref"></span></div>
+  </div>
+
+  <div class="eyebrow" style="margin-top:12px">Resumen</div>
+  <p>Los modelos de lenguaje producen textos jurídicos fluidos que citan autoridades inexistentes; estudios publicados midieron alucinaciones en el 58–88 %
+    de las respuestas de chatbots generales y en el 17–33 % de herramientas comerciales de investigación jurídica que ya usan recuperación. Esta revisión
+    examina Legal AI Assistant, un sistema de investigación para derecho mexicano (principal) y estadounidense (secundario) que traslada la carga de la
+    confianza del modelo al sistema: toda afirmación jurídica debe citar un fragmento recuperado en la misma consulta, las citas textuales se comprueban
+    literalmente, el aislamiento por jurisdicción y por inquilino se impone en SQL y con seguridad a nivel de fila, y el rechazo es una salida escrita por
+    código.</p>
+  <p>Esta segunda edición cubre diez días más de trabajo: 35 nuevas decisiones de arquitectura (64 en total), generaciones del índice construidas aparte y
+    activadas de forma atómica, un corpus que pasó de 8 a 15 leyes en seis jurisdicciones mexicanas y cuatro estadounidenses, tres nuevas suites de
+    evaluación, intervalos de confianza exactos en cada tasa y cinco funciones de "agentes" en varios pasos que operan bajo el mismo contrato. Con la
+    configuración de producción, la suite principal dio rechazos indebidos 1/20 [0–25 %], fuga 0/25, precisión de citas 50/50 y rechazos correctos 5/5; la
+    nueva suite de estados dio 21/21 respondidas, fuga 0/25 y 0/25 distractores de otro estado. La medición rechazó o descartó siete ideas plausibles, entre
+    ellas un segundo motor de inferencia, un reordenador más fuerte y un planificador de consultas. Construir las funciones de agentes expuso un defecto de
+    lectura en el Código Penal vigente, que se rastreó, se corrigió y se reingirió con resultados idénticos en la suite dorada. El hallazgo central de la
+    primera edición se mantiene: la procedencia puede imponerse por construcción, la aplicabilidad no, y ningún abogado ha revisado aún ningún caso.</p>
+  <div class="kw"><span>generación aumentada por recuperación</span><span>informática jurídica</span><span>verificación de citas</span><span>abstención</span>
+    <span>seguridad a nivel de fila</span><span>riesgo conformal</span><span>pipelines de agentes</span><span>validez de la evaluación</span><span>derecho mexicano</span></div>
+  <div class="foot"><b>O<i>PB</i></b><span>Legal AI Assistant · Una revisión académica, 2.ª ed. · O. Pérez Bravo</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ QUÉ CAMBIÓ ============================ -->
+<section class="page" id="schanges">
+  <div class="eyebrow">Edición 2</div>
+  <h1>Qué cambió desde <em>la primera edición</em></h1>
+  <p class="lead">La primera edición revisó el repositorio del 18 de noviembre de 2026; esta lo revisa diez días después. Los cambios que siguen justifican
+    una nueva edición y no un anexo: alteran el corpus, la evaluación, la arquitectura y, en algunos puntos, los propios hallazgos de la primera edición.</p>
+  <div class="box gold">
+    <h4>Qué cambió (18 → 28 de noviembre de 2026)</h4>
+    <ul>
+      <li><b>Decisiones:</b> 29 → 64; 9 de las primeras 29 que estaban Propuestas son ahora Aceptadas (006–011, 013, 025, 026); 5 nuevas se rechazaron (tres con una medición específica) y 1 se descartó tras medirla.</li>
+      <li><b>Corpus:</b> 8 → 15 leyes, 18,396 → 30,396 unidades vigentes; códigos civiles de Baja California, Michoacán, Guanajuato y Jalisco; derecho laboral de Texas, Florida y Arizona; Nevada rechazó la descarga automática y no se cargó.</li>
+      <li><b>Evaluación:</b> 1 → 5 suites (principal, estados, temporal, varias cuestiones, debates E2E); intervalos de Clopper–Pearson y pruebas de McNemar en cada comparación; corridas con árbol de trabajo limpio obligatorias.</li>
+      <li><b>Nuevas capacidades:</b> recuperación a una fecha, OCR de documentos escaneados del despacho, respuestas en registros tipados, comparación entre jurisdicciones, corridas en segundo plano, rondas de debate automáticas, notas de impacto de reformas.</li>
+      <li><b>Correcciones a la edición 1:</b> el mecanismo de cambio de versión existe (ADR-006); la suite dorada es determinista con T = 0 y semilla fija; la latencia bajó de 61 s a 28 s en los mismos casos cuando dos modelos dejaron de desalojarse mutuamente.</li>
+    </ul>
+  </div>
+  <h2>Cómo leer esta edición</h2>
+  <p>Las secciones conservan el orden y la numeración de la primera edición hasta el §12. El §13 es nuevo: describe las cinco funciones en varios pasos y las
+    reglas que obedecen. El registro de decisiones (§15) detalla solo las decisiones 030–064 y resume cómo cambiaron las 001–029. Cada cifra lleva su
+    identificador de corrida; cuando una cifra difiere de la primera edición, el texto explica por qué. Los resultados negativos (rechazos, reversiones,
+    funciones descartadas) se informan con el mismo peso que las adopciones, porque el método depende de ellos.</p>
+  <h2>Correcciones a la primera edición</h2>
+  <table>
+    <tr><th>La edición 1 decía</th><th>La edición 2 encuentra</th><th>Dónde</th></tr>
+    <tr><td>El mecanismo de cambio de versión sigue pendiente (ADR-006 Propuesta)</td><td>Construido y usado cuatro veces: tres generaciones revertidas, una adoptada</td><td>§7.3</td></tr>
+    <tr><td>El modelo local no es determinista ni con T = 0 y semilla fija</td><td>Cierto en las corridas ad hoc de entonces; la suite dorada repite cada caso en cada corrida repetida</td><td>§11.2</td></tr>
+    <tr><td>Recuperación p50 3.2 s</td><td>La recuperación toma 0.56 s; el resto eran dos modelos desalojándose</td><td>§10.3</td></tr>
+    <tr><td>El oro de gd2-006 nunca se recupera</td><td>Su oro es el identificador de una versión retirada: un caso desactualizado</td><td>§16.3</td></tr>
+    <tr><td>La última corrida dorada se hizo con el árbol sucio</td><td>Las corridas rechazan un árbol sucio y se registran una por una</td><td>§5.3</td></tr>
+  </table>
+  <div class="foot"><b>O<i>PB</i></b><span>Edición 2</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 1 INTRODUCCIÓN ============================ -->
+<section class="page tight" id="s1">
+  <div class="eyebrow">01 · Introducción</div>
+  <h1>Un sistema que debe poder decir <em>"no tengo la fuente"</em></h1>
+  <p class="lead">La investigación jurídica es un ámbito donde una respuesta equivocada dicha con seguridad cuesta más que ninguna respuesta. Eso invierte el
+    objetivo habitual de un asistente generativo, que es ser útil.</p>
+  <h2>1.1 Motivación</h2>
+  <p>Los modelos generativos redactan bien prosa jurídica, pero redactar no es investigar. Un abogado que se apoya en una afirmación jurídica debe rastrearla
+    hasta su fuente, confirmar que la fuente estaba vigente en la fecha relevante y confirmar que rige los hechos. Los modelos generales no hacen nada de eso
+    por construcción. Desde <i>Mata v. Avianca</i> (2023), los tribunales han sancionado a abogados por autoridades inventadas; un registro público contaba
+    más de 1,300 resoluciones así en el mundo para abril de 2026. En México el problema tiene una dimensión adicional: producen derecho la federación, 32
+    entidades y 2,478 municipios, se reforma con frecuencia y el mismo número de artículo significa cosas distintas en estados vecinos.</p>
+  <h2>1.2 Planteamiento del problema</h2>
+  <p>El proyecto pregunta si se puede construir un asistente jurídico en el que la alucinación sea estructuralmente inexpresable: ninguna afirmación jurídica
+    que no esté anclada en texto recuperado y verificable llega al usuario, y todo otro resultado es un rechazo explícito y estructurado, mientras el material
+    privilegiado de cada despacho permanece aislado y los límites jurisdiccionales se respetan de forma absoluta. La segunda edición añade una pregunta que la
+    primera no podía hacer: si es posible añadir funciones en varios pasos, donde varias llamadas al modelo se apoyan unas en otras, sin reabrir esas garantías.</p>
+  <h2>1.3 Preguntas de investigación</h2>
+  <table>
+    <tr><th>PI</th><th>Pregunta</th><th>Se responde en</th></tr>
+    <tr><td>PI1</td><td>¿Puede imponerse por diseño del sistema, y no por instrucción, la procedencia de cada afirmación jurídica que produce un LLM?</td><td>§10, §12, §16</td></tr>
+    <tr><td>PI2</td><td>¿Puede el aislamiento entre inquilinos y entre jurisdicciones ser una propiedad de la capa de datos, verificable con pruebas y no con revisión?</td><td>§7, §8, §16</td></tr>
+    <tr><td>PI3</td><td>¿Cuánto cuesta esa imposición en tasa de respuesta, latencia y esfuerzo de mantenimiento?</td><td>§10, §11, §16, §18</td></tr>
+    <tr><td>PI4</td><td>¿Qué queda sin verificar y cuál es el valor real del sistema en su etapa actual?</td><td>§17, §18, §19</td></tr>
+    <tr><td><b>PI5</b></td><td><b>Nueva.</b> ¿Pueden añadirse funciones de agentes en varios pasos manteniendo el contrato en cada paso, y compensan su costo?</td><td>§13, §16, §19</td></tr>
+  </table>
+  <h2>1.4 Aportaciones de esta edición</h2>
+  <ul>
+    <li>La arquitectura tal como estaba construida el 28 de noviembre, separada del plano original donde aún divergen (§6).</li>
+    <li>La justificación de cada una de las 64 decisiones, con la medición o la investigación que la respalda y su estado (§7–§15), incluidas las siete ideas que la medición rechazó o descartó.</li>
+    <li>Una lectura consolidada de cinco suites de evaluación con intervalos exactos del 95 %, y de lo que las cifras no establecen (§16–§17).</li>
+    <li>Un diseño de funciones de agentes en el que el código orquesta pasos fijos y todo paso que produce contenido jurídico pasa por el mismo validador, con mediciones de lo que cada función cuesta y aporta (§13).</li>
+    <li>Un caso documentado en el que el método encontró un defecto en datos vigentes que ninguna métrica había mostrado: texto de un artículo guardado bajo otro (§9, §17).</li>
+  </ul>
+  <h2>1.5 Alcance y convenciones</h2>
+  <p>La revisión cubre el estado del repositorio al 28 de noviembre de 2026 (118 commits; el trabajo está abierto en una pila de pull requests #10–#21, aún sin
+    fusionar a la rama principal). Excluye el asesoramiento jurídico y no califica la calidad jurídica de ninguna respuesta, que sigue siendo tarea pendiente de
+    un abogado en ejercicio. Los términos jurídicos (artículo, fracción, apartado, asunto, transitorio) y las etiquetas de la interfaz se mantienen en español.</p>
+  <div class="box">
+    <h4>Conflicto de interés, declarado dos veces</h4>
+    <p>El autor es el responsable del producto. En esta edición aparece un segundo interés: la mayoría de las 35 nuevas decisiones las tomó el agente de IA que
+      también construyó el código y redactó los casos de evaluación, por delegación escrita del responsable. Por eso la revisión cita solo corridas registradas,
+      informa los rechazos con el mismo peso que las adopciones y trata la automedición como amenaza a la validez (§18).</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>1 · Introducción</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 2 CONTEXTO ============================ -->
+<section class="page" id="s2">
+  <div class="eyebrow">02 · Contexto</div>
+  <h1>Tres niveles de derecho y un registro documentado de <em>autoridad inventada</em></h1>
+  <h2>2.1 El sistema jurídico mexicano como problema de recuperación</h2>
+  <p>La federación, cada una de las 32 entidades y cada uno de los 2,478 municipios emiten normas propias. El derecho federal se publica en el <i>Diario
+    Oficial de la Federación</i> (DOF), cada estado tiene su periódico oficial y las reformas son frecuentes. Antes de leer una norma, un abogado debe
+    responder tres preguntas: qué nivel rige, qué entidad y qué versión estaba vigente en la fecha relevante. Dos rasgos importan para el diseño. La numeración
+    idéntica entre entidades hace que una búsqueda que mezcla jurisdicciones devuelva respuestas seguras y equivocadas; el corpus contiene ahora cinco códigos
+    civiles cuyas definiciones del arrendamiento están bajo cinco números de artículo distintos (§9). Y los códigos de ámbito federal conviven con códigos
+    estatales sobre la misma materia: el art. 1o del Código Civil Federal lo limita a asuntos del orden federal, de modo que en una cuestión civil del fuero común
+    rige el código del estado, una distinción que el ordenamiento por relevancia no respetaba (§8.4).</p>
+  <h2>2.2 La profesión</h2>
+  <p>Data México (Secretaría de Economía, con base en la ENOE del INEGI) reporta unos 449,000 abogados en la fuerza laboral a inicios de 2025; resúmenes de
+    prensa de la misma fuente reportan un ingreso mensual medio de unos 8,130 pesos y una informalidad del 21.8 %. Las cifras son solo un orden de magnitud;
+    su consecuencia para el precio está en el §3.</p>
+  <h2>2.3 El registro de alucinaciones</h2>
+  <table>
+    <tr><th>Fuente</th><th>Qué se midió</th><th>Hallazgo</th></tr>
+    <tr><td>Dahl, Magesh, Suzgun y Ho (2024), J. Legal Analysis</td><td>LLM generales con preguntas verificables sobre casos federales de EE. UU.</td><td>Alucinación en el 58 % (GPT-4) al 88 % (Llama 2) de las respuestas</td></tr>
+    <tr><td>Magesh, Surani, Dahl et al. (2025), J. Empirical Legal Studies</td><td>Herramientas comerciales de investigación jurídica con recuperación</td><td>17–33 %, incluidas respuestas mal fundamentadas: fuentes reales que no sostienen la afirmación</td></tr>
+    <tr><td>Guha et al. (2023), LegalBench</td><td>Tareas de razonamiento jurídico por tipo</td><td>Separa la identificación de cuestiones de la aplicación de la norma, el paso que este sistema no verifica</td></tr>
+    <tr><td>Cymbler, Guez y Fabre (2026), ICML</td><td>RAG sobre un código fiscal francés versionado (32,436 versiones de artículos)</td><td>Un corpus solo vigente recuperó la versión aplicable a la fecha el 0 % de las veces</td></tr>
+    <tr><td><i>Mata v. Avianca</i>, S.D.N.Y. 2023; base de Charlotin (2026)</td><td>Resoluciones judiciales sobre contenido inventado por IA</td><td>Sanción de 5,000 dólares; más de 1,300 resoluciones en el mundo para abril de 2026</td></tr>
+  </table>
+  <p>Dos estudios dieron forma a esta edición. Magesh et al. muestran que la recuperación deja la <i>mala fundamentación</i>, la categoría que reaparece en el
+    propio caso de extremo a extremo del sistema (§17). Cymbler et al. muestran que una ley respondida con el texto de hoy, cuando los hechos ocurrieron bajo
+    una versión anterior, está equivocada de un modo que ninguna comprobación de citas puede ver; eso motivó la recuperación a una fecha del §8.2.</p>
+  <h2>2.4 La confidencialidad como restricción de diseño</h2>
+  <p>Los expedientes de los clientes están protegidos por el secreto profesional: en México el Código Penal Federal sanciona la revelación de secretos (arts.
+    210–211); en EE. UU., la Regla Modelo 1.6 de la ABA y la Opinión Formal 512 (2024) aplican la confidencialidad a las herramientas de IA generativa. Para un
+    producto con varios despachos, el aislamiento no puede depender de que cada consulta esté bien escrita; debe sostenerse aunque la aplicación tenga un
+    error. En esta edición la restricción también dio forma a las funciones de agentes: una nota de impacto de reforma se genera solo cuando un miembro del
+    asunto la pide, porque un proceso nocturno desatendido necesitaría un rol capaz de escribir los datos privados de todos los despachos (§13.5).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>2 · Contexto</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 3 NEGOCIO ============================ -->
+<section class="page tighter" id="s3">
+  <div class="eyebrow">03 · Valor de negocio</div>
+  <h1>Una hipótesis de valor, <em>todavía no una prueba de valor</em></h1>
+  <p class="lead">Las palancas son tiempo, riesgo y confidencialidad. Cada una se plantea como hipótesis con su evidencia; esta edición añadió capacidades, pero
+    ninguna evidencia de mercado.</p>
+  <h2>3.1 Mecanismos de valor y estado de su evidencia</h2>
+  <table>
+    <tr><th>Capacidad</th><th>Mecanismo de valor</th><th>Evidencia hoy</th></tr>
+    <tr><td>Respuestas fundamentadas con citas que se abren con un clic</td><td>Menos tiempo para localizar y leer la norma aplicable</td><td><span class="badge b-pro">Hipótesis</span> Sin estudio de tiempo por tarea (ADR-039 Propuesta)</td></tr>
+    <tr><td>Rechazo estructurado</td><td>Menor riesgo de presentar una afirmación sin sustento</td><td><span class="badge b-acc">Medido, acotado</span> 5/5 y 4/4 rechazos correctos en dos suites redactadas con IA</td></tr>
+    <tr><td>Aislamiento (inquilino, asunto, jurisdicción)</td><td>Permite usar expedientes privilegiados; sin errores entre estados</td><td><span class="badge b-acc">Probado</span> Fuga 0 en todas las corridas; 0/25 distractores de otro estado en la suite de estados</td></tr>
+    <tr><td>Verificador de escritos, navegador de leyes, linaje de reformas</td><td>Detecta referencias inexistentes, derogadas o mal citadas; sigue las reformas</td><td><span class="badge b-acc">Demostrado</span> Detectó errores sembrados y de los autores (edición 1)</td></tr>
+    <tr><td>Comparación entre jurisdicciones (nueva)</td><td>Una pregunta respondida por estado, cada una con su propio derecho</td><td><span class="badge b-pro">Construida, sin validar</span> Solo corridas en vivo; sin casos de comparación revisados por abogados</td></tr>
+    <tr><td>Notas de impacto de reformas (nuevas)</td><td>Convierten una alerta de reforma en una nota de lo que cambió para un asunto</td><td><span class="badge b-pro">Construida, medida en parte</span> 3/5 notas sustantivas entregadas en vivo; 71/85 alertas de "reformada" resueltas por código</td></tr>
+    <tr><td>Ejecución local</td><td>El texto privilegiado nunca sale de la máquina del despacho</td><td><span class="badge b-acc">Por diseño</span> Sin llamadas de red en la ruta de consulta con perfiles locales</td></tr>
+  </table>
+  <h2>3.2 Segmentos y disposición a pagar</h2>
+  <p>Las cifras de ingreso del §2.2 sugieren que la mayoría de los abogados mexicanos no pagaría un precio por usuario comparable al de los productos de
+    investigación de EE. UU. Los primeros segmentos plausibles son despachos corporativos y medianos, áreas jurídicas internas y despachos litigiosos que
+    manejan asuntos privilegiados y de varios estados, para los cuales la confidencialidad y el costo de un error pesan más que el precio. No existen
+    entrevistas, pruebas de precio ni pilotos.</p>
+  <h2>3.3 Estructura de costos, actualizada</h2>
+  <div class="cols">
+    <div>
+      <h3>Inferencia</h3>
+      <p>El modelo local por defecto (Gemma 4 26B, cuantizado) corre en una GPU de 8 GB con parte de sus pesos en RAM. El tiempo mediano por respuesta en la suite
+        principal pasó de 35 s (edición 1) a 20–36 s según la suite, con p90 de 49 s tras reducir el contexto de 8 a 5 fragmentos (ADR-042). Una comparación cuesta
+        una respuesta por jurisdicción (33–101 s para dos o tres estados); un debate de tres rondas, 254–604 s (§13).</p>
+      <h3>Verificación</h3>
+      <p>Validación y como máximo una regeneración. La tasa de regeneración bajó de 0.16 a 0.04 con el contexto menor, así que la doble pasada cuesta poco en promedio.</p>
+    </div>
+    <div>
+      <h3>Mantenimiento del corpus</h3>
+      <p>Cada código estatal requiere revisar la gramática, una ruta oficial y que una persona revise los términos de uso del sitio. Añadir siete leyes tomó un día de
+        ingeniería y sacó a la luz cuatro defectos del analizador (§9). Con 32 entidades y sus municipios, sigue siendo trabajo permanente.</p>
+      <h3>Trabajo de evaluación</h3>
+      <p>Las compuertas de liberación solo cuentan casos revisados por abogados. Las suites pasaron de 25 a 66 casos en esta edición, todos redactados con IA, de modo
+        que el tiempo de abogado necesario antes de que cualquier compuerta sea vinculante creció en vez de disminuir.</p>
+    </div>
+  </div>
+  <h2>3.4 Posición competitiva</h2>
+  <p>Los incumbentes estadounidenses poseen corpus de jurisprudencia y anotación editorial que este proyecto no puede reproducir pronto; aun así se les midió entre
+    17 y 33 % de alucinación. La diferenciación del proyecto sigue siendo arquitectónica: el rechazo como salida, la verificación determinista, el aislamiento en la
+    base de datos y ahora la comparación por jurisdicción con las mismas garantías. Su desventaja estructural sigue siendo la cobertura: solo legislación, sin
+    jurisprudencia.</p>
+  <div class="box red">
+    <h4>Lo que tendría que ser cierto</h4>
+    <p>(1) Los abogados ahorran tiempo medible con una respuesta mediana de 20–40 s. (2) La tasa de rechazo en preguntas reales es tolerable. (3) La revisión de
+      abogados confirma que las respuestas entregadas son aplicables, no solo fundamentadas. (4) La jurisprudencia puede añadirse bajo el mismo contrato. Ninguna
+      de las cuatro se ha probado; la edición 2 cambió la ingeniería, no esta lista.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>3 · Valor de negocio</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 4 MARCO TEÓRICO ============================ -->
+<section class="page" id="s4">
+  <div class="eyebrow">04 · Marco teórico</div>
+  <h1>Los conceptos de los que <em>depende el diseño</em></h1>
+  <div class="cols">
+    <div>
+      <h2>4.1 Generación aumentada por recuperación</h2>
+      <p>RAG (Lewis et al., 2020) condiciona un generador a pasajes recuperados. Hace atribuible el conocimiento, pero no obliga al generador a usar los pasajes con
+        fidelidad; esa brecha es el tema de esta revisión.</p>
+      <h2>4.2 Recuperación léxica, densa y de interacción tardía</h2>
+      <p>La coincidencia de términos (BM25; aquí, texto completo de PostgreSQL) sobresale con identificadores exactos que los embeddings difuminan. Los bi-codificadores
+        como BGE-M3 (Chen et al., 2024) llevan los idiomas a un mismo espacio, de modo que una pregunta en inglés recupera legislación en español. BGE-M3 también emite
+        pesos léxicos dispersos y multivectores al estilo ColBERT; la interacción tardía (Khattab y Zaharia, 2020) compara cada token de la consulta con cada token del
+        pasaje. El §10.6 informa la medición de esa señal híbrida como reordenador.</p>
+      <h2>4.3 Fusión</h2>
+      <p>RRF (Cormack et al., 2009) combina listas ordenadas solo por posición, <span class="mono">Σ 1/(k + posición)</span>, k = 60. Bruch, Gai e Ingber (2023) reportan
+        que una combinación convexa ajustada de puntuaciones normalizadas supera a RRF; el §10.5 muestra por qué aquí no hizo diferencia.</p>
+      <h2>4.4 La abstención y sus garantías</h2>
+      <p>Un sistema que puede abstenerse intercambia cobertura por exactitud (Kamath et al., 2020). La abstención conformal (Abbasi-Yadkori et al., 2024; COIN, 2026)
+        elige el umbral sobre un conjunto de calibración para acotar, con confianza declarada, la tasa de responder un tema ausente; el control condicional por grupo
+        evita que un subgrupo se esconda en un presupuesto global. La garantía supone que la calibración y las preguntas reales son intercambiables, cosa que unas
+        sondas redactadas con IA no aseguran.</p>
+      <h2>4.5 Estadística para conjuntos de evaluación pequeños</h2>
+      <p>Con 20–25 casos, un caso son 4–5 puntos. El intervalo exacto de Clopper–Pearson dice lo que una tasa sostiene: 0 fallas en 25 casos es compatible con una tasa
+        real de hasta 14 %. La prueba exacta de McNemar sobre los casos que cambiaron decide si una diferencia antes/después es más que ruido. Con cero fallas, una cota
+        unilateral del 95 % por debajo de 5 % requiere 59 casos.</p>
+    </div>
+    <div>
+      <h2>4.6 Longitud del contexto</h2>
+      <p>Los modelos usan peor la información a mitad de contextos largos (Liu et al., 2024). El proyecto midió la consecuencia: cinco fragmentos en lugar de ocho dieron
+        las mismas respuestas con una cuarta parte de las regeneraciones (ADR-042).</p>
+      <h2>4.7 Procedencia, fidelidad, aplicabilidad</h2>
+      <p>RAGAS (Es et al., 2024) nombra la fidelidad; la comprobación de citas prueba la propiedad más débil de la procedencia. La investigación jurídica añade la
+        aplicabilidad: si la norma rige estos hechos. LegalBench llama a ese paso aplicación de la norma.</p>
+      <h2>4.8 Versiones bitemporales</h2>
+      <p>Una versión de una ley tiene un tiempo de validez (cuándo rige) y un tiempo de transacción (cuándo la cargó el sistema). Confundirlos produjo un defecto real en
+        este corpus: una reforma retiró el Código Penal anterior el día en que la reforma fue <i>detectada</i>, y doce días quedaron reclamados por dos versiones
+        (ADR-050, §8.2).</p>
+      <h2>4.9 Agentes y pipelines</h2>
+      <p>Un framework de agentes deja que un modelo elija herramientas, consultas y cuándo detenerse. Un pipeline fija en código el grafo de pasos y llama a un modelo
+        solo dentro de roles acotados. La distinción decide si el ámbito, la verificación y la detención son propiedades del sistema o juicios del modelo; el §13 elige
+        el pipeline por esa razón (ADR-055).</p>
+      <h2>4.10 Seguridad a nivel de fila</h2>
+      <p>La seguridad a nivel de fila de PostgreSQL asocia políticas a las tablas para que cada consulta vea solo las filas permitidas; <span class="mono">FORCE</span>
+        las aplica también al propietario. Las políticas restrictivas se acumulan: en este sistema un fragmento es visible solo si su inquilino, su asunto y su
+        generación del índice lo permiten (§7).</p>
+      <div class="box gold">
+        <h4>Tres niveles de verificación, sin cambios</h4>
+        <p><b>Existencia:</b> la unidad citada se recuperó y se mostró. <b>Fidelidad:</b> la respuesta dice lo que dice la unidad. <b>Aplicabilidad:</b> la unidad rige
+          el caso. El código verifica por completo el primero, el segundo solo para citas textuales y listas de decretos (§12), y el tercero solo como advertencias
+          para dos patrones con nombre (§8.4, §12.3).</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>4 · Marco teórico</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 5 METODOLOGÍA ============================ -->
+<section class="page tight" id="s5">
+  <div class="eyebrow">05 · Metodología</div>
+  <h1>Ciencia del diseño con decisiones registradas y medidas, <em>ahora en parte delegadas</em></h1>
+  <h2>5.1 Enfoque</h2>
+  <p>El proyecto sigue la investigación en ciencia del diseño (Hevner et al., 2004): un artefacto construido frente a un problema declarado y evaluado con criterios
+    explícitos. Cada decisión no trivial es un registro de decisión de arquitectura (Nygard, 2011) en una bitácora de solo adición; una ADR aceptada nunca se edita,
+    solo se sustituye, y una decisión que depende de datos faltantes queda Propuesta con una línea "Pendiente:" que nombra el dato que la cerraría.</p>
+  <h2>5.2 Invariantes, hechas ejecutables</h2>
+  <p>Seis invariantes enmarcan el trabajo: ninguna ruta de consulta evita la RLS ni toma la jurisdicción de texto libre; ningún cambio a prompts, fragmentador,
+    embeddings o enrutador se fusiona sin la suite dorada; el <span class="mono">cite_id</span> es inmutable; la ruta de rechazo no se debilita; nunca se mezclan
+    vectores de versiones distintas; el sistema verifica al modelo, nunca al revés. Un comando <span class="mono">doctor</span> las comprueba; en esta edición también
+    comprueba que haya exactamente una generación del índice activa y que el índice vigente lo haya producido el fragmentador del código.</p>
+  <h2>5.3 Protocolo de medición, endurecido</h2>
+  <table>
+    <tr><th>Regla</th><th>Edición 1</th><th>Edición 2</th></tr>
+    <tr><td>Corridas antes/después, por categoría, con casos que cambiaron</td><td>Se practicaba</td><td>Se practica; cada comparación añade una prueba exacta de McNemar (ADR-032)</td></tr>
+    <tr><td>Intervalos en cada tasa</td><td>Ninguno</td><td>Clopper–Pearson del 95 % en cada informe y cifra del README</td></tr>
+    <tr><td>Árbol de trabajo limpio en corridas de compuerta</td><td>La última corrida estaba sucia</td><td>Las corridas rechazan un árbol sucio; cada corrida se registra por separado</td></tr>
+    <tr><td>Corridas repetidas de categorías que dependen del LLM</td><td>Solo ad hoc</td><td>3 corridas por brazo (ADR-033): idénticas caso por caso con T = 0 y semilla fija</td></tr>
+    <tr><td>Cambios al validador</td><td>Revalidados a mano</td><td>Repetición de cada intento guardado (623) y pruebas de mutación (15/15)</td></tr>
+    <tr><td>Líneas base de recuperación por brazo</td><td>Faltaban</td><td>Siguen faltando (semántico, léxico, RRF, RRF + reordenación como corridas separadas)</td></tr>
+  </table>
+  <h2>5.4 Proceso y cronología</h2>
+  <div class="flow">
+    <div class="st"><b>2–18 nov</b>Alcance de la edición 1: perímetro, recuperación, validador, espacios de trabajo, herramientas</div><div class="ar">›</div>
+    <div class="st"><b>26 nov</b>Agenda de investigación ADR-030–048; OCR, regímenes, intervalos, mutación</div><div class="ar">›</div>
+    <div class="st"><b>27 nov</b>Generaciones 2–4; comprobación de decretos; encabezados ocultos; gen. 4 adoptada</div><div class="ar">›</div>
+    <div class="st g"><b>28 nov mañana</b>Decisiones delegadas: registros tipados, top 5, fechas, rechazos</div><div class="ar">›</div>
+    <div class="st"><b>28 nov tarde</b>Siete leyes nuevas, suite de estados, aviso de ámbito federal</div><div class="ar">›</div>
+    <div class="st gr"><b>28 nov noche</b>Agentes WS10, orden de lectura del CPF, ADR-054 B, ADR-064</div>
+  </div>
+  <p class="cap">Figura 1. Cronología según la bitácora fechada de <span class="mono">docs/PLAN.md</span>. El repositorio pasó de 26 a 118 commits.</p>
+  <h2>5.5 Tamaño del artefacto</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">20.2k</div><div class="l">líneas de Python de la aplicación</div></div>
+    <div class="stat"><div class="v">13.9k</div><div class="l">líneas de pruebas · 2,292 casos de prueba</div></div>
+    <div class="stat"><div class="v">3.2k</div><div class="l">líneas del arnés de evaluación</div></div>
+    <div class="stat"><div class="v">8.8k</div><div class="l">líneas de TypeScript · 140 comprobaciones de navegador</div></div>
+  </div>
+  <h2>5.6 Decisiones delegadas: lo que implican</h2>
+  <p>El 28 de noviembre el responsable del producto delegó en el agente de programación de IA las decisiones de arquitectura, las descargas, las instalaciones y las
+    sesiones de GPU, con la instrucción de registrar cada decisión como tomada "por Claude bajo la delegación del responsable". Desde entonces el mismo agente propuso
+    opciones, eligió entre ellas, implementó la elección, escribió las pruebas y los casos de evaluación, corrió las mediciones y redactó la ADR. Las reglas lo hicieron
+    auditable: cada ADR delegada cita sus corridas, y varias decisiones delegadas son rechazos de las propias propuestas del agente (ADR-040, 044, 045, 047, 048, 056).
+    Pero la separación de roles que supone la ciencia del diseño, entre quien construye y quien evalúa, ya no existe para estas decisiones, y ningún abogado
+    participó en ninguna de ellas.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>5 · Metodología</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 6 ARQUITECTURA ============================ -->
+<section class="page" id="s6">
+  <div class="eyebrow">06 · Arquitectura</div>
+  <h1>Un orden fijo: <em>el predicado primero, el validador al final</em></h1>
+  <p class="lead">Toda consulta sigue una sola ruta, y el orden es una invariante. El predicado de ámbito se aplica antes de cualquier búsqueda, de modo que nada fuera
+    de la sesión puede ordenarse; el validador corre después de la generación, de modo que nada sin verificar se entrega; ambas salidas de rechazo las escribe el código.</p>
+  <div class="flow">
+    <div class="st"><b>Sesión</b>inquilino · usuario · ids del catálogo · fecha</div><div class="ar">›</div>
+    <div class="st"><b>Ancla RLS</b>inquilino + usuario, local a la transacción; generación activa</div><div class="ar">›</div>
+    <div class="st"><b>Predicado de ámbito</b>pila de jurisdicciones · asunto · vigencia o fecha</div><div class="ar">›</div>
+    <div class="st"><b>Búsqueda híbrida</b>densa 40 + texto 40 → RRF 20</div><div class="ar">›</div>
+    <div class="st"><b>Orden</b>referencias explícitas primero · reordenación · derecho estatal primero · top 5</div>
+  </div>
+  <div class="flow">
+    <div class="st g"><b>Umbral</b>¿máx. ≥ τ = 0.58? si no, rechazo del sistema sin llamar al modelo</div><div class="ar">›</div>
+    <div class="st"><b>Contexto</b>artículo o apartado · unidades citables · 12k tokens</div><div class="ar">›</div>
+    <div class="st"><b>Compositor</b>5 capas fijadas; plantilla de registros para el dossier</div><div class="ar">›</div>
+    <div class="st"><b>Perfil de modelo</b>Gemma local · Qwen local · Claude opcional</div><div class="ar">›</div>
+    <div class="st gr"><b>Validador</b>existe · cubre · literal · decretos · registros; 1 reintento</div><div class="ar">›</div>
+    <div class="st"><b>Respuesta o rechazo</b>+ avisos de aplicabilidad · auditoría · traza</div>
+  </div>
+  <p class="cap">Figura 2. Ruta de consulta tal como quedó en la edición 2. Cambios frente a la edición 1: fecha de los hechos, ámbito de generación, "derecho estatal
+    primero", top 5 en vez de 8, registros tipados, comprobación de decretos, avisos de aplicabilidad.</p>
+  <h2>6.1 Componentes</h2>
+  <p>Los routers de FastAPI son delgados (<span class="mono">app/api/</span>). La recuperación vive en <span class="mono">app/rag/</span>, el validador en
+    <span class="mono">app/validation/</span>, los prompts versionados en <span class="mono">app/prompts/</span>, la ingesta y el vigilante de reformas en
+    <span class="mono">app/ingestion/</span>, y las herramientas sin modelo en <span class="mono">app/corpus/</span>. Nuevo en esta edición:
+    <span class="mono">app/agents/</span>, pipelines orquestados por código (comparación, debate, planificador) con presupuestos tomados de la configuración tipada;
+    <span class="mono">app/ingestion/rebuild.py</span>, generaciones del índice; <span class="mono">app/ingestion/reading_order.py</span>, la reparación del §9.5;
+    <span class="mono">app/chat/impact.py</span>, notas de impacto. Las interfaces que probablemente cambien son Protocols inyectados desde la configuración, y los
+    objetos de dominio son modelos tipados inmutables bajo <span class="mono">mypy --strict</span>.</p>
+  <h2>6.2 Diseño frente a construcción</h2>
+  <table>
+    <tr><th>Elemento</th><th>Plano original</th><th>Construido (28 nov 2026)</th><th>Decisión</th></tr>
+    <tr><td>Embedder</td><td>Cohere embed-v3 (API)</td><td>bge-m3 con Ollama, local</td><td>ADR-012 → 014</td></tr>
+    <tr><td>Reordenador</td><td>Cohere Rerank / codificador cruzado</td><td>Coseno denso; tres alternativas medidas y rechazadas</td><td>ADR-014, 047, 037 A</td></tr>
+    <tr><td>Versiones del índice</td><td>Re-embedding en sombra</td><td>Columna de generación + política RLS restrictiva; cambio atómico</td><td>ADR-006</td></tr>
+    <tr><td>Motor de inferencia</td><td>Proxy LiteLLM</td><td>Clientes en proceso; llama.cpp medido 28 % más lento y rechazado</td><td>ADR-024, 040</td></tr>
+    <tr><td>Trabajo asíncrono</td><td>Celery + Redis</td><td>Un hilo para archivos del despacho, otro para pipelines; estado persistido</td><td>ADR-025, 061</td></tr>
+    <tr><td>Documentos escaneados</td><td>OCR</td><td>Tesseract página por página; páginas de baja confianza excluidas</td><td>ADR-030</td></tr>
+    <tr><td>Comprobación de implicación</td><td>Juez NLI</td><td>No construido; MiniCheck propuesto solo como aviso</td><td>ADR-034, 060</td></tr>
+    <tr><td>Observabilidad</td><td>Langfuse + Prometheus</td><td>Trazas en memoria, bitácora de auditoría de solo adición</td><td>No construido</td></tr>
+  </table>
+  <div class="box">
+    <h4>Lectura</h4>
+    <p>El plano y la construcción convergieron en dos puntos (cambio de versiones, OCR) y divergieron más en uno: la inferencia se quedó en Ollama después de que un
+      segundo motor perdiera en la medición. El documento de pitch todavía describe la pila del plano y debe leerse como intención de diseño.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>6 · Arquitectura</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 7 PERÍMETRO ============================ -->
+<section class="page" id="s7">
+  <div class="eyebrow">07 · El perímetro</div>
+  <h1>La base de datos como perímetro de seguridad, de verdad <em>y de versiones</em></h1>
+  <h2>7.1 Un solo almacén, inquilinos compartidos, políticas que fallan cerradas (ADR-001, 002, 010)</h2>
+  <p>Filas, vectores y texto completo viven en una base PostgreSQL 16 para que la seguridad a nivel de fila cubra los tres con un solo mecanismo; el umbral de
+    revisión de la ADR (más de 50 millones de fragmentos) está lejos, con 34,899. Todos los despachos comparten tablas; el derecho público pertenece a un inquilino
+    sintético <span class="mono">PUBLIC_CORPUS</span> que solo puede escribir un rol dedicado, <span class="mono">corpus_ingestor</span>. La edición 1 registró tres
+    defectos del propio DDL del plano corregidos por la ADR-010 (un oráculo de existencia sobre <span class="mono">cite_id</span>, lecturas que fallaban abiertas,
+    derecho público escribible); los tres están ahora Aceptados y con pruebas.</p>
+  <h2>7.2 Políticas restrictivas acumuladas</h2>
+  <table>
+    <tr><th>Política (plantilla)</th><th>Visible cuando</th><th>Tablas</th><th>ADR</th></tr>
+    <tr><td><span class="mono">private</span> / <span class="mono">corpus</span></td><td>inquilino propio (corpus: o público)</td><td>toda tabla de inquilino</td><td>002, 010</td></tr>
+    <tr><td><span class="mono">personal</span></td><td>autor, o miembro del asunto de la fila</td><td>conversaciones, informes, corridas de pipelines</td><td>018, 061</td></tr>
+    <tr><td><span class="mono">matter_child</span></td><td>tan visible como el asunto</td><td>notas, fuentes, hojas, notas de impacto</td><td>018, 028, 059</td></tr>
+    <tr><td><span class="mono">matter_scoped</span></td><td>sin asunto, o un asunto visible</td><td>documentos, nodos, fragmentos, archivos del despacho</td><td>025</td></tr>
+    <tr><td><span class="mono">generation_scoped</span></td><td>la fila pertenece a la generación activa del índice</td><td>doc_nodes, chunks</td><td>006</td></tr>
+  </table>
+  <p>Un fragmento es visible, por tanto, solo si su inquilino, su asunto y su generación lo permiten, y una transacción sin ancla no ve nada. El registro de la
+    prueba de aislamiento creció en dos tablas en esta edición (<span class="mono">pipeline_runs</span>, <span class="mono">matter_impact_notes</span>); la prueba
+    falla si una nueva tabla de inquilino carece de política o falta en el orden de borrado de inquilinos.</p>
+  <h2>7.3 Generaciones del índice: las guardas de versión hechas realidad (ADR-006)</h2>
+  <p>La edición 1 registró que mezclar vectores de dos modelos o fragmentadores falla en silencio y que el mecanismo de cambio seguía pendiente. Ya existe. Cada fila
+    de <span class="mono">doc_nodes</span> y <span class="mono">chunks</span> lleva una <span class="mono">generation</span>; una fila de
+    <span class="mono">index_generations</span> está activa; una política restrictiva muestra a cada rol solo la generación activa, de modo que ninguna consulta tuvo
+    que cambiar. Una reconstrucción, paso explícito de superusuario, escribe la generación N+1 aparte y se niega a continuar si la fuente de una ley ya no coincide con
+    su suma de verificación o si un documento del despacho cambiaría sus ids. La activación y la reversión son transacciones únicas; la poda nunca toca la generación activa.</p>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Gen.</th><th>Cambio</th><th>Resultado</th></tr>
+        <tr><td>1</td><td>Línea base, fragmentador v1</td><td>Vigente hasta el 27 nov</td></tr>
+        <tr><td>2</td><td>Nombres de encabezados restaurados (ADR-049)</td><td>Revertida: rechazo indebido 2 → 4/20</td></tr>
+        <tr><td>3</td><td>+ fechas de decretos en etiquetas (ADR-052)</td><td>Revertida: gd2-024 declinada 5/5</td></tr>
+        <tr><td>4</td><td>+ encabezados de decretos como unidades ocultas</td><td><b>Adoptada:</b> 0 casos peores</td></tr>
+      </table>
+    </div>
+    <div class="box green" style="margin-top:4px">
+      <h4>Evidencia</h4>
+      <p>La generación 2 se construyó sobre el corpus real (20,473 fragmentos) en unos 15 minutos, se activó, se midió y se revirtió; la propia comprobación de unidades
+        de la reconstrucción detectó un error de orden (ltree ordena <span class="mono">s10</span> antes que <span class="mono">s2</span>) antes de escribir nada.
+        Ocho pruebas en <span class="mono">test_index_generations.py</span>. Las generaciones 1–3 se conservan retiradas para revertir.</p>
+    </div>
+  </div>
+  <h2>7.4 Límites conocidos</h2>
+  <p>La RLS defiende contra errores de la aplicación, no contra SQL arbitrario ejecutado con el rol de la aplicación: un <span class="mono">set_config</span> inyectado
+    podría reanclar una sesión, así que la mitigación sigue siendo usar solo consultas parametrizadas. El propio rol de migraciones está bajo FORCE RLS; por eso las
+    versiones de la generación 1 las registró la primera reconstrucción y no la migración. La baja de un inquilino conserva por defecto la bitácora de auditoría
+    (ADR-013, Aceptada para el mecanismo; el periodo de retención es una decisión jurídica de cada despacho y sigue abierta).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>7 · El perímetro</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 8 JURISDICCIÓN ============================ -->
+<section class="page tighter" id="s8">
+  <div class="eyebrow">08 · Jurisdicción, fechas y derecho propio del estado</div>
+  <h1>Apilar hacia arriba, nunca de lado, <em>y a una fecha</em></h1>
+  <h2>8.1 Semántica, sin cambios</h2>
+  <p>La jurisdicción de una sesión se elige de un catálogo cerrado, se fija al crearla y se aplica como predicado SQL antes de ordenar. Un municipio incluye su estado y
+    la federación; un estado incluye la federación; un estado hermano nunca se incluye. Toda la lógica de ámbito vive en una función,
+    <span class="mono">build_jurisdiction_predicate()</span>, con pruebas de propiedades para la ausencia de fugas entre hermanos, el apilamiento correcto, la simetría
+    EE. UU./MX y el texto vigente por defecto. El catálogo tiene ahora cuatro estados estadounidenses más (migración 0018). Uno de ellos, Nevada, no tiene fuentes: el
+    sitio de su legislatura respondió 403 a las peticiones automatizadas, robots.txt incluido; el bloqueo se registró y no se eludió, y una sesión de Nevada se rechaza
+    por falta de fuentes en vez de responderse con otro estado.</p>
+  <h2>8.2 A una fecha (ADR-050)</h2>
+  <p>Una conversación puede fijar la fecha de los hechos (un campo de fecha, nunca inferido del texto). El predicado sustituye entonces "solo vigente" por "la versión
+    cuya validez <i>conocida</i> cubre esa fecha"; una versión con fechas desconocidas nunca cubre una fecha, y una sesión fechada sin versión que la cubra se rechaza con
+    un motivo fijo antes de llamar al modelo. Construirlo expuso un defecto: una reforma había retirado el Código Penal anterior el día en que la reforma fue
+    <i>detectada</i> (25 nov), mientras la nueva versión entró en vigor el 13 nov, de modo que dos versiones reclamaban doce días. Ahora una reforma retira la versión
+    anterior en el <span class="mono">valid_from</span> de la nueva, y un paso de datos revisado corrigió el traslape guardado (solo fechas). Una suite temporal de cuatro
+    casos recupera 4/4. La consecuencia honesta, dicha en la interfaz: con una sola versión fechada en el corpus, la mayoría de las preguntas fechadas se rechazan hasta
+    que se carguen versiones anteriores (opción C, pendiente).</p>
+  <h2>8.3 Comparación entre jurisdicciones (ADR-057)</h2>
+  <p>Ampliar el ámbito sigue siendo una acción del usuario. La función de comparación (§13.1) responde una pregunta por cada jurisdicción que el usuario elige, cada
+    una en su propia transacción y su propio contexto de sesión, de modo que citar otro estado es, por construcción, un id inválido. Una prueba pregunta por Jalisco
+    desde una sesión de Nuevo León y comprueba que ninguna celda se mueve.</p>
+  <h2>8.4 Primero el derecho propio del estado (ADR-054)</h2>
+  <p>Una sesión estatal apila el derecho federal, lo cual es correcto para la Constitución y la Ley Federal del Trabajo, pero los códigos Civil y Penal federales rigen
+    solo asuntos del orden federal (art. 1o del CCF, art. 1o del CPF). En la suite de estados la respuesta citó el CCF junto al artículo del estado y lo puso primero en
+    cinco de cinco preguntas civiles. Siguieron dos medidas.</p>
+  <table>
+    <tr><th>Opción</th><th>Mecanismo</th><th>Medido</th><th>Estado</th></tr>
+    <tr><td>D (aviso)</td><td>Una cita del CCF/CPF en una sesión estatal o municipal lleva un aviso de aplicabilidad</td><td>Marca exactamente las 5 citas del CCF de 30 en la corrida de estados, 0 de 50 en la corrida de producción</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>B (orden)</td><td>Las unidades propias del estado que superan τ pasan justo delante de la primera unidad del CCF/CPF; nada se elimina</td><td>Posición del oro 2 → 1 en gs1-001..005; en la suite principal solo cambió gd2-012 (también 2 → 1); corridas completas 0 peores / 0 mejores; citas del CCF en esos cinco 5 → 2</td><td><span class="badge b-acc">Aceptada, activa</span></td></tr>
+    <tr><td>C (filtro)</td><td>Quitar el CCF/CPF de las sesiones estatales</td><td>No construida: incorrecta para asuntos federales planteados en una sesión estatal</td><td><span class="badge b-rej">Rechazada</span></td></tr>
+  </table>
+  <h2>8.5 Aplicabilidad a partir de la estructura de la propia ley (ADR-031)</h2>
+  <p>Un asunto puede declarar su régimen laboral de una lista cerrada. Cada cita lleva entonces el régimen que la propia ley asigna a la unidad citada, leído de su
+    Título y su Capítulo: los capítulos del Título Sexto son regímenes especiales; los Títulos Séptimo y Octavo, derecho colectivo. Sobre los breadcrumbs guardados de
+    las 19 unidades citadas por las ocho respuestas entregadas de E2E-LAB-01, con el asunto declarado ordinario, marca exactamente los arts. 283 Ter (trabajadores del
+    campo), 341 (trabajadoras del hogar) y 436 (terminación colectiva), tres de las cinco aplicaciones erróneas de la edición 1, y nada más. Las otras dos (art. 51 usado
+    para el patrón, art. 519 en vez del 518) están dentro de un mismo capítulo y quedan fuera del alcance de una regla estructural. Se entrega como aviso, no como
+    rechazo, hasta que un abogado confirme las etiquetas.</p>
+  <div class="box">
+    <h4>Evidencia</h4>
+    <p>La fuga fue 0 en todas las corridas de todas las suites, incluidos 25 casos de estados construidos con la misma materia en otros cuatro códigos como distractores
+      (0/25 entre los 5 primeros). Como en la edición 1, la garantía proviene de la construcción del predicado y de sus pruebas de propiedades; los casos la ilustran.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>8 · Jurisdicción</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 9 INGESTA ============================ -->
+<section class="page" id="s9">
+  <div class="eyebrow">09 · Ingesta y corpus</div>
+  <h1>Los fragmentos siguen la estructura jurídica, <em>y los analizadores se equivocan</em></h1>
+  <h2>9.1 Análisis, unidades y umbrales (sin cambios)</h2>
+  <p>Docling convierte los PDF oficiales en un modelo de maquetación; una gramática por tipo de fuente asigna encabezados y enumeradores a tipos de nodo jurídico en un
+    <span class="mono">ltree</span>. La unidad de recuperación es el nodo autocontenido más profundo; la unidad de contexto es su artículo, o su apartado (ADR-023). Se
+    antepone un breadcrumb antes del embedding, pero nunca se guarda en el texto, que sigue siendo un fragmento exacto de la fuente. Los nodos de menos de 80 tokens se
+    fusionan hacia arriba y los de más de 800 se dividen, contados con el tokenizador real de bge-m3.</p>
+  <h2>9.2 Encabezados y decretos: de tres generaciones, una adoptada (ADR-049, 051, 052)</h2>
+  <p>Se conocían dos defectos del normalizador: los Títulos numerados con palabras cardinales ("TITULO ONCE") no se reconocían, de modo que toda la parte procesal de la
+    LFT llevaba "TITULO DECIMO Prescripción" en sus breadcrumbs; y se perdían los nombres de capítulo escritos en la línea siguiente al encabezado. Corregir ambos
+    (generación 2) eliminó 432 unidades basura sin perder ningún artículo, pero los rechazos indebidos subieron de 2/20 a 4/20. Leer las salidas, no la métrica,
+    encontró las causas en orden. Primero, una larga lista de reformas entró entre los 8 primeros y el modelo atribuyó una derogación al decreto equivocado; la cita
+    existía, así que el validador la aceptó. Eso llevó a una comprobación de decretos (§12.2). Segundo, un error del validador: un patrón contenía un byte de retroceso
+    en lugar de <span class="mono">\b</span> y cortaba "fracc." como fin de oración; repetir 154 intentos guardados cambió exactamente los seis afectados. Tercero, el
+    encabezado de cada decreto ("DECRETO por el que ... / Publicado en el DOF el ...") estaba pegado a la última unidad del decreto anterior, de modo que ninguna unidad
+    conocía su propia fecha. Mover los encabezados y fechar cada unidad transitoria (generación 3) aún dejó un caso declinado; una sonda de prompt-lab envió el prompt
+    real cinco veces por variante y aisló la causa: un fragmento que abría con el largo título de un decreto de varias leyes hacía que el modelo declinara. La
+    generación 4 guarda esos encabezados como unidades de navegación ocultas. Se adoptó sin ningún caso peor que en la generación 1.</p>
+  <h2>9.3 Siete leyes nuevas (ADR-053)</h2>
+  <p>Un código comparable por cada nueva jurisdicción, solo de fuentes oficiales (copias como Justia aparecieron primero y no se usaron). México: los códigos civiles de
+    Baja California, Michoacán, Guanajuato y Jalisco, la misma materia que el de Nuevo León, de modo que cada pregunta estatal tiene un distractor de la misma materia en
+    cada otro estado. EE. UU.: el título 2 del Texas Labor Code, los capítulos 448/450/760 de Florida y los artículos 7–8.1 del título 23 de Arizona, junto al Labor Code
+    de California. El robots.txt de Arizona pide 120 s entre peticiones; se respetó (30 páginas en cerca de una hora).</p>
+  <div class="cols">
+    <div>
+      <div class="bar"><span class="lab">California Labor Code</span><span class="track"><span class="fill" style="width:100%;background:var(--purple)">5,617</span></span></div>
+      <div class="bar"><span class="lab">CC Jalisco (nuevo)</span><span class="track"><span class="fill" style="width:59%;background:var(--gold)">3,312</span></span></div>
+      <div class="bar"><span class="lab">CC Guanajuato (nuevo)</span><span class="track"><span class="fill" style="width:57%;background:var(--gold)">3,214</span></span></div>
+      <div class="bar"><span class="lab">Código Civil Federal</span><span class="track"><span class="fill" style="width:57%;background:var(--primary)">3,181</span></span></div>
+      <div class="bar"><span class="lab">CC Baja California (nuevo)</span><span class="track"><span class="fill" style="width:54%;background:var(--gold)">3,022</span></span></div>
+      <div class="bar"><span class="lab">CC Nuevo León</span><span class="track"><span class="fill" style="width:53%;background:var(--primary-60)">2,992</span></span></div>
+      <div class="bar"><span class="lab">CC Michoacán (nuevo)</span><span class="track"><span class="fill" style="width:39%;background:var(--gold)">2,203</span></span></div>
+      <div class="bar"><span class="lab">Ley Federal del Trabajo</span><span class="track"><span class="fill" style="width:32%;background:var(--primary)">1,775</span></span></div>
+    </div>
+    <div>
+      <div class="bar"><span class="lab">Reglamento Admón., Monterrey</span><span class="track"><span class="fill" style="width:27%;background:var(--primary-60)">1,488</span></span></div>
+      <div class="bar"><span class="lab">Constitución (CPEUM)</span><span class="track"><span class="fill" style="width:25%;background:var(--primary)">1,413</span></span></div>
+      <div class="bar"><span class="lab">Código Penal Federal</span><span class="track"><span class="fill" style="width:25%;background:var(--primary)">1,388</span></span></div>
+      <div class="bar"><span class="lab">Texas Labor Code t. 2 (nuevo)</span><span class="track"><span class="fill" style="width:7%;background:var(--green)">378</span></span></div>
+      <div class="bar"><span class="lab">Florida cap. 448/450/760 (nuevo)</span><span class="track"><span class="fill" style="width:4%;background:var(--green)">227</span></span></div>
+      <div class="bar"><span class="lab">Justicia Cívica, Monterrey</span><span class="track"><span class="fill" style="width:3%;background:var(--primary-60)">152</span></span></div>
+      <div class="bar"><span class="lab">Arizona t. 23 art. 7–8.1 (nuevo)</span><span class="track"><span class="fill" style="width:1%;background:var(--green)">34</span></span></div>
+      <p class="small muted" style="margin-top:6px">30,396 unidades públicas vigentes en 15 leyes (18,396 en 8 leyes en la edición 1); 34,899 fragmentos en la generación 4,
+        incluidas versiones anteriores y unidades ocultas.</p>
+    </div>
+  </div>
+  <p class="cap">Figura 3. Unidades de recuperación vigentes por ley, base de datos en uso, 28 nov 2026.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>9 · Ingesta (I)</span><span class="pn"></span></div>
+</section>
+
+<section class="page">
+  <div class="eyebrow">09 · Ingesta y corpus (II)</div>
+  <h1>Defectos que encontró la ampliación, <em>y uno en datos vigentes</em></h1>
+  <h2>9.4 Lo que encontró la ampliación</h2>
+  <p>Se comprobó que cada cambio de gramática dejaba idéntico, nodo por nodo, el análisis de cada texto ya cargado. La limpieza ganó reglas para encabezados de artículo
+    pegados a mitad de línea (1,147 en Baja California) y para los marcadores de lista de Docling antes de los encabezados (2,020 en Guanajuato); el historial impreso de
+    reformas de un código pasó a ser una unidad oculta en lugar de unos 600 artículos duplicados; los números de sección estadounidenses aceptan guiones ("23-350").
+    Arizona se ingirió primero con un error de anidamiento y se reingirió como nueva versión; la defectuosa está retirada, no borrada (invariante 3). No se corrigió,
+    porque cambia fragmentos vigentes: el mismo defecto de encabezados pegados en unos 130 artículos del código de Nuevo León y tres del CCF.</p>
+  <h2>9.5 Un defecto de orden de lectura en datos vigentes (ADR-063)</h2>
+  <p>Construir las notas de impacto (§13.5) reveló que en el Código Penal vigente el texto del art. 13, fracciones VI–VIII, estaba guardado dentro de la unidad citada
+    como art. 12: Docling había leído fuera de orden la página 7 del PDF oficial, aunque la capa de texto del propio PDF y la lectura de Docling del PDF anterior eran
+    correctas. Ahora una reparación corre dentro del analizador: donde los números de artículo retroceden dentro de 120 líneas <i>y</i> las fracciones de un artículo no
+    siguen I, II, III, esa ventana se reordena según la capa de texto del PDF; nada se añade ni se quita. Encuentra cero ventanas así en cada texto cargado y una en el
+    PDF de reforma de 356 páginas. Como el texto de un <span class="mono">cite_id</span> nunca puede cambiar, el texto corregido entró como nueva versión por el vigilante
+    de reformas: linaje con 2 unidades reformadas y 1,487 sin cambios; corridas doradas idénticas antes y después.</p>
+  <h2>9.6 Documentos del despacho: escaneos y montos (ADR-030, ADR-038 D)</h2>
+  <p>Las páginas escaneadas del PDF de un despacho se leen con Tesseract página por página; una página cuya confianza media por palabra es menor que 0.6 no se guarda,
+    porque una cifra mal leída en una cláusula nunca debe ser citable. Los contratos mexicanos escriben las sumas dos veces ("$15,000.00 (QUINCE MIL PESOS 00/100
+    M.N.)"); un lector determinista de montos en español marca las unidades donde la cifra y la letra no coinciden, solo con ids, sin corregir nada.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>9 · Ingesta (II)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 10 RECUPERACIÓN ============================ -->
+<section class="page tighter" id="s10">
+  <div class="eyebrow">10 · Recuperación, latencia y umbral</div>
+  <h1>Decisiones medidas, <em>la mayoría rechazos</em></h1>
+  <h2>10.1 El pipeline</h2>
+  <p>Un brazo semántico y uno léxico (40 primeros cada uno, prefiltrados) se fusionan con RRF (k = 60) en 20 candidatos; las unidades nombradas explícitamente las
+    resuelve la gramática de citas y van primero (ADR-022); una reordenación por coseno denso ordena el resto; en sesiones estatales el derecho propio del estado pasa
+    delante del CCF/CPF (§8.4); los 5 primeros van al contexto. Todo ordenamiento desempata por <span class="mono">cite_id</span>, así que las corridas solo de
+    recuperación son deterministas.</p>
+  <h2>10.2 Cinco fragmentos en lugar de ocho (ADR-042 D)</h2>
+  <table>
+    <tr><th>Métrica (suite principal, 3 corridas con 8 frente a 1 con 5)</th><th class="n">Top 8</th><th class="n">Top 5</th></tr>
+    <tr><td>Casos con resultado distinto</td><td class="n">—</td><td class="n">0 mejores, 0 peores</td></tr>
+    <tr><td>Tasa de regeneración</td><td class="n">0.16</td><td class="n">0.04</td></tr>
+    <tr><td>Tiempo de respuesta mediano / p90</td><td class="n">39.9 / 71.9 s</td><td class="n">35.7 / 49.2 s</td></tr>
+    <tr><td>Precisión / exhaustividad por caracteres del contexto (ADR-037 D)</td><td class="n">0.133 / 0.890</td><td class="n">0.201 / 0.850</td></tr>
+  </table>
+  <p>La precisión y la exhaustividad por caracteres, calculadas a partir de los desplazamientos de cada fragmento en la fuente al estilo de LegalBench-RAG, mostraron lo
+    que recall@8 = 0.95 ocultaba: los 8 primeros llevaban unas siete veces más texto que las unidades de oro. Menos fragmentos significaron menos distracciones y menos
+    regeneraciones con los mismos resultados.</p>
+  <h2>10.3 Latencia: la causa no estaba donde se esperaba (ADR-041, 043)</h2>
+  <p>El perfilado de cada etapa encontró la recuperación misma en 0.56 s de mediana (embedding de la consulta 0.02 s, ambos brazos por debajo de 0.1 s, reordenación
+    0.36 s). Los 3–9 s observados en corridas completas venían de que Ollama mantenía un modelo a la vez: cada turno descargaba el modelo de redacción para embeber la
+    consulta y lo volvía a cargar para generar. Con <span class="mono">OLLAMA_MAX_LOADED_MODELS=3</span>, los mismos cuatro casos dorados pasaron de una mediana de
+    61 s a 28 s de extremo a extremo. El prompt de regeneración conserva el primer prompt como prefijo exacto, así que el motor reutiliza su prellenado en caché: 0.8 s
+    en lugar de 14.1 s para un prompt de 6,400 tokens; una prueba exige ahora el prefijo byte a byte.</p>
+  <h2>10.4 El umbral, con una cota declarada (ADR-036)</h2>
+  <p>τ = 0.58 se reconfirmó en la generación 4 (87.7 % de las formulaciones cubiertas respondidas, 80.3 % de las ausentes rechazadas). Contando por <i>tema</i>, con
+    cotas exactas unilaterales al 90 % de confianza, el panorama es más duro: 10 de 22 temas ausentes tienen una formulación que pasa el umbral (cota superior 61 %), y
+    7 de 27 temas cubiertos tienen una formulación rechazada. Lo mejor que estas sondas pueden certificar es cerca de 10 %, y solo con τ = 0.65, que rechaza 23 de 27
+    temas cubiertos. τ se mantiene; la documentación dice ahora claramente que el umbral es un primer filtro y el validador la garantía. Una cota de 5 % requeriría unos
+    45 temas ausentes; todavía no existe un conjunto de sondas de documentos del despacho para un τ separado.</p>
+  <h2>10.5 Rechazado o descartado tras medir</h2>
+  <table>
+    <tr><th>Idea</th><th>Resultado</th><th>Por qué quedó fuera</th></tr>
+    <tr><td>Fusión convexa en lugar de RRF (ADR-048)</td><td>Exhaustividad, fuga, AUC 0.935 y tasas del umbral idénticas con α = 0.3–0.9</td><td>Detrás de un reordenador denso, la fusión solo decide el borde de un conjunto de 20 candidatos</td></tr>
+    <tr><td>Expansión por referencias cruzadas (ADR-037 C)</td><td>0 mejores, 1 peor; mediana 39.9 → 43.7 s</td><td>Contexto más largo, sin ganancia</td></tr>
+    <tr><td>Qwen3-Reranker-0.6B (ADR-047)</td><td>AUC 0.910 frente a 0.935; rechaza el 48.5 % de las formulaciones ausentes con τ 0.58; ~303 s por consulta en CPU</td><td>Peor separación, ~800× más lento</td></tr>
+    <tr><td>Vectores de media precisión (ADR-045)</td><td>~40 MB ahorrados a este tamaño; requiere nueva generación y recalibrar τ</td><td>Umbral de revisión: más de 500k fragmentos</td></tr>
+    <tr><td>Planificador de consultas (ADR-056)</td><td>Exhaustividad por cuestión 16 → 19/24 (p = 0.25); respuestas de 26 → 67 s de mediana</td><td>Dentro del ruido con 2.5× la latencia (§13.3)</td></tr>
+  </table>
+  <h2>10.6 Las señales dispersa y ColBERT del propio bge-m3 (ADR-037 A)</h2>
+  <p id="adr037a">El híbrido de las puntuaciones densa, dispersa y multivector de bge-m3 (los pesos de la ficha del modelo 0.4 / 0.2 / 0.4, las cabezas oficiales del
+    commit fijado) se implementó sin un paquete nuevo y se midió con las mismas sondas. Separó los temas cubiertos de los ausentes con AUC 0.939 frente a 0.935 del coseno
+    denso y, en su propio punto de operación (τ 0.51), rechazó el 95 % de las formulaciones ausentes respondiendo el 74 % de las cubiertas, donde la puntuación densa
+    necesita τ 0.61 para la misma tasa de rechazo y responde el 73 %: la misma separación, a unos 16 s por consulta frente a 0.36 s (corrida
+    <span class="mono">tau-20261129T060433Z</span>). Rechazado. Tres reordenadores han perdido ya frente a la línea base densa aquí (§18).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>10 · Recuperación</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 11 GENERACIÓN ============================ -->
+<section class="page" id="s11">
+  <div class="eyebrow">11 · Prompts, registros y modelos</div>
+  <h1>Prompts como código versionado, <em>respuestas como registros tipados</em></h1>
+  <h2>11.1 Capas y fijaciones (sin cambios)</h2>
+  <p>Cinco capas: un núcleo antialucinación fijo, el flujo de trabajo, la persona, la sesión (valores solo de catálogos cerrados) y los fragmentos como datos. Cada versión
+    se fija por SHA-256 y el compositor rechaza un archivo que difiera de su fijación. Nuevos flujos de capa 2 en esta edición:
+    <span class="mono">dossier_builder_typed</span> (v1, v2) e <span class="mono">impacto</span>; una nueva capa <span class="mono">utility</span> contiene el prompt
+    del planificador, que no recibe ninguna variable.</p>
+  <h2>11.2 Registros tipados (ADR-033)</h2>
+  <p>Cada intento extenso fallido que se inspeccionó en la edición 1 falló solo por cobertura: oraciones de cierre correctas sin cita. Se midieron dos remedios uno contra
+    otro. C, una versión del prompt que prohíbe comentarios de cierre sin cita, subió el rechazo indebido de 2/20 a 6/20. B pide al modelo, bajo un esquema JSON (el
+    <span class="mono">format</span> de Ollama), registros <span class="mono">{section, kind, text, cites}</span>; el código los presenta y el mismo validador comprueba
+    el texto resultante. Un registro <span class="mono">law</span> sin cita se sigue rechazando, y <span class="mono">framing</span>, el único tipo sin cita, se acepta
+    solo si abre con una frase de transición de una lista cerrada y no contiene verbo normativo, ley, artículo, término jurídico, fecha ni cita textual.</p>
+  <div class="cols">
+    <table>
+      <tr><th>Agregado de 3 corridas por brazo</th><th class="n">Texto libre</th><th class="n">Tipado</th></tr>
+      <tr><td>Rechazos indebidos</td><td class="n">2, 2, 2</td><td class="n">1, 1, 1</td></tr>
+      <tr><td>gd2-005 / gd2-025 respondidas</td><td class="n">0/3 · 0/3</td><td class="n">3/3 · 3/3</td></tr>
+      <tr><td>gd2-024 respondida</td><td class="n">3/3</td><td class="n">0/3</td></tr>
+      <tr><td>Categoría de búsqueda de norma</td><td class="n">0.75</td><td class="n">0.88</td></tr>
+    </table>
+    <div>
+      <p class="small">Cada repetición dio el mismo resultado por caso: el modelo local es determinista aquí con T = 0 y semilla fija, lo que corrige la lectura que la
+        edición 1 hizo de corridas ad hoc. La ganancia es un caso, no significativa sobre 25 casos, y se presenta como tal. Leer las respuestas mostró que provenía de
+        citas por elemento en las listas, no del framing; las cinco líneas de framing de v1 eran copias de la oración de ejemplo del propio prompt, que v2 eliminó (0 copias).</p>
+    </div>
+  </div>
+  <p>Adoptado para Dossier Builder en clientes locales que aceptan esquemas; el perfil remoto conserva texto libre; un ajuste lo revierte. El caso que los registros
+    tipados declinan (un artículo derogado) falla cerrado y se dejó así: una instrucción escrita para rescatar un caso redactado con IA sobreajustaría.</p>
+  <h2>11.3 Modelos y motores</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Medición</th><th>Decisión</th></tr>
+    <tr><td>Descarga de expertos a CPU en llama.cpp para el modelo de mezcla de expertos de 26B (ADR-040)</td><td>Mismo GGUF: generación +8 % (33.2 frente a 30.6 t/s) pero prellenado −36 %; una respuesta de 5,600 tokens 24.0 s frente a 18.8 s en Ollama</td><td><span class="badge b-rej">Rechazada</span></td></tr>
+    <tr><td>Decodificación especulativa (ADR-044)</td><td>Requiere ese motor; puede ganar como máximo ~2.4 s de los 5 s que pierde en prellenado</td><td><span class="badge b-rej">Rechazada</span></td></tr>
+    <tr><td>Qwen 3 4B como perfil (ADR-024)</td><td>Rechazo indebido 17/20, regeneración 0.72; precisión 1.00 en sus 3 respuestas</td><td>Seguro, rara vez útil</td></tr>
+    <tr><td>Perfil Claude</td><td>Nunca se ha corrido contra una suite</td><td>"Sin medir"</td></tr>
+  </table>
+  <h2>11.4 Lo que mostró el trabajo de prompt-lab</h2>
+  <p>Dos hallazgos se generalizan. Un modelo pequeño copia las oraciones de ejemplo y los identificadores sueltos que ve: la línea de framing de ejemplo del prompt tipado
+    se copió cinco veces, y listar ids de fragmentos sin su marcador de cita en el turno del usuario hizo que el modelo de notas de impacto citara
+    <span class="mono">[MX-…]</span> en lugar de <span class="mono">[cite: MX-…]</span> (4 de 5 notas rechazadas hasta que la línea nombró versiones). Y la maquetación
+    dentro de un fragmento importa: un fragmento que abría con un largo título de decreto hizo que el modelo de redacción declinara una pregunta que de otro modo
+    respondía 5/5.</p>
+  <div class="foot"><b>O<i>PB</i></b><span>11 · Generación</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 12 VERIFICACIÓN ============================ -->
+<section class="page tighter" id="s12">
+  <div class="eyebrow">12 · El validador de citas</div>
+  <h1>El sistema verifica al modelo, <em>y las pruebas verifican al sistema</em></h1>
+  <h2>12.1 Especificación, ampliada</h2>
+  <table>
+    <tr><th>Comprobación</th><th>Regla</th><th>Desde</th></tr>
+    <tr><td>Existencia</td><td>Cada id citado está en el conjunto recuperado de esta consulta (ids efectivamente mostrados). Ids agrupados <span class="mono">A; B</span>, <span class="mono">A, B</span>, y <span class="mono">A B</span> cuando cada token es un cite_id completo</td><td>ed. 1; ADR-064</td></tr>
+    <tr><td>Marcadores de ejemplo</td><td>Los ids literales y los de ejemplo en la lista negra son fallas</td><td>ed. 1</td></tr>
+    <tr><td>Cobertura</td><td>Cada oración jurídica cita, o lleva una etiqueta de razonamiento en flujos estratégicos; una etiqueta al inicio de una línea etiqueta la línea</td><td>ADR-015, 021</td></tr>
+    <tr><td>Cita textual</td><td>El texto entre comillas aparece en el fragmento citado en la misma oración, normalizado, con un mínimo de palabras seguidas; la retroalimentación ofrece el pasaje exacto más cercano</td><td>ed. 1</td></tr>
+    <tr><td><b>Listas de decretos</b></td><td>Una oración que atribuye a un decreto citado la derogación, reforma o adición del artículo X debe encontrar X bajo ese verbo en la propia lista del decreto</td><td>ADR-051</td></tr>
+    <tr><td><b>Registros tipados</b></td><td>Los registros de ley citan; el framing es una forma cerrada y comprobada; el análisis va etiquetado</td><td>ADR-033</td></tr>
+    <tr><td>Formato de rechazo</td><td>Solo cuenta el bloque exacto <span class="mono">&lt;insuficiente&gt;</span>; el sistema escribe el motivo</td><td>ADR-007</td></tr>
+  </table>
+  <h2>12.2 La comprobación de decretos</h2>
+  <p>El corpus contiene 430 unidades transitorias que son la lista de artículos de un decreto de reforma. La comprobación analiza cada lista en los artículos que reforma,
+    adiciona y deroga, y la compara con lo que afirma la oración que la cita. Repetir los 87 intentos guardados de ocho corridas doradas marcó exactamente las tres
+    atribuciones erróneas que habían pasado el validador con citas válidas, y no cambió nada más. Es la primera comprobación dirigida a lo que una fuente <i>dice</i> y no
+    a si existe, y es estrecha a propósito: una afirmación formulada sin verbo de cambio, o que nombra un artículo con palabras, no se comprueba.</p>
+  <h2>12.3 Avisos de aplicabilidad (ADR-031, 054)</h2>
+  <p>El código calcula dos avisos y los muestra junto a la cita: el régimen jurídico de la unidad citada frente al régimen declarado del asunto, y un código de ámbito
+    solo federal citado en una sesión estatal. Ninguno rechaza nada; ambos se rotulan como avisos hasta que un abogado revise las listas.</p>
+  <h2>12.4 Evidencia de que las comprobaciones muerden (ADR-038)</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">15/15</div><div class="l">mutantes eliminados · uno por comprobación del contrato</div></div>
+    <div class="stat"><div class="v">623</div><div class="l">intentos guardados repetidos en cada cambio del validador</div></div>
+    <div class="stat"><div class="v">0</div><div class="l">veredictos cambiados por la ADR-064 frente al analizador anterior</div></div>
+    <div class="stat"><div class="v">1.00</div><div class="l">precisión de citas, en cada corrida (por construcción)</div></div>
+  </div>
+  <p>Las pruebas de mutación, hechas con un script de la biblioteca estándar porque la herramienta habitual no corre en Windows, debilitan una comprobación a la vez (omitir
+    ids inválidos, omitir la regeneración, dejar que el modelo escriba el rechazo, aceptar framing sin comprobarlo...) y exigen que falle una prueba; una corrida de control
+    sobre la copia sin mutar debe pasar. Corren en CI. La repetición revalida cada salida guardada del modelo con su conjunto recuperado completo; así se confirmó el error
+    del validador del §9.2 (cambiaron 6 de 154 intentos, todos los afectados) y así se mostró que la ADR-064 no cambia ningún veredicto guardado. También expuso deriva:
+    38 de 623 intentos guardados se juzgan hoy distinto que cuando se registraron, igual con el analizador anterior y el nuevo, por correcciones del validador hechas
+    después de esas corridas.</p>
+  <h2>12.5 El límite, sin cambios de principio</h2>
+  <div class="cols3">
+    <div class="box green"><h4>1 · Existencia</h4><p>Verificada por código, siempre. La precisión 1.00 es esta propiedad.</p></div>
+    <div class="box gold"><h4>2 · Fidelidad</h4><p>Verificada solo para citas textuales y listas de decretos. La paráfrasis no se comprueba; se propone un verificador de hechos como aviso (ADR-034, 060).</p></div>
+    <div class="box red"><h4>3 · Aplicabilidad</h4><p>Avisos para dos patrones estructurales. Por lo demás, solo revisión de abogado.</p></div>
+  </div>
+  <p>Las corridas en vivo de esta edición añadieron dos casos más del tercer nivel que pasan todas las comprobaciones: un ataque de debate que llamó a la posición de la
+    trabajadora "una confesión de debilidad procesal" mientras citaba la presunción que la favorece, y una nota de impacto temprana que llamó "eliminadas" a fracciones
+    que solo se habían movido (§17).</p>
+  <div class="foot"><b>O<i>PB</i></b><span>12 · Verificación</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 13 AGENTES (I) ============================ -->
+<section class="page tight" id="s13">
+  <div class="eyebrow">13 · Agentes bajo contrato (I)</div>
+  <h1>El código orquesta; el modelo se llama <em>solo dentro de un paso acotado</em></h1>
+  <p class="lead">Las funciones en varios pasos necesitan más de una llamada al modelo, pero el contrato descansa en invariantes que un framework de agentes rompería por
+    defecto: ámbito a partir de la elección del usuario en el catálogo, verificación por código, rechazo escrito por el sistema. La ADR-055 fija las reglas que obedece
+    todo pipeline.</p>
+  <table>
+    <tr><th>Regla (ADR-055)</th><th>Se impone mediante</th></tr>
+    <tr><td>1 · Ámbito solo a partir de la sesión validada; el texto de un modelo nunca produce una jurisdicción, un asunto, una fecha o un inquilino</td><td>Cada paso construye su propio contexto de sesión a partir de ids del catálogo; las pruebas nombran otro estado en el texto y comprueban que ningún paso se mueve</td></tr>
+    <tr><td>2 · Las herramientas son de solo lectura y acotadas; ningún pipeline escribe derecho, borra ni usa la red</td><td>Los pasos llaman a la ruta ordinaria de respuesta bajo la misma sesión RLS</td></tr>
+    <tr><td>3 · La verificación es código; un modelo solo puede anotar la salida de otro una vez medida su concordancia con abogados</td><td>Cada paso jurídico pasa por el mismo validador frente a su propio conjunto recuperado</td></tr>
+    <tr><td>4 · Un paso fallido lo rechaza el sistema y el pipeline dice qué paso rechazó; nada llena el hueco</td><td>Registros de paso con estado y motivo; motivos de detención en la corrida</td></tr>
+    <tr><td>5 · Presupuestos en configuración tipada (pasos, tiempo), comprobados antes de cada paso, nunca dentro de uno</td><td><span class="mono">Budget</span>, validado al arrancar</td></tr>
+    <tr><td>6 · Secuencial en perfiles locales, cancelable, progreso por paso</td><td>Un hilo de pipelines; la señal de cancelación se lee antes de cada paso</td></tr>
+  </table>
+  <p>La alternativa, un agente autónomo con llamadas a herramientas que elige sus consultas y cuándo detenerse, se rechazó en la ADR: el modelo podría ampliar el ámbito
+    con la redacción, su detención y sus autocomprobaciones serían juicios del modelo (invariante 6) y su costo no tendría límite.</p>
+  <h2>13.1 Comparación entre jurisdicciones (ADR-057)</h2>
+  <p>El usuario elige de 2 a 4 jurisdicciones que tengan leyes propias cargadas; cada una es una celda respondida por la ruta ordinaria en su propia transacción, de modo
+    que citar otro estado es, por construcción, un id inválido; las columnas y el resumen de una línea ("Con respaldo: … · Sin respaldo: …") los construye el código.
+    Corridas en vivo sobre el corpus real: Baja California + Jalisco 71 s; Texas + Arizona 33 s; Texas + Arizona + California 101 s, cada columna citando solo su propio
+    estado (Tex. Lab. Code § 61.014, A.R.S. 23-353, Cal. Lab. Code § 201(a)). La primera corrida en vivo expuso el problema de orden de la ADR-054 en su forma más
+    engañosa: la columna de Jalisco sobre el arrendamiento citó solo el art. 2398 del CCF, aunque el propio art. 1980 de Jalisco lo define. Una columna respondida solo con
+    códigos de ámbito federal se marca ahora como tal, y el orden mismo se corrigió después (§8.4).</p>
+  <h2>13.2 Corridas en segundo plano (ADR-061)</h2>
+  <p>Una comparación de tres estados o un debate de tres rondas toman minutos, así que los pipelines corren como filas de <span class="mono">pipeline_runs</span>
+    (privadas, visibles para su autor o los miembros del asunto, borradas en cascada con el usuario, el asunto o la conversación). Cada paso validado se escribe al
+    terminar; recargar no pierde nada; una corrida perdida en un reinicio se lee "interrumpida" y conserva sus pasos terminados; cancelar y borrar se leen antes de cada
+    paso; un usuario tiene como máximo tres corridas activas. La evidencia forzó dos desviaciones de la propuesta: una tabla en lugar de dos, y el paso en curso
+    guardado en la memoria del proceso, porque escribirlo requería una segunda conexión a la base mientras la transacción del propio paso estaba abierta, lo que
+    bloqueaba las pruebas de aislamiento que corren a propósito sobre una sola conexión del pool.</p>
+  <h2>13.3 Un planificador que añade búsquedas (ADR-056): construido, medido, no adoptado</h2>
+  <div class="cols">
+    <table>
+      <tr><th>Suite de varias cuestiones (12 casos)</th><th class="n">Apagado</th><th class="n">Encendido</th></tr>
+      <tr><td>Cuestiones recuperadas (de 24)</td><td class="n">16</td><td class="n">19</td></tr>
+      <tr><td>Rechazos indebidos (de 12)</td><td class="n">2</td><td class="n">1</td></tr>
+      <tr><td>Cuestiones citadas (casos respondidos)</td><td class="n">12/20</td><td class="n">14/22</td></tr>
+      <tr><td>Respuesta mediana</td><td class="n">29 s</td><td class="n">72 s</td></tr>
+    </table>
+    <p class="small">El modelo utilitario divide una pregunta en como máximo tres subpreguntas bajo un esquema JSON; cada una solo puede <i>añadir</i> su mejor resultado que
+      supere τ, después de los resultados de la propia pregunta, y solo la pregunta decide el umbral. Las subpreguntas del planificador fueron correctas en los 12 casos;
+      lo que falló fue su búsqueda (p. ej., "días de descanso por semana" encontró el art. 123-A-IV de la CPEUM, que enuncia la misma regla que el oro, el art. 69 de la
+      LFT). Ganancias de 3 cuestiones (McNemar p = 0.25) y de un caso (p = 1.0) con 2.5× la latencia: apagado por defecto, código conservado.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Agentes (I)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 13 AGENTES (II) ============================ -->
+<section class="page">
+  <div class="eyebrow">13 · Agentes bajo contrato (II)</div>
+  <h1>Rondas de debate y notas de impacto de reformas, <em>medidas</em></h1>
+  <h2>13.4 Rondas automáticas de sparring (ADR-058)</h2>
+  <p>En un caso, "Debatir" ejecuta N rondas sobre el argumento escrito. La ronda k es un ataque del rol de la contraparte y luego un argumento fortalecido que lo responde;
+    cada paso es la respuesta validada ordinaria del caso. La ronda 1 argumenta el texto del usuario tal como está escrito; la ronda k &gt; 1 ataca la respuesta fortalecida
+    de la ronda k−1, que ya está en pantalla con su propia etiqueta, de modo que ningún texto del modelo se guarda nunca como si fuera del usuario. El código detiene el
+    debate ante un paso rechazado (nombrándolo), ante una repetición (mismas unidades citadas y similitud difflib ≥ 0.9), ante una cancelación o ante un presupuesto; no
+    hay juez de quién "ganó". Cinco argumentos del caso de extremo a extremo, tres rondas cada uno, puntuados por código:</p>
+  <div class="stats">
+    <div class="stat"><div class="v">0</div><div class="l">ids inválidos en un paso entregado · 4 detectados</div></div>
+    <div class="stat"><div class="v">6/15</div><div class="l">rondas completadas · 2 de 5 debates corrieron las 3</div></div>
+    <div class="stat"><div class="v">7 · 5 · 1</div><div class="l">fuentes nuevas en las rondas 1, 2, 3</div></div>
+    <div class="stat"><div class="v">0.85</div><div class="l">similitud mediana entre argumentos fortalecidos consecutivos</div></div>
+  </div>
+  <p>La proporción de citas pertinentes al caso (unidades entre los artículos que espera el guion del caso) fue 3/7, 7/11, 7/11 por ronda: sin deriva. La ronda 3 añadió una
+    fuente nueva en dos debates, así que dos rondas es el valor por defecto sensato. Tres debates se detuvieron en el ataque de la ronda 1, que es la tasa de rechazo propia
+    del flujo adversarial, no del ciclo; en uno de ellos la única falla fue un grupo de citas escrito con un espacio entre dos ids válidos, lo que llevó a la ADR-064
+    (§12.1). La medición también encontró un error en su propio puntuador, que al principio contaba como ids inválidos "entregados" los intentos de pasos rechazados; el
+    puntuador se corrigió con una prueba de regresión y la corrida guardada se volvió a puntuar. Un debate en vivo mostró una vez más el límite del contrato: un ataque llamó
+    a la posición de la trabajadora una confesión de debilidad mientras citaba, literal y correctamente referenciada, la presunción del art. 47 que la favorece.</p>
+  <h2>13.5 Notas de impacto de reformas (ADR-059)</h2>
+  <p>A partir de una alerta de reforma de un asunto, un miembro pide una nota sobre lo que cambió en una unidad que el asunto citó. La propuesta corría las notas en el
+    proceso nocturno; se construyó bajo demanda, porque un proceso desatendido necesitaría un rol que escriba los datos privados de todos los despachos y haría llamadas al
+    modelo que nadie pidió. El código comprueba que el asunto citó la unidad y que el linaje dice reformada, derogada o eliminada; carga el artículo <i>completo</i> de ambas
+    versiones; calcula una diferencia por palabras que viaja en el turno del usuario marcada "no es fuente"; y rechaza por sí mismo, antes de cualquier llamada al modelo,
+    en dos casos encontrados en el corpus real.</p>
+  <div class="cols">
+    <div>
+      <div class="bar"><span class="lab">Solo editorial (notas del DOF, formato)</span><span class="track"><span class="fill" style="width:58%;background:var(--primary-60)">49</span></span></div>
+      <div class="bar"><span class="lab">Texto movido o mal analizado</span><span class="track"><span class="fill" style="width:26%;background:var(--orange)">22</span></span></div>
+      <div class="bar"><span class="lab">Sustantivo: se redacta una nota</span><span class="track"><span class="fill" style="width:15%;background:var(--green)">13</span></span></div>
+      <div class="bar"><span class="lab">Texto no disponible</span><span class="track"><span class="fill" style="width:1.5%;background:var(--mid)">1</span></span></div>
+      <p class="cap" style="margin-top:4px">Figura 4. Las 85 unidades del Código Penal que el linaje marca "reformada" por la reforma del 2026-11-13, clasificadas por código.</p>
+    </div>
+    <div>
+      <p class="small">Solo 13 de 85 alertas merecen una nota del modelo. De cinco notas sustantivas corridas en vivo, se entregaron tres: la del art. 427 Ter enumeró el
+        "con fines de lucro" suprimido, el "a escala comercial" añadido, la prisión de 3 a 7 años y las multas de 1,000 a 10,000 días, cada línea citada al texto vigente.
+        Dos se rechazaron porque el modelo citó textualmente la redacción anterior refiriendo solo el texto nuevo. Antes de cargar el artículo completo, una nota sobre el
+        art. 13 afirmó que las fracciones VI–VIII "fueron eliminadas": una falsedad con apariencia de verificada, pues estaban bajo el art. 12 en la nueva versión (§9.5).</p>
+    </div>
+  </div>
+  <div class="box">
+    <h4>Lectura de la PI5 hasta ahora</h4>
+    <p>El contrato se sostuvo paso a paso en todos los pipelines: no se entregó ningún id inválido en ninguna celda de comparación, paso de debate o nota de impacto, y cada
+      rechazo nombró su paso. Si las funciones compensan su costo es mixto: la comparación y las comprobaciones por código de las notas de impacto dan algo que una sola
+      llamada no puede; el planificador no compensó su latencia; la tercera ronda del debate casi no añade nada. La regla de la ADR-062 (un pipeline se conserva solo si
+      gana en su propia categoría revisada por abogados) aún no puede aplicarse, porque ninguna de esas categorías tiene un caso revisado por un abogado.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>13 · Agentes (II)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 14 SUPERFICIE ============================ -->
+<section class="page tight" id="s14">
+  <div class="eyebrow">14 · La superficie del producto</div>
+  <h1>Tres espacios de trabajo, diez herramientas, <em>un contrato</em></h1>
+  <p>La interfaz sigue sus propias reglas de diseño (<span class="mono">docs/Brand.md</span>, ahora con las secciones 9.10–9.13 para el campo de fecha, la comparación, el
+    debate y las notas de impacto). Es bilingüe mediante catálogos de mensajes; las pruebas fallan ante una clave faltante, un literal fijo en el código o un recurso
+    externo; el texto legal y la salida del modelo se muestran como texto, nunca como HTML. Las comprobaciones de navegador pasaron de 121 a 140: acceso por teclado a cada
+    nuevo control y accesibilidad (axe) en temas claro y oscuro en cada página.</p>
+  <div class="cols">
+    <div class="fig"><img class="shot" src="../../img/conversar.png" alt="Espacio Conversar"><p class="cap">Figura 5. Conversar en el asunto ficticio (captura de la edición 1).</p></div>
+    <div class="fig"><img class="shot" src="../../img/argumentar.png" alt="Espacio Argumentar"><p class="cap">Figura 6. Argumentar; la edición 2 añade "Debatir" en el mismo cuadro.</p></div>
+  </div>
+  <table>
+    <tr><th>Superficie</th><th>Nuevo en la edición 2</th><th>Contrato hecho visible</th></tr>
+    <tr><td>Conversar / Investigación</td><td>Campo de fecha de los hechos (ADR-050); dossiers en registros tipados (ADR-033)</td><td>Una sesión fechada sin versión que la cubra se rechaza con ese motivo</td></tr>
+    <tr><td>Argumentar</td><td>Rondas automáticas de debate (ADR-058)</td><td>Etiquetas de ronda; motivo de detención en palabras del sistema; sin juez de quién ganó</td></tr>
+    <tr><td>Comparar (nueva)</td><td>Una pregunta, 2–4 jurisdicciones, columnas lado a lado (ADR-057)</td><td>Resumen construido por código; "Solo con código federal" marcado aparte</td></tr>
+    <tr><td>Asuntos · Reformas</td><td>Notas de impacto de reformas, pedidas desde la alerta de un asunto (ADR-059)</td><td>"Borrador del asistente"; solo bajo demanda</td></tr>
+    <tr><td>Documentos</td><td>OCR de páginas escaneadas; discrepancias de montos (ADR-030, 038 D)</td><td>Se listan las páginas excluidas; se muestra la confianza del OCR</td></tr>
+    <tr><td>Citas en todas partes</td><td>Avisos de régimen y de ámbito federal (ADR-031, 054)</td><td>Avisos junto a la fuente, nunca un rechazo</td></tr>
+  </table>
+  <div class="box gold">
+    <h4>Lectura de la superficie</h4>
+    <p>La interfaz es coherente y declara sus límites en el lugar: conteos de verificación, tarjetas de rechazo que dicen qué falta, etiquetas de ronda que dicen de quién es
+      el texto atacado y etiquetas de borrador en las notas escritas por el modelo. La cautela de la edición 1 se mantiene: no existe un estudio de usabilidad con abogados,
+      y si la verificación visible genera una confianza calibrada o solo confianza es una pregunta empírica abierta.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>14 · Superficie del producto</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 15 REGISTRO (I) ============================ -->
+<section class="page" id="s15">
+  <div class="eyebrow">15 · Registro de decisiones (I)</div>
+  <h1>64 decisiones, <em>cada una con su evidencia</em></h1>
+  <p class="small">Las decisiones 001–029 se resumen en la primera edición; sus estados cambiaron así: 006–011, 013 y 025–026 pasaron de Propuestas a Aceptadas con evidencia;
+    la 012 sigue Sustituida. Siguen las decisiones nuevas. "Delegada" marca las decisiones tomadas por el agente de IA bajo la delegación escrita del responsable.</p>
+  <table>
+    <tr><th>ADR</th><th>Decisión</th><th>Evidencia</th><th>Estado</th></tr>
+    <tr><td>030</td><td>OCR de páginas escaneadas del despacho; excluir páginas de baja confianza</td><td>Pruebas con lecturas reales de Tesseract; umbral 0.6 del proyecto hermano</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>031</td><td>Régimen de una unidad citada de la LFT según su Título/Capítulo, como aviso</td><td>Marca exactamente 3 de las 5 aplicaciones erróneas de E2E-LAB-01</td><td><span class="badge b-acc">Aceptada (aviso)</span></td></tr>
+    <tr><td>032</td><td>Clopper–Pearson en cada tasa; McNemar en cada comparación</td><td>Contrastado con scipy y un valor de libro de texto</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>033</td><td>Registros tipados para Dossier Builder en clientes locales</td><td>Rechazo indebido 2 → 1/20 en 3 corridas deterministas; C (prompt) 6/20</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>034</td><td>Verificador de hechos MiniCheck como aviso</td><td>Requiere una descarga y calificaciones de abogados</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>035</td><td>Intervalos de inferencia asistida por predicción sobre etiquetas de abogados</td><td>Requiere dos abogados</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>036</td><td>Informar cotas certificadas del umbral; mantener τ = 0.58</td><td>10/22 temas ausentes pasan; 10 % certificable solo con τ 0.65</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>037</td><td>Experimentos de recuperación: D métricas por caracteres; C referencias cruzadas; A híbrido bge-m3</td><td>D adoptada; C 0 mejores / 1 peor; A AUC 0.939 frente a 0.935 con 45× el costo</td><td><span class="badge b-acc">D</span> <span class="badge b-rej">A, C</span></td></tr>
+    <tr><td>038</td><td>Pruebas de mutación, repetición, comprobación de montos del OCR</td><td>15/15 mutantes; 623 intentos repetibles</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>039</td><td>Estudio de tiempo por tarea con 10–12 abogados</td><td>No es una tarea de software</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>040</td><td>Descarga de expertos con llama.cpp</td><td>24.0 s frente a 18.8 s por respuesta; prellenado −36 %</td><td><span class="badge b-rej">Rechazada</span> delegada</td></tr>
+    <tr><td>041</td><td>Mantener residentes a la vez el embedder y el modelo de redacción</td><td>Mismos casos 61 → 28 s de mediana</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>042</td><td>Cinco fragmentos en lugar de ocho</td><td>0 casos cambiados; regeneraciones 0.16 → 0.04; p90 72 → 49 s</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>043</td><td>El reintento conserva el primer prompt como prefijo</td><td>Prellenado 14.1 → 0.8 s; exigido por una prueba</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>044</td><td>Decodificación especulativa</td><td>Requiere el motor rechazado; no recupera su pérdida en prellenado</td><td><span class="badge b-rej">Rechazada</span> delegada</td></tr>
+    <tr><td>045</td><td>Vectores de media precisión</td><td>~40 MB a este tamaño; umbral de revisión 500k fragmentos</td><td><span class="badge b-rej">Rechazada a esta escala</span></td></tr>
+    <tr><td>046</td><td>Adaptar el embedder con negativos difíciles</td><td>Requiere una sesión de GPU y casos de abogados</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>047</td><td>Qwen3-Reranker-0.6B</td><td>AUC 0.910 frente a 0.935; ~303 s por consulta</td><td><span class="badge b-rej">Rechazada</span> delegada</td></tr>
+    <tr><td>048</td><td>Fusión convexa en lugar de RRF</td><td>Métricas idénticas con cuatro pesos</td><td><span class="badge b-rej">Rechazada</span> delegada</td></tr>
+    <tr><td>049</td><td>Restaurar nombres de encabezados (fragmentador v2)</td><td>Revertida dos veces; adoptada con la 052 en la gen. 4</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+  </table>
+  <div class="foot"><b>O<i>PB</i></b><span>15 · Registro de decisiones (I)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 15 REGISTRO (II) ============================ -->
+<section class="page">
+  <div class="eyebrow">15 · Registro de decisiones (II)</div>
+  <h1>De las fechas a los agentes: <em>050–064</em></h1>
+  <table>
+    <tr><th>ADR</th><th>Decisión</th><th>Evidencia</th><th>Estado</th></tr>
+    <tr><td>050</td><td>Recuperación a una fecha; las reformas retiran en el nuevo valid_from</td><td>Traslape de 12 días corregido; suite temporal 4/4</td><td><span class="badge b-acc">Aceptada (B, D)</span> delegada</td></tr>
+    <tr><td>051</td><td>Una oración que atribuye algo a un decreto debe coincidir con la lista del decreto</td><td>Repetición: exactamente 3 de 87 intentos marcados</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>052</td><td>Encabezados de decretos como unidades ocultas; fechas en las etiquetas transitorias</td><td>Sonda de prompt-lab 5 × 5; gen. 4 con 0 casos peores</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>053</td><td>Siete leyes nuevas, solo fuentes oficiales; Nevada no se eludió</td><td>Suite de estados 21/21, fuga 0/25</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>054</td><td>Aviso de ámbito federal (D) y derecho estatal primero (B)</td><td>D: 5 de 30 marcadas; B: oro 2 → 1 en 5 casos, 0 peores</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>055</td><td>Los agentes son roles acotados en pipelines orquestados por código</td><td>Reglas impuestas por pruebas en cada pipeline</td><td><span class="badge b-acc">Aceptada v1</span></td></tr>
+    <tr><td>056</td><td>El planificador añade búsquedas para preguntas de varias cuestiones</td><td>Exhaustividad por cuestión 16 → 19/24 (p = 0.25) con 2.5× la latencia</td><td><span class="badge b-na">No adoptada</span> delegada</td></tr>
+    <tr><td>057</td><td>Comparación: una respuesta acotada por jurisdicción</td><td>9 pruebas de aislamiento; corridas en vivo, cada columna con su propio estado</td><td><span class="badge b-acc">Aceptada v1</span></td></tr>
+    <tr><td>058</td><td>Rondas automáticas de debate</td><td>5 × 3 rondas: 0 ids inválidos entregados, sin deriva</td><td><span class="badge b-acc">Aceptada v1</span></td></tr>
+    <tr><td>059</td><td>Notas de impacto de reformas, bajo demanda</td><td>71 de 85 alertas resueltas por código; 3/5 notas en vivo</td><td><span class="badge b-acc">Aceptada v1</span> delegada</td></tr>
+    <tr><td>060</td><td>Los verificadores asesores anotan, nunca bloquean, hasta ser medidos</td><td>Depende de la 034/035</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>061</td><td>Corridas en segundo plano con pasos persistidos</td><td>Reinicio → interrumpida; cancelación antes del siguiente paso</td><td><span class="badge b-acc">Aceptada</span></td></tr>
+    <tr><td>062</td><td>Cada pipeline evaluado en su propia categoría revisada por abogados</td><td>No existe ninguna categoría revisada por abogados</td><td><span class="badge b-pro">Propuesta</span></td></tr>
+    <tr><td>063</td><td>Reparar el orden de lectura de Docling con la capa de texto</td><td>0 rupturas en textos cargados; 1 en el PDF; dorada idéntica</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+    <tr><td>064</td><td><span class="mono">[cite: A B]</span> se lee como dos ids cuando ambos son ids completos</td><td>623 veredictos repetidos sin cambios; 15/15 mutantes</td><td><span class="badge b-acc">Aceptada</span> delegada</td></tr>
+  </table>
+  <div class="cols">
+    <div>
+      <h2>Estado de las 64</h2>
+      <div class="bar"><span class="lab">Aceptadas</span><span class="track"><span class="fill" style="width:80%;background:var(--green)">51</span></span></div>
+      <div class="bar"><span class="lab">Rechazadas (incl. partes de la 037)</span><span class="track"><span class="fill" style="width:12%;background:var(--red)">5 + 2 partes</span></span></div>
+      <div class="bar"><span class="lab">Propuestas</span><span class="track"><span class="fill" style="width:9%;background:var(--orange)">6</span></span></div>
+      <div class="bar"><span class="lab">No adoptada tras medir</span><span class="track"><span class="fill" style="width:2%;background:var(--purple)">1</span></span></div>
+      <div class="bar"><span class="lab">Sustituida</span><span class="track"><span class="fill" style="width:2%;background:var(--mid)">1</span></span></div>
+    </div>
+    <div class="box">
+      <h4>Lectura</h4>
+      <p>La edición 1 encontró dos decisiones fundamentales (las guardas de versión, el mecanismo de rechazo) todavía Propuestas por falta de datos; ambas están ahora
+        cerradas con evidencia. Las seis decisiones que siguen Propuestas esperan todas algo ajeno al código: etiquetas de abogados (034, 035, 060, 062), un estudio con
+        abogados (039) o una sesión de entrenamiento en GPU con casos revisados por abogados (046). De las 35 decisiones nuevas, 16 fueron delegadas; siete de esas
+        decisiones delegadas fueron rechazos o no adopciones de las propias propuestas del agente.</p>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>15 · Registro de decisiones (II)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 16 EVALUACIÓN (I) ============================ -->
+<section class="page" id="s16">
+  <div class="eyebrow">16 · Evaluación (I)</div>
+  <h1>Cinco suites, intervalos exactos <em>y lo poco que establecen</em></h1>
+  <h2>16.1 Diseño</h2>
+  <table>
+    <tr><th>Suite</th><th class="n">Casos</th><th>Mide</th><th>Autoría</th></tr>
+    <tr><td>Principal (<span class="mono">golden_v2</span>)</td><td class="n">25</td><td>Seis categorías, dos idiomas, distractores por caso</td><td>ai-draft</td></tr>
+    <tr><td>Estados (<span class="mono">golden_states_v1</span>)</td><td class="n">25</td><td>La misma pregunta en cinco códigos civiles o cuatro códigos laborales; artículos de otros estados como distractores; rechazo de Nevada</td><td>ai-draft</td></tr>
+    <tr><td>Temporal (<span class="mono">golden_temporal_v1</span>)</td><td class="n">4</td><td>Preguntas cuya versión correcta no es la de hoy</td><td>ai-draft</td></tr>
+    <tr><td>Varias cuestiones (<span class="mono">golden_multi_issue_v1</span>)</td><td class="n">12</td><td>Dos cuestiones por pregunta, oro por cuestión; exhaustividad y cita por cuestión</td><td>ai-draft</td></tr>
+    <tr><td>Debates E2E</td><td class="n">5 × 3</td><td>Rondas, detenciones, ids inválidos, repetición, deriva, puntuados por código</td><td>argumentos ai-draft</td></tr>
+  </table>
+  <p>Una comprobación previa aborta cualquier corrida cuyas unidades referidas falten en la generación vigente; los ids de oro versionados se reapuntan tras una reforma
+    cuando el linaje dice que la unidad no cambió (ADR-017). Cada caso es <span class="mono">authored_by: ai-draft</span>, <span class="mono">reviewed_by: null</span>, así que
+    cada corrida informa el estado de compuerta <span class="mono">not_gating</span>.</p>
+  <h2>16.2 Configuración de producción (generación 4, registros tipados, top 5, derecho estatal primero)</h2>
+  <table>
+    <tr><th>Tasa</th><th class="n">Suite principal</th><th class="n">Intervalo 95 %</th><th class="n">Suite de estados</th><th class="n">Intervalo 95 %</th></tr>
+    <tr><td>Exhaustividad (oro entre los k primeros)</td><td class="n">19/20</td><td class="n">75.1–99.9 %</td><td class="n">21/21</td><td class="n">83.9–100 %</td></tr>
+    <tr><td>Fuga jurisdiccional</td><td class="n">0/25</td><td class="n">0–13.7 %</td><td class="n">0/25</td><td class="n">0–13.7 %</td></tr>
+    <tr><td>Distractor entre los k primeros</td><td class="n">3/25</td><td class="n">2.5–31.2 %</td><td class="n">0/25</td><td class="n">0–13.7 %</td></tr>
+    <tr><td>Rechazo indebido</td><td class="n">1/20</td><td class="n">0.1–24.9 %</td><td class="n">0/21</td><td class="n">0–16.1 %</td></tr>
+    <tr><td>Rechazo correcto</td><td class="n">5/5</td><td class="n">47.8–100 %</td><td class="n">4/4</td><td class="n">39.8–100 %</td></tr>
+    <tr><td>Precisión de citas</td><td class="n">51/51</td><td class="n">93.0–100 %</td><td class="n">30/30</td><td class="n">88.4–100 %</td></tr>
+    <tr><td>Unidad de oro citada</td><td class="n">18/19</td><td class="n">74.0–99.9 %</td><td class="n">21/21</td><td class="n">83.9–100 %</td></tr>
+    <tr><td>Tiempo de respuesta mediano / p90</td><td class="n" colspan="2">33 s / 48 s</td><td class="n" colspan="2">20 s / 42 s</td></tr>
+  </table>
+  <p class="cap">Corridas <span class="mono">golden-20261129T041844Z-after-adr063-cpf-full</span> (principal, tras la corrección del Código Penal; idéntica caso por caso a la corrida
+    de producción del 28 nov) y <span class="mono">golden-20261128T184222Z-states-v1-full</span>. Gemma 4 26B, sesiones es-MX y en-US; la latencia es la mediana del tiempo de
+    extremo a extremo por caso.</p>
+  <h2>16.3 Por categoría, suite principal</h2>
+  <div class="cols">
+    <table>
+      <tr><th>Categoría</th><th class="n">n</th><th class="n">Exhaust.</th><th class="n">Rech. ind.</th></tr>
+      <tr><td>Búsqueda de norma</td><td class="n">8</td><td class="n">0.88</td><td class="n">0/8</td></tr>
+      <tr><td>Identificador exacto</td><td class="n">4</td><td class="n">1.00</td><td class="n">0/4</td></tr>
+      <tr><td>Aislamiento jurisdiccional</td><td class="n">5</td><td class="n">1.00</td><td class="n">0/5</td></tr>
+      <tr><td>Entre idiomas</td><td class="n">3</td><td class="n">1.00</td><td class="n">0/3</td></tr>
+      <tr><td>Vigencia temporal</td><td class="n">2</td><td class="n">1.00</td><td class="n">1/2</td></tr>
+      <tr><td>Rechazo requerido</td><td class="n">3</td><td class="n">—</td><td class="n">—</td></tr>
+    </table>
+    <div class="box">
+      <h4>Un caso desactualizado, encontrado en esta edición</h4>
+      <p>La única falla de exhaustividad, gd2-006, tiene como oro una versión del Código Penal retirada el 2026-11-13. La edición 1 y la ADR-033 la leyeron como "oro nunca
+        recuperado"; es una evaluación desactualizada, no una falla del sistema. Reapuntar una respuesta de oro es decisión de un abogado, así que el caso se dejó y se registró.</p>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>16 · Evaluación (I)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 16 EVALUACIÓN (II) ============================ -->
+<section class="page">
+  <div class="eyebrow">16 · Evaluación (II)</div>
+  <h1>Una trayectoria de pasos pequeños, <em>cada uno contrastado con el ruido</em></h1>
+  <h2>16.4 Cambios medidos en la suite principal</h2>
+  <table>
+    <tr><th>Cambio</th><th>Antes → después</th><th class="n">Peores / mejores</th><th class="n">McNemar p</th><th>¿Se conservó?</th></tr>
+    <tr><td>Referencias explícitas (022, ed. 1)</td><td>Exhaustividad 0.90 → 1.00; rech. ind. 5 → 3/20</td><td class="n">0 / 2</td><td class="n">0.50</td><td>Sí</td></tr>
+    <tr><td>Nombres de encabezados, gen. 2 (049)</td><td>Rechazo indebido 2 → 4/20</td><td class="n">2 / 0</td><td class="n">0.50</td><td>Revertido</td></tr>
+    <tr><td>+ fechas de decretos, gen. 3 (052)</td><td>Rechazo indebido 2 → 3/20</td><td class="n">1 / 0</td><td class="n">1.00</td><td>Revertido</td></tr>
+    <tr><td>+ encabezados de decretos ocultos, gen. 4</td><td>Rechazo indebido 2 → 2/20</td><td class="n">0 / 0</td><td class="n">1.00</td><td>Adoptado</td></tr>
+    <tr><td>Prompt v3 contra comentarios de cierre (033 C)</td><td>Rechazo indebido 2 → 6/20</td><td class="n">5 / 1</td><td class="n">0.22</td><td>No</td></tr>
+    <tr><td>Registros tipados (033 B), 3 corridas por brazo</td><td>Rechazo indebido 2 → 1/20</td><td class="n">1 / 2</td><td class="n">1.00</td><td>Sí</td></tr>
+    <tr><td>Expansión por referencias cruzadas (037 C)</td><td>Rechazo indebido 1 → 2/20</td><td class="n">1 / 0</td><td class="n">1.00</td><td>No</td></tr>
+    <tr><td>Cinco fragmentos (042 D)</td><td>Regeneraciones 0.16 → 0.04</td><td class="n">0 / 0</td><td class="n">1.00</td><td>Sí</td></tr>
+    <tr><td>Corrección del Código Penal (063)</td><td>Todas las tasas iguales</td><td class="n">0 / 0</td><td class="n">1.00</td><td>Sí</td></tr>
+    <tr><td>Derecho estatal primero (054 B)</td><td>Todas las tasas iguales; citas del CCF 5 → 2 (estados)</td><td class="n">0 / 0</td><td class="n">1.00</td><td>Sí</td></tr>
+  </table>
+  <p>Ningún cambio de esta edición alcanzó p &lt; 0.05, y el proyecto no afirma ninguna mejora en las compuertas blandas. Los cambios se conservaron cuando no empeoraron
+    ningún caso y además corrigieron un defecto leído en las salidas (063, 054 B) o redujeron el costo con resultados iguales (042 D); se revirtieron cuando un caso empeoró,
+    aun dentro de la banda de ruido (049, 052). La regla cortó en ambos sentidos: dos generaciones de una corrección del analizador que era correcta en toda propiedad
+    medible se retiraron dos veces antes de encontrar la causa real de un caso declinado.</p>
+  <h2>16.5 Lo que las cifras sostienen y lo que no</h2>
+  <div class="cols">
+    <div class="box green">
+      <h4>Sostenido</h4>
+      <ul>
+        <li>El perímetro y el predicado se comportan como se especificó, ahora con 15 leyes y un distractor de la misma materia en cada estado (fuga 0 en todas partes).</li>
+        <li>La ruta de rechazo funciona en ambos sentidos, incluida una jurisdicción sin fuentes (Nevada) y una materia no cargada (riesgos de trabajo en Texas).</li>
+        <li>Cada paso de pipeline obedece el mismo contrato (0 ids inválidos entregados).</li>
+        <li>La suite es reproducible: las corridas solo de recuperación son deterministas y las completas, con T = 0 y semilla fija, se repiten caso por caso.</li>
+      </ul>
+    </div>
+    <div class="box red">
+      <h4>No sostenido</h4>
+      <ul>
+        <li>Ninguna compuerta de liberación: 0 de 66 casos revisados por abogados.</li>
+        <li>Fidelidad: sigue nula en cada corrida; la comprobación de decretos cubre un patrón estrecho.</li>
+        <li>Tasas por debajo de las cotas superiores de los intervalos: 0 fugas en 25 casos es compatible con 13.7 %.</li>
+        <li>Generalización más allá de Gemma 4 26B, de la legislación y de preguntas redactadas con IA.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>16 · Evaluación (II)</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 17 EXTREMO A EXTREMO ============================ -->
+<section class="page" id="s17">
+  <div class="eyebrow">17 · Hallazgos de extremo a extremo</div>
+  <h1>Leer las salidas encontró <em>lo que las métricas no</em></h1>
+  <h2>17.1 E2E-LAB-01, revisitado</h2>
+  <p>La edición 1 informó que cinco de ocho respuestas entregadas en el caso ficticio de despido citaban artículos reales y verificados que no rigen los hechos. Esta edición
+    añadió dos comprobaciones estructurales dirigidas a ese hallazgo. El aviso de régimen (ADR-031) marca tres de las cinco (arts. 283 Ter, 341 y 436) a partir de la propia
+    estructura de la ley, y nada más; las dos restantes (el art. 51 presentado como causal del patrón, el art. 519 en vez del 518) están dentro de un mismo capítulo y
+    necesitan etiquetas de dirección escritas por un abogado. La revisión del paquete por un abogado sigue pendiente.</p>
+  <h2>17.2 Debates sobre el mismo caso</h2>
+  <p>Los cinco debates de tres rondas del §13.4 entregaron 12 pasos validados y ningún id inválido; sus argumentos fortalecidos incorporaron fuentes que la primera ronda no
+    había usado (art. 784 de la LFT sobre la carga de la prueba del patrón). La falla cualitativa es la misma que en la edición 1, en un lugar nuevo: una cita textual,
+    correctamente referida, dentro de un argumento que vuelve su sentido contra el cliente.</p>
+  <h2>17.3 Notas de impacto sobre una reforma real</h2>
+  <p>En la reforma del Código Penal del 2026-11-13, el código clasificó 71 de 85 alertas de "reformada" sin ningún modelo (49 solo editoriales, 22 movidas o mal analizadas).
+    Las notas en vivo sobre unidades sustantivas fueron exactas cuando se entregaron y se rechazaron en caso contrario; la única afirmación falsa observada fue anterior a
+    la carga del artículo completo y hoy es imposible por construcción para ese patrón.</p>
+  <h2>17.4 Un defecto en datos vigentes, rastreado hasta su causa</h2>
+  <div class="flow">
+    <div class="st r"><b>Síntoma</b>Una nota dice que el art. 13 fracc. VI–VIII "fueron eliminadas"</div><div class="ar">›</div>
+    <div class="st"><b>Revisión</b>El texto está en la unidad ART12 de la versión vigente</div><div class="ar">›</div>
+    <div class="st"><b>Causa</b>Docling leyó la página 7 fuera de orden; la capa de texto es correcta</div><div class="ar">›</div>
+    <div class="st g"><b>Corrección</b>Reordenar solo ventanas con fracciones huérfanas (0 en textos cargados)</div><div class="ar">›</div>
+    <div class="st gr"><b>Aplicación</b>Nueva versión por el vigilante: 2 unidades reformadas, 1,487 sin cambios; dorada idéntica</div>
+  </div>
+  <p>Antes de la corrección, cualquier respuesta que citara textualmente las fracciones VI–VIII del art. 13 habría citado el art. 12 con una cita válida y verificada.
+    Ninguna métrica de ninguna suite lo mostró, porque ningún caso preguntaba por esas fracciones. Se encontró porque una función nueva comparó dos versiones del mismo
+    artículo y alguien leyó su salida.</p>
+  <div class="box gold">
+    <h4>Un patrón a lo largo de la edición</h4>
+    <p>Los hallazgos de mayor consecuencia de esta edición vinieron de leer salidas y datos, no de las métricas: la atribución errónea de decretos (§9.2), el byte de retroceso
+      del validador, la página mal leída, el caso de oro desactualizado, las subpreguntas correctas del planificador con búsquedas débiles, el puntuador que contaba pasos
+      rechazados. Cada uno se convirtió después en una comprobación, una prueba o un pendiente registrado. Las métricas fueron necesarias para saber que nada empeoraba; no
+      fueron la forma de encontrar los problemas.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>17 · Hallazgos de extremo a extremo</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 18 REVISIÓN CRÍTICA ============================ -->
+<section class="page" id="s18">
+  <div class="eyebrow">18 · Revisión crítica</div>
+  <h1>Amenazas a la validez, <em>dichas sin rodeos</em></h1>
+  <h2>18.1 Validez de constructo</h2>
+  <ul>
+    <li><b>La precisión de citas es 1.00 por construcción.</b> Informa que el validador corrió, no que las respuestas sean correctas.</li>
+    <li><b>La fidelidad y la aplicabilidad siguen sin medirse.</b> Existen dos comprobaciones estrechas (listas de decretos, regímenes) y un aviso; las propiedades generales no tienen métrica ni calificación humana concluida.</li>
+    <li><b>La garantía del umbral es débil.</b> Con τ = 0.58, 10 de 22 temas ausentes de las sondas tienen una formulación que pasa; el validador, no el umbral, sostiene el contrato de rechazo.</li>
+  </ul>
+  <h2>18.2 Validez interna</h2>
+  <ul>
+    <li><b>Un mismo agente construyó, midió y decidió.</b> En las 16 decisiones delegadas, el mismo agente de IA escribió el código, las pruebas, los casos y la ADR. Los rechazos de sus propias propuestas son evidencia de un protocolo que funciona, no de independencia.</li>
+    <li><b>El mismo vocabulario.</b> Los 66 casos y ambos conjuntos de sondas los redactó la IA a partir del corpus; heredan su redacción y tienden hacia lo que el sistema ya hace bien.</li>
+    <li><b>Protocolo, casi corregido.</b> Las corridas se hacen con árbol limpio y se registran una por una; se informan intervalos y pruebas de McNemar. Siguen faltando las líneas base de recuperación por brazo.</li>
+    <li><b>Deriva en la repetición.</b> 38 de 623 intentos guardados se juzgan hoy distinto que cuando se registraron; por eso los informes antiguos no son directamente comparables con los veredictos nuevos sin repetirlos.</li>
+  </ul>
+  <h2>18.3 Validez externa</h2>
+  <ul>
+    <li><b>La cobertura creció pero sigue siendo escasa:</b> 15 leyes; cinco de 32 entidades mexicanas con un código cada una; un municipio; cuatro estados de EE. UU. en derecho laboral. Sin jurisprudencia.</li>
+    <li><b>Un solo modelo en la práctica.</b> Gemma 4 26B; el perfil remoto no se ha medido.</li>
+    <li><b>Tres reordenadores perdieron frente al coseno denso en estas sondas.</b> Eso puede reflejar las sondas (147 formulaciones redactadas con IA, 49 temas) más que los reordenadores; un conjunto de sondas escrito por abogados podría invertirlo.</li>
+  </ul>
+  <h2>18.4 Límites y deuda de ingeniería</h2>
+  <div class="cols">
+    <ul>
+      <li>Latencia: mediana de 20–33 s por respuesta, minutos por pipeline; lejos de una meta de p95 &lt; 10 s.</li>
+      <li>No construido: Celery, una pasarela LiteLLM, trazas externas, cualquier juez NLI o de verificación de hechos.</li>
+      <li>Seis decisiones Propuestas, todas a la espera de abogados o de una sesión de entrenamiento.</li>
+    </ul>
+    <ul>
+      <li>Defectos conocidos del corpus que se dejaron: encabezados pegados en unos 130 artículos de Nuevo León y tres del CCF; 22 unidades "movidas" del Código Penal sin cotejar con el DOF.</li>
+      <li>La mayoría de las preguntas fechadas se rechazan hasta que se carguen versiones anteriores de cada ley.</li>
+      <li>Despliegue en una sola máquina; la RLS no detiene el SQL ejecutado con el rol de la aplicación.</li>
+    </ul>
+  </div>
+  <h2>18.5 Lo que el proyecto hace inusualmente bien</h2>
+  <p>Entre las ideas costosas, la medición produjo más rechazos que adopciones: un segundo motor, la decodificación especulativa, tres reordenadores, la fusión convexa, la
+    expansión por referencias cruzadas, un planificador y una versión de prompt se midieron y quedaron fuera, y dos generaciones de una corrección correcta del analizador se
+    retiraron hasta entender el caso que perjudicaban. Los defectos encontrados leyendo se convirtieron en comprobaciones ejecutables. Los registros del proyecto declaran
+    sus fallas en el mismo tono que sus resultados; ese hábito sigue siendo menos común en esta categoría que cualquier función particular.</p>
+  <div class="box red">
+    <h4>Criterios de falsación</h4>
+    <p>La conclusión "seguro pero no probado" se debilitaría si la calificación de abogados encontrara con frecuencia citas mal aplicadas o infieles que una comprobación por
+      código factible hubiera podido detectar, o si casos escritos por abogados mostraran fuga mayor que 0 o un rechazo indebido muy por encima del 5 %. Se fortalecería si
+      los casos revisados por abogados mantuvieran la fuga en 0, el rechazo indebido en 5 % o menos y calificaran como fieles y aplicables la mayoría de las respuestas
+      entregadas.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>18 · Revisión crítica</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ 19 CONCLUSIÓN ============================ -->
+<section class="page" id="s19">
+  <div class="eyebrow">19 · Conclusión</div>
+  <h1>La procedencia, resuelta por diseño. <em>La corrección, todavía abierta.</em></h1>
+  <h2>19.1 Respuestas a las preguntas de investigación</h2>
+  <table>
+    <tr><th>PI</th><th>Respuesta</th><th>Fundamento y salvedades</th></tr>
+    <tr><td>PI1</td><td>Sí, para la existencia</td><td>Ninguna respuesta, celda, paso o nota llegó a un usuario con una cita a una unidad que no se le mostró, en cinco suites y en todos los pipelines. Se imponen las citas textuales y las afirmaciones sobre decretos. La fidelidad de la paráfrasis y la aplicabilidad no, y ambas fallaron a la vista en las corridas en vivo de esta edición.</td></tr>
+    <tr><td>PI2</td><td>Sí</td><td>El aislamiento es una propiedad de la base de datos: RLS forzada, anclas que fallan cerradas, políticas restrictivas de asunto y de generación, una sola función de predicado. Probado contra una base real con los roles de producción; acotado por los límites conocidos de la RLS.</td></tr>
+    <tr><td>PI3</td><td>Considerable, a la baja</td><td>Rechazo indebido 1/20 [0.1–24.9 %] con el modelo de 26B; respuesta mediana de 20–33 s tras la coresidencia y un contexto menor; un modelo de 4B es casi inutilizable bajo el contrato. El mantenimiento es estructural: gramáticas, fuentes, reformas y revisión de abogados.</td></tr>
+    <tr><td>PI4</td><td>La mayor parte del valor jurídico</td><td>La fidelidad, la aplicabilidad, el tiempo ahorrado y la disposición a pagar no se han medido; ninguna compuerta es vinculante hasta que abogados revisen los casos.</td></tr>
+    <tr><td>PI5</td><td>Sí, paso a paso; valor mixto</td><td>El contrato se sostuvo en cada paso de cada pipeline. La comparación y las comprobaciones de las notas de impacto añaden una capacidad que una sola llamada no tiene; el planificador no compensó su latencia; las rondas de debate más allá de dos aportan poco.</td></tr>
+  </table>
+  <h2>19.2 El valor real del proyecto hoy</h2>
+  <p>Como artefacto de ingeniería, el valor creció y sigue siendo demostrable. La edición 2 muestra que el contrato sobrevive al crecimiento en tres direcciones a la vez: más
+    derecho (15 códigos, diez jurisdicciones), más tiempo (versiones a una fecha, reformas con linaje) y más pasos (pipelines en los que cada paso se verifica). También muestra
+    el método operando sobre sí mismo: un defecto en datos vigentes encontrado, rastreado hasta un analizador de terceros, reparado de forma acotada y reingerido sin que
+    cambiara un solo caso dorado.</p>
+  <p>Como herramienta de investigación jurídica, su valor sigue sin establecerse, por la misma razón que en la edición 1: el sistema garantiza que cada afirmación puede
+    rastrearse con un clic hasta un texto que recuperó, y dice cuando no tiene ninguno; no garantiza que ese texto rija el caso. La afirmación defendible no cambió y no
+    debe cambiar en la interfaz: "el texto citado existe", no "la respuesta es correcta". Los componentes de valor más claro siguen siendo los que no usan modelo, y esta
+    edición añadió tres: la comprobación de decretos, el aviso estructural de régimen y la clasificación por código de 71 de 85 alertas de reforma en las notas de impacto.</p>
+  <h2>19.3 Siguientes pasos recomendados, por valor probatorio</h2>
+  <ol>
+    <li>Revisión por abogados de los 66 casos, del paquete de E2E-LAB-01 y de una muestra de pasos de debate y notas de impacto; reapuntar el caso de oro desactualizado.</li>
+    <li>Fidelidad y aplicabilidad calificadas por abogados por cita; solo entonces un verificador asesor con concordancia medida (ADR-034, 035, 060).</li>
+    <li>Conjuntos de sondas escritos por abogados con más temas, para que la cota del umbral signifique algo, y un conjunto de sondas de documentos del despacho.</li>
+    <li>Líneas base de recuperación por brazo; versiones fechadas anteriores de cada ley; los defectos restantes del corpus.</li>
+    <li>Jurisprudencia bajo el mismo contrato; después, un piloto con medición de tiempo por tarea (ADR-039).</li>
+  </ol>
+  <div class="box gold">
+    <p style="font-family:var(--fd);font-size:10.5pt;color:var(--primary)">El sistema verifica al modelo, y en esta edición también se verificó a sí mismo: sus pruebas se
+      mutaron, sus veredictos guardados se repitieron, su corpus se releyó. Lo que no puede verificar es si el derecho que cita rige el caso. Construir lo primero era un
+      problema de ingeniería y ya se resolvió dos veces. Lo segundo todavía necesita abogados.</p>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>19 · Conclusión</span><span class="pn"></span></div>
+</section>
+
+<!-- ============================ REFERENCIAS ============================ -->
+<section class="page" id="sref">
+  <div class="eyebrow">Referencias</div>
+  <h1>Fuentes</h1>
+  <div class="cols small">
+    <div>
+      <p>Abbasi-Yadkori, Y., et al. (2024). Mitigating LLM Hallucinations via Conformal Abstention. arXiv:2405.01563.</p>
+      <p>Auer, C., Lysak, M., Nassar, A., et al. (2024). Docling Technical Report. arXiv:2408.09869.</p>
+      <p>Bruch, S., Gai, S., &amp; Ingber, A. (2023). An Analysis of Fusion Functions for Hybrid Retrieval. ACM TOIS; arXiv:2210.11934.</p>
+      <p>Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., &amp; Liu, Z. (2024). BGE M3-Embedding. arXiv:2402.03216.</p>
+      <p>Clopper, C. J., &amp; Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 26(4), 404–413.</p>
+      <p>COIN: Uncertainty-Guarding Selective Question Answering (AAAI-26). arXiv:2506.20178.</p>
+      <p>Cormack, G. V., Clarke, C. L. A., &amp; Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.</p>
+      <p>Cymbler, Guez &amp; Fabre (2026). Versioned legal corpora and date-applicable retrieval (FiscalQA Pro). ICML 2026; arXiv:2608.09393.</p>
+      <p>Dahl, M., Magesh, V., Suzgun, M., &amp; Ho, D. E. (2024). Large Legal Fictions. Journal of Legal Analysis, 16(1), 64–93.</p>
+      <p>de Martim, H. (2025). An Ontology-Driven Graph RAG for Legal Norms. arXiv:2505.00039.</p>
+      <p>Es, S., James, J., Espinosa-Anke, L., &amp; Schockaert, S. (2024). RAGAS. EACL 2024; arXiv:2309.15217.</p>
+      <p>Guha, N., et al. (2023). LegalBench. arXiv:2308.11462.</p>
+      <p>Hevner, A. R., March, S. T., Park, J., &amp; Ram, S. (2004). Design Science in Information Systems Research. MIS Quarterly, 28(1), 75–105.</p>
+      <p>Jina AI (2024). Jina-ColBERT-v2. arXiv:2408.16672.</p>
+      <p>Kamath, A., Jia, R., &amp; Liang, P. (2020). Selective Question Answering under Domain Shift. ACL 2020.</p>
+    </div>
+    <div>
+      <p>Khattab, O., &amp; Zaharia, M. (2020). ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT. SIGIR 2020.</p>
+      <p>Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 33.</p>
+      <p>Liu, N. F., et al. (2024). Lost in the Middle: How Language Models Use Long Contexts. TACL, 12, 157–173.</p>
+      <p>Magesh, V., Surani, F., Dahl, M., Suzgun, M., Manning, C. D., &amp; Ho, D. E. (2025). Hallucination-Free? Journal of Empirical Legal Studies; arXiv:2405.20362.</p>
+      <p>Malkov, Y. A., &amp; Yashunin, D. A. (2020). Efficient and Robust Approximate Nearest Neighbor Search Using HNSW Graphs. IEEE TPAMI.</p>
+      <p>McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions. Psychometrika, 12(2), 153–157.</p>
+      <p>Nygard, M. (2011). Documenting Architecture Decisions.</p>
+      <p>Pipitone, N., &amp; Houir Alami, G. (2024). LegalBench-RAG. arXiv:2408.10343.</p>
+      <p>Saad-Falcon, J., et al. (2023). ARES. arXiv:2311.09476.</p>
+      <p>Tang, L., Laban, P., &amp; Durrett, G. (2024). MiniCheck. EMNLP 2024; arXiv:2404.10774.</p>
+      <p>Thomson Reuters Institute (2025). Future of Professionals Report 2025.</p>
+      <p>Anthropic (2024). Introducing Contextual Retrieval.</p>
+      <p><i>Mata v. Avianca, Inc.</i>, No. 22-cv-1461 (S.D.N.Y. 22 de junio de 2023). Charlotin, D., AI Hallucination Cases database (2026).</p>
+      <p>INEGI (2025); Data México, Secretaría de Economía (2025), ENOE.</p>
+      <h3 style="margin-top:8px">Registros del proyecto</h3>
+      <p>Bitácora de decisiones: <span class="mono">.claude/rules/architecture.md</span> (ADR-001–064). Plan y bitácora fechada: <span class="mono">docs/PLAN.md</span>. Corridas:
+        <span class="mono">evals/runs/</span>. Caso de extremo a extremo: <span class="mono">evals/e2e/</span>. Notas de investigación: <span class="mono">docs/RESEARCH.md</span>.
+        Primera edición: <span class="mono">docs/Thesis.pdf</span> (18 nov 2026). Capturas: <span class="mono">docs/img/</span>, tomadas para la edición 1 de la demo local.</p>
+    </div>
+  </div>
+  <div class="foot"><b>O<i>PB</i></b><span>Referencias</span><span class="pn"></span></div>
+</section>
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll("section.page"));
+  pages.forEach(function (p, i) { var n = p.querySelector(".pn"); if (n) n.textContent = String(i + 1); });
+  document.querySelectorAll(".tp").forEach(function (t) {
+    var target = document.getElementById(t.getAttribute("data-ref"));
+    t.textContent = target ? String(pages.indexOf(target) + 1) : "";
+  });
+})();
+</script>
+</body>
+</html>

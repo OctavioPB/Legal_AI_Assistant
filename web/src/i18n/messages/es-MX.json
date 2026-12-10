@@ -855,7 +855,7 @@
       "generation_mismatch": "El índice de búsqueda cambió de versión y este documento no puede mezclarse con él. Avise a quien administra el sistema.",
       "interrupted": "El procesamiento se interrumpió (la aplicación se cerró). Elimínelo y súbalo de nuevo.",
       "internal": "Ocurrió un error al procesarlo. Elimínelo e inténtelo de nuevo.",
-      "ocr_unavailable": "El PDF tiene páginas escaneadas y este equipo no tiene instalado el reconocimiento de texto (Tesseract). Pida a quien administra el sistema que lo instale (docs/LOCAL_DEMO.md).",
+      "ocr_unavailable": "El PDF tiene páginas escaneadas y este equipo no tiene instalado el reconocimiento de texto (Tesseract). Pida a quien administra el sistema que lo instale (docs/operations/LOCAL_DEMO.md).",
       "ocr_failed": "El reconocimiento de texto falló en una página. Compruebe que el archivo se abre bien y súbalo de nuevo.",
       "ocr_low_confidence": "Todas las páginas escaneadas se leyeron con muy poca calidad, así que no se guardó nada. Escanee el documento de nuevo a 300 ppp o más.",
       "too_many_scanned_pages": "El documento tiene demasiadas páginas escaneadas para leerlas de una vez. Divídalo en partes y súbalas por separado."

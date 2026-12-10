@@ -64,20 +64,20 @@ uv run python -m evals.prompt_sandbox --case gd-0001   # render the full compose
 
 uv run pytest                             # full suite: needs `docker compose up -d postgres redis` (an unreachable DB FAILS, never skips);
                                           # sockets disabled except loopback; LLM/embedder are fakes
-uv run pytest tests/test_tenant_isolation.py       # cross-tenant leak test (must pass ALWAYS)
-uv run pytest tests/test_jurisdiction_predicate.py # property tests for the hard pre-filter
+uv run pytest tests/tenancy/test_tenant_isolation.py       # cross-tenant leak test (must pass ALWAYS)
+uv run pytest tests/rag/test_jurisdiction_predicate.py # property tests for the hard pre-filter
 
 uv run python -m evals.run --suite golden [--tag x] [--retrieval-only] [--preflight-only]   # golden suite (required for prompt PRs); --compare A B; evals.review_sheet --run <id>
 uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retrieval-only]   # ADR-053: the four MX and three US states added 2026-11-28
 uv run python -m evals.run --file evals/golden/golden_federal_codes_v1.jsonl [--retrieval-only]   # ADR-076: CCOM, LGSM, LGTOC, CNPP, CNPCF
 uv run python -m evals.run --file evals/golden/golden_branches_v1.jsonl [--retrieval-only]   # ADR-092: amparo, administrative, immigration, tax, electoral laws
 PLANNER_WORKFLOWS='["conversar","dossier_builder"]' uv run python -m evals.run --file evals/golden/golden_multi_issue_v1.jsonl   # ADR-056: planner (off by default, not adopted)
-uv run python -I scripts/extract_us_statutes.py tx|fl|az|az-const|wa|wa-const|il <src> <out.txt> [--prefix pe]   # official state statute files -> the US grammar's dump format (ADR-053, 095, 096)
-uv run python scripts/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>   # New Mexico NMSA chapters / Constitution from NMOneSource PDFs (ADR-096; needs pypdfium2)
-uv run python scripts/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
-uv run python -I scripts/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
-uv run python -I scripts/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
-uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit|cdmx <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
+uv run python -I scripts/corpus/extract_us_statutes.py tx|fl|az|az-const|wa|wa-const|il <src> <out.txt> [--prefix pe]   # official state statute files -> the US grammar's dump format (ADR-053, 095, 096)
+uv run python scripts/corpus/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>   # New Mexico NMSA chapters / Constitution from NMOneSource PDFs (ADR-096; needs pypdfium2)
+uv run python scripts/corpus/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
+uv run python -I scripts/corpus/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
+uv run python -I scripts/corpus/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/corpus/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
+uv run python -I scripts/corpus/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit|cdmx <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
 uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
 uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
 uv run python -m evals.run --file evals/golden/golden_mx_states4_v1.jsonl [--retrieval-only]   # ADR-097: DGO, QROO, COL, CAMP, GRO, PUE
@@ -96,7 +96,7 @@ uv run python -m evals.calibrate_tau [--reranker cross] [--write]   # calibrate 
 TYPED_RECORDS_WORKFLOWS='[]' uv run python -m evals.run --suite golden --tag x   # ADR-033: typed records are the default for Dossier Builder on local clients; '[]' measures free text
 uv run pytest -m live                              # real local models (Ollama must be running)
 uv run python -m app.ingestion.watch [--only LFT] [--dry-run] [--check-urls] [--if-stale 20] [--no-indexes] [--accept-moved KEY] [--reparse KEY]   # reform watcher (ADR-017/026; the ONLY job with network: official URLs of corpus.py + indexes.py; a version whose articles swapped texts is held, ADR-103; --reparse: the version in use's source dropped in the inbox enters as a new version when a grammar fix reads it differently, ADR-106)
-uv run python -m evals.e2e.run_case laboral_01 --credentials .demo-credentials [--keep] && uv run python -m evals.e2e.review evals/e2e/runs/<run>.json   # end-to-end case + lawyer review packet (docs/EVALUACION-E2E.md)
+uv run python -m evals.e2e.run_case laboral_01 --credentials .demo-credentials [--keep] && uv run python -m evals.e2e.review evals/e2e/runs/<run>.json   # end-to-end case + lawyer review packet (docs/evaluation/EVALUACION-E2E.md)
 uv run python -m evals.e2e.debate laboral_01 --credentials .demo-credentials [--rounds 3] | --rescore <run.json>   # ADR-058: automatic debates scored by code
 uv run --no-project --isolated python -m app.ingestion.canary [--report r.md]   # ADR-029: read-only check of every official/news source with the real readers (daily in .github/workflows/etl-canary.yml)
 uv run python -m app.news.pipeline [--dry-run]     # ADR-027: legal news feed (30 items, fixed rules, sources' own text); runs after the watcher in -WatchReforms
@@ -132,19 +132,19 @@ cd web && npm run e2e:full                # Edge + real API + local models on :3
 
 ## Per-session workflow
 
-1. Read `docs/PLAN.md`; find the first pending task (`[ ]`/`[~]`) of the active workstream.
+1. Read `docs/planning/PLAN.md`; find the first pending task (`[ ]`/`[~]`) of the active workstream.
 2. If the task needs a decision not in the ADR log, propose it (options + cost + recommendation)
    and wait for the user's choice before implementing. Use the `decision-record` skill.
 3. Implement with tests. Run `pytest`, `ruff`, and the isolation test.
 4. If you touched prompts, chunker, embeddings, retrieval params or the router: golden eval
    BEFORE and AFTER, both numbers recorded (`eval-runner` skill). 1–2 cases of difference is noise
    — say so, do not claim an improvement.
-5. Mark the task in `docs/PLAN.md` and add a dated line to its Log.
+5. Mark the task in `docs/planning/PLAN.md` and add a dated line to its Log.
 6. If the code contradicts an accepted ADR, point it out; never silently fix it either way.
 7. The rules, the ADR log and the procedures are edited under `docs/engineering/` (tracked); then
    `python scripts/sync_agent_docs.py` refreshes the agent's local, untracked `.claude/` copy.
 
-## Lessons carried over from Library-RAG (details: `docs/lessons-from-library-rag.md`)
+## Lessons carried over from Library-RAG (details: `docs/research/lessons-from-library-rag.md`)
 
 Measured on a sibling local-RAG project (same zero-hallucination contract). Treat as known pitfalls.
 
@@ -197,11 +197,12 @@ Measured on a sibling local-RAG project (same zero-hallucination contract). Trea
 - `docs/engineering/procedures/prompt-lab.md` — prompt iteration workflow (never edit prod templates)
 - `docs/engineering/procedures/decision-record.md` — how to propose/write/supersede ADRs
 - `docs/engineering/procedures/legal-chunking.md` — legal-structure chunker procedure, fixtures, versioning
-- `docs/lessons-from-library-rag.md` — lessons imported from the sibling project, with sources
-- `docs/LegalAI-System-Architecture.md` — full blueprint (source of truth for design)
+- `docs/research/lessons-from-library-rag.md` — lessons imported from the sibling project, with sources
+- `docs/architecture/LegalAI-System-Architecture.md` — full blueprint (source of truth for design)
 
-- `docs/PLAN.md` — workstreams y tasks de 0 a demo
-- `docs/Brand.md` — fuente de verdad de UI/Frontend (obligatoria para todo PR de UI)
-- `docs/ROADMAP.md` — features futuros fuera de scope (con anti-roadmap)
-- `docs/PITCH.md` — propósito de la solución + spec de ingeniería
-- `docs/EVALUACION-E2E.md` — casos de extremo a extremo y su revisión por abogados (E2E-LAB-01)
+- `docs/README.md` — index of every document by folder; `CONTRIBUTING.md` — setup, checks, where code and tests go (ADR-116)
+- `docs/planning/PLAN.md` — workstreams y tasks de 0 a demo
+- `docs/design/Brand.md` — fuente de verdad de UI/Frontend (obligatoria para todo PR de UI)
+- `docs/planning/ROADMAP.md` — features futuros fuera de scope (con anti-roadmap)
+- `docs/product/PITCH.md` — propósito de la solución + spec de ingeniería
+- `docs/evaluation/EVALUACION-E2E.md` — casos de extremo a extremo y su revisión por abogados (E2E-LAB-01)

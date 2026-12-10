@@ -3124,6 +3124,59 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   never checked, blocked and detected each warn); live doctor 2026-12-10: 65 passed, 1 warning: 31 laws made
   automatic by ADR-113/114 not yet visited, which the next watcher run clears. No chunk, prompt or retrieval change.
 
+- ADR-116 (Accepted 2026-12-10, at the owner's request "estructura este repo de una manera profesional"; the layout
+  decided by Claude under the owner's delegation): Tests, corpus scripts and documents are grouped by area; entry
+  points that something outside the repository calls by path stay where they are.
+  Context: after many sessions the repository had 67 test files flat in `tests/` next to eleven test packages, nine
+  corpus extraction scripts next to the developer tools in `scripts/`, and twelve documents plus ten thesis files
+  flat in `docs/`, with no index of the documents, no contributor guide and no `.gitattributes` (line endings came
+  from each machine's `core.autocrlf`). The README's repository map listed 15 of the 23 top-level areas.
+  Options: (A) leave it; (B) move files by area and rewrite every reference, keeping in place what is called by path
+  from outside the repository; (C) also split `app/` into sub-packages or a `src/` layout (rejected: every
+  `python -m app.X` command in the docs, the launchers, the scheduled task, CI and the operators' habits would
+  change for no gain in behaviour; `app/` is already one package per service boundary, architecture.md).
+  Decision: B. Moved with `git mv` (history kept): the flat tests into 14 packages mirroring `app/` (`api`, `chat`,
+  `agents`, `rag`, `corpus`, `ingestion`, `reforms`, `db`, `tenancy`, `ops`, `lan`, `news`, `orchestration`, beside
+  the existing ones); the extraction and preparation scripts into `scripts/corpus/`; the documents into
+  `docs/architecture`, `design`, `planning`, `product`, `evaluation`, `operations` (with `reports/`) and `research`
+  (with `thesis/`). Every reference was rewritten: imports between tests (`tests.rag.test_retrieval`), `parents[N]`
+  of moved files, `pyproject.toml`'s per-file ignores, the CI isolation step, the source registry's comments, the
+  API's OCR message in both catalogs, the web guard that reads Brand.md, relative links inside the moved documents.
+  Added: `docs/README.md` (index by folder), `CONTRIBUTING.md`, `scripts/README.md`, `.gitattributes` (`text=auto`;
+  CRLF for `.cmd`, `.bat`, `.ps1`; LF for `.sh`; binaries declared), and a complete repository map in the README.
+  Kept in place: `scripts/dev-up.ps1` (the Windows scheduled task of `-ScheduleReforms` and the two `.cmd` launchers
+  call it by path; moving a script broke the task once before), the launchers at the root (double-clicked by
+  non-technical users), `scripts/mutation_check.py` and `sync_agent_docs.py` (CI and every session call them),
+  `app/`'s top-level command modules, `docs/img/` (linked from the README and the thesis), `docs/engineering/` (the
+  synced source of `.claude/`), `evals/runs/` (cited by id), and the git-ignored local documents.
+  Path mapping, for the older entries of this log and of PLAN.md, which keep the paths they were written with:
+  tests/test_X.py -> tests/<area>/test_X.py, where <area> is: api (api, client_files, conversations,
+  lawyer_features, matter_work, receipt, reviews), chat (chat_service, cheatsheet, impact), agents (compare, debate,
+  pipeline_registry, planner), rag (arm_baselines, as_of, context_apartado, crossref_retrieval, explicit_reference,
+  jurisdiction_predicate, local_first, retrieval), corpus (laws_toc, regimes, verify_branches,
+  verify_expansion_2026_12/b/c, verify_extract, verify_federal_codes), ingestion (ingestion_store, ocr, seed),
+  reforms (canary, corpus_discovery, detect_adr114, freshness, listing_watch, reform_moved, reform_watch, validity),
+  db (audit, index_generations, jurisdictions_catalog, product_tables, roles, schema), tenancy (accounts, demo,
+  offboarding, tenant_isolation), ops (doctor, trace_store, tripwires), lan (lan, lan_api), news (news),
+  orchestration (model_profiles). scripts/{extract_ca_code, extract_ca_constitution, extract_fl_constitution,
+  extract_us_constitution, extract_us_statutes, extract_uscode, pdf_text_layer, prep_mx_state_text,
+  verify_prep}.py -> scripts/corpus/. docs/LegalAI-System-Architecture.md -> docs/architecture/; Brand.md ->
+  docs/design/; PLAN.md, ROADMAP.md -> docs/planning/; PITCH.md -> docs/product/; EVALUACION-E2E.md ->
+  docs/evaluation/; LOCAL_DEMO.md -> docs/operations/; docs/reports/ -> docs/operations/reports/; RESEARCH.md,
+  lessons-from-library-rag.md -> docs/research/; docs/Thesis*.pdf and docs/thesis/ -> docs/research/thesis/.
+  Evidence: `pytest --collect-only` collects the same 2 533 tests before and after (the node sets equal once the
+  package prefix is removed); full suite 2 533 passed (a first run found that the `conftest.py` of the pure-logic packages
+  `ingestion`, `rag`, `orchestration`, `prompts`, `storage` and `validation` switched off the database cleanup,
+  so database tests moved into them leaked rows to the next test: 12 failed, 34 errors; the cleanup is now the
+  fixture `db_cleanup`, and those packages still run it for any test that uses a database fixture,
+  `tests/helpers.py::DB_FIXTURES`); ruff check and format clean (8 docstring lines the longer
+  paths pushed past 100 characters rewrapped, two files that were unformatted before formatted, and the source
+  registry's one-URL-per-line exemption from E501 declared in pyproject.toml); mypy strict clean (148 files); web
+  guards 73/73 and tsc clean; no stale path outside the history files (grep). No behaviour change: no chunk,
+  prompt, retrieval or validator change, so no golden run (invariant 2).
+  Consequences: (+) a new test or script has an obvious home, and the docs have an index; (−) links into the old
+  paths from outside the repository (bookmarks, an old clone's notes) break; this entry is their map.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

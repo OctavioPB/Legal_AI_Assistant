@@ -31,21 +31,21 @@
 - Reading order (ADR-063): where Docling's article numbers go backwards AND an article's fracciones do not run I,
   II, III... (text read under the wrong heading), the window is reordered by the PDF's own text layer; nothing is
   added or removed, and a document in order is returned byte for byte.
-- US states other than California are converted to the California dump format by `scripts/extract_us_statutes.py`,
+- US states other than California are converted to the California dump format by `scripts/corpus/extract_us_statutes.py`,
   which puts on their own line only the subdivision levels the US grammar types correctly (Texas nests like
   California; Florida's (1)/(a)/1. keeps only (1) as a unit; Arizona's sections are whole units).
-- ADR-095: the United States Code (USLM XML) is converted by `scripts/extract_uscode.py` (subsection, paragraph,
+- ADR-095: the United States Code (USLM XML) is converted by `scripts/corpus/extract_uscode.py` (subsection, paragraph,
   subparagraph and clause on their own line; deeper levels joined; notes dropped); the US grammar also reads
   "§ 2000e-2", "Rule 4.", "Art. 1.01." (Texas Code of Criminal Procedure) and constitutions as "Art. I, § 8." /
   "Amend. XIV, § 1." / "Art. V." (a section number repeats in every article, so it carries its article). The MX grammar
   reads book-numbered articles, "Artículo 2.345.-" (State of Mexico). Per-source preparation that only removes front
-  matter or restores a heading word lives in `scripts/prep_mx_state_text.py` (Baja California Sur, Yucatán, Querétaro)
+  matter or restores a heading word lives in `scripts/corpus/prep_mx_state_text.py` (Baja California Sur, Yucatán, Querétaro)
   and is listed in MANIFEST.md; every rule was checked to leave every loaded text's parse identical.
 - ADR-096: the MX grammar reads "Art. 1º El ..." (ordinal "º" then a capital opens the article's text; the degree
   sign "°" does not, Zacatecas' transitorios print it that way). The US token rule keeps the hyphens of a number with
   two or more of them as "H" ("§ 12-1-11" -> SEC12H1H11, New Mexico), so "12-1-11" and "12-11-1" never share an id;
   one hyphen drops as before ("23-363" -> SEC23363). More declared preparation rules (`repealed-run`,
-  `titled-articles`, `leading-notes`), and `scripts/pdf_text_layer.py` for PDFs whose lines Docling mixed (Chiapas):
+  `titled-articles`, `leading-notes`), and `scripts/corpus/pdf_text_layer.py` for PDFs whose lines Docling mixed (Chiapas):
   the PDF's own text layer, line breaks inside a paragraph joined, no word changed. Washington, Illinois and New Mexico
   are converted by `extract_us_statutes.py wa|wa-const|il|nm|nm-const`. A node with no text is no chunk (it would
   fail `chunks_span_ck`; no loaded text had one).
