@@ -16,6 +16,8 @@ Modes (how a reform reaches the corpus):
 * ``listing``  an official listing page is read and the newest matching file followed (ADR-066/069);
 * ``leginfo``  California's official bulk archive (ADR-026);
 * ``approved`` approved by an operator from an official index (ADR-026), then like ``url``;
+* ``detect``   the official listing is read and a different file is reported, never fetched
+               (ADR-114);
 * ``manual``   no fixed official file (`inbox_only`): a reform is seen only when a person drops
                the new file in ``data/corpus/inbox/``.
 """
@@ -37,8 +39,8 @@ from app.ingestion.corpus import CorpusDoc
 from app.ingestion.discover import watched_sources
 from app.settings import get_settings
 
-Mode = Literal["url", "listing", "leginfo", "approved", "manual"]
-Status = Literal["ok", "stale", "failing", "never", "manual", "not_loaded"]
+Mode = Literal["url", "listing", "leginfo", "approved", "detect", "manual"]
+Status = Literal["ok", "stale", "failing", "never", "manual", "detected", "not_loaded"]
 
 _GOOD = ("unchanged", "ingested", "indexed")
 
@@ -65,6 +67,8 @@ def mode_of(d: CorpusDoc) -> Mode:
         return "approved"
     if d.fetch == "leginfo":
         return "leginfo"
+    if d.detect_only and d.listing_url:  # ADR-114: sees the reform, a person brings the file
+        return "detect"
     if d.listing_url:
         return "listing"
     if d.inbox_only or not d.source_url:
@@ -94,6 +98,8 @@ def classify(
         return "never"
     if last_outcome in ("failed", "blocked"):
         return "failing"
+    if last_outcome == "detected":  # ADR-114: a different file is listed; a person must act
+        return "detected"
     if checked_days > stale_days:
         return "stale"
     return "ok"
@@ -164,24 +170,31 @@ def summarize(rows: list[Row]) -> dict[str, dict[str, int]]:
     for r in rows:
         c = out.setdefault(f"{r.country}-{r.place}", {"laws": 0, "auto": 0, "manual": 0})
         c["laws"] += 1
-        c["manual" if r.mode == "manual" else "auto"] += 1
+        c["manual" if r.mode in ("manual", "detect") else "auto"] += 1
     return out
 
 
 def render(rows: list[Row], *, now: datetime, manual_days: int) -> str:
     total = len(rows)
-    auto = [r for r in rows if r.mode != "manual"]
-    manual = [r for r in rows if r.mode == "manual"]
+    auto = [r for r in rows if r.mode not in ("manual", "detect")]
+    manual = [r for r in rows if r.mode in ("manual", "detect")]
+    watching = sum(1 for r in manual if r.mode == "detect")
     by_status = {
         s: sum(1 for r in rows if r.status == s)
-        for s in ("ok", "stale", "failing", "never", "manual", "not_loaded")
+        for s in ("ok", "stale", "failing", "never", "manual", "detected", "not_loaded")
     }
     lines = [
         f"# Informe de actualización del corpus ({now:%Y-%m-%d})",
         "",
         f"{total} leyes en el registro: **{len(auto)} se siguen solas** (el vigilante las revisa "
         f"cada día), **{len(manual)} solo cuando una persona deja el archivo nuevo** en "
-        "`data/corpus/inbox/`.",
+        "`data/corpus/inbox/`"
+        + (
+            f" (de ellas, **{watching} se vigilan**: el vigilante lee la lista oficial y avisa "
+            "cuando aparece un archivo distinto, ADR-114)."
+            if watching
+            else "."
+        ),
         "",
         "| Estado | Leyes |",
         "|---|---|",
@@ -190,6 +203,7 @@ def render(rows: list[Row], *, now: datetime, manual_days: int) -> str:
         f"| fallando o bloqueadas | {by_status['failing']} |",
         f"| nunca revisadas | {by_status['never']} |",
         f"| manuales | {by_status['manual']} |",
+        f"| reforma detectada (falta traer el archivo) | {by_status['detected']} |",
         f"| sin versión cargada | {by_status['not_loaded']} |",
         "",
         "## Por jurisdicción",
@@ -199,8 +213,8 @@ def render(rows: list[Row], *, now: datetime, manual_days: int) -> str:
     ]
     for place, c in sorted(summarize(rows).items()):
         lines.append(f"| {place} | {c['laws']} | {c['auto']} | {c['manual']} |")
-    attention = [r for r in rows if r.status in ("failing", "stale", "never")]
-    lines += ["", "## Requieren atención (automáticas)", ""]
+    attention = [r for r in rows if r.status in ("failing", "stale", "never", "detected")]
+    lines += ["", "## Requieren atención (automáticas y vigiladas)", ""]
     if attention:
         lines += [
             "| Ley | Estado | Último resultado | Días sin revisar | Detalle |",
@@ -271,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps([asdict(r) for r in rows], default=str, ensure_ascii=False, indent=1),
             encoding="utf-8",
         )
-    return 1 if any(r.status in ("failing", "stale", "never") for r in rows) else 0
+    return 1 if any(r.status in ("failing", "stale", "never", "detected") for r in rows) else 0
 
 
 if __name__ == "__main__":

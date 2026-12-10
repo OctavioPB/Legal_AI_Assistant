@@ -67,7 +67,8 @@ def listed_links(page: bytes, base_url: str) -> list[str]:
 
 def newest_listed(page: bytes, base_url: str, pattern: str) -> str | None:
     """The matching https link with the highest ``order`` group; ties break by the URL itself.
-    A pattern with no ``order`` group (a law with one file on its page, Tamaulipas) ranks them equal."""
+    A pattern with no ``order`` group (a law with one file on its page, Tamaulipas) ranks them
+    equal."""
     rx = re.compile(pattern, re.IGNORECASE)
     best: tuple[int, str] | None = None
     for url in listed_links(page, base_url):
@@ -115,3 +116,27 @@ def read_listing(
 
 
 __all__ = ["canonical", "decode", "form_fields", "listed_links", "newest_listed", "read_listing"]
+
+
+def detection(page: bytes, base_url: str, pattern: str, held: str) -> tuple[str, list[str]]:
+    """ADR-114 (detect only): compare the held file with what the official listing links.
+
+    Returns ("layout", []) when no link matches the law's pattern, ("unchanged", [held]) when
+    the held file is the only match, else ("detected", the matches that are not the held file,
+    page order); a PINNED source (pattern = the held URL itself) is "detected" with no matches
+    when it is gone.
+    Never decides which file is newer (a name's version token is not an order): any other
+    matching link, or the held one gone, is a signal for a person. Nothing is fetched."""
+    rx = re.compile(pattern, re.IGNORECASE)
+    hits = [
+        u for u in listed_links(page, base_url)
+        if rx.search(u) and urllib.parse.urlsplit(u).scheme == "https"
+    ]  # fmt: skip
+    if not hits:
+        # a source whose names are opaque hashes pins the held file as its own pattern: its
+        # disappearance from a page that still lists files is the signal (a reform renames it)
+        if pattern == re.escape(held) and listed_links(page, base_url):
+            return "detected", []
+        return "layout", []
+    others = [u for u in hits if u != held]
+    return ("detected", others) if others else ("unchanged", [held])

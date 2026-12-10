@@ -244,6 +244,12 @@ function Invoke-ReformWatch {
     if ($DryRun) { $news += " --dry-run" }
     cmd /c "$news >> `"$log`" 2>&1"
     Log "noticias: fin (código $LASTEXITCODE)"
+    # ADR-114: informe de actualización (solo lee la base): qué leyes siguen solas, cuáles falló y
+    # en cuáles el vigilante vio un archivo distinto en la lista oficial (código 1 = hay algo que mirar)
+    if (-not $DryRun) {
+        cmd /c "uv run python -m app.ingestion.freshness --out data\corpus\freshness-latest.md >> `"$log`" 2>&1"
+        Log "informe de actualización: data\corpus\freshness-latest.md (código $LASTEXITCODE)"
+    }
 }
 
 function Update-ReformTask {

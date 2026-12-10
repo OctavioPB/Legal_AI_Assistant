@@ -86,6 +86,8 @@ ADR110_INBOX = {
 }
 # ADR-112: San Luis Potosí, brought through the inbox (its Congress does not answer)
 ADR112_INBOX = {k for k in BY_KEY if k.endswith("_SLP")}
+# ADR-114: a detect-only source is read through its listing (outcome ok), not "inbox"
+DETECT_ONLY = {k for k, d in BY_KEY.items() if d.detect_only}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
     | ADR110_INBOX
@@ -95,7 +97,7 @@ INBOX_ONLY = (
     | ADR097_INBOX
     | ADR098_INBOX
     | ADR100_INBOX
-)
+) - DETECT_ONLY
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
@@ -165,10 +167,13 @@ def test_every_source_read_with_the_real_readers_and_nothing_else() -> None:
     laws = [c for c in f.calls if c[1] in {d.source_url for d in CORPUS if d.fetch == "file"}]
     assert all(c[0] == "HEAD" for c in laws), "a law is never downloaded by the canary"
     assert not any(c[0] == "GET" and c[1] == ZIP_URL for c in f.calls), "never the 1.2 GB archive"
-    # one request per source and method: Baja California's list is a GET plus its form's POST
-    per_url = [(c[0], c[1]) for c in f.calls if not c[1].endswith("/robots.txt")]
+    # one request per source and method; Baja California's page is read once per selector it is
+    # asked for (codes, constitution, laws: ADR-114), each a GET plus its form's POST
+    bc = BY_KEY["CC_BC"].listing_url
+    per_url = [(c[0], c[1]) for c in f.calls if not c[1].endswith("/robots.txt") and c[1] != bc]
     assert len(per_url) == len(set(per_url)), "one request per source"
-    assert [c[0] for c in f.calls if c[1] == BY_KEY["CC_BC"].listing_url] == ["GET", "POST"]
+    forms = {d.listing_form for d in CORPUS if d.listing_url == bc}
+    assert [c[0] for c in f.calls if c[1] == bc] == ["GET", "POST"] * len(forms)
     hosts = [c[1] for c in f.calls if c[1].endswith("/robots.txt")]
     assert len(hosts) == len(set(hosts)), "robots.txt once per host"
 

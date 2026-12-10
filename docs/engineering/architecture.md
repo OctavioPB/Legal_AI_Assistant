@@ -3079,6 +3079,41 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   and the doctor stays pending. Consequence: a reform of any of the 47 laws is ingested by the next daily run, gated by ADR-103;
   a person still reviews each site's terms of use.
 
+- ADR-114 (Accepted 2026-12-10, at the owner's instruction "sigue con la Fase 4"; decided by Claude under the owner's
+  delegation): ADR-111's phase 4, detect only. A law whose official LISTING page may be read but whose files may not (or need a
+  preparation nobody has declared) is watched through the listing: the watcher and the canary report that a different file
+  is listed, never download it, and ingestion stays a person's step.
+  Context: after ADR-113, 92 Mexican laws were manual. For some of them the only signal missing was that a new file exists:
+  Mexico City's Consejería disallows `/images/` in robots.txt (the PDFs) but its listing pages (`/index.php/leyes/codigos`,
+  `/leyes/constitucion`) are not disallowed and link every file; Yucatán's codes page links its files with opaque hash
+  names; Baja California's Electoral Law needs a preparation (`verify_prep.py`: DIFFERENT) that nobody declared. Options:
+  (A) leave them manual; (B) fetch the new file anyway (rejected: robots.txt, never evaded; and a file with an undeclared
+  preparation would be ingested wrongly); (C) read only the listing and report. Decision: C. `CorpusDoc.detect_only` +
+  `listing_url`, `listing_pattern` (the law's own links) and `source_url` (the file held); `app/ingestion/listing.py::detection`
+  compares the matching links with the held one and never ranks versions (a name's "15.4" is not an order): the held file
+  alone is `unchanged`, any other matching link is `detected`, no match at all is a layout failure (never a guess). A
+  source whose names are opaque hashes pins its held file as its own pattern: the file's disappearance from a page that
+  still lists files is the signal. The outcome `detected` is stored in `source_checks` (migration 0028 widens the check);
+  `app.ingestion.freshness` has a mode `detect` and a status `detected` (the report lists it, exit code 1, like a failing
+  source) and `dev-up.ps1 -WatchReforms` now writes `data/corpus/freshness-latest.md` after each run. The canary reads the
+  same listing (outcome ok, "a DIFFERENT file is listed") and sends no HEAD to the files. An inbox file still wins (a
+  person bringing the new version is ingested as before). Applied to 10 laws: Mexico City 6 (Constitution, Civil, Penal,
+  Civil Procedure, Fiscal, Ethics; held file names are the ones the owner brought, ADR-101), Yucatán 4 (Civil, Family, Penal,
+  Fiscal codes; the held file of each was identified by downloading the listing's PDFs once and matching their sha256 with
+  SHA256SUMS), Baja California's Electoral Law. Found while building: Baja California's Constitution and Law of
+  Administrative Acts were manual only because nobody had tried: their listings (selectors 4 and 1) link exactly the held
+  files and `verify_prep.py` says SAME, so they became fully automatic (listing mode); all 13 sources touched by this
+  change checked `unchanged` against the real sites (a real run, recorded in `source_checks`).
+  Evidence: 7 tests in `tests/test_detect_adr114.py` (comparison, pinned source, a different file recorded with no file
+  requested, held file unchanged, a block never evaded, canary without HEAD, freshness mode and status, every detect-only
+  law complete and its pattern matching its held file); canary and discovery tests adapted (a detect-only law is "ok", not
+  "inbox"; Baja California's page is read once per selector: codes, constitution, laws, each a GET plus its POST). Report
+  2026-12-10: 345 laws, 170 followed by themselves, 11 watched by detection, 164 manual, 0 detected, 0 failing.
+  Not done: Quintana Roo (its site answers 403), Puebla (the OJP page the probe read lists two files only), Veracruz (no page
+  listing its laws was found in the probe), Michoacán (http only), Colima, Sonora, Tijuana and León (services behind scripts), Mérida (anti-bot), SLP and
+  Oaxaca (sites do not answer): they stay manual. Consequence: a reform of the 10 laws shows up in the report within a
+  day; a person still brings the file. Pending: a person reviews the Consejería's terms of use for reading its listing.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

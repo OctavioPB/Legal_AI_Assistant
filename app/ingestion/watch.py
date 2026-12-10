@@ -57,7 +57,7 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
-from app.ingestion.listing import newest_listed, read_listing
+from app.ingestion.listing import detection, newest_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.ingestion.normalizer_generic import normalize_generic_text
@@ -314,6 +314,8 @@ class Watcher:
             f = self.inbox / f"{d.key}.{ext}"
             if f.exists():
                 return Outcome(d.key, "pending"), f.read_bytes(), f"inbox:{f.name}", ext
+        if d.detect_only:  # ADR-114: read the listing only, never the files
+            return self._detect(d), None, d.listing_url or "none", ""
         if d.source_url is None:
             return (
                 Outcome(
@@ -382,6 +384,34 @@ class Watcher:
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
             return base, None, url, ""
         return base, res.body, url, ext
+
+    def _detect(self, d: CorpusDoc) -> Outcome:
+        """ADR-114 (ADR-111 phase 4): one read of the official listing; a link other than the held
+        file is recorded as `detected` for a person. No file is requested (its robots.txt may
+        disallow it) and nothing is ingested."""
+        assert d.listing_url and d.listing_pattern and d.source_url
+        gate = self._robots_gate(d.key, d.listing_url)
+        if gate is not None:
+            return gate
+        form = dict(d.listing_form) if d.listing_form else None
+        res = read_listing(self.fetcher, d.listing_url, form, self._listings)
+        o = Outcome(d.key, "pending", http_status=res.status or None)
+        if self._refused(o, res) or res.body is None:
+            if o.outcome == "pending":
+                o.outcome, o.detail = "failed", "the listing page answered without a body"
+            return o
+        kind, urls = detection(res.body, d.listing_url, d.listing_pattern, d.source_url)
+        if kind == "layout":
+            o.outcome = "failed"
+            o.detail = "layout: no link on the official listing matches this law's pattern"
+        elif kind == "detected":
+            o.outcome = "detected"
+            now = f"listed {urls[0]}" if urls else "the held file is no longer listed"
+            o.detail = ("a different file is listed (a reform?): bring it through the inbox; "
+                        f"{now}, held {d.source_url}")  # fmt: skip
+        else:
+            o.outcome, o.detail = "unchanged", "the held file is the only one listed"
+        return o
 
     def _from_listing(self, d: CorpusDoc) -> str | Outcome:
         """ADR-066: the newest matching link of `d.listing_url`, or the outcome that stops here."""

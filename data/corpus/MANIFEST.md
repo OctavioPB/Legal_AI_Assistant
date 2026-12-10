@@ -300,3 +300,19 @@ Aceptación de cada ley: los bytes del archivo oficial son los de la semilla (`w
 preparación declarada sobre una lectura nueva del archivo guardado da el checksum de la versión en uso
 (`scripts/verify_prep.py KEY`). Resultado: 22 de 23 (fase 1), 9 de 9 (fase 2) y 15 de 15 (fase 3); CC_DGO difiere solo en
 líneas de regla de tabla de su lectura actual. Informe: `docs/reports/freshness-2026-12-09-after-phase-3.md`.
+
+## Vigilancia sin descarga 2026-12-10 (ADR-114, fase 4 del ADR-111)
+
+Diez leyes se vigilan solo por la lista oficial: el vigilante y el canario leen la página de listado (una petición), la
+comparan con el archivo que tenemos y avisan si aparece otro. No piden el archivo; la carga sigue siendo de una persona
+(`data/corpus/inbox/`). Resultado `detected` en `source_checks`; el informe de actualización lo marca.
+
+| Entidad | Leyes | Lista oficial | Archivo que tenemos |
+|---|---|---|---|
+| Ciudad de México | 6 | data.consejeria.cdmx.gob.mx/index.php/leyes/codigos y /leyes/constitucion (el robots.txt solo prohíbe `/images/`, donde están los PDF) | los que dejó el dueño (ADR-101): `..._14.7.pdf`, `..._15.4.pdf`, `..._2.2.pdf`, `..._12.9.pdf`, `..._26.2.pdf` |
+| Yucatán | 4 | congresoyucatan.gob.mx/legislacion/codigos (nombres con hash) | Civil, Familia, Penal, Fiscal: cada uno identificado por su sha256 contra SHA256SUMS |
+| Baja California | 1 | lista de leyes con su selector (Ley Electoral) | `20260831_LEYELECTORAL.PDF`; necesita preparación aún no declarada (`verify_prep.py`: distinto) |
+
+Además, la Constitución y la Ley del Procedimiento para los Actos de la Administración Pública de Baja California
+(selectores 4 y 1) pasaron a seguimiento completo: su archivo oficial coincide byte a byte con la semilla y
+`verify_prep.py` da SAME.

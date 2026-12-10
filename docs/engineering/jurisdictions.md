@@ -32,7 +32,8 @@
   ADR-053). A session there is refused for lack of sources; nothing from another state is offered instead.
   Mexico City's official sources refuse automation (the Consejería's robots.txt disallows the folder of its codes,
   the Congress' host fails its TLS check; ADR-095, ADR-100). Since ADR-101 a person brought its Constitution and five
-  codes through the inbox: a CDMX session stacks them and federal law.
+  codes through the inbox: a CDMX session stacks them and federal law. Since ADR-114 the watcher reads the
+  Consejería's LISTING pages (robots.txt does not disallow them) and reports a different file; it never requests the PDFs.
 - Mérida (migration 0026, ADR-095) is the first municipality outside Nuevo León with sources: a Mérida session
   stacks Mérida, Yucatán and the federation.
 - Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +
