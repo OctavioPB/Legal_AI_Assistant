@@ -209,3 +209,33 @@ def test_a_dated_repeal_that_took_effect_is_reported(
         [later] = doctor.check_dated_repeals(conn, today=date(2099, 4, 1))
     assert now.status == "PASS"
     assert later.status == "WARN" and "TX_CRIMPROC 1" in later.detail
+
+
+def test_freshness_checks_warn_on_a_detected_or_failing_source(
+    admin_engine: Engine, ingestor_engine: Engine
+) -> None:
+    """ADR-111/114: the doctor reports a followed law whose source fails or lists a different
+    file; a law that is not loaded says nothing."""
+    from tests.lawtext import ingest_law, v1
+
+    pub = "00000000-0000-0000-0000-000000000001"
+
+    def by_name() -> dict[str, doctor.Check]:
+        with admin_engine.connect() as conn:
+            return {c.name: c for c in doctor.check_freshness(conn)}
+
+    assert {c.status for c in by_name().values()} == {"PASS"}  # nothing loaded
+    ingest_law(ingestor_engine, v1())  # official id LFT, a followed law of the registry
+    got = by_name()
+    assert got["every followed law has been visited by the watcher (ADR-111)"].status == "WARN"
+    assert "LFT" in got["every followed law has been visited by the watcher (ADR-111)"].detail
+    for outcome, name in (
+        ("blocked", "no followed law's source is failing (ADR-111)"),
+        ("detected", "no law lists a different file than the one held (ADR-114)"),
+    ):
+        with admin_engine.begin() as conn:
+            conn.execute(text(
+                "INSERT INTO source_checks (tenant_id, official_id, source, outcome) "
+                f"VALUES ('{pub}', 'LFT', 'https://x', '{outcome}')"
+            ))  # fmt: skip
+        assert by_name()[name].status == "WARN"

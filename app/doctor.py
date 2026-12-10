@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -383,6 +383,31 @@ def check_dated_repeals(conn: Connection, today: date | None = None) -> list[Che
                   if due else "")]  # fmt: skip
 
 
+def check_freshness(conn: Connection, now: datetime | None = None) -> list[Check]:
+    """ADR-111/114: every law followed by itself was looked at lately, none is failing, and no
+    detect-only law lists a different file than the one held (a person must bring it)."""
+    from app.ingestion.discover import watched_sources
+    from app.ingestion.freshness import collect
+
+    rows = collect(
+        conn, watched_sources(conn), now=now or datetime.now(UTC), stale_days=WATCH_STALE_DAYS
+    )
+    out: list[Check] = []
+    for status, name, hint in (
+        ("detected", "no law lists a different file than the one held (ADR-114)",
+         "bring the new file through the inbox"),
+        ("failing", "no followed law's source is failing (ADR-111)", "see source_checks"),
+        ("stale", "every followed law was checked in the last days (ADR-111)",
+         "run dev-up.ps1 -WatchReforms"),
+        ("never", "every followed law has been visited by the watcher (ADR-111)",
+         "run dev-up.ps1 -WatchReforms"),
+    ):  # fmt: skip
+        hit = sorted(r.key for r in rows if r.status == status)
+        shown = ", ".join(hit[:8]) + (f" (+{len(hit) - 8})" if len(hit) > 8 else "")
+        out.append(Check(name, "WARN" if hit else "PASS", f"{shown}: {hint}" if hit else ""))
+    return out
+
+
 def check_news(conn: Connection) -> list[Check]:
     """ADR-027: the news feed was refreshed recently (it runs with the daily reform watcher). Press
     sources are not legal sources: one of them failing is reported here, never as a blocked law."""
@@ -402,7 +427,7 @@ def check_news(conn: Connection) -> list[Check]:
 
 DB_CHECKS: tuple[Callable[[Connection], list[Check]], ...] = (
     check_extensions, check_roles, check_rls, check_behaviour, check_search_config, check_generations,
-    check_reforms, check_dated_repeals, check_news,
+    check_reforms, check_dated_repeals, check_freshness, check_news,
 )  # fmt: skip
 
 

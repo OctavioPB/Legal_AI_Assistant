@@ -3114,6 +3114,16 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Oaxaca (sites do not answer): they stay manual. Consequence: a reform of the 10 laws shows up in the report within a
   day; a person still brings the file. Pending: a person reviews the Consejería's terms of use for reading its listing.
 
+- ADR-115 (Accepted 2026-12-10, "sigue con los ADRs pendientes"; decided by Claude under the owner's delegation; closes
+  ADR-111's pending "wiring the report into the doctor"): The doctor reports the freshness of the followed laws.
+  Context: the freshness report (ADR-111/114) was a file an operator had to open. Options: (A) leave it; (B) four
+  doctor checks over the same `collect` rows: a different file listed (`detected`), a failing source, a stale check,
+  a law never visited by the watcher; each WARN names up to eight keys and the command to run. Decision: B
+  (`app/doctor.py::check_freshness`); a law not loaded says nothing; WARN, never FAIL (the doctor's FAIL means a broken
+  invariant, and a source down is operational). Evidence: `tests/test_doctor.py` (nothing loaded passes; a loaded law
+  never checked, blocked and detected each warn); live doctor 2026-12-10: 65 passed, 1 warning: 31 laws made
+  automatic by ADR-113/114 not yet visited, which the next watcher run clears. No chunk, prompt or retrieval change.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
