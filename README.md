@@ -256,15 +256,24 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, each loaded with its legal structure: 293 documents. The first eight laws came with the
+The demo corpus is statutes, each loaded with its legal structure: 345 laws in force (259 Mexican, 86 US). The first eight laws came with the
 demo; seven state codes were added on 2026-11-28 ([ADR-053](docs/engineering/architecture.md)); five federal codes
 (ADR-076) and thirteen federal laws of four more branches (ADR-092) on 2026-11-29 and 30; on 2026-12-01 six more Mexican
 states, Yucatán and Mérida by branch, and US federal and state law for every branch the Mexican corpus covers (ADR-095);
 on 2026-12-02 five more Mexican states, Tijuana and León, and Illinois, Washington and New Mexico, with Arizona's
 selection by branch (ADR-096); on 2026-12-06 Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla by branch
 (ADR-097); on 2026-12-07 Tabasco, Hidalgo and Tlaxcala (ADR-098), and Nayarit and Morelos (ADR-100), by branch, and
-Mexico City's Constitution and five codes, brought through the inbox by a person (ADR-101).
+Mexico City's Constitution and five codes, brought through the inbox by a person (ADR-101); on 2026-12-09 the
+remaining branches of Nuevo León, Baja California, Michoacán, Guanajuato and Jalisco, and Chihuahua and Veracruz
+(ADR-110), and San Luis Potosí, brought through the inbox (ADR-112).
 Sources without a fixed official file are brought through the inbox ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
+
+**Keeping it current.** The reform watcher runs daily (03:00) and follows 170 laws by itself: 122 from a fixed official
+URL, 29 from an official listing page that names each new file, 18 approved from the Cámara de Diputados index and
+California's bulk archive (ADR-017, 066, 113). Eleven more are watched through a listing whose files may not be fetched
+(Mexico City, Yucatán) or need a person: the report says a different file is listed, and a person brings it (ADR-114).
+The other 164 move when a person drops the new file in the inbox. `python -m app.ingestion.freshness` lists every law
+with its mode and last check, and the doctor warns when a followed law fails or goes unchecked (ADR-111, 115).
 
 | Jurisdiction | Laws |
 |---|---|
@@ -279,7 +288,10 @@ Sources without a fixed official file are brought through the inbox ([data/corpu
 | Mexico, Tabasco / Hidalgo / Tlaxcala (states) | each state's Constitución, Código Civil (and Ley para la Familia in Hidalgo), Código Penal, Código de Procedimientos Civiles (and Familiares in Hidalgo), Código Fiscal (Financiero in Tlaxcala), electoral code or law and its administrative procedure or justice law |
 | Mexico, Nayarit / Morelos (states) | each state's Constitución, Código Civil (and Código Familiar in Morelos), Código Penal, Código de Procedimientos Civiles / Procesal Civil (and Procesal Familiar in Morelos), Código Fiscal, electoral law or code, and administrative procedure law |
 | Mexico, Coahuila / Sinaloa / Chiapas / Sonora / Tamaulipas (states) | each state's Constitución (not Tamaulipas': no link on its Congress' site), Código Civil, family code or law, Código Penal, civil procedure (and family procedure in Coahuila and Sinaloa), Código Fiscal, electoral law and administrative procedure law |
-| Mexico, Nuevo León / Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
+| Mexico, Nuevo León / Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Constitución, Código Civil, Código Penal, Código de Procedimientos Civiles, Código Fiscal, electoral code or law and administrative procedure or justice code or law |
+| Mexico, Chihuahua / Veracruz (states) | each state's Constitución, Código Civil, Código Penal, Código de Procedimientos Civiles (and Familiares in Chihuahua), Código Fiscal, electoral law and administrative procedure code or law |
+| Mexico, San Luis Potosí (state) | Constitución, Códigos Civil, Familiar, Penal, de Procedimientos Civiles, Fiscal and Procesal Administrativo, brought through the inbox by a person (its Congress' site refuses connections; ADR-112) |
+| Mexico, Oaxaca (state) | nothing: its Congress' site does not answer, and the only reachable copy of its Constitution is a 1998 compilation, not law in force (ADR-110); a session sees federal law only |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |
 | Mexico, Mérida (municipal) | Bando de Policía y Gobierno, Reglamento de Construcciones |
 | Mexico, Tijuana (municipal) | Bando de Policía y Gobierno, Reglamento de la Ley de Edificaciones, Reglamento de Justicia |
@@ -343,23 +355,26 @@ a table of where the build departs from it.
 
 ## Measured results
 
-Seven golden suites, local models; the run records are in `evals/runs/`. In brackets, the exact 95 %
+Seventeen golden suites, local models (the three columns below; the state suites are reported in their ADRs); the run records are in `evals/runs/`. In brackets, the exact 95 %
 (Clopper-Pearson) interval: `uv run python -m evals.run --intervals <run>` (ADR-032).
 
-| Metric | Main suite, Gemma 4 26B (default), 2026-11-30 | Branches suite (amparo, administrative, immigration, tax, electoral), 2026-11-30 | Main suite, Qwen 3 4B, 2026-11-09 |
+| Metric | Main suite, Gemma 4 26B (default), 2026-12-09 | Branches suite (amparo, administrative, immigration, tax, electoral), 2026-11-30 | Main suite, Qwen 3 4B, 2026-11-09 |
 |---|---|---|---|
-| Recall (gold in the context) | 20 of 21 [76–100 %] | 16 of 19 [60–97 %] | 20 of 20 [83–100 %] |
+| Recall (gold in the context) | 22 of 22 [85–100 %] | 16 of 19 [60–97 %] | 20 of 20 [83–100 %] |
 | Jurisdiction leakage | 0 of 25 [0–14 %] | 0 of 21 [0–16 %] | 0 of 25 [0–14 %] |
-| Citation precision | 54 of 54 [93–100 %] | 67 of 67 [95–100 %] | 4 of 4 [40–100 %] |
-| Correct refusals | 4 of 4 [40–100 %] | 2 of 2 [16–100 %] | 5 of 5 [48–100 %] |
-| False refusals | 1 of 21 [0–24 %] | 1 of 19 [0–26 %] | 17 of 20 [62–97 %] |
-| Median time per answered case | 31 s | 20 s | 19 s |
+| Citation precision | 57 of 57 [94–100 %] | 67 of 67 [95–100 %] | 4 of 4 [40–100 %] |
+| Correct refusals | 3 of 3 [29–100 %] | 2 of 2 [16–100 %] | 5 of 5 [48–100 %] |
+| False refusals | 1 of 22 [0–23 %] | 1 of 19 [0–26 %] | 17 of 20 [62–97 %] |
+| Median time per answered case | 66 s | 20 s | 19 s |
 
-The Gemma columns are `golden-20261201T013119Z-after-adr092-main-full` and `golden-20261201T005918Z-adr092-branches-full`,
-the configuration in production: index generation 4 (ADR-006, 049, 052), typed records with `dossier_builder_typed@v2`
-(ADR-033), five fragments of context (ADR-042) and the state's own law first (ADR-054 B). The main suite has 21 answer
-cases since gd2-018 (income tax) became answerable when the LISR was loaded. The states suite answers 21 of 21 with 0
-leakage, the federal-codes suite 8 of 9 with 26 of 26 valid citations, and the temporal track 4 of 4. The Qwen column was
+The main-suite column is `golden-20261209T044547Z-adr109-golden_v2-full`, the configuration in production: index
+generation 8 (ADR-006, 102), `conversar@v2` (ADR-109), typed records with `dossier_builder_typed@v2` (ADR-033), five
+fragments of context (ADR-042) and the state's own law first (ADR-054 B). It has 22 answer cases since gd2-018 (income
+tax, ADR-092) and gd2-019 (California privacy, ADR-095) became answerable as their laws were loaded. Its median time is
+twice the 31 s of 2026-11-30 and its median retrieval was 7.8 s, against the 0.6 s measured in ADR-041: that run looks
+slowed by the models being swapped in and out of memory, and it has not been re-measured. The branches column is
+`golden-20261201T005918Z-adr092-branches-full`. The states suite answered 21 of 21 with 0
+leakage before the corpus grew on 2026-12-01 and 19 of 21 after it (ADR-095), the federal-codes suite 8 of 9 with 26 of 26 valid citations, and the temporal track 4 of 4. The Qwen column was
 measured on an earlier index and free text, and has not been re-run.
 
 Read these with their limits:
@@ -534,11 +549,11 @@ Iniciar / Detener Legal AI.cmd   double-click launchers for non-technical users 
 - Scanned PDF pages are read by OCR (Tesseract, on the machine). A page read with low confidence is left out and
   reported, never cited; OCR text can still contain a misread word, and the source viewer says the text came from OCR.
   The brief verifier does not read scans yet.
-- Case law is not loaded; the corpus is statutes (no regulations either). The income-tax law loaded is the 2024
-  compilation; a 2026 reform is marked "in update" in the official index and will be ingested when its PDF changes.
-- An answer takes about half a minute with the local 26B model on an 8 GB GPU: 20-31 s median over the answered
-  cases of the production golden runs of 2026-11-30, 28 s on four short cases with
-  `OLLAMA_MAX_LOADED_MODELS=3` (ADR-041; 61 s without it), longer when it regenerates.
+- Case law is not loaded; the corpus is statutes (regulations only for four municipalities). 164 of the 345 laws are
+  updated only when a person brings the new file (see "Keeping it current"); Oaxaca has no law of its own loaded.
+- An answer takes half a minute to a minute with the local 26B model on an 8 GB GPU: 20-31 s median over the
+  answered cases of the golden runs of 2026-11-30, 66 s in the main run of 2026-12-09 (see Measured results),
+  28 s on four short cases with `OLLAMA_MAX_LOADED_MODELS=3` (ADR-041; 61 s without it), longer when it regenerates.
 - The refusal threshold was calibrated on statute text with AI-drafted probe sets; a question about a
   firm's own contract fell just under it in the end-to-end case. The same threshold gives the same rates on
   the current index (ADR-007), and requiring a second fragment above it separates worse.
@@ -546,11 +561,12 @@ Iniciar / Detener Legal AI.cmd   double-click launchers for non-technical users 
   lawyer's review catches that today ([docs/evaluation/EVALUACION-E2E.md](docs/evaluation/EVALUACION-E2E.md)). Code catches two
   narrow cases: an LFT article from a special or collective regime cited for an ordinary relationship
   (ADR-031, a warning), and a decree credited with a change its own list does not make (ADR-051).
-- Rebuilding the index after a chunker change takes about 15 minutes on this machine (ADR-006); on Windows the
-  embedder can run out of local sockets, and the rebuild waits and retries.
-- A conversation can read the law as of the date of the facts (ADR-050), but only one loaded version (the CPF of
-  2026-11-13) has a known entry into force, so most dated questions are refused with that reason rather than answered
-  from today's text.
+- Rebuilding the index after a chunker change takes about an hour on this machine for ~376 000 chunks, reusing
+  the vectors of unchanged text (ADR-006, 102); on Windows the embedder can run out of local sockets, and the
+  rebuild waits and retries.
+- A conversation can read the law as of the date of the facts (ADR-050), but only 109 of the 345 laws have a known
+  start of validity (read from each file's reform header), and older versions are rarely loaded, so most dated
+  questions are refused with that reason rather than answered from today's text.
 - The key-points sheet is refused some of the time: it only delivers when every point verifies against
   the matter's sources.
 - Designed but not built: Celery workers, a deployed LiteLLM proxy, tracing, an NLI judge, billing and per-plan features.
