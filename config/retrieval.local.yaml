@@ -1,12 +1,12 @@
 tau: 0.58
-calibration_run: tau-20261201T004519Z
-calibrated_on: '20261201'
+calibration_run: tau-20261209T044937Z
+calibrated_on: '20261210'
 embedder:
   model: bge-m3
   revision: '790764642607'
 reranker: bge-m3-dense-cosine
-absent_refused: 0.712
-covered_answered: 0.878
-n_covered: 90
-n_absent: 66
-caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the NL, BC and JAL re-parse (ADR-087); probe set v2 after the procedural, immigration, tax and electoral laws (ADR-092), where v1's topics still absent refused 77.2% -> 75.4% (1 of 57 wordings), covered unchanged, so 0.58 is kept
+absent_refused: 0.682
+covered_answered: 0.882
+n_covered: 93
+n_absent: 63
+caveat: AI-drafted probe sets; lawyer review pending. tau 0.58 chosen 2026-11-07 (ADR-007) and re-confirmed on 2026-11-30 after the NL, BC and JAL re-parse (ADR-087); probe set v2 after the procedural, immigration, tax and electoral laws (ADR-092), where v1's topics still absent refused 77.2% -> 75.4% (1 of 57 wordings), covered unchanged, so 0.58 is kept; probe set v3 after the six states, Mérida and the US branches (ADR-095) moves 'California Family Code' to covered, AUC 0.903, at 0.58 covered answered 87.1% and absent refused 68.2% (v2 before, 87.8% and 71.2%), 0.58 kept; re-checked after five more states, Tijuana, León, IL, WA, NM and Arizona (ADR-096), identical rates, 0.58 kept; re-checked after Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla (ADR-097), one absent wording moved 0.532 -> 0.535, identical rates, 0.58 kept; re-checked after Tabasco, Hidalgo and Tlaxcala (ADR-098), identical rates, 0.58 kept; re-checked after Nayarit and Morelos (ADR-100), identical rates, 0.58 kept; re-checked on index generation 8 (ADR-102, chunker v5) with Mexico City loaded (ADR-101), identical rates, 0.58 kept; re-checked after the 96 state and federal laws re-parsed as new versions (ADR-106), identical rates, 0.58 kept; re-checked after the hyphenated article numbers of seven laws (ADR-107), identical rates, 0.58 kept; re-checked after the US Code bracketed repeals and the Texas sections re-parse (ADR-108), identical rates, 0.58 kept; re-checked after the grammar fixes re-parsed into 51 MX laws and the 45 state laws of ADR-109/110, AUC 0.905, at 0.58 covered answered 88.2% (87.1%) and absent refused 68.2%, 0.58 kept

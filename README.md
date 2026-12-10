@@ -256,12 +256,15 @@ axe in both themes, keyboard operation, content security policy, es-MX and en-US
 
 ## What is loaded
 
-The demo corpus is statutes, each loaded with its legal structure: 33 documents and about 41,200 current
-retrieval units. The first eight laws came with the demo; seven state codes were added on 2026-11-28
-([ADR-053](docs/engineering/architecture.md)); five federal codes (ADR-076) and thirteen federal laws of four more branches
-(ADR-092) on 2026-11-29 and 30, each approved by the operator from the Chamber of Deputies' official index and fetched by
-the reform watcher. Sources without a fixed official file are brought through the inbox
-([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
+The demo corpus is statutes, each loaded with its legal structure: 293 documents. The first eight laws came with the
+demo; seven state codes were added on 2026-11-28 ([ADR-053](docs/engineering/architecture.md)); five federal codes
+(ADR-076) and thirteen federal laws of four more branches (ADR-092) on 2026-11-29 and 30; on 2026-12-01 six more Mexican
+states, Yucatán and Mérida by branch, and US federal and state law for every branch the Mexican corpus covers (ADR-095);
+on 2026-12-02 five more Mexican states, Tijuana and León, and Illinois, Washington and New Mexico, with Arizona's
+selection by branch (ADR-096); on 2026-12-06 Durango, Quintana Roo, Colima, Campeche, Guerrero and Puebla by branch
+(ADR-097); on 2026-12-07 Tabasco, Hidalgo and Tlaxcala (ADR-098), and Nayarit and Morelos (ADR-100), by branch, and
+Mexico City's Constitution and five codes, brought through the inbox by a person (ADR-101).
+Sources without a fixed official file are brought through the inbox ([data/corpus/MANIFEST.md](data/corpus/MANIFEST.md)).
 
 | Jurisdiction | Laws |
 |---|---|
@@ -271,12 +274,26 @@ the reform watcher. Sources without a fixed official file are brought through th
 | Mexico, federal: immigration | Ley de Migración, Ley sobre Refugiados, Protección Complementaria y Asilo Político, Ley de Nacionalidad |
 | Mexico, federal: tax | Código Fiscal de la Federación, Ley del Impuesto sobre la Renta, Ley del Impuesto al Valor Agregado |
 | Mexico, federal: electoral | LGIPE, Ley General del Sistema de Medios de Impugnación en Materia Electoral, Ley General de Partidos Políticos, Ley General en Materia de Delitos Electorales |
+| Mexico, Aguascalientes / Estado de México / Querétaro / Baja California Sur / Zacatecas / Yucatán (states) | each state's Constitución, Código Civil (and Código Familiar in Zacatecas and Yucatán), Código Penal, Código de Procedimientos Civiles, Código Fiscal (Financiero in the State of Mexico), electoral code or law and, except Aguascalientes, its administrative procedure code or law |
+| Mexico, Durango / Quintana Roo / Colima / Campeche / Guerrero / Puebla (states) | each state's Constitución, Código Civil, Código Penal, Código de Procedimientos Civiles (except Quintana Roo, where it was abrogated), Código Fiscal, electoral code or law and its administrative procedure or justice code or law |
+| Mexico, Tabasco / Hidalgo / Tlaxcala (states) | each state's Constitución, Código Civil (and Ley para la Familia in Hidalgo), Código Penal, Código de Procedimientos Civiles (and Familiares in Hidalgo), Código Fiscal (Financiero in Tlaxcala), electoral code or law and its administrative procedure or justice law |
+| Mexico, Nayarit / Morelos (states) | each state's Constitución, Código Civil (and Código Familiar in Morelos), Código Penal, Código de Procedimientos Civiles / Procesal Civil (and Procesal Familiar in Morelos), Código Fiscal, electoral law or code, and administrative procedure law |
+| Mexico, Coahuila / Sinaloa / Chiapas / Sonora / Tamaulipas (states) | each state's Constitución (not Tamaulipas': no link on its Congress' site), Código Civil, family code or law, Código Penal, civil procedure (and family procedure in Coahuila and Sinaloa), Código Fiscal, electoral law and administrative procedure law |
 | Mexico, Nuevo León / Baja California / Michoacán / Guanajuato / Jalisco (states) | each state's Código Civil |
 | Mexico, Monterrey (municipal) | Reglamento de la Administración Pública Municipal, Reglamento de Justicia Cívica |
-| United States, California | Labor Code |
-| United States, Texas | Labor Code, Title 2 (Protection of Laborers) |
-| United States, Florida | Florida Statutes ch. 448, 450 and 760 (labor regulations, child labor, civil rights) |
-| United States, Arizona | Arizona Revised Statutes 23-350 to 23-381 (wages, minimum wage, earned paid sick time) |
+| Mexico, Mérida (municipal) | Bando de Policía y Gobierno, Reglamento de Construcciones |
+| Mexico, Tijuana (municipal) | Bando de Policía y Gobierno, Reglamento de la Ley de Edificaciones, Reglamento de Justicia |
+| Mexico, León (municipal) | Reglamento de Policía y Vialidad, Reglamento de Justicia Cívica, Código Reglamentario de Desarrollo Urbano |
+| Mexico, Guadalajara / Pénjamo / La Piedad (municipal) | nothing: Guadalajara's transparency portal answers 404/500, Pénjamo's domain does not resolve, La Piedad's site publishes no regulations |
+| Mexico, Ciudad de México | Constitución Política, Códigos Civil, de Procedimientos Civiles, Penal y Fiscal, Código de Ética de la Administración Pública, from the Consejería Jurídica's PDFs, brought through the inbox by a person (its sites refuse automation: robots.txt, TLS; ADR-101) |
+| United States, federal | Constitution; U.S. Code Title 8 ch. 12 (immigration), Title 18 Part I (crimes), Title 26 Subtitle A (income taxes), Title 29 (NLRA, FLSA), Title 42 ch. 21 (§§ 1981-1996, Title VII), Title 52 (elections), APA (5 U.S.C. §§ 551-559, 701-706); Federal Rules of Civil and Criminal Procedure and of Evidence |
+| United States, California | Constitution; Civil, Family, Penal, Civil Procedure, Commercial, Elections and Labor codes; Revenue and Taxation Code (sales and use, personal income, corporation taxes); Government Code's APA |
+| United States, Texas | Constitution; Penal, Family, Civil Practice and Remedies, Business and Commerce, Election and Tax codes; Code of Criminal Procedure; Labor Code Title 2 |
+| United States, Florida | Constitution; Florida Statutes by branch: civil, family, crimes, criminal procedure, civil procedure and evidence, commercial, taxation, elections, administrative procedure, immigration enforcement, labor |
+| United States, Arizona | Constitution art. II; Arizona Revised Statutes 23-350 to 23-381 (wages) and selected sections of titles 12, 13, 16, 25, 41, 42, 43, 47 and immigration enforcement (the robots.txt asks 120 s per page) |
+| United States, Washington | Constitution; Revised Code of Washington title 9A (crimes) and chapters of titles 4, 10, 26, 29A, 34, 49, 62A, 64 and 82 |
+| United States, Illinois | Constitution; ILCS: Marriage and Dissolution of Marriage Act, Criminal Code (selected articles), Code of Criminal Procedure, Code of Civil Procedure art. XIII, UCC art. 2, Income Tax Act art. 2, Election Code, Administrative Procedure Act, Minimum Wage Law, Wage Payment and Collection Act, Human Rights Act |
+| United States, New Mexico | Constitution; NMSA 1978 chapters 1, 7, 12, 28, 30, 31, 37, 40, 50 and 55 |
 | United States, Nevada | nothing: the official site refuses automated downloads (403); a Nevada session is refused |
 
 Selecting Monterrey searches Monterrey, Nuevo León and the federation, and nothing from any other

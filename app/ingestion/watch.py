@@ -44,6 +44,8 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
+from app.ingestion import prep_mx, word
+from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
@@ -55,13 +57,17 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
-from app.ingestion.listing import newest_listed, read_listing
+from app.ingestion.listing import detection, newest_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
+from app.ingestion.normalizer_generic import normalize_generic_text
+from app.ingestion.normalizer_generic import parse as parse_generic
 from app.ingestion.normalizer_mx import normalize_text as normalize_mx
+from app.ingestion.normalizer_mx import parse as parse_mx
 from app.ingestion.normalizer_us import normalize_us_text
+from app.ingestion.normalizer_us import parse as parse_us
 from app.ingestion.parser import PdfParser
-from app.ingestion.reform import missing_lineage, record
+from app.ingestion.reform import Unit, missing_lineage, moved, record, units
 from app.ingestion.store import Embedder, ingest_document
 from app.ingestion.tokens import TokenCounter
 from app.settings import Settings, get_settings
@@ -108,6 +114,62 @@ class Outcome:
     counts: dict[str, int] = field(default_factory=dict)
 
 
+# ADR-095, read only when none of the forms above matches: the headers of the State of Mexico
+# ("Última reforma POGG 09 de noviembre de 2026"), Baja California Sur ("Última reforma publicada
+# BOGE 08-09-2026"), Zacatecas ("Última Reforma POG 18-07-2026", "Última actualización 16-09-2026"),
+# Yucatán ("Última reforma D.O. 28-julio-2026", "Última Reforma: 07-junio-2022") and Mérida ("Última
+# reforma publicada en Gaceta Municipal el 29 de diciembre de 2025"); same line, never a guess.
+_REFORM_DATE_STATE = re.compile(
+    r"[ÚU]ltima\s+(?:reforma|actualizaci[óo]n)(?:\s+publicada)?"
+    r"(?:\s+en\s+(?:el|la)\s+Gaceta\s+Municipal)?\s*:?\s*(?:POGG|POG|BOGE|D\.\s?O\.)?\s*[:.]?\s*"
+    r"(?:el\s+)?(\d{1,2})(?:\s+de\s+|\s*[-/]\s*)(" + "|".join(_MONTHS) + r"|\d{1,2})"
+    r"(?:\s+de\s+|\s*[-/]\s*)(\d{4})",
+    re.IGNORECASE,
+)
+
+
+# ADR-096: Tamaulipas, "Última reforma aplicada P.O. Extraordinario No. 15, del 30 de marzo del
+# 2026."
+_REFORM_DATE_TAMPS = re.compile(
+    r"[ÚU]ltima\s+reforma\s+aplicada\s+P\.\s?O\.[^\n]{0,60}?\bdel\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+del?\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
+# ADR-097, read last, each on the same header line: Durango "FECHA DE ÚLTIMA REFORMA: DEC. 426 P.O.
+# 44 BIS DEL 31 DE MAYO DE 2026.", Colima "ÚLTIMA REFORMA DECRETO 89, P.O. NÚM. 48, SUPL. 5, 17 MAYO
+# 2025.", Guerrero "ÚLTIMA MODIFICACIÓN PUBLICADA EN EL PERIÓDICO OFICIAL ... DE FECHA MARTES 07 DE
+# ABRIL DE 2026." and Quintana Roo's Constitution "Ultima reforma publicada POE 22-06-2026".
+_REFORM_DATE_097 = re.compile(
+    r"(?:FECHA\s+DE\s+[ÚU]LTIMA\s+REFORMA\s*:[^\n]{0,60}?\b(?:DEL?|FECHA)\s+"
+    r"|[ÚU]LTIMA\s+REFORMA\s+DECRETO[^\n]{0,60}?(?:,\s*|\bDEL\s+)"
+    r"|[ÚU]LTIMAS?\s+(?:MODIFICACI(?:[ÓO]N|ONES)|REFORMAS)\s+PUBLICADAS?[^\n]{0,140}?\bFECHA\s+(?:[A-ZÁÉÍÓÚ]+\s+)?)"
+    r"(\d{1,2})\s+(?:DE\s+)?(" + "|".join(_MONTHS) + r")\s+(?:DEL?\s+)?(\d{4})"
+    r"|[ÚU]ltima\s+reforma\s+publicada\s+POE\s+(\d{1,2})-(\d{1,2})-(\d{4})",
+    re.IGNORECASE,
+)
+# ADR-098: Tabasco, "Última reforma mediante Decreto 287 publicado en el Periódico Oficial del
+# Estado número 8764 Suplemento "M", de fecha 2 de septiembre de 2026": the date that follows
+# "publicado", never the decree's own date ("Decreto 123 de fecha 10 de octubre de 2019, publicado
+# ... de fecha 16 de octubre de 2019"), on the same line.
+_REFORM_DATE_TAB = re.compile(
+    r"[ÚU]ltima\s+reforma\s+mediante\s+Decreto\b[^\n]{0,80}?\bpublicado\s+en\s+el\s+Peri[óo]dico"
+    r"\s+Oficial[^\n]{0,80}?\bde\s+fecha\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+de\s+(\d{4})",
+    re.IGNORECASE,
+)
+# ADR-100: Nayarit, "ÚLTIMA ENMIENDA PUBLICADA EN EL PERIODICO OFICIAL: 17 DE DICIEMBRE DE 2025."
+# (the Penal Code prints "PÉRIODICO"), on the same line.
+_REFORM_DATE_NAY = re.compile(
+    r"[ÚU]ltima\s+enmienda\s+publicada\s+en\s+el\s+P[ÉE]R[ÍI][ÓO]DICO\s+Oficial\s*:?\s*"
+    r"(\d{1,2})\s+de\s+(" + "|".join(_MONTHS) + r")\s+de\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -120,27 +182,41 @@ def published_on(text_: str) -> date | None:
         w = _REFORM_DATE_WORDS.search(head)
         if w:
             return date(int(w.group(3)), _MONTHS[w.group(2).lower()], int(w.group(1)))
+        s = _REFORM_DATE_STATE.search(head) or _REFORM_DATE_TAMPS.search(head)
+        if s:
+            mon = s.group(2).lower()
+            return date(int(s.group(3)), _MONTHS.get(mon) or int(mon), int(s.group(1)))
+        t = _REFORM_DATE_097.search(head)
+        if t and t.group(1):
+            return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
+        if t:
+            return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
+        b = _REFORM_DATE_TAB.search(head) or _REFORM_DATE_NAY.search(head)
+        if b:
+            return date(int(b.group(3)), _MONTHS[b.group(2).lower()], int(b.group(1)))
     except ValueError:
         return None
     return None
 
 
-def _baseline_sha(d: CorpusDoc) -> str | None:
-    """The sha256 of the file the seed was built from (SHA256SUMS), the first run's baseline."""
+def _baseline_shas(d: CorpusDoc) -> set[str]:
+    """The sha256 of every file the seed was built from (SHA256SUMS: a law may keep two, a PDF it
+    was not read from and the Word file it was), the first run's baseline."""
     sums = DATA / "SHA256SUMS"
     if not sums.exists():
-        return None
+        return set()
+    out: set[str] = set()
     for line in sums.read_text("utf-8").splitlines():
         parts = line.split()
         if len(parts) == 2 and Path(parts[1].lstrip("*")).stem == d.key:
-            return parts[0].lower()
-    return None
+            out.add(parts[0].lower())
+    return out
 
 
 def _last_check(conn: Connection, key: str) -> Any:
     return conn.execute(
         text(
-            "SELECT sha256, etag, last_modified FROM source_checks WHERE official_id = :o "
+            "SELECT sha256, etag, last_modified, source FROM source_checks WHERE official_id = :o "
             "AND outcome IN ('unchanged','ingested','indexed') AND sha256 IS NOT NULL "
             "ORDER BY checked_at DESC LIMIT 1"
         ),
@@ -151,7 +227,8 @@ def _last_check(conn: Connection, key: str) -> Any:
 def _current_doc(conn: Connection, key: str) -> Any:
     return conn.execute(
         text(
-            "SELECT id, checksum_sha256, version_label FROM documents WHERE official_id = :o "
+            "SELECT id, checksum_sha256, version_label, valid_from FROM documents "
+            "WHERE official_id = :o "
             "AND tenant_id = public_corpus_id() AND valid_to IS NULL "
             "ORDER BY ingested_at DESC LIMIT 1"
         ),
@@ -204,8 +281,15 @@ class Watcher:
     inbox: Path = INBOX
     history: Path = HISTORY
     dry_run: bool = False
+    accept_moved: frozenset[str] = frozenset()  # ADR-103: keys whose renumbering a person checked
+    # ADR-106: keys whose inbox file (the version in use's own source) is re-read under today's
+    # grammar: a parsing fix enters as a NEW version (a cite_id's text never changes, invariant 3),
+    # and only when the parse really differs
+    reparse: frozenset[str] = frozenset()
     out: Any = sys.stdout
     _robots: dict[str, bool | None] = field(default_factory=dict)
+    # ADR-111: one read per listing page and run
+    _listings: dict[Any, FetchResult] = field(default_factory=dict)
 
     def backfill(self) -> int:
         """Record the lineage of versions ingested by a run that died before its diff."""
@@ -226,10 +310,12 @@ class Watcher:
 
     def _obtain(self, d: CorpusDoc, last: Any) -> tuple[Outcome, bytes | None, str, str]:
         """(outcome-so-far, body, source, extension). Inbox first, then the official URL."""
-        for ext in ("pdf", "txt"):
+        for ext in ("pdf", "txt", "docx", "doc"):
             f = self.inbox / f"{d.key}.{ext}"
             if f.exists():
                 return Outcome(d.key, "pending"), f.read_bytes(), f"inbox:{f.name}", ext
+        if d.detect_only:  # ADR-114: read the listing only, never the files
+            return self._detect(d), None, d.listing_url or "none", ""
         if d.source_url is None:
             return (
                 Outcome(
@@ -258,6 +344,8 @@ class Watcher:
                 if gate is not None:
                     return gate, None, url, ""
                 last = None
+        if last is not None and str(last.source) != url:
+            last = None  # validators belong to the file they came from (ADR-111)
         res = self.fetcher.get(
             url,
             etag=last.etag if last else None,
@@ -285,12 +373,45 @@ class Watcher:
         if res.body is None or not (200 <= res.status < 300):
             base.outcome, base.detail = "failed", res.error or f"HTTP {res.status}"
             return base, None, url, ""
-        ext = "pdf" if url.lower().endswith(".pdf") else "txt"
+        # a PDF is known by its signature too: Morelos serves ".../download" (ADR-111)
+        ext = (
+            "pdf"
+            if url.lower().endswith(".pdf") or res.body.startswith(b"%PDF-")
+            else word.kind_of(res.body) or "txt"
+        )
         if ext == "pdf" and not res.body.startswith(b"%PDF-"):
             base.outcome = "blocked"
             base.detail = "the answer is not a PDF (an HTML page or a bot challenge): not evaded"
             return base, None, url, ""
         return base, res.body, url, ext
+
+    def _detect(self, d: CorpusDoc) -> Outcome:
+        """ADR-114 (ADR-111 phase 4): one read of the official listing; a link other than the held
+        file is recorded as `detected` for a person. No file is requested (its robots.txt may
+        disallow it) and nothing is ingested."""
+        assert d.listing_url and d.listing_pattern and d.source_url
+        gate = self._robots_gate(d.key, d.listing_url)
+        if gate is not None:
+            return gate
+        form = dict(d.listing_form) if d.listing_form else None
+        res = read_listing(self.fetcher, d.listing_url, form, self._listings)
+        o = Outcome(d.key, "pending", http_status=res.status or None)
+        if self._refused(o, res) or res.body is None:
+            if o.outcome == "pending":
+                o.outcome, o.detail = "failed", "the listing page answered without a body"
+            return o
+        kind, urls = detection(res.body, d.listing_url, d.listing_pattern, d.source_url)
+        if kind == "layout":
+            o.outcome = "failed"
+            o.detail = "layout: no link on the official listing matches this law's pattern"
+        elif kind == "detected":
+            o.outcome = "detected"
+            now = f"listed {urls[0]}" if urls else "the held file is no longer listed"
+            o.detail = ("a different file is listed (a reform?): bring it through the inbox; "
+                        f"{now}, held {d.source_url}")  # fmt: skip
+        else:
+            o.outcome, o.detail = "unchanged", "the held file is the only one listed"
+        return o
 
     def _from_listing(self, d: CorpusDoc) -> str | Outcome:
         """ADR-066: the newest matching link of `d.listing_url`, or the outcome that stops here."""
@@ -299,7 +420,7 @@ class Watcher:
         if gate is not None:
             return gate
         form = dict(d.listing_form) if d.listing_form else None
-        res = read_listing(self.fetcher, d.listing_url, form)
+        res = read_listing(self.fetcher, d.listing_url, form, self._listings)
         o = Outcome(d.key, "pending", http_status=res.status or None)
         if self._refused(o, res) or res.body is None:
             if o.outcome == "pending":
@@ -384,8 +505,13 @@ class Watcher:
         if body is None:
             return self._finish(o, source)
         o.sha256 = hashlib.sha256(body).hexdigest()
-        baseline = last.sha256 if last else _baseline_sha(d)
-        if o.sha256 == baseline:
+        # the last check's sha, or the seed's file (SHA256SUMS): a past check can hold no sha (the
+        # source was inbox-only then) or the sha of an inbox TEXT a re-parse (ADR-106) was made from
+        baselines = {last.sha256} if last and last.sha256 else set()
+        if not baselines or str(last.source).startswith("inbox:"):  # no check of this URL yet
+            baselines |= _baseline_shas(d)
+        again = d.key in self.reparse and source.startswith("inbox:")
+        if o.sha256 in baselines and not again:
             o.outcome, o.detail = "unchanged", "same file as the version in use"
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         if cur is None and not d.approved:  # an approved source has no seed: this IS its first
@@ -402,24 +528,111 @@ class Watcher:
             return o
         kept.write_bytes(body)  # public law: the exact bytes ingested are kept, like raw/
         try:
-            raw_text = self.parser.parse(kept).text if ext == "pdf" else body.decode("utf-8")
+            if ext == "pdf":
+                raw_text = self.parser.parse(kept).text
+            elif ext in ("doc", "docx"):  # ADR-111 phase 3: read as the seeds were, by LibreOffice
+                raw_text = word.to_text(kept)
+            else:
+                raw_text = body.decode("utf-8")
+            if d.prep:  # ADR-111: the source's declared preparation, as when it was first loaded
+                raw_text = prep_mx.apply(d.prep, raw_text)
         except Exception as exc:  # one source failing never aborts the run
             o.outcome, o.detail = "failed", f"parse: {type(exc).__name__}: {str(exc)[:300]}"
             return self._finish(o, source)
         normalize = normalize_us_text if d.grammar == "us" else normalize_mx
         checksum = hashlib.sha256(normalize(raw_text).encode("utf-8")).hexdigest()
-        if cur is not None and checksum == cur.checksum_sha256:
+        if cur is not None and checksum == cur.checksum_sha256 and not again:
             o.outcome, o.detail = "unchanged", "new file, same legal text"
             return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
         pub = published_on(raw_text)
         label = pub.strftime("%Y.%m.%d") if pub else date.today().strftime("%Y.%m.%d")
+        if again and cur is not None:  # ADR-106: the same legal text, so the same version and dates
+            label, pub = str(cur.version_label).split("r")[0], pub or cur.valid_from
         if cur is not None and label <= str(cur.version_label or ""):
             label = f"{label}r{stamp[-6:]}"  # never reuse a version label: cite_ids are immutable
+        if again and cur is not None and not self._reads_differently(d, cur.id, raw_text, label):
+            o.outcome, o.detail = "unchanged", "reparse: today's grammar reads the same units"
+            return self._finish(o, source, consumed=ext)
+        if cur is not None and d.key not in self.accept_moved:
+            held = self._moved_gate(d, cur.id, raw_text, label)
+            if held:  # the inbox file stays and the bytes stay in history: nothing is written
+                o.outcome, o.detail = "failed", held
+                return self._finish(o, source)
         how = o.detail  # what obtaining it cost (California: sections read from the archive)
         o = self._ingest(d, o, kept, raw_text, label, pub)
         if how:
             o.detail = f"{o.detail} ({how})"
         return self._finish(o, source, consumed=ext if source.startswith("inbox:") else None)
+
+    def _meta(self, d: CorpusDoc, label: str) -> DocMeta:
+        return DocMeta(
+            country=d.country,
+            scope=d.scope,
+            code=d.code,
+            title=d.title,
+            version_label=label,
+            language=d.language,
+        )
+
+    def _chunked(self, d: CorpusDoc, raw_text: str, label: str) -> list[Any]:
+        """The text parsed and chunked in memory, as ingestion would (nothing embedded)."""
+        normalize, parse = {
+            "us": (normalize_us_text, parse_us),
+            "mx": (normalize_mx, parse_mx),
+            "generic": (normalize_generic_text, parse_generic),
+        }[d.grammar]
+        src = normalize(raw_text)
+        th = ChunkThresholds.from_settings(self.settings, self.counter.name)
+        return list(Chunker(self.counter, th).chunk(src, parse(src), self._meta(d, label)))
+
+    def _reads_differently(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> bool:
+        """ADR-106: True when today's grammar reads units, texts, vigencia or navigation flags that
+        differ from the version in use (ids compared without their version suffix)."""
+
+        def stem(cite_id: str) -> str:
+            return cite_id.rsplit("-v", 1)[0]
+
+        new = sorted(
+            (stem(c.cite_id), c.text, c.is_current, c.is_navigation)
+            for c in self._chunked(d, raw_text, label)
+        )
+        with tenant_transaction(self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
+            old = sorted(
+                (stem(r.cite_id), r.text, r.is_current, r.is_navigation)
+                for r in conn.execute(
+                    text(
+                        "SELECT cite_id, text, is_current, is_navigation FROM chunks "
+                        "WHERE document_id = :d"
+                    ),
+                    {"d": current},
+                )
+            )
+        return new != old
+
+    def _moved_gate(self, d: CorpusDoc, current: Any, raw_text: str, label: str) -> str:
+        """ADR-103: the new text is parsed and chunked in memory (no embedding) and compared with
+        the version in use; a version in which many articles carry another article's previous text
+        is held (ADR-099: a stale cache handed 648 California sections another section's text,
+        and nothing else noticed). Returns the reason, or "" to go on."""
+        new = [
+            Unit(c.cite_id, c.text, c.citation_string)
+            for c in self._chunked(d, raw_text, label)
+            if not c.is_navigation
+        ]
+        with tenant_transaction(self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True) as conn:
+            old = units(conn, current)
+        pairs, shared = moved(old, new)
+        s = self.settings
+        if len(pairs) < max(s.reform_moved_max, s.reform_moved_max_share * shared):
+            return ""
+        eg = "; ".join(
+            f"{a.rsplit('-', 1)[-1]} now reads as {b.rsplit('-', 1)[-1]}" for a, b in pairs[:3]
+        )
+        return (
+            f"held: {len(pairs)} of {shared} articles carry another article's previous text "
+            f"({eg}): the extraction may have shuffled them, nothing was ingested. If the reform "
+            f"really renumbers them, a person checks it and runs --accept-moved {d.key} (ADR-103)"
+        )
 
     def _ingest(
         self, d: CorpusDoc, o: Outcome, kept: Path, raw_text: str, label: str, pub: date | None
@@ -429,14 +642,7 @@ class Watcher:
                 self.engine, PUBLIC_CORPUS_TENANT_ID, allow_public=True
             ) as conn:
                 jid = _jurisdiction_id(conn, d)
-            meta = DocMeta(
-                country=d.country,
-                scope=d.scope,
-                code=d.code,
-                title=d.title,
-                version_label=label,
-                language=d.language,
-            )
+            meta = self._meta(d, label)
             th = ChunkThresholds.from_settings(self.settings, self.counter.name)
             rel = (
                 kept.relative_to(DATA.parent.parent)
@@ -481,7 +687,10 @@ class Watcher:
                 for k, v in c.items():
                     totals[k] = totals.get(k, 0) + v
         o.outcome, o.counts = "ingested", totals
-        o.detail = f"version {label}: {stats.chunks_written} chunks; " + (
+        o.detail = (
+            f"version {label}: {stats.chunks_written} chunks "
+            f"({stats.vectors_reused} vectors reused); "
+        ) + (
             ", ".join(f"{k}={v}" for k, v in totals.items())
             if stats.retired_document_ids
             else "first version (approved source, ADR-026)"
@@ -624,6 +833,18 @@ def main(argv: list[str] | None = None) -> int:
         metavar="HOURS",
         help="do nothing if the last check is newer than HOURS (scheduled/launch runs)",
     )
+    ap.add_argument(
+        "--accept-moved",
+        metavar="KEYS",
+        help="comma-separated keys whose new version may move article texts: a person checked "
+        "that the reform renumbers them (ADR-103)",
+    )
+    ap.add_argument(
+        "--reparse",
+        metavar="KEYS",
+        help="comma-separated keys whose inbox file is the version in use's own source, re-read "
+        "under today's grammar: ingested as a new version only if the parse differs (ADR-106)",
+    )
     a = ap.parse_args(argv)
     s = get_settings()
     fetcher = UrllibFetcher(
@@ -668,6 +889,8 @@ def main(argv: list[str] | None = None) -> int:
             embedder=OllamaEmbedder(s.embedder_model, base_url=s.ollama_url),
             counter=_offline_counter(HFTokenCounter),
             dry_run=a.dry_run,
+            accept_moved=frozenset(a.accept_moved.split(",")) if a.accept_moved else frozenset(),
+            reparse=frozenset(a.reparse.split(",")) if a.reparse else frozenset(),
         )
         indexed = [] if (a.only or a.no_indexes) else w.run_indexes(tuple(INDEXES.values()))
         results = w.run(tuple(sources[k] for k in keys))

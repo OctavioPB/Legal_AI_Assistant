@@ -42,12 +42,39 @@ _HEADING = re.compile(
     rf"(?P<id>(?:[IVXLC]+|\d+|{_ORD_WORD})(?:\s+(?:Bis|Ter|Qu[aá]ter))?)(?![\wáéíóúñ])",
     re.IGNORECASE,
 )
+_SUF_WORDS = (
+    r"Bis|Bls|Ter|Qu[aá]ter|Cuarter|Quintus|Quinqui[eé]s|Sexies|Sextus|Septies|Septimus|Octies"
+    r"|Octavus|Nonies"
+    r"|Decies|Undecies|Duodecies"
+)
 _ARTICLE = re.compile(
-    r"^Art(?:[ií]culo|\.)\s*(?P<num>\d+)(?:\s*[º°o]\.?)?"
-    r"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:Bis|Ter|Qu[aá]ter|Quintus|Sexies)(?:\s+[IVXLC]+\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
+    # ADR-095: the State of Mexico numbers its codes by book, "Artículo 2.345.-"
+    # ADR-106: a stray period or ".-" after the word ("Artículo. 520.-", "Artículo.- 2583.-"; the
+    # Docling clean-up removes it since ADR-098, five live texts were stored before that)
+    # ADR-107: a hyphenated number, "Artículo 449-1.-" (Mexico City's Código Fiscal), "Art. 426-6.-"
+    # (Campeche's Civil Code); only digits after the hyphen and only before the heading's own ".-"
+    # ("15-A" stays a letter suffix)
+    r"^Art(?:[ií]culo(?:\.-?)?|\.)\s*(?P<num>\d+(?:\.\d+(?=[\s.\-–—]))?(?:-\d+(?=\s*[.\-–—]))?)"
+    r"(?:\s*[º°o]\.?)?"
+    # ADR-106: "Bis 1.-" (an Arabic number: CPF, LGSM, Nuevo León, Jalisco), "Bis A." (a letter:
+    # Sinaloa), Quinquies/Septies/Octies (Guerrero, Jalisco) and Colima's misprinted "BlS" were
+    # never read: those articles sat inside the previous one
+    rf"(?:[\s.-]+(?P<suf>(?:[A-ZÑ]\s+)?(?:{_SUF_WORDS})"
+    r"(?:\s+(?:[IVXLC]+|\d+|[A-ZÑ])\b(?=\s*[.\-–—]))?|[A-ZÑ])\b)?"
     # ADR-092: the LGSMIME prints "Artículo 1" alone on its line, with no ".-"; a bare heading is
     # accepted only when nothing else is on the line (no loaded text outside transitorios has one)
-    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|\s*(?P<bare>))$",
+    # ADR-096: Sinaloa's Constitution prints "Art. 1º El Estado ...": after the ordinal sign "º"
+    # (not the degree sign "°", which Zacatecas' transitorios print the same way), a space and a
+    # capital letter open the article's text; every loaded text parses as before (checked)
+    # ADR-106: Guerrero (Constitution art. 13, electoral law art. 212) and Tlaxcala (Código
+    # Financiero art. 218) print "Artículo 13 El ..." with no period: right after an Arabic number
+    # (never an ordinal or degree sign), a space and a TRUE capital (case-sensitive) open the text
+    r"(?:\s*[.\-–—]+\s*(?P<rest>.*)|(?<=º)\s+(?P<rest_o>[A-ZÁÉÍÓÚÑ].*)"
+    # ... never a suffix word, never a word that is itself followed by ".-" (an unknown suffix),
+    # and only sentence text of four words or more (a table cell "Artículo 1 Define" is not one)
+    rf"|(?<=\d)\s+(?!(?:{_SUF_WORDS})\b)(?!\S+\s*[.\-–—])(?=(?:\S+\s+){{3}}\S)"
+    r"(?P<rest_n>(?-i:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]).*)"
+    r"|\s*(?P<bare>))$",
     re.IGNORECASE,
 )
 _TRANS_HEAD = re.compile(r"^TRANSITORIOS?\s*:?\s*$", re.IGNORECASE)
@@ -59,18 +86,40 @@ _HISTORY = re.compile(
 )
 _TRANS_ITEM = re.compile(rf"^(?:Art[ií]culo\s+)?(?P<ord>{_ORD})\s*[.\-–—]+\s*(?P<rest>.*)$", re.I)
 _FRACCION = re.compile(
-    rf"^(?P<num>{_ROMAN})(?:[\s-]+(?P<suf>Bis|Ter|[A-ZÑ]))?\s*[.\-–—)]+\s*(?P<rest>.*)$"
+    rf"^(?P<num>{_ROMAN})(?:[\s-]+(?P<suf>[Bb]is|[Tt]er|Qu[aá]ter|[A-ZÑ]))?\s*[.\-–—)]+\s*(?P<rest>.*)$"
 )
+# ADR-109: Docling marks an added fracción as a list item ("- XIV Bis. La falta de documentos ...",
+# LFT art. 47; "- XXII Bis." CPEUM art. 123-A); the marker hid it, so its text was stored inside the
+# fracción before it. A "- " or "• " is dropped only before a fracción's own shape, never before a
+# letter suffix ("- I I. ." is fake bold in Nayarit's code, not "Fracción I I").
+_LIST_MARK = re.compile(rf"^[-•]\s+(?={_ROMAN}(?:[\s-]+(?:[Bb]is|[Tt]er|Qu[aá]ter))?\s*[.\-–—)])")
 _APARTADO = re.compile(r"^(?:Apartado\s+)?(?P<l>[A-Z])\s*[.)]\s+(?P<rest>\S.*)$")
 _INCISO = re.compile(r"^(?P<l>[a-z])\)\s*(?P<rest>.*)$")
 _NAV_TITLE = re.compile(r"^(?:[IÍ]NDICE|TABLA DE CONTENIDOS?|CONTENIDO)\s*$", re.IGNORECASE)
 _NAV_LINE = re.compile(r"(?:\.{3,}|\s{2,})\s*\d+\s*$|\.{4,}")
+# ADR-097: an article's index entry is short. An article whose text holds a form's blank ("el señor
+# ....................", the holographic-will article of several civil codes) is longer than any
+# entry and stays an article. A heading keeps the old rule (Sonora's index has long CAPÍTULO
+# entries).
+_NAV_ENTRY_MAX = 300
 # "(Se deroga)", "Artículo 611.- Se deroga.", "I. Se deroga." — derogation as the node's own text,
 # never a sentence that merely mentions it ("la ley que se deroga ...").
-_DEROGA = re.compile(r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?\s*$", re.IGNORECASE)
+# ADR-109: a repeal followed by its own publication note ("VIII.- DEROGADA. P.O. 25 DE MARZO DE
+# 2000.", Colima) is still the line's repeal.
+_DEROGA = re.compile(
+    r"(?:^|[.\-–—)(]\s*)(?:se\s+deroga|derogad[oa])\s*\)?\.?"
+    r"(?:\s*\(?(?:P\.\s?O\.|D\.\s?O\.(?:\s?F\.)?|DOF|G\.\s?O\.)[^()]{0,60}\)?\.?)?\s*$",
+    re.IGNORECASE,
+)
 # State codes (CC de Nuevo León) put the annotation on the same line, before the marker.
-_LEAD_NOTE = re.compile(r"^\((?:REFORMAD|ADICIONAD|DEROGAD|F\. DE E)[^)]*\)\s*", re.IGNORECASE)
-_LEAD_DEROGADO = re.compile(r"^\(DEROGAD", re.IGNORECASE)
+# ADR-106: Nuevo León also prints "(SE SUSPENDE LA VIGENCIA, P.O. 8 DE JULIO DE 1944) Art. 2372.-"
+# and "(DEROGADA LA SUSPENSIÓN DE LA VIGENCIA, P.O. 5 DE ENERO DE 1983) Art. 2373.-": both are notes
+# before the heading. Repealing a suspension puts the article back in force, so that note never
+# repeals it; a suspension with no later note lifting it means the article is not in force.
+_LEAD_NOTE = re.compile(
+    r"^\((?:REFORMAD|ADICIONAD|DEROGAD|F\. DE E|SE SUSPENDE)[^)]*\)\s*", re.IGNORECASE
+)
+_LEAD_DEROGADO = re.compile(r"^\((?:DEROGAD(?![AO]\s+LA\s+SUSPENSI)|SE SUSPENDE)", re.IGNORECASE)
 # Pure annotation lines the diputados PDFs print under a node: "Título recorrido DOF ...",
 # "Párrafo reformado DOF ...". They belong to the previous node and never open structure.
 _NOTE_LINE = re.compile(
@@ -192,7 +241,8 @@ def parse(src: str) -> list[Node]:
         for nxt in lines[idx:]:
             if nxt.strip():
                 lead_n = _LEAD_NOTE.match(nxt.strip())
-                nm = _FRACCION.match(nxt.strip()[lead_n.end() :] if lead_n else nxt.strip())
+                head = nxt.strip()[lead_n.end() :] if lead_n else nxt.strip()
+                nm = _FRACCION.match(_LIST_MARK.sub("", head, count=1))
                 return bool(nm and nm["num"] == "I" and not nm["suf"])
         return False
 
@@ -235,6 +285,7 @@ def parse(src: str) -> list[Node]:
         blank_before = False
         lead = _LEAD_NOTE.match(stripped)
         core = stripped[lead.end() :] if lead else stripped  # markers are matched on `core`
+        core = _LIST_MARK.sub("", core, count=1)
 
         # --- navigation (índice / tabla de contenidos): one flagged node, never structure ------
         if _NAV_TITLE.match(stripped) or (nav is not None and _NAV_LINE.search(stripped)):
@@ -245,7 +296,9 @@ def parse(src: str) -> list[Node]:
                 roots.append(nav)
             nav.touch(end, own=True)
             continue
-        if _NAV_LINE.search(stripped) and (_HEADING.match(core) or _ARTICLE.match(core)):
+        if _NAV_LINE.search(stripped) and (
+            _HEADING.match(core) or (_ARTICLE.match(core) and len(stripped) <= _NAV_ENTRY_MAX)
+        ):
             if nav is None:
                 nav = _Open("parrafo", "Índice", "NAV", "n", start)
                 nav.nav = True
@@ -400,19 +453,21 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["transitorio"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         m = _ARTICLE.match(core) if not in_trans else None
         if m:
             suf = _suffix(m["suf"] or "")
             label = f"Artículo {m['num']}" + (f" {suf}" if suf else "")
-            node = _Open("articulo", label, f"ART{m['num']}{_ident(suf).upper()}", "a", start)
+            # "2.345" -> ART2P345, as US "1102.5"; "449-1" -> ART449H1, as US "12-1-11" (ADR-096)
+            num = m["num"].replace(".", "P").replace("-", "H")
+            node = _Open("articulo", label, f"ART{num}{_ident(suf).upper()}", "a", start)
             node.end = node.own_end = end
             add(node, _RANK["articulo"])
             node.touch(end, own=True)
-            node.has_text = _live(m["rest"] or "")
-            _flags(node, stripped)
+            node.has_text = _live(m["rest"] or m["rest_o"] or m["rest_n"] or "")
+            _flags(node, stripped, rest=m["rest"] or m["rest_o"] or m["rest_n"] or "")
             continue
 
         top = stack[-1] if stack else None
@@ -436,7 +491,7 @@ def parse(src: str) -> list[Node]:
                 add(node, rank)
                 node.touch(end, own=True)
                 node.has_text = _live(m["rest"])
-                _flags(node, stripped)
+                _flags(node, stripped, rest=m["rest"])
                 continue
 
         m = _FRACCION.match(core)
@@ -455,7 +510,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["fraccion"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         m = _INCISO.match(core)
@@ -465,7 +520,7 @@ def parse(src: str) -> list[Node]:
             add(node, _RANK["inciso"])
             node.touch(end, own=True)
             node.has_text = _live(m["rest"])
-            _flags(node, stripped)
+            _flags(node, stripped, rest=m["rest"])
             continue
 
         # --- loose body text -----------------------------------------------------------------
@@ -507,37 +562,82 @@ def parse(src: str) -> list[Node]:
             stack.append(para)
             _flags(para, stripped)
         else:
+            # ADR-102: a derogation line repeals the node only while the node has no text of its
+            # own yet ("Artículo 611.-" / "Se deroga."). After its text, a line such as "Párrafo
+            # tercero. Se deroga." or "(DEROGADO ÚLTIMO PÁRRAFO ...)" repeals a part of it, and
+            # the node stays in force.
+            own = not target.has_text
+            tail = _REFORM.sub("", stripped).strip()  # "(ADICIONADO, P.O. ...) En cualquiera ..."
+            if (
+                not target.current
+                and target.ntype in ("fraccion", "inciso")
+                and _live(tail)
+                and not _DEROGA.search(tail)
+                and not _LEAD_DEROGADO.match(tail)
+                and not _TAIL_NOTE.match(tail)
+                and not _NOTE_LINE.match(tail)
+            ):
+                # ADR-109: live text after a repealed LAST item ("III. Derogada." then "Obra
+                # dolosamente el que ...") closes the article; hiding the item would hide that law.
+                target.current = True
             target.touch(end, own=True)
             target.has_text = target.has_text or _live(stripped)
-            _flags(target, stripped)
+            _flags(target, stripped, derogation=own)
 
     out: list[Node] = []
     _freeze(roots, None, "d", out)
     return out
 
 
-_WORD_SUFFIX = {"bis", "ter", "quáter", "quater", "quintus", "sexies"}
+_WORD_SUFFIX = {
+    "bis", "ter", "quáter", "quater", "quintus", "quinquies", "sexies", "sextus", "septies",
+    "septimus", "octies", "octavus", "nonies", "decies", "undecies", "duodecies",
+}  # fmt: skip
+# ADR-106: misprints read as the suffix they stand for: Colima's "BlS" (an "l" for the "i"),
+# Aguascalientes' "Cuarter", the State of Mexico's accented "Quinquiés"
+_MISPRINT = {"bls": "Bis", "cuarter": "Quáter", "quinquiés": "Quinquies"}
 
 
 def _suffix(raw: str) -> str:
     """Closed-list words are title-cased, letters upper-cased: "F bis" -> "F Bis"."""
-    return " ".join(w.title() if w.lower() in _WORD_SUFFIX else w.upper() for w in raw.split())
+    return " ".join(
+        _MISPRINT.get(w.lower()) or (w.title() if w.lower() in _WORD_SUFFIX else w.upper())
+        for w in raw.split()
+    )
 
 
 def _next_letter(letter: str) -> str:
     return chr(ord(letter) + 1)
 
 
+# ADR-109: a reform or publication note under a repealed item ("Nota: Se reformó mediante decreto
+# 50 ...", "REFORMADO POR DEC. 110 P.O. 50 ...", "(REFORMADO, G.O. ...)", "Fracción reformada DOF
+# ...") is not the article's closing text and never puts the item back in force.
+_TAIL_NOTE = re.compile(
+    r"^\(?\s*(?:nota\b|reformad|adicionad|derogad|modificad|recorrid|f\.\s?de\s?e|fe de erratas"
+    r"|(?:fracci[oó]n|inciso|p[aá]rrafo|art[ií]culo)\s+(?:reformad|adicionad|derogad)"
+    r"|p\.\s?o\.|d\.\s?o\.|g\.\s?o\.|dof\b|publicad|[uú]ltima\s+reforma|https?://)",
+    re.IGNORECASE,
+)
+
+
 def _live(text: str) -> bool:
     """True when `text` is real content, i.e. not empty and not just a derogation marker."""
     t = text.strip()
+    if _LEAD_DEROGADO.match(t):  # ADR-102: "(DEROGADO, G.O. 25 DE MAYO DE 2000)" is a note
+        return False
     return (bool(t) and not _DEROGA.search(t)) or (bool(t) and len(t.split()) > 3)
 
 
-def _flags(node: _Open, line: str) -> None:
-    if _LEAD_DEROGADO.match(line):
-        node.current = False
-    if _DEROGA.search(line):
+def _flags(node: _Open, line: str, *, derogation: bool = True, rest: str | None = None) -> None:
+    """`line` is the whole line; `rest` the text after a marker that opens the node. A
+    derogation note that IS the node's own text ("ARTICULO 152.- (DEROGADO, G.O. 25 DE MAYO DE
+    2000)", "VIII. (DEROGADA, ...)") repeals it."""
+    if derogation and (
+        _LEAD_DEROGADO.match(line)
+        or _DEROGA.search(line)
+        or (rest is not None and _LEAD_DEROGADO.match(rest.strip()))
+    ):
         node.current = False
     node.notes.extend(m.group(0) for m in _REFORM.finditer(line))
 

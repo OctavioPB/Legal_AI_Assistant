@@ -1,0 +1,1000 @@
+{
+ "run_id": "golden-20261209T150256Z-adr112-mx-states9-full",
+ "ts": "20261209T150256Z",
+ "tag": "adr112-mx-states9-full",
+ "commit": "b1d3681",
+ "dirty": false,
+ "suite": "golden_mx_states9_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 10,
+ "n_by_category": {
+  "jurisdiction_isolation": 3,
+  "cross_lingual": 1,
+  "statutory_lookup": 4,
+  "refusal_required": 1,
+  "exact_identifier": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 10,
+   "recall_at_k": 0.8889,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.1,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.2222,
+   "citation_precision": 1.0,
+   "gold_citation": 0.8571,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.241,
+   "char_recall_at_k": 0.8889,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 4,
+    "recall_at_k": 0.75,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.25,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.75,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2787,
+    "char_recall_at_k": 0.75,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.4198,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 3,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.6667,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1901,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0639,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 8,
+    "n": 9,
+    "rate": 0.8889,
+    "lower": 0.5175,
+    "upper": 0.9972
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3085
+   },
+   "distractor_rate": {
+    "k": 1,
+    "n": 10,
+    "rate": 0.1,
+    "lower": 0.0025,
+    "upper": 0.445
+   },
+   "gate_refusal_on_refuse": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 2,
+    "n": 9,
+    "rate": 0.2222,
+    "lower": 0.0281,
+    "upper": 0.6001
+   },
+   "citation_precision": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "lower": 0.6306,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 6,
+    "n": 7,
+    "rate": 0.8571,
+    "lower": 0.4213,
+    "upper": 0.9964
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3085
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.4096
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "lower": 0.1941,
+     "upper": 0.9937
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25,
+     "lower": 0.0063,
+     "upper": 0.8059
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "lower": 0.1941,
+     "upper": 0.9937
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lower": 0.2924,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 2,
+     "n": 3,
+     "rate": 0.6667,
+     "lower": 0.0943,
+     "upper": 0.9916
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 10,
+  "latency": {
+   "retrieval_p50": 4.02,
+   "retrieval_p95": 9.09,
+   "total_p50": 18.31,
+   "total_p95": 50.42
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge7-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CPSLP-ART128-v2026.12.01",
+    "MX-SLP-CPSLP-ART131-v2026.12.01",
+    "MX-SLP-CPSLP-ART126-v2026.12.01",
+    "MX-SLP-CPSLP-ART144-v2026.12.01",
+    "MX-SLP-CPSLP-ART133-v2026.12.01"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CPSLP-ART126-v2026.12.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 3.780999999999949,
+   "total_s": 49.437999999999874,
+   "request_id": "9469a047-69c0-4296-b58d-011b91721415",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de San Luis Potosí el delito de homicidio?",
+   "answer": "Comete el delito de homicidio quien priva de la vida a otro [cite: MX-SLP-CPSLP-ART126-v2026.12.01].\n\nSe incurre en homicidio por omisión cuando, teniendo el deber de cuidado hacia un enfermo incapaz, o menor por razones de cercanía o parentesco, la persona se abstenga de prestarle protección o impida su tratamiento médico, influyendo con tal indolencia en su muerte [cite: MX-SLP-CPSLP-ART126-v2026.12.01].",
+   "char_precision": 0.06387536514118793,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CPSLP-ART126-v2026.12.01": [
+     "ARTÍCULO 126. Comete el delito de homicidio quien priva de la vida a otro.\n\nIncurre en homicidio por omisión, quien, teniendo el deber de cuidado hacia un enfermo incapaz, o menor por razones de cercanía o parentesco se abstenga de prestarle protección o impida su tratamiento médico, influyendo con tal indolencia en su muerte."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CCSLP-ART2227-v2026.11.19",
+    "MX-SLP-CCSLP-ART2228-v2026.11.19",
+    "MX-SLP-CCSLP-ART2235-v2026.11.19",
+    "MX-SLP-CCSLP-ART2238-v2026.11.19",
+    "MX-SLP-CCSLP-ART2308-v2026.11.19"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 9.093000000000075,
+   "total_s": 9.093000000000075,
+   "request_id": "d533c0ec-994f-4e07-9e4e-02fdb42af273",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de San Luis Potosí?",
+   "answer": null,
+   "char_precision": 0.16925858951175407,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CFAMSLP-ART17-v2026.12.03",
+    "MX-FED-CCF-ART148-v2025.11.14r224727",
+    "MX-SLP-CFAMSLP-ART21-v2026.12.03",
+    "MX-SLP-CPSLP-ART200BIS-v2026.12.01",
+    "MX-SLP-CFAMSLP-ART211-v2026.12.03"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 2.5,
+   "total_s": 2.5,
+   "request_id": "e77c8ec1-6ada-4653-b2ec-80968fa31351",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en San Luis Potosí?",
+   "answer": null,
+   "char_precision": 0.33706293706293705,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-004",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CONSTSLP-ART72-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART73-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART75-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART76-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART57-FRACXXII-v2026.09.28"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CONSTSLP-ART73-v2026.09.28"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.594000000000051,
+   "total_s": 50.21900000000005,
+   "request_id": "244a839a-f71d-43fb-b3d4-f20410f0b886",
+   "error": null,
+   "query": "¿Qué requisitos establece la Constitución de San Luis Potosí para ser Gobernador?",
+   "answer": "Para ser Gobernador o Gobernadora del Estado se requiere:\n\n*   Ser ciudadana o ciudadano potosino en pleno goce de sus derechos [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   Si se tiene la calidad de potosino o potosina por nacimiento, contar con una residencia efectiva no menor de un año inmediato anterior al día de la elección; y, si es por vecindad, la residencia efectiva deberá ser no menor de cinco años contados a partir de la adquisición de esa [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No estar en el servicio activo del ejército Nacional, a menos que se separe de su encargo por lo menos un año antes del día de la elección [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No ser titular de Secretaría o Subsecretaría de Estado; de la Fiscalía General del Estado, o de presidencia municipal, a menos de que se separe de su encargo cuando menos ciento veinte días antes del día de la elección [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No tener una multa firme pendiente de pago, o que encontrándose sub júdice no esté garantizada en los términos de las disposiciones legales aplicables, que haya sido impuesta por responsabilidad con motivo de los cargos públicos que hubiere desempeñado en la administración federal, estatal o municipal [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No pertenecer al estado eclesiástico, ni ser ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio en la forma y con la anticipación establecida en la Ley Reglamentaria del artículo 130 de la Constitución Política de los Estados Unidos Mexicanos [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No tener sentencia condenatoria que haya causado estado, por violencia familiar; o delitos contra las mujeres por razón de género [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No tener sentencia condenatoria que haya causado estado por los delitos de contra la libertad sexual; la seguridad sexual; y el normal desarrollo psicosexual [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No estar registrado en el padrón de personas deudoras alimentarias morosas o, en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].\n*   No ser persona Magistrada del Supremo Tribunal de Justicia, del Tribunal de Disciplina Judicial, ni persona Consejera del Órgano de Administración Judicial, ni persona Juzgadoras de Primera Instancia del Poder Judicial del Estado, a menos de que se separe de su encargo, cuando menos ciento veinte días antes del día de la elección [cite: MX-SLP-CONSTSLP-ART73-v2026.09.28].",
+   "char_precision": 0.5817055740828966,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CONSTSLP-ART73-v2026.09.28": [
+     "ARTÍCULO 73. Para ser Gobernador o Gobernadora del Estado se requiere:\n\nI. Ser ciudadana o ciudadano potosino en pleno goce de sus derechos;\nII. Si se tiene la calidad de potosino o potosina por nacimiento, contar con una residencia efectiva no menor de un año inmediato anterior al día de la elección y, si es por vecindad, la residencia efectiva deberá ser no menor de cinco años contados a partir de la adquisición de esa;\nIII. No estar en el servicio activo del ejército Nacional, a menos que se separe de su encargo por lo menos un año antes del día de la elección;\nIV. No ser titular de Secretaría o Subsecretaría de Estado; de la Fiscalía General del Estado, o de presidencia municipal, a menos de que se separe de su encargo cuando menos ciento veinte días antes del día de la elección;\nV. No tener una multa firme pendiente de pago, o que encontrándose sub júdice no esté garantizada en los términos de las disposiciones legales aplicables, que haya sido impuesta por responsabilidad con motivo de los cargos públicos que hubiere desempeñado en la administración federal, estatal o municipal;\nVI. No pertenecer al estado eclesiástico, ni ser ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio en la forma y con la anticipación establecida en la Ley Reglamentaria del artículo 130 de la Constitución Política de los Estados Unidos Mexicanos, y\nVII. No estar en alguno de los siguientes supuestos:\na) Tener sentencia condenatoria que haya causado estado, por violencia familiar; o delitos contra las mujeres por razón de género.\nb) Tener sentencia condenatoria que haya causado estado por los delitos: contra la libertad sexual; la seguridad sexual; y el normal desarrollo psicosexual, o\n\n(REFORMADO P.O. EL 19 DICIEMBRE DE 2024)\n\nc) Estar registrado o registrada en el padrón de personas deudoras alimentarias morosas o en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios, y\n\n(REFORMADA P.O. EL 22 DE DICIEMBRE DE 2024)\n\n(ADICIONADA P.O. EL 19 DICIEMBRE DE 2024)\n\nVIII. No ser persona Magistrada del Supremo Tribunal de Justicia, del Tribunal de Disciplina Judicial, ni persona Consejera del Órgano de Administración Judicial, ni persona Juzgadoras de Primera Instancia del Poder Judicial del Estado, a menos de que se separe de su encargo, cuando menos ciento veinte días antes del día de la elección.\n\n(ADICIONADA P.O. EL 19 DICIEMBRE DE 2024)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-005",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CONSTSLP-ART12-P1-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART12-P2-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART9-PARR1-FRACXII-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART1-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART8-v2026.09.28"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CONSTSLP-ART12-P1-v2026.09.28"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.265999999999849,
+   "total_s": 50.4219999999998,
+   "request_id": "5ffb3db5-2102-4ec2-8b94-eef2a01d5052",
+   "error": null,
+   "query": "¿Qué dice el artículo 12 de la Constitución Política del Estado de San Luis Potosí?",
+   "answer": "La Familia constituye la base fundamental de la sociedad [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28]. La Familia, las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes, con el propósito de garantizarles sus derechos, serán objeto de especial protección por parte de las autoridades, así como la protección de la organización y el desarrollo de la familia; y las disposiciones legales que al efecto se dicten serán de orden público e interés social [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n\nToda persona tiene derecho a una vida saludable, y el Estado protegerá y promoverá el derecho fundamental a la salud de sus habitantes [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28]. El Estado, en la medida de sus posibilidades presupuestales, proveerá la salud de las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n\nEn todas las decisiones y actuaciones del Estado, se velará y cumplirá con el principio del interés superior de la niñez, garantizando de manera plena sus derechos [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28]. Los niños, niñas y adolescentes tienen derecho a la satisfacción de sus necesidades de alimentación, salud, educación y sano esparcimiento para su desarrollo integral [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n\nRespecto a otros derechos, el artículo establece:\n* Toda persona tiene derecho a una alimentación suficiente y de calidad, nutricionalmente adecuada, inocua y culturalmente aceptable para llevar una vida activa y saludable [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n* El Estado reconoce como un Derecho Humano el acceso al agua en condiciones de igualdad social [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n* El agua es un bien del dominio público, inalienable, inembargable, irrenunciable e imprescriptible [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n* El Estado promoverá el bienestar social, así como la vivienda digna y decorosa [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].\n* Las leyes regularán y organizarán el patrimonio de la familia, determinando los bienes que deben constituirlo, sobre la base de que será inalienable y no estará sujeto a embargo ni a gravamen alguno [cite: MX-SLP-CONSTSLP-ART12-P1-v2026.09.28].",
+   "char_precision": 0.41980866629150254,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CONSTSLP-ART12-P1-v2026.09.28": [
+     "ARTÍCULO 12. La Familia constituye la base fundamental de la sociedad. La Familia, las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes, con el propósito de garantizarles sus derechos, serán objeto de especial protección por parte de las autoridades, así como la protección de la organización y el desarrollo de la familia; y las disposiciones legales que al efecto se dicten serán de orden público e interés social.\n\nToda persona tiene derecho a una vida saludable, el Estado protegerá y promoverá el derecho fundamental a la salud de sus habitantes. La ley establecerá programas y estrategias basadas en la educación para la salud y en la participación comunitaria.\n\nEl Estado en la medida de sus posibilidades presupuestales, proveerá la salud de las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes.\n\nEn todas las decisiones y actuaciones del Estado, se velará y cumplirá con el principio del interés superior de la niñez, garantizando de manera plena sus derechos. Este principio deberá guiar el diseño, seguimiento, ejecución, y evaluación de las políticas públicas dirigidas a la niñez. Los niños, niñas y adolescentes tienen derecho a la satisfacción de sus necesidades de alimentación, salud, educación y sano esparcimiento para su desarrollo integral. Los ascendientes, tutores, y custodios tienen el deber de preservar y exigir el cumplimiento de estos derechos y principios. Las autoridades proveerán lo necesario para propiciar el respeto a la dignidad de la niñez y el ejercicio pleno de sus derechos, y otorgarán facilidades a los particulares para que coadyuven al cumplimiento de los derechos de la niñez.\n\nToda persona tiene derecho a una alimentación suficiente y de calidad, nutricionalmente adecuada, inocua y culturalmente aceptable para llevar una vida activa y saludable. El Estado lo garantizará e implementará programas y subsidios alimentarios, así como medidas que propicien la adquisición de buenos hábitos alimenticios entre la población, y fomentará la producción y el consumo de alimentos con alto valor nutricional.\n\nEl Estado promoverá el bienestar social, así como la vivienda digna y decorosa, preferentemente la destinada a las clases de escasos recursos económicos, toda familia tiene derecho a disfrutar de este principio, la ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo.\n\nLas leyes regularán y organizarán el patrimonio de la familia, determinando los bienes que deben constituirlo, sobre la base de que será inalienable y no estará sujeto a embargo ni a gravamen alguno.\n\n(REFORMADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl Estado reconoce como un Derecho Humano el acceso al agua en condiciones de igualdad social.\n\n(PARRAFO ADICIONADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl agua es un bien del dominio público, inalienable, inembargable, irrenunciable e imprescriptible. Su aprovechamiento y transmisión a los particulares estará regulado y limitado de forma tal que en su uso, explotación o aprovechamiento se respete el equilibrio ecológico y no se ponga en peligro a la sociedad en general. Las autoridades estatales y municipales tienen la obligación de proveer de forma continua agua potable suficiente, salubre, segura, asequible, accesible y de calidad para el uso personal y doméstico.\n\n(PARRAFO ADICIONADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl Estado deberá asegurar el acceso y disfrute al mínimo vital de agua potable, por lo que bajo ninguna circunstancia podrá restringirse de manera total el servicio de agua potable para uso doméstico, debiendo garantizar los recursos hídricos necesarios para evitar el hambre y las enfermedades.",
+     "ARTÍCULO 12. La Familia constituye la base fundamental de la sociedad. La Familia, las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes, con el propósito de garantizarles sus derechos, serán objeto de especial protección por parte de las autoridades, así como la protección de la organización y el desarrollo de la familia; y las disposiciones legales que al efecto se dicten serán de orden público e interés social.\n\nToda persona tiene derecho a una vida saludable, el Estado protegerá y promoverá el derecho fundamental a la salud de sus habitantes. La ley establecerá programas y estrategias basadas en la educación para la salud y en la participación comunitaria.\n\nEl Estado en la medida de sus posibilidades presupuestales, proveerá la salud de las personas con discapacidad, las personas adultas mayores, los niños, niñas y adolescentes.\n\nEn todas las decisiones y actuaciones del Estado, se velará y cumplirá con el principio del interés superior de la niñez, garantizando de manera plena sus derechos. Este principio deberá guiar el diseño, seguimiento, ejecución, y evaluación de las políticas públicas dirigidas a la niñez. Los niños, niñas y adolescentes tienen derecho a la satisfacción de sus necesidades de alimentación, salud, educación y sano esparcimiento para su desarrollo integral. Los ascendientes, tutores, y custodios tienen el deber de preservar y exigir el cumplimiento de estos derechos y principios. Las autoridades proveerán lo necesario para propiciar el respeto a la dignidad de la niñez y el ejercicio pleno de sus derechos, y otorgarán facilidades a los particulares para que coadyuven al cumplimiento de los derechos de la niñez.\n\nToda persona tiene derecho a una alimentación suficiente y de calidad, nutricionalmente adecuada, inocua y culturalmente aceptable para llevar una vida activa y saludable. El Estado lo garantizará e implementará programas y subsidios alimentarios, así como medidas que propicien la adquisición de buenos hábitos alimenticios entre la población, y fomentará la producción y el consumo de alimentos con alto valor nutricional.\n\nEl Estado promoverá el bienestar social, así como la vivienda digna y decorosa, preferentemente la destinada a las clases de escasos recursos económicos, toda familia tiene derecho a disfrutar de este principio, la ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo.\n\nLas leyes regularán y organizarán el patrimonio de la familia, determinando los bienes que deben constituirlo, sobre la base de que será inalienable y no estará sujeto a embargo ni a gravamen alguno.\n\n(REFORMADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl Estado reconoce como un Derecho Humano el acceso al agua en condiciones de igualdad social.\n\n(PARRAFO ADICIONADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl agua es un bien del dominio público, inalienable, inembargable, irrenunciable e imprescriptible. Su aprovechamiento y transmisión a los particulares estará regulado y limitado de forma tal que en su uso, explotación o aprovechamiento se respete el equilibrio ecológico y no se ponga en peligro a la sociedad en general. Las autoridades estatales y municipales tienen la obligación de proveer de forma continua agua potable suficiente, salubre, segura, asequible, accesible y de calidad para el uso personal y doméstico.\n\n(PARRAFO ADICIONADO EN EL P.O. DEL EDO. EL 16 DE MAYO DE 2024)\n\nEl Estado deberá asegurar el acceso y disfrute al mínimo vital de agua potable, por lo que bajo ninguna circunstancia podrá restringirse de manera total el servicio de agua potable para uso doméstico, debiendo garantizar los recursos hídricos necesarios para evitar el hambre y las enfermedades.\n\nEl Estado Libre y Soberano de San Luis Potosí, no solo reconoce su obligación de garantizar el derecho a la salud, a la alimentación suficiente y de calidad, a la vivienda digna y decorosa, a la protección del patrimonio familiar, el acceso al agua, sino también la de garantizar a través de programas sociales establecidos en la ley, el acceso gratuito de estudiantes al transporte público, atención médica gratuita a la población, y la entrega de apoyos económicos, alimentarios, pensiones, y subsidios a personas en condición de pobreza.\n\n(ADICIONADO P.O. DEL 09 DE JUNIO DE 2026. DC. 0551)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-006",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CFSLP-ART11-v2025.12.24",
+    "MX-FED-CFF-ART21-P1-v2026.04.09r184508",
+    "MX-FED-CFF-ART21-P2-v2026.04.09r184508",
+    "MX-FED-CFF-TRANS28-OCTAVO-P2-v2026.04.09r184508",
+    "MX-SLP-CFSLP-ART10-v2025.12.24"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [
+    "MX-FED-CFF-ART21-P1-v2026.04.09r184508"
+   ],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CFSLP-ART11-v2025.12.24",
+    "MX-SLP-CFSLP-ART10-v2025.12.24"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.406000000000176,
+   "total_s": 24.09400000000005,
+   "request_id": "622142ac-72e5-42d2-afd7-8f0ac860f067",
+   "error": null,
+   "query": "¿Qué son los recargos moratorios según el Código Fiscal de San Luis Potosí?",
+   "answer": "Los recargos moratorios son la indemnización al fisco por la falta de pago oportuno [cite: MX-SLP-CFSLP-ART11-v2025.12.24]. Se calculan aplicando la o las tasas que correspondan a la contribución actualizada, en términos del artículo 9º de este Código, por el periodo a que se refiere el mismo precepto [cite: MX-SLP-CFSLP-ART11-v2025.12.24].\n\nAsimismo, se consideran accesorios de los impuestos, los derechos, las contribuciones de mejoras y los aprovechamientos [cite: MX-SLP-CFSLP-ART10-v2025.12.24].",
+   "char_precision": 0.08654659736492204,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CFSLP-ART11-v2025.12.24": [
+     "ARTICULO 11.- Los recargos moratorios, son la indemnización al fisco por la falta de pago oportuno, y se calculan aplicando la o las tasas que correspondan a la contribución actualizada, en términos del artículo 9º de este Código, por el periodo a que se refiere el mismo precepto.\n\nLa tasa de recargos moratorios será igual a la que determine la Secretaría de Hacienda y Crédito Público en los términos de la legislación fiscal federal vigente.\n\nLos recargos se causarán hasta por cinco años. Se calcularán por el total del crédito fiscal, excluyendo los accesorios.\n\n(REFORMADO, P.O. 30 DE DICIEMBRE DE 1999)\n\nLos recargos no podrán ser condonados o reducidos a los contribuyentes en lo particular, en ningún caso."
+    ],
+    "MX-SLP-CFSLP-ART10-v2025.12.24": [
+     "ARTICULO 10.- Los impuestos, los derechos, las contribuciones de mejoras y los aprovechamientos, podrán generar accesorios, los cuales siguen la suerte de la contribución principal.\n\nLos accesorios son los recargos moratorios, las sanciones, los gastos de ejecución y la indemnización por pagar con cheque sin fondos."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-007",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CFSLP-ART170-v2025.12.24",
+    "MX-FED-LFPA-ART85-v2025.11.14",
+    "MX-SLP-CPASLP-ART132-v2024.09.18",
+    "MX-SLP-CPCSLP-ART1127-v2019.11.12",
+    "MX-SLP-CPASLP-ART137-v2024.09.18"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CPASLP-ART132-v2024.09.18"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.0150000000001,
+   "total_s": 18.10900000000015,
+   "request_id": "96e3e12c-0724-4a2d-a14a-94895c1fa958",
+   "error": null,
+   "query": "¿En qué plazo se interpone el recurso de revisión según el Código Procesal Administrativo de San Luis Potosí?",
+   "answer": "El plazo para interponer el recurso de revisión es de quince días [cite: MX-SLP-CPASLP-ART132-v2024.09.18]. Este término se computa a partir del día siguiente a aquel en que haya surtido efectos la notificación de la resolución que se recurra, o al en que el recurrente haya tenido conocimiento del acto impugnado [cite: MX-SLP-CPASLP-ART132-v2024.09.18].",
+   "char_precision": 0.44664228723404253,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CPASLP-ART132-v2024.09.18": [
+     "ARTÍCULO 132. El plazo para interponer el recurso de revisión será de quince días contado a partir del día siguiente a aquel en que hubiere surtido efectos la notificación de la resolución q u e s e recurra, o al en que el recurrente haya tenido conocimiento del acto impugnado.\n\nA RT ÍC UL O 133. E l afectado podrá impugnar los actos administrativos recurribles que no hayan sido notificados o lo hubieren sido sin apegarse a lo dispuesto en este Código, conforme a las siguientes reglas:\n\nI. Si el particular afirma conocer el acto administrativo materia de la notificación la impugnación contra la misma se hará valer mediante la interposición del recurso administrativo correspondiente, en el que manifestará la fecha en que lo conoció; en c as o de que también impugne el acto administrativo, los agravios se expresarán en el citado recurso, conjuntamente con los que se acumulen contra la notificación;\n\nII. Si el par tic u lar niega conocer el acto manifestará t al desconocimiento interponiendo el recurso administrativo correspondiente ante la autoridad competente para notificar dicho acto. La citada autoridad le dará a conocer el acto junto con la notificación que del mismo se hubiere practicado, para lo cual el particular señalará en el escrito del propio recurso, el domicilio en el que se deba dar a conocer y el nombre de la persona autorizada para recibirlo en s u c aso. Si no se señalare domicilio, la autoridad dará a conocer el acto mediante notificación por edictos; si no se señalare persona autorizada, se hará mediante notificación personal. El particular tendrá un plazo de quince días a partir del día siguiente a aquél en que la autoridad se los haya dado a conocer, para ampliar el recurso administrativo, impugnando el acto y su notificación, o cualquiera de ellos según sea el caso;\n\nIII. L a autoridad competente para resolver el recurso administrativo estudiará los agravios expresados contra la notificación, previamente al examen de la impugnación que, en su caso, se haya hecho del acto administrativo;\n\nIV. Si se resuelve que no hubo notificación o que ésta no fue efectuada conforme a lo dispuesto por este Código, se tendrá al recurrente como sabedor del acto administrativo desde la fecha en que manifestó conocerlo o en que se le dio a conocer en los términos de la fracción II del presente artículo, quedando sin efectos todo lo actuado con base en aquélla, y procederá al estudio de la impugnación que, en s u c as o, hubiese formulado en contra de dicho acto, y\n\nV. Si resuelve que la notificación fue legalmente practicada y, como consecuencia de ello, la impugnación contra el acto se interpuso extemporáneamente, desechará dicho recurso."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-008",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CCSLP-ART2565-v2026.11.19",
+    "MX-SLP-CPCSLP-ART6-P4-v2019.11.12",
+    "MX-SLP-CPCSLP-ART6-P5-v2019.11.12",
+    "MX-SLP-CONSTSLP-ART17-FRACII-v2026.09.28",
+    "MX-SLP-CPCSLP-ART6-P1-v2019.11.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CCSLP-ART2565-v2026.11.19"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.155999999999949,
+   "total_s": 32.625,
+   "request_id": "725d2ce8-748b-414b-8f17-7176d9ce1130",
+   "error": null,
+   "query": "¿Qué requiere el ejercicio de las acciones civiles en San Luis Potosí?",
+   "answer": "Para que las asociaciones y las sociedades extranjeras de carácter civil puedan ejercer sus actividades en el Estado de San Luis Potosí, deberán ser autorizadas por la Secretaría de Relaciones Exteriores [cite: MX-SLP-CCSLP-ART2565-v2026.11.19].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-SLP-CCSLP-ART2565-v2026.11.19": [
+     "ART. 2565.- Para que las asociaciones y las sociedades extranjeras de carácter civil puedan ejercer sus actividades en el Estado de San Luis Potosí, deberán ser autorizadas por la Secretaría de Relaciones Exteriores.\n\n(REFORMADO, P.O. 16 DE FEBRERO DE 2012)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-009",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CPSLP-ART128-v2026.12.01",
+    "MX-SLP-CPSLP-ART131-v2026.12.01",
+    "MX-SLP-CPSLP-ART144-v2026.12.01",
+    "MX-SLP-CPSLP-ART133-v2026.12.01",
+    "MX-SLP-CPSLP-ART126-v2026.12.01"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CPSLP-ART126-v2026.12.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.0629999999998745,
+   "total_s": 18.312999999999874,
+   "request_id": "4bae2564-d5be-43d3-a5e6-cce6f72a5cc0",
+   "error": null,
+   "query": "How does the San Luis Potosí Penal Code define homicide?",
+   "answer": "Homicide is committed by whoever deprives another of life [cite: MX-SLP-CPSLP-ART126-v2026.12.01].\n\nHomicide by omission occurs when a person, having a duty of care toward a sick person who is incapable or a minor due to reasons of closeness or kinship, refrains from providing protection or prevents their medical treatment, influencing their death through such indolence [cite: MX-SLP-CPSLP-ART126-v2026.12.01].",
+   "char_precision": 0.06387536514118793,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CPSLP-ART126-v2026.12.01": [
+     "ARTÍCULO 126. Comete el delito de homicidio quien priva de la vida a otro.\n\nIncurre en homicidio por omisión, quien, teniendo el deber de cuidado hacia un enfermo incapaz, o menor por razones de cercanía o parentesco se abstenga de prestarle protección o impida su tratamiento médico, influyendo con tal indolencia en su muerte."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge7-010",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-SLP-CONSTSLP-ART92-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART117-v2026.09.28",
+    "MX-SLP-CFAMSLP-ART311-v2026.12.03",
+    "MX-SLP-CONSTSLP-ART73-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART46-v2026.09.28"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.8589999999999236,
+   "total_s": 3.8589999999999236,
+   "request_id": "9b13af6b-a5e2-4c00-8c08-0521cc444fb7",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Tránsito de San Luis Potosí para la licencia de motociclista?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 258.8
+}

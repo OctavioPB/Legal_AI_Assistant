@@ -29,6 +29,7 @@ from typing import Any, Literal
 
 from app.corpus.verify import _LAWS
 from app.news.score import fold, legal_terms
+from app.validation.validator import _line_units
 
 Kind = Literal["law", "analysis", "framing", "gap"]
 SECTIONS: tuple[tuple[str, str], ...] = (
@@ -199,7 +200,11 @@ def render(records: list[Record], citations: Mapping[str, str]) -> str:
             lines.append("<insuficiente></insuficiente>")
         for r in rows:
             if r.kind == "law":
-                lines.append(f"{r.text} [cite: {'; '.join(r.cites)}]")
+                # ADR-109: the record's citations cover every sentence of it (a record holds one
+                # unit of law, e.g. LFT art. 47 fracc. I in two sentences); rendering them only
+                # after the last sentence left the first one "uncited" (golden gd2-021).
+                mark = f" [cite: {'; '.join(r.cites)}]"
+                lines.append(" ".join(u + mark for u in _line_units(r.text)) or r.text + mark)
             elif r.kind == "analysis":
                 lines.append(f"{OWN_ANALYSIS_TAG} {r.text}")
             elif r.kind == "framing":

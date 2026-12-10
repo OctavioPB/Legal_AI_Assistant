@@ -16,7 +16,8 @@
 - Lead-ins travel with what they introduce: a fracción embedded without its caput
   ("Son causas de rescisión de la relación de trabajo, sin responsabilidad para el patrón:")
   is meaningless. Glue the caput lead-in (sentence ending in `:`) to each fracción's embedded
-  text — pending measurement on the golden suite (rule 2 in DEVELOPMENT.md), `chunker_version` bump.
+  text — measured and REJECTED on the embedded text (ADR-104: 4 cases better, 3 worse, the motivating amparo case
+  unchanged); not glued. A re-test belongs on lawyer-written cases, or on the lexical arm alone.
 - Derogated/“(Se deroga)” nodes, bis/ter/A-B articles, transitorios and reform notes are real
   node types, not noise; derogated text is stored with `is_current=false`, never dropped.
 - A reform decree's heading inside the transitorios ("DECRETO por el que ..." / "Publicado en el Diario Oficial de
@@ -33,6 +34,86 @@
 - US states other than California are converted to the California dump format by `scripts/extract_us_statutes.py`,
   which puts on their own line only the subdivision levels the US grammar types correctly (Texas nests like
   California; Florida's (1)/(a)/1. keeps only (1) as a unit; Arizona's sections are whole units).
+- ADR-095: the United States Code (USLM XML) is converted by `scripts/extract_uscode.py` (subsection, paragraph,
+  subparagraph and clause on their own line; deeper levels joined; notes dropped); the US grammar also reads
+  "§ 2000e-2", "Rule 4.", "Art. 1.01." (Texas Code of Criminal Procedure) and constitutions as "Art. I, § 8." /
+  "Amend. XIV, § 1." / "Art. V." (a section number repeats in every article, so it carries its article). The MX grammar
+  reads book-numbered articles, "Artículo 2.345.-" (State of Mexico). Per-source preparation that only removes front
+  matter or restores a heading word lives in `scripts/prep_mx_state_text.py` (Baja California Sur, Yucatán, Querétaro)
+  and is listed in MANIFEST.md; every rule was checked to leave every loaded text's parse identical.
+- ADR-096: the MX grammar reads "Art. 1º El ..." (ordinal "º" then a capital opens the article's text; the degree
+  sign "°" does not, Zacatecas' transitorios print it that way). The US token rule keeps the hyphens of a number with
+  two or more of them as "H" ("§ 12-1-11" -> SEC12H1H11, New Mexico), so "12-1-11" and "12-11-1" never share an id;
+  one hyphen drops as before ("23-363" -> SEC23363). More declared preparation rules (`repealed-run`,
+  `titled-articles`, `leading-notes`), and `scripts/pdf_text_layer.py` for PDFs whose lines Docling mixed (Chiapas):
+  the PDF's own text layer, line breaks inside a paragraph joined, no word changed. Washington, Illinois and New Mexico
+  are converted by `extract_us_statutes.py wa|wa-const|il|nm|nm-const`. A node with no text is no chunk (it would
+  fail `chunks_span_ck`; no loaded text had one).
+- ADR-097: an article line that holds a form's blank ("el señor ....................") is an article, not an index
+  entry: the nav rule for an article line now needs it to be short (<= 300 characters; headings keep the old rule).
+  Found loaded: the holographic-will article (CCF 1555, CC_NL 1452, CC_BCS 1470, CC_QRO 1448), CONST_COAH 184 and
+  CPC_SIN 466 are stored hidden as navigation; they become citable with each document's next version or the next
+  index rebuild (the text checksum refuses re-ingesting identical text). The Docling clean-up drops a list marker or
+  a quotation mark before a CAPITAL heading with its ".-" (Colima). Declared preparation rules `decree-notes`,
+  `plural-headings`, `dotted-index`, `page-headers` and `ojp-front` (Puebla's reform table, index and footnote
+  marks); each was checked to leave every loaded text's parse identical.
+- ADR-098: the Docling clean-up drops the "¬" glyph Hidalgo prints around headings (no other loaded text has it), a
+  stray period after "Artículo" at the start of a line ("Artículo.- 103.-", "Artículo. 179.") and a dash glued to a
+  CAPITAL heading ("-ARTÍCULO 220.-"). Re-cleaning all 148 stored Docling outputs changes exactly those lines; the
+  stray period also sits in CC_COL, CC_JAL, CC_QRO, CC_YUC and CE_CHIS (one line each), which get it with their next
+  version (their stored text is not rewritten: live chunks, ADR-006). `page-headers` also drops Tabasco's electoral
+  law title on every page.
+- ADR-100: declared preparation `morelos` for the Consejería Jurídica of Morelos: page footer (also glued mid-line),
+  heading asterisks ("ARTÍCULO *4.-", "ARTÍCULO *1365 PRESCRIPCIÓN", "Artículo *506:"), front matter, and every
+  "NOTAS:" block, which quotes the article's superseded wording ("Antes decía: ..."): superseded text is never stored
+  inside the article in force (a quotation of it would pass the verbatim check). Compared article by article with the
+  PDF's text layer: no text in force lost. The watcher reads Nayarit's "ÚLTIMA ENMIENDA PUBLICADA EN EL PERIÓDICO
+  OFICIAL: ..." date; no stored text's date changes. Declared preparation `nayarit`: page headers and the trailing
+  index dropped, "T R A N S I T O R I O S" read as "TRANSITORIOS", and after the editor's note each later decree's
+  "P.O. <date>." line opens its own transitorios block (otherwise a decree's numbered "ARTICULO 10.-" became the
+  Constitution's art. 10 and swallowed ~124 000 characters).
+- ADR-101: declared preparation `cdmx` (Mexico City, from the inbox): the Consejería's page header and a code's title
+  printed again on its table pages dropped; headings without ".-" or glued to a division, a reform note or the
+  previous sentence put on their own line; every transcribed decree's transitorios opened as their own block.
+- Vigencia (ADR-102, chunker v5): a node is repealed by its OWN text only: the rest of its opening line ("ARTICULO
+  152.- (DEROGADO, G.O. ...)", "II. Se deroga.", "§ 2. Repealed.", "(c), (d) Repealed by Acts ..."), or its first
+  line while it has no text yet. A derogation or repeal note AFTER a node's text ("Párrafo tercero. Se deroga.",
+  "(DEROGADO ÚLTIMO PÁRRAFO, ...)", the SCJN compilations' note that announces the NEXT item, a sentence that
+  mentions "repealed") no longer repeals the node. Texas' "Repealed by Acts ..., eff. <date>" line after a section
+  repeals that section from its date (`parse(..., today=)`).
+- ADR-106: the MX grammar reads compound suffixes ("Bis 1.-", "Bis A.", "-Quinquies", Sextus, Septies, Septimus, Octies,
+  Octavus, Nonies, Decies, Undecies, Duodecies; the misprints "BlS", "Cuarter", "Quinquiés"), a heading with no period
+  only before sentence text of four words or more ("Artículo 13 El Gobierno ..."; never a suffix word or a table cell),
+  "Artículo. 520.-", and Nuevo León's "(SE SUSPENDE LA VIGENCIA, ...)" (not in force) / "(DEROGADA LA SUSPENSIÓN ...)"
+  (in force) notes. A grammar fix reaches a live law as a NEW version (`watch --reparse KEY`, the version in use's own
+  source in the inbox), never by rewriting the text behind a cite_id; a new version reuses the vectors of unchanged
+  embedded text.
+- ADR-107: a hyphenated article number ("ARTÍCULO 449-1.-", "Art. 426-6.-", LFPCA "58-10") is its own article,
+  token `ART449H1` (the hyphen as "H", as US "12-1-11"); only digits after the hyphen and only before the heading's
+  ".-" ("15-A" stays a letter suffix). Before, each was a `-DUPn` duplicate of the base article. The citation grammar
+  reads "artículo 449-1" too.
+- ADR-108: a US Code line "[(4) Repealed. ...]" / "[(b) Transferred]" is its own unit, not current (it was text of the
+  unit before it). Texas: "Sec. 20A.02." (a chapter with a letter) is a section like "Sec. 20.02."
+  (`extract_us_statutes.py`), and inside a Code of Criminal Procedure article "Sec. 2." opens a `parrafo` division
+  ("Art. 11.071, Sec. 2"), so its subsections no longer collide as `-DUPn`.
+- ADR-109: a list marker before a fracción's own shape ("- XIV Bis. La falta de ...") is dropped so the fracción is its
+  own unit (never before a letter suffix: "- I I. ." is fake bold); lower-case "bis"/"ter" and "Quáter" are fracción
+  suffixes; "VIII.- DEROGADA. P.O. ..." repeals its own line; live closing paragraphs after a repealed LAST item stay
+  visible. The sentence splitter does not cut at "U.S.", "U.S.C.", "Fed.", "Civ." and the closed list of US citation
+  abbreviations. Typed records repeat a law record's citations after each of its sentences. `conversar@v2` (adopted).
+- ADR-110: declared preparations `glued-articles` (a heading Docling glued after a division name, a reform note or a
+  repealed article starts its own line, never after a word that introduces a cross-reference) and `veracruz` (the
+  Congress' page header kept once, headings without ".-" on their own line; read from the PDF's text layer). Every
+  rule was checked to change only line breaks, the header and punctuation of four headings.
+- ADR-112: declared preparation `slp` (San Luis Potosí, from the inbox): Docling's decomposed accents are NFC-composed and
+  the mangled headings ("ARTCULO", "ART 12.-", "ART.-5.-", "ART. 7 · .-") restored; nothing else changes.
+- ADR-113: the declared preparations live in `app/ingestion/prep_mx.py` and a source names them in `CorpusDoc.prep`; the watcher
+  applies them after Docling (or, for Word, LibreOffice: `app/ingestion/word.py`), so a reform of a prepared law is read like its seed.
+- Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
+  input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
+  `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
+  starts. Not a threshold change: vectors of stored chunks (up to 1 987 tokens) were checked bit-identical. An input
+  over 8 192 still fails loudly, never truncated.
 - Navigation chunks (índice, tabla de contenidos, lists of articles) get `is_navigation=true` and
   are excluded at query time. They list every heading of the code and out-rank the articles they
   point to.

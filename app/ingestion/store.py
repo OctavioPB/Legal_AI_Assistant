@@ -75,6 +75,7 @@ class IngestStats(BaseModel):
     exceeds_window: tuple[str, ...] = ()
     seconds: float = 0.0
     embed_seconds: float = 0.0
+    vectors_reused: int = 0  # ADR-106: taken from the version in use (same text, model, revision)
     document_id: uuid.UUID | None = None  # the version written (None when unchanged)
     retired_document_ids: tuple[uuid.UUID, ...] = ()  # versions this one replaced (ADR-017)
 
@@ -148,6 +149,31 @@ def write_tree(
     s.flush()
 
 
+def _version_in_use_vectors(
+    engine: Engine,
+    tenant_id: uuid.UUID,
+    official_id: str,
+    embedder: Embedder,
+    public: bool,
+    user_id: uuid.UUID | None,
+) -> dict[str, list[float]]:
+    """ADR-106: the vectors of the version in use of the same law, by embedded text, when the
+    same model and revision made them (the same text gives the same vector, checked bit for bit in
+    ADR-095): a new version embeds only the units whose embedded text changed. The live generation
+    only (RLS, ADR-006), so a vector is never taken from a retired index."""
+    with tenant_session(engine, tenant_id, allow_public=public, user_id=user_id) as s:
+        rows = s.execute(
+            text(
+                "SELECT c.embedded_text, c.embedding::text AS v FROM chunks c "
+                "JOIN documents d ON d.id = c.document_id AND d.tenant_id = c.tenant_id "
+                "WHERE d.tenant_id = :t AND d.official_id = :o AND d.valid_to IS NULL "
+                "AND c.embedding_model = :m AND c.embedding_revision = :r"
+            ),
+            {"t": tenant_id, "o": official_id, "m": embedder.model, "r": embedder.revision},
+        ).all()
+    return {r.embedded_text: [float(x) for x in r.v.strip("[]").split(",")] for r in rows}
+
+
 def ingest_document(
     engine: Engine,
     tenant_id: uuid.UUID,
@@ -199,10 +225,21 @@ def ingest_document(
         raise ValueError(f"{source_uri}: no chunks produced (empty or unparseable document)")
 
     e0 = time.monotonic()
-    vectors: list[list[float]] = []
     texts = [c.embedded_text for c in chunks]
-    for i in range(0, len(texts), EMBED_BATCH):
-        vectors.extend(embedder.embed(texts[i : i + EMBED_BATCH]))
+    reuse = (
+        _version_in_use_vectors(engine, tenant_id, official_id, embedder, public, user_id)
+        if official_id is not None
+        else {}
+    )
+    todo = [t for t in dict.fromkeys(texts) if t not in reuse]
+    fresh: dict[str, list[float]] = {}
+    for i in range(0, len(todo), EMBED_BATCH):
+        batch = todo[i : i + EMBED_BATCH]
+        got = embedder.embed(batch)
+        if len(got) != len(batch):
+            raise RuntimeError("embedder returned a different number of vectors than texts")
+        fresh.update(zip(batch, got, strict=True))
+    vectors = [reuse[t] if t in reuse else fresh[t] for t in texts]
     embed_seconds = time.monotonic() - e0
     if len(vectors) != len(chunks):
         raise RuntimeError("embedder returned a different number of vectors than texts")
@@ -292,6 +329,7 @@ def ingest_document(
         exceeds_window=tuple(rep["exceeds_window"]),  # type: ignore[arg-type]
         seconds=time.monotonic() - t0,
         embed_seconds=embed_seconds,
+        vectors_reused=sum(t in reuse for t in texts),
         document_id=doc_id,
         retired_document_ids=tuple(old),
     )

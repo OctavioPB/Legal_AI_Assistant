@@ -1,0 +1,1210 @@
+{
+ "run_id": "golden-20261208T221539Z-adr109-v1-mx_states2_v1",
+ "ts": "20261208T221539Z",
+ "tag": "adr109-v1-mx_states2_v1",
+ "commit": "7029795",
+ "dirty": true,
+ "suite": "golden_mx_states2_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "c201ec230e38b71c901f3f931fc4a2ed169caf960b64314f01ada7d496bbe20e",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 16,
+ "n_by_category": {
+  "refusal_required": 1,
+  "exact_identifier": 1,
+  "jurisdiction_isolation": 7,
+  "statutory_lookup": 7
+ },
+ "summary": {
+  "overall": {
+   "n": 16,
+   "recall_at_k": 0.9333,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.0667,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1609,
+   "char_recall_at_k": 0.9333,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 7,
+    "recall_at_k": 0.8571,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.1429,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1474,
+    "char_recall_at_k": 0.8571,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0545,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 7,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1896,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 14,
+    "n": 15,
+    "rate": 0.9333,
+    "lower": 0.6805,
+    "upper": 0.9983
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 1,
+    "n": 15,
+    "rate": 0.0667,
+    "lower": 0.0017,
+    "upper": 0.3195
+   },
+   "citation_precision": {
+    "k": 21,
+    "n": 21,
+    "rate": 1.0,
+    "lower": 0.8389,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 14,
+    "n": 14,
+    "rate": 1.0,
+    "lower": 0.7684,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 14,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2316
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 6,
+     "n": 7,
+     "rate": 0.8571,
+     "lower": 0.4213,
+     "upper": 0.9964
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 7,
+     "rate": 0.1429,
+     "lower": 0.0036,
+     "upper": 0.5787
+    },
+    "citation_precision": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lower": 0.6306,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "citation_precision": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "lower": 0.7354,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 16,
+  "latency": {
+   "retrieval_p50": 13.69,
+   "retrieval_p95": 16.95,
+   "total_p50": 69.52,
+   "total_p95": 98.53
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge1-001",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-AGS-CPAGS-ART99-v2026.10.12",
+    "MX-AGS-CPAGS-ART97-v2026.10.12",
+    "MX-AGS-CPAGS-ART195-v2026.10.12",
+    "MX-AGS-CPAGS-ART98-v2026.10.12",
+    "MX-AGS-CPAGS-ART107-FRACX-v2026.10.12"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-AGS-CPAGS-ART97-v2026.10.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 19.0,
+   "total_s": 65.34399999998277,
+   "request_id": "1418e8ea-dcfc-4a99-90c5-ba39e61a0fef",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Aguascalientes el homicidio doloso?",
+   "answer": "El Homicidio Doloso consiste en \"privar de la vida a un ser humano por cualquier medio\" [cite: MX-AGS-CPAGS-ART97-v2026.10.12].",
+   "char_precision": 0.08659981768459435,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-AGS-CPAGS-ART97-v2026.10.12": [
+     "ARTÍCULO 97.- Homicidio Doloso. El Homicidio Doloso consiste en privar de la vida a un ser humano por cualquier medio.\n\n(REFORMADO, P.O. 23 DE SEPTIEMBRE DE 2024)\n\nAl responsable de Homicidio Doloso se le aplicarán de 25 a 35 años de prisión y de 25 a 250 días multa, y al pago total de la reparación de los daños y perjuicios ocasionados.\n\n(ADICIONADO, P.O. 21 DE AGOSTO DE 2017)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-002",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CPCMEX-LSEGUNDO-TSEXTO-CII-PARR1-v2021.05.14r021940",
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833",
+    "MX-MEX-CPCMEX-LQUINTO-TUNICO-CVII-PARR2-v2021.05.14r021940",
+    "MX-MEX-CCMEX-ART4P88-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART4P102-v2026.11.09r015833"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 15.452999999979511,
+   "total_s": 65.56199999997625,
+   "request_id": "b8d01227-3594-45ab-a33d-59627bcf2579",
+   "error": null,
+   "query": "¿Qué clases de divorcio reconoce el Código Civil del Estado de México?",
+   "answer": "El divorcio se clasifica en incausado, voluntario, administrativo y notarial [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833]. Es incausado cuando cualquiera de los cónyuges lo solicita sin que exista necesidad de señalar la razón que lo motiva [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833]. Por su parte, es voluntario cuando se solicita de común acuerdo [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833].",
+   "char_precision": 0.15201654601861428,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833": [
+     "Artículo 4.89. El divorcio se clasifica en incausado, voluntario, administrativo y notarial. Es incausado cuando cualquiera de los cónyuges lo solicita sin que exista necesidad de señalar la razón que lo motiva y es voluntario cuando se solicita de común acuerdo.\n\nDivorcio ante Notaría Pública"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-003",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QRO-CCQRO-ART96-v2026.12r020122",
+    "MX-QRO-CPCQRO-TRANS1-SEXTO-P3-v2026.12",
+    "MX-QRO-CCQRO-ART95-v2026.12r020122",
+    "MX-QRO-CCQRO-ART139BIS-v2026.12r020122",
+    "MX-QRO-CCQRO-ART153-v2026.12r020122"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-QRO-CCQRO-ART95-v2026.12r020122",
+    "MX-QRO-CCQRO-ART96-v2026.12r020122"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 14.51600000000326,
+   "total_s": 93.40600000001723,
+   "request_id": "f3a88a8c-e9df-466e-9618-1e663a89bbd3",
+   "error": null,
+   "query": "¿Qué deben presentar ante el Registro Civil quienes pretendan contraer matrimonio en Querétaro?",
+   "answer": "Las personas que pretendan contraer matrimonio deben presentar ante el Oficial del Registro Civil del domicilio de cualquiera de ellas una solicitud que contenga: sus nombres, apellidos, fecha y lugar de nacimiento, nacionalidad, ocupación y domicilio; así como los nombres, apellidos, nacionalidad, domicilio y parentesco de dos testigos por cada persona [cite: MX-QRO-CCQRO-ART95-v2026.12r020122]. Asimismo, deben manifestar que no tienen impedimento legal para casarse, el régimen patrimonial al que se sujetarán y su voluntad de unirse en matrimonio [cite: MX-QRO-CCQRO-ART95-v2026.12r020122].\n\nAl escrito de solicitud se debe acompañar la siguiente documentación:\n* Copia certificada del acta de nacimiento de ambos pretendientes [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* La constancia del consentimiento para la celebración del matrimonio [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* La declaración de dos testigos mayores de edad por cada pretendiente que les conste que no tienen impedimento legal para casarse [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* En su caso, copia certificada del acta de divorcio o de defunción [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Un certificado médico suscrito por un médico legalmente autorizado que asegure que no padecen enfermedades venéreas, infecto-contagiosas, crónicas o incurables que sean hereditarias [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* El convenio relativo a los bienes, expresando con claridad si el matrimonio será bajo régimen de sociedad conyugal o de separación de bienes [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Copia de la dispensa de impedimento, si los hubo [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Constancia de haber asistido a las asesorías en materia de violencia familiar, derechos y obligaciones del matrimonio y de los hijos, impartida por el Director del Registro Civil del Estado de Querétaro [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].",
+   "char_precision": 0.1709268726383641,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-QRO-CCQRO-ART95-v2026.12r020122": [
+     "Artículo 95. Las personas que pretendan contraer matrimonio presentarán al Oficial del Registro Civil del domicilio de cualquiera de ellas, una solicitud en la que se exprese:\n\nI. Nombres y apellidos, fecha y lugar de nacimiento, nacionalidad, ocupación y domicilio de ambos contrayentes; nombres y apellidos, nacionalidad, domicilio y parentesco con los contrayentes de dos testigos por cada persona que desee contraer matrimonio;\nII. Que no tienen impedimento legal para casarse;\n\nIII. El régimen patrimonial a que se sujetará el matrimonio; y\n\nIV. Que es su voluntad unirse en matrimonio. Esta solicitud deberá ir firmada por ambos contrayentes, salvo que no supieran o no pudieran hacerlo, caso en el que imprimirán sus huellas digitales, asentándose razón de ello."
+    ],
+    "MX-QRO-CCQRO-ART96-v2026.12r020122": [
+     "Artículo 96. Al escrito a que se refiere el artículo anterior se acompañará:\n\nI. Copia certificada del acta de nacimiento de ambos pretendientes;\nII. La constancia mediante la cual otorguen el consentimiento para que el matrimonio se celebre, de acuerdo a los supuestos previstos en este ordenamiento;\n\nIII. La declaración de dos testigos mayores de edad, por cada uno de los pretendientes que los conozcan y les conste que no tienen impedimento legal para casarse;\n\nIV. En su caso, copia certificada del acta de divorcio o de defunción;\n\nV. Un certificado suscrito por un médico legalmente autorizado para ejercer la profesión, que asegure que los pretendientes no padecen enfermedad venérea, infecto-contagiosa, crónica o incurable que sean hereditarias;\nVI. El convenio que los pretendientes celebren en relación a los bienes y que deba expresar con toda claridad, si el matrimonio se pretende contraer bajo régimen de sociedad conyugal o de separación de bienes. No podrá dejar de presentarse este convenio bajo ningún pretexto y el Oficial del Registro Civil está obligado a asesorar a los pretendientes, para su redacción; (Fe de erratas según oficio SSP/514/18/LIX emitido por el Presidente de la Mesa Directiva de la LIX Legislatura del Estado de Querétaro, publicado en el P. O. No. 92, 17-X-18)\nVII. Copia de la dispensa de impedimento, si los hubo.\nVIII. Constancia expedida por el Director del Registro Civil del Estado de Querétaro, donde se acredite haber asistido a las asesorías en materia de violencia familiar, derechos y obligaciones del matrimonio y de los hijos, impartida por dicha institución. (Adición P. O. No. 20, 1-IV-11)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-004",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BCS-CONSTBCS-ART26-v2026.09.08",
+    "MX-BCS-CCBCS-ART447-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART156-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART270-FRACII-P10-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART39-v2026.09.08r015011"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 13.077999999979511,
+   "total_s": 69.51600000000326,
+   "request_id": "7120f677-2d1e-4af3-ad1e-bdd13db6e5ba",
+   "error": null,
+   "query": "¿Qué edad deben tener los contrayentes para casarse en Baja California Sur?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-005",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158",
+    "MX-ZAC-CFAMZAC-ART260-v2026.08.22r021158",
+    "MX-FED-CCF-ART303-v2025.11.14r224727",
+    "MX-FED-CCF-ART304-v2025.11.14r224727",
+    "MX-ZAC-CCZAC-ART571-v2026.07.18r020614"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 16.625,
+   "total_s": 61.625,
+   "request_id": "b53b3077-303e-4f9d-b903-e543b080e4af",
+   "error": null,
+   "query": "¿Quiénes están obligados a dar alimentos a los hijos en Zacatecas?",
+   "answer": "Los padres están obligados a dar alimentos a sus hijos [cite: MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158]. En caso de que exista falta o imposibilidad de los padres, la obligación recae en los demás ascendientes por ambas líneas que se encuentren más próximos en grado [cite: MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158].",
+   "char_precision": 0.11563517915309446,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158": [
+     "ARTÍCULO 259\n\nLos padres están obligados a dar alimentos a sus hijos. A falta o por imposibilidad de los padres, la obligación recae en los demás ascendientes por ambas líneas que estuvieren más próximas en grado."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-YUC-CPYUC-ART388-v2026.10.19r022433",
+    "MX-YUC-CPYUC-ART373-v2026.10.19r022433"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 16.95299999997951,
+   "total_s": 64.39100000000326,
+   "request_id": "9ba8c7b5-c31b-4922-8475-e7c5fb9e2329",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "En el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].\n\nPor su parte, en el Estado de Yucatán, al responsable de cualquier homicidio simple se le impondrán de diez a quince años de prisión [cite: MX-YUC-CPYUC-ART372-v2026.10.19r022433].",
+   "char_precision": 0.05572597137014315,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ],
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433": [
+     "Artículo 372.- El responsable de cualquier homicidio simple se le impondrán de diez a quince años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618",
+    "MX-BCS-CPBCS-ART136-v2026.10.10r021618",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-BCS-CPBCS-ART132-v2026.10.10r021618"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 12.15600000001723,
+   "total_s": 59.39000000001397,
+   "request_id": "6180f4ab-3b29-49ea-be31-a27d2a857480",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "En el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].\n\nPor su parte, en el Estado de Baja California Sur, a quien prive de la vida a otra persona se le impondrán de doce a veinte años de prisión [cite: MX-BCS-CPBCS-ART128-v2026.10.10r021618].",
+   "char_precision": 0.0470679012345679,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ],
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618": [
+     "Artículo 128. Homicidio simple. A quien prive de la vida a otra persona, se le impondrán de doce a veinte años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450",
+    "MX-ZAC-CPZAC-ART302-v2026.09.16r022450",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-ZAC-CPZAC-ART298-v2026.09.16r022450"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450",
+    "MX-FED-CPF-ART307-v2026.11.13r022052"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 12.46899999998277,
+   "total_s": 61.04699999996228,
+   "request_id": "3b79840d-4402-49d9-b8f8-7f36bf844107",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "Para el homicidio simple intencional que no tenga señalada una sanción especial, la pena es de ocho a veinte años de prisión y multa de doscientas a trescientas cuotas [cite: MX-ZAC-CPZAC-ART297-v2026.09.16r022450].\n\nEn el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial, se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].",
+   "char_precision": 0.1077041011881947,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450": [
+     "Artículo 297.- Al responsable de cualquier homicidio simple intencional que no tenga señalada una sanción especial en este Código, se le impondrán de ocho a veinte años de prisión y multa de doscientas a trescientas cuotas.\n\nArtículo reformado POG 4 de agosto de 2012 (Decreto 414)"
+    ],
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-009",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MER-RCONSTMER-ART31-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACII-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29",
+    "MX-MER-RCONSTMER-ART25-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-CAPUT-v2025.12.29"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIV-v2025.12.29"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 14.563000000023749,
+   "total_s": 98.53100000001723,
+   "request_id": "5a1ba957-febc-4a94-820e-2bf106b134e6",
+   "error": null,
+   "query": "¿Qué requisitos hay para obtener una licencia de construcción de más de 45 metros cuadrados en Mérida?",
+   "answer": "Para obtener una Licencia para Construcción para una superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta, y bardas con una altura mayor de 2.50 metros, se deben cumplir los siguientes requisitos:\n\nSe deben presentar 5 juegos de planos legibles en tamaño doble carta o mayor, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluyan: planta de localización (con radio de 250.00 metros), planta de conjunto acotada, planta(s) arquitectónica(s) de levantamiento (en caso de ampliación), planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, fachadas o elevaciones, 2 cortes representativos con secciones de baño(s) y escalera(s), ubicación del sistema de tratamiento de aguas residuales y cisterna, y archivo digital en AutoCAD 2010 en formato dwg [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]. Asimismo, se requiere la copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia si la obra es en Zona de Monumentos Históricos o Zonas de Protección Arqueológica [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29].\n\nDependiendo del proyecto, se requiere: memoria(s) de cálculo (según el Artículo 12), resolutivo favorable del estudio de impacto vial, y, si el uso es diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia para Construcción vigente [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29].\n\n[análisis propio] Cabe mencionar que, si la construcción es para edificios de habitación multifamiliar vertical mayor a dos niveles, comercio, oficinas, servicios, equipamiento, industria, bodegas, infraestructura, actividades primarias o giros especiales, se deberán anexar memorias de diseño de instalaciones, análisis de riesgo, resolución de impacto ambiental, factibilidad de agua potable y de energía eléctrica [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIV-v2025.12.29].",
+   "char_precision": 0.43595667870036103,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29": [
+     "III. Licencia para Construcción para superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta y bardas con una altura mayor de 2.50 metros:\n\nPara estas construcciones, con excepción de la fracción II inciso a numeral 3 de este artículo, se aplicarán todos los incisos de la fracción anterior; y además lo siguiente:\n\n1. Se presentarán 5 juegos de planos legibles en tamaño doble carta o mayor, según se requiera por la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya:\na. Básicos:\na) Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\nb) Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales.\nc) Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación.\nd) Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\ne) Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas.\nf) 2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles.\ng) Ubicación del sistema de tratamiento de aguas residuales y cisterna.\nh) Memoria(s) de cálculo en los casos que indica el Artículo 12.\ni) Archivo digital en AutoCAD 2010 en formato dwg.\n1. Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nb. Específicos:\n2. Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n3. Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nInciso reformado GM 29-12-2025\n\n4. En caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente. 5. Cuando se trate de una construcción diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana, relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria. En las Zonas 2, 3 y 4, se estará a lo establecido en el PROGRAMA. En todos los casos, será necesario tramitar la Licencia de Urbanización en vialidad existente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.",
+     "Artículo 29. La solicitud de Licencia, Constancia o Autorización deberá ser suscrita por el propietario o poseedor y deberá incluir la responsiva de un PCM a excepción de los casos señalados en el Artículo 31 de este REGLAMENTO, y de los RESPONSABLES POR ESPECIALIDAD en su caso. La solicitud deberá ser presentada en las formas que expida la DIRECCIÓN, cumpliendo con los requisitos siguientes:\n\nI. Factibilidad de Uso del Suelo:\n\nUSO DEL SUELO\n\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Realizar el pago de derechos correspondientes\n1. Copia de solicitud realizada ante el Departamento de Espectáculos (en el caso de instalación temporal de circo, ferias o ruedos taurinos).\nb. Específicos:\nII. Licencia de Uso de Suelo para el trámite de la Licencia de Funcionamiento Municipal\n1. Llenar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Una copia del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local. En caso de compartir el predio con otro(s) uso(s) y / o casa habitación, el plano de conjunto donde se ubique el uso solicitado.\n5. Fotografías interiores y exteriores del PREDIO o INMUEBLE, que demuestren que se encuentra habilitado para albergar el uso solicitado.\n6. Memoria descriptiva indicando las actividades a realizar en el PREDIO o INMUEBLE.\n1. Autorizaciones en materia de seguridad humana emitidas por la Secretaria de Seguridad Pública y/o la Unidad de Protección Civil, que corresponda, según aplique para el uso solicitado.\nb. Específicos:\n\n2. Autorización en materia vial emitida por la SSP o Policía Municipal en el ámbito de su competencia según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n3. Cuando se trate de un giro de venta de bebidas alcohólicas, deberá acreditar el cumplimiento de los requisitos establecidos en el reglamento municipal correspondiente.\n4. Presentar carta responsiva expedida por el PCM en conjunto con el responsable por especialidad, en los casos que aplique, con el fin de acreditar el cumplimiento de las disposiciones en materia de emisiones de ruido.\n5. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el responsable por especialidad en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\nIII. Licencia de Uso del Suelo para el trámite de la Licencia para Construcción:\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Fotografías interiores y exteriores del PREDIO o INMUEBLE.\n5. Memoria descriptiva indicando las actividades a realizar en el PREDIO.\n1. Factibilidad Urbano Ambiental o documento que corresponda en los casos establecidos en el PROGRAMA vigente.\nb. Específicos:\n2. Se deroga.\n\nDerogado GM 29-12-2025\n\n3. Para giros especiales, de alto impacto o mayores a 5000 metros cuadrados de construcción, dos copias del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local.\nIV. Renovación de la Licencia de Uso de Suelo:\na. Estar al corriente del impuesto predial.\nb. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para los casos de modificación que dieron origen a la expedición de la licencia original\n\nApartado IV adicionado GM 29-12-2025\n\nLICENCIAS PARA CONSTRUCCIÓN\n\nI. Licencia de Demolición o Desmantelamiento:\na. Básicos:\n\n1. Escrito firmado por el Propietario y/ posesionario legal, que describa los trabajos a realizar, indicando el área a demoler, los mecanismos a utilizar y el tiempo que durará la demolición. En caso de NO ser propietario, deberá presentar anuencia del mismo o acreditar mediante escritura o convenio correspondiente la autorización otorgada por el propietario del predio para la realización de dichos trabajos.\n2. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para casa habitación o, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción Municipal o de Funcionamiento Municipal vigentes, cuando el uso sea distinto a casa habitación.\n3. Estar al corriente en el pago del impuesto predial.\n4. Croquis del estado actual, indicando el área a demoler; si se trata de edificaciones mayores a 2 niveles, el croquis deberá contar con la firma de un PCM.\nb. Específicos:\n\nInciso reformado GM 29-12-2025\n\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica. En caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\nII. Licencia para Construcción para una superficie cubierta no mayor a 45.00 metros cuadrados en planta baja y bardas no mayores de 2.50 metros de altura:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Dos croquis en tamaño carta o doble carta según se requiera por la magnitud del proyecto, con medidas y escalas. Se podrá utilizar la chepina actualizada por el Catastro para señalar la ampliación de la construcción a realizar.\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica.\nb. Específicos:\n2. En caso de uso diferente a vivienda, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIII. Licencia para Construcción para superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta y bardas con una altura mayor de 2.50 metros:\n\nPara estas construcciones, con excepción de la fracción II inciso a numeral 3 de este artículo, se aplicarán todos los incisos de la fracción anterior; y además lo siguiente:\n\n1. Se presentarán 5 juegos de planos legibles en tamaño doble carta o mayor, según se requiera por la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya:\na. Básicos:\na) Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\nb) Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales.\nc) Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación.\nd) Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\ne) Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas.\nf) 2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles.\ng) Ubicación del sistema de tratamiento de aguas residuales y cisterna.\nh) Memoria(s) de cálculo en los casos que indica el Artículo 12.\ni) Archivo digital en AutoCAD 2010 en formato dwg.\n1. Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nb. Específicos:\n2. Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n3. Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nInciso reformado GM 29-12-2025\n\n4. En caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente. 5. Cuando se trate de una construcción diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana, relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria. En las Zonas 2, 3 y 4, se estará a lo establecido en el PROGRAMA. En todos los casos, será necesario tramitar la Licencia de Urbanización en vialidad existente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIV. Licencia para Construcción para Edificios que se destinen a Habitación Multifamiliar Vertical mayor a dos niveles, Comercio, Oficinas, Servicios, Equipamiento, Industria, Bodegas, Infraestructura, Actividades Primarias y Giros Especiales.\n\nPara estas construcciones se aplicarán, además de todos los incisos de la fracción anterior, lo siguiente:\n\n1. Memorias de diseño de todas las instalaciones necesarias para el correcto funcionamiento y seguridad de la construcción.\na. Básicos:\n2. Anexar el Análisis de Riesgo de conformidad con la legislación estatal en materia de protección civil para los casos que corresponda.\n\nInciso reformado GM 29-12-2025\n\n3. Anexar la Autorización del resolutivo favorable del manifiesto Impacto Ambiental de conformidad con la legislación estatal en materia de protección al medio ambiente para los casos que corresponda.\n\nInciso adicionado GM 29-12-2025\n\n4. Factibilidad de dotación de agua potable por el organismo operador o autoridad competente según corresponda.\n\nInciso adicionado GM 29-12-2025\n\n5. Factibilidad de energía eléctrica emitida por la Comisión Federal de Electricidad.\n\nInciso adicionado GM 29-12-2025\n\n6. Anexar cualquier otra documentación que determine la legislación estatal o federal vigente.\n\nInciso adicionado GM 29-12-2025\n\nb. Específicos: En caso de que se trate de una Estación de Servicio o Gasolinera, deberá presentar:\n1. Documento con la autorización federal emitida por la ASEA conforme a lo establecido en la NOM-005-ASEA-2016 y la NOM-01 SEDE 2012 o la que se encuentre vigente.\n2. Análisis de riesgo emitido por la autoridad competente en materia de Protección Civil, en cuyo contenido se constate la ausencia de riesgos no mitigables.\n3. Copia simple de la autorización y del proyecto aprobado por los terceros autorizados por la ASEA, para las evaluaciones de Estaciones de Servicio en su etapa de diseño, bajo la NOM005-ASEA-2016 o lo que señale la normatividad federal vigente, así como la manifestación\n\nsuscrita por el RESPONSABLE POR ESPECIALIDAD correspondiente y el PCM, de que dicha autorización fue emitida conforme a la normativa aplicable.\n\na. Básicos\nV. Licencia para construcción para torres de transmisión de medios de comunicación y servicios:\n1. Estar al corriente en el pago del Impuesto predial\n2. Copia de Licencia de uso del Suelo para el trámite de la Licencia de Construcción vigente.\n3. 5 copias del plano constructivo indicando su ubicación en el predio, con cuadro de referencia incluyendo datos del propietario, ubicación de la obra, y firma del PCM y de los RESPONSABLES POR ESPECIALIDAD en los casos que indica el artículo 12.\n4. Memoria de diseño estructural con firma de Responsable por Especialidad.\n5. Memoria de instalaciones con firma de Responsable por Especialidad.\n6. Póliza que ampare la responsabilidad civil y daños a terceros, misma que deberá permanecer vigente por todo el tiempo que dure la construcción y operación.\n7. Dictamen de Seguridad y Operación.\n1. Autorización de la Secretaría de Comunicaciones y Transporte o su similar;\nb. Específicos:\n2. Autorización de la autoridad competente en materia de aeronáutica civil, en su caso, y\n3. Copia certificada de la concesión correspondiente.\nVI. Licencia para construcción en terrenos en proceso de regularización del Régimen de Propiedad:\na. Todos los demás incisos de la fracción II o III del presente Artículo.\nb. Copia certificada de la Cesión Ejidal o del Proceso de Regularización del Régimen de Propiedad.\nVII. Constancia de Alineamiento:\na. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\nb. El PREDIO o INMUEBLE deberá estar delimitado en su colindancia con la vía pública.\nVIII. Constancia de Recepción de Sistema de Tratamiento de Aguas Residuales:\na. Copia de la Licencia para Construcción.\nb. Copia del plano autorizado. Para los casos en los que exista un sistema de alcantarillado o plantas de tratamiento, no se requerirá la presente Constancia.\nIX. Constancia de Terminación de Obra:\n1. 2 copias del plano autorizado.\na. Básicos:\nb. Específicos:\n1. Constancia de recepción de Sistema de Tratamiento de Aguas Residuales;\n2. Acreditar mediante carta responsiva el cumplimiento de los estudios y memorias presentados y autorizados en licencia de construcción firmada por el PCM en conjunto con\n\nEL RESPONSABLE POR ESPECIALIDAD, en su caso, así como el cumplimiento de las disposiciones en materia de emisiones de ruido.\n\n3. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el RESPONSABLE POR ESPECIALIDAD en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\n4. Haber realizado la Actualización o mejora ante la Dirección de Catastro.\n5. La bitácora electrónica deberá estar actualizada por el PCM.\nX. Licencia para la excavación de zanjas en la vía pública:\n\nLa constancia de terminación de obra parcial, podrá ser emitida por la DIRECCIÓN, siempre y cuando lo considere factible, previa evaluación del documento suscrito por el propietario, posesionario o representante legal en el cual solicite y justifique el motivo por el cual requiere dicha autorización.\n\na. Solicitud a la DIRECCIÓN indicando los trabajos a efectuar en la vía pública o espacios públicos, y la duración de los mismos.\nb. Memoria descriptiva de la obra a efectuar.\nc. Croquis de localización y ubicación de la obra.\nd. Copia del plano del proyecto de la obra, con la aprobación de los prestadores de servicios públicos (Junta de Agua Potable y Alcantarillado de Yucatán, Comisión Federal de Electricidad, Teléfonos de México, etc.).\ne. Entrega de una fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público.\nf. Entregar presupuesto de obra.\ng. La autorización del Instituto Nacional de Antropología e Historia en caso de obras que se realicen en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nXI. Autorización para la construcción de Sistema de Tratamiento de Aguas Residuales en obra existente:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos\n2. Croquis o plano en planta ubicando en el terreno el perímetro de la construcción y la ubicación del Sistema de Tratamiento de Aguas Residuales.\n1. En caso de tratarse de fosa o tanques sépticos, el equipo deberá cumplir con la certificación correspondiente (NOM-006-CONAGUA1997 o la que esté vigente)\nb. Específicos:\n2. En caso de usos diferentes a vivienda individual, la capacidad deberá estar de acorde al volumen de descarga de agua, por lo que deberá estar firmado por un PCM o un responsable por especialidad.\n\n3. En caso de plantas de tratamiento, la calidad del agua efluente deberá cumplir con la Norma Oficial aplicable según el destino de la descarga, a través de una memoria firmada por un PCM o RESPONSABLE POR ESPECIALIDAD.\n\nXII. Anuencia de electrificación\n\nEs el documento que emite la DIRECCIÓN, a solicitud de la parte interesada y en el cual se informa si la infraestructura eléctrica que se pretende desarrollar se consolide en las vialidades propiedad del municipio. Su vigencia será el tiempo que dure la Administración Pública Municipal, a partir de su emisión. Para la obtención de la anuencia de electrificación, se deberá de cumplir con los siguientes requisitos:\n\na. Llenar y presentar el formato de solicitud\nb. Presentar el Anteproyecto de electrificación en el que se indique la manera en que se pretende abastecer de energía eléctrica al predio solicitado. (Ubicación de la infraestructura eléctrica existente y a desarrollar indicando las vialidades a utilizar)\nc. Presentar el oficio de la Comisión Federal de Electricidad en el que se solicita al propietario la anuencia por parte del Ayuntamiento de Mérida para proceder a suministrar el servicio de energía eléctrica.\nd. Factibilidad de Uso del Suelo vigente (únicamente para el giro de casa habitación), Licencia de Uso del Suelo o Licencia para Construcción vigentes (para giros diferentes a casa habitación). Anexar el comprobante de pago de los derechos generados por el presente trámite, por cada predio solicitado.\nXIII. Anuencia para construcción de ductos o sembrado de postes para servicios digitales, estos se otorgan en calles legalmente constituidas del municipio o en Desarrollos Inmobiliarios municipalizados, la empresa deberá presentar:\na. Identificación oficial, en caso de ser persona física o Copia del Acta Constitutiva, en caso de ser persona moral;\nb. Domicilio Fiscal y Registro Federal de Contribuyentes;\nc. Concesión de la Secretaría de Comunicaciones y Transporte, para la Explotación del Servicio de Telecomunicaciones;\nd. Documento con el cual acredite la personalidad con la que comparece a tramitar;\ne. Memoria descriptiva del proyecto, con firma autógrafa del PCM que fungirá como responsable;\nf. Copia del presupuesto de obra;\ng. Oficios de aprobación, con sus respectivos planos revisados, de los prestadores de servicios, tanto públicos y privados (telecomunicaciones, electricidad, agua potable o servicio similar), cuya infraestructura pudiera resultar afectada con motivo del proyecto que se pretende ejecutar;\nh. Oficios de la Dirección de Servicios Públicos Municipales y de la Dirección de Obras públicas en los que se manifieste no existe inconveniente alguno de ambas dependencias respecto del proyecto;\n\ni. Juego de cinco planos, con firma autógrafa del PCM, cuyas dimensiones sean de 60x90cms, en donde figure, para cada zona o sector, la ruta de los postes y su propuesta de ubicación, debiéndose considerar para esto último lo siguiente:\n1. No se podrá obstaculizar de modo alguno el acceso a predios existentes, bloquear las rampas de cualquier tipo, dañar los árboles que se encuentren en vía pública, afectar el mobiliario urbano existente, reducir el ancho mínimo de banqueta para el libre desplazamiento de personas con discapacidad, afectar los sistemas de drenaje pluvial.\n2. Los postes necesariamente deberán quedar en el borde exterior de las banquetas, si las hubiera, o junto al límite virtual de éstas con el espacio destinado para el arroyo vehicular, si físicamente no existieran, considerando un ancho mínimo de 1.50 metros. Esta circunstancia, desde luego, será objeto de una especial revisión y, en su caso, aprobación, dependiendo de las circunstancias, características, dimensiones y geometría que presentará la vialidad de que se trate.\nj. Carta Compromiso en el que se estipule que, al momento de emitirse la respuesta relativa a la Factibilidad, se pagarán los Derechos a que se refiere el inciso g) de la Fracción II del Artículo 76 de la Ley de Hacienda del Municipio de Mérida. Esto corresponde exclusivamente a la factibilidad, debido a que, para la construcción, primero debe estar autorizado el uso de la vía pública por el Cabildo y posteriormente podrá esta Dirección emitir el permiso de construcción correspondiente;\nk. Entrega de una Fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público,\nl. Y todos los demás que podrán requerirse dependiendo de la dirección o ruta que atraviese las líneas de los servicios a instalarse.\n\nXIV. Constancia de Cédula Urbana\n\nLa Cédula Urbana es un documento de carácter oficial emitido por la DIRECCIÓN la cual contiene información escrita sobre la vocación de un predio o tablaje, en la cual se describe las vialidades de influencia y zonificación que acreditan los usos y destinos del suelo y su compatibilidad, de acuerdo a lo establecido en el Programa Municipal de Desarrollo Urbano vigente.\n\nUna Cédula Urbana será vigente en tanto no se modifique el Programa Municipal de Desarrollo Urbano vigente que originó la información proporcionada.\n\nPara la solicitud y obtención de una Cédula Urbana es necesario cumplir con los siguientes requisitos:\n\na) Llenar y presentar el formato de solicitud que a efecto emita la DIRECCIÓN indicando el folio catastral del predio, y\n\nb) Realizar el pago de derechos correspondiente ante la Dirección de Finanzas y Tesorería del Municipio de Mérida.\n\nLos trámites y servicios a que se hace referencia en el presente artículo, podrán realizarse en línea a través de medios electrónicos en el Portal que sea habilitado para tal efecto, teniendo como medio de autentificación la E.firma emitida por el Servicio de Administración Tributaria o bien, de forma presencial a través de la Ventanilla Única Municipal u oficinas receptoras que se dispongan para tal efecto.\n\nXV. Modificación de proyecto:\n\na. 2 copias del plano del proyecto actualizado, cuando la modificación implique cambio de esquema y distribución, aumento de niveles, ocupación o cambio de áreas verdes o actualizaciones similares, firmado por el PCM.\nb. Estar al corriente en el impuesto predial.\nc. Modificación de memorias, cuando sea diferente a vivienda unifamiliar o multifamiliar horizontal, y represente una modificación de su estructura, dotación o disposición de aguas.\nXVI. Actualización de construcción.\n\nApartado XV adicionado GM 29-12-2025\n\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Carta aceptación de responsabilidad de la obra, firmada por el propietario, en el formato oficial establecido por la Dirección.\n4. Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\n5. Planta final de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno y pendientes y descargas pluviales.\n6. Planta(s) arquitectónica(s) final(es) de levantamiento, debidamente acotadas, en caso de ampliación.\n7. Planta(s) arquitectónica(s) final(es) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\n8. Fachadas o elevaciones finales con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas.\n9. 2 cortes representativos que contengan en alguno de ellos secciones finales de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y con referencias de niveles.\n10. Ubicación del sistema de tratamiento de aguas residuales y cisterna.\n11. Archivo digital del plano del proyecto.\nb. Específicos:\n\n1. Memoria(s) final(es) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n2. Resolutivo Favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nApartado XVI adicionado GM 29-12-2025\n\nEn caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con el trámite de Actualización, se deberá contar con las autorizaciones o la documentación necesaria que determine la legislación estatal o federal según corresponda para cada caso concreto.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con la actualización de las edificaciones o instalaciones que se encuentren terminadas, estas deberán haber mantenido su misma configuración y uso de manera ininterrumpida por un período comprobable de mínimo de cinco años, siempre que cumplan con los requisitos establecidos en el presente artículo.\n\nPárrafo adicionado GM 29-12-2025"
+    ],
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIV-v2025.12.29": [
+     "Artículo 29. La solicitud de Licencia, Constancia o Autorización deberá ser suscrita por el propietario o poseedor y deberá incluir la responsiva de un PCM a excepción de los casos señalados en el Artículo 31 de este REGLAMENTO, y de los RESPONSABLES POR ESPECIALIDAD en su caso. La solicitud deberá ser presentada en las formas que expida la DIRECCIÓN, cumpliendo con los requisitos siguientes:\n\nI. Factibilidad de Uso del Suelo:\n\nUSO DEL SUELO\n\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Realizar el pago de derechos correspondientes\n1. Copia de solicitud realizada ante el Departamento de Espectáculos (en el caso de instalación temporal de circo, ferias o ruedos taurinos).\nb. Específicos:\nII. Licencia de Uso de Suelo para el trámite de la Licencia de Funcionamiento Municipal\n1. Llenar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Una copia del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local. En caso de compartir el predio con otro(s) uso(s) y / o casa habitación, el plano de conjunto donde se ubique el uso solicitado.\n5. Fotografías interiores y exteriores del PREDIO o INMUEBLE, que demuestren que se encuentra habilitado para albergar el uso solicitado.\n6. Memoria descriptiva indicando las actividades a realizar en el PREDIO o INMUEBLE.\n1. Autorizaciones en materia de seguridad humana emitidas por la Secretaria de Seguridad Pública y/o la Unidad de Protección Civil, que corresponda, según aplique para el uso solicitado.\nb. Específicos:\n\n2. Autorización en materia vial emitida por la SSP o Policía Municipal en el ámbito de su competencia según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n3. Cuando se trate de un giro de venta de bebidas alcohólicas, deberá acreditar el cumplimiento de los requisitos establecidos en el reglamento municipal correspondiente.\n4. Presentar carta responsiva expedida por el PCM en conjunto con el responsable por especialidad, en los casos que aplique, con el fin de acreditar el cumplimiento de las disposiciones en materia de emisiones de ruido.\n5. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el responsable por especialidad en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\nIII. Licencia de Uso del Suelo para el trámite de la Licencia para Construcción:\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Fotografías interiores y exteriores del PREDIO o INMUEBLE.\n5. Memoria descriptiva indicando las actividades a realizar en el PREDIO.\n1. Factibilidad Urbano Ambiental o documento que corresponda en los casos establecidos en el PROGRAMA vigente.\nb. Específicos:\n2. Se deroga.\n\nDerogado GM 29-12-2025\n\n3. Para giros especiales, de alto impacto o mayores a 5000 metros cuadrados de construcción, dos copias del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local.\nIV. Renovación de la Licencia de Uso de Suelo:\na. Estar al corriente del impuesto predial.\nb. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para los casos de modificación que dieron origen a la expedición de la licencia original\n\nApartado IV adicionado GM 29-12-2025\n\nLICENCIAS PARA CONSTRUCCIÓN\n\nI. Licencia de Demolición o Desmantelamiento:\na. Básicos:\n\n1. Escrito firmado por el Propietario y/ posesionario legal, que describa los trabajos a realizar, indicando el área a demoler, los mecanismos a utilizar y el tiempo que durará la demolición. En caso de NO ser propietario, deberá presentar anuencia del mismo o acreditar mediante escritura o convenio correspondiente la autorización otorgada por el propietario del predio para la realización de dichos trabajos.\n2. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para casa habitación o, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción Municipal o de Funcionamiento Municipal vigentes, cuando el uso sea distinto a casa habitación.\n3. Estar al corriente en el pago del impuesto predial.\n4. Croquis del estado actual, indicando el área a demoler; si se trata de edificaciones mayores a 2 niveles, el croquis deberá contar con la firma de un PCM.\nb. Específicos:\n\nInciso reformado GM 29-12-2025\n\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica. En caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\nII. Licencia para Construcción para una superficie cubierta no mayor a 45.00 metros cuadrados en planta baja y bardas no mayores de 2.50 metros de altura:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Dos croquis en tamaño carta o doble carta según se requiera por la magnitud del proyecto, con medidas y escalas. Se podrá utilizar la chepina actualizada por el Catastro para señalar la ampliación de la construcción a realizar.\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica.\nb. Específicos:\n2. En caso de uso diferente a vivienda, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIII. Licencia para Construcción para superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta y bardas con una altura mayor de 2.50 metros:\n\nPara estas construcciones, con excepción de la fracción II inciso a numeral 3 de este artículo, se aplicarán todos los incisos de la fracción anterior; y además lo siguiente:\n\n1. Se presentarán 5 juegos de planos legibles en tamaño doble carta o mayor, según se requiera por la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya:\na. Básicos:\na) Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\nb) Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales.\nc) Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación.\nd) Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\ne) Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas.\nf) 2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles.\ng) Ubicación del sistema de tratamiento de aguas residuales y cisterna.\nh) Memoria(s) de cálculo en los casos que indica el Artículo 12.\ni) Archivo digital en AutoCAD 2010 en formato dwg.\n1. Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nb. Específicos:\n2. Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n3. Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nInciso reformado GM 29-12-2025\n\n4. En caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente. 5. Cuando se trate de una construcción diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana, relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria. En las Zonas 2, 3 y 4, se estará a lo establecido en el PROGRAMA. En todos los casos, será necesario tramitar la Licencia de Urbanización en vialidad existente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIV. Licencia para Construcción para Edificios que se destinen a Habitación Multifamiliar Vertical mayor a dos niveles, Comercio, Oficinas, Servicios, Equipamiento, Industria, Bodegas, Infraestructura, Actividades Primarias y Giros Especiales.\n\nPara estas construcciones se aplicarán, además de todos los incisos de la fracción anterior, lo siguiente:\n\n1. Memorias de diseño de todas las instalaciones necesarias para el correcto funcionamiento y seguridad de la construcción.\na. Básicos:\n2. Anexar el Análisis de Riesgo de conformidad con la legislación estatal en materia de protección civil para los casos que corresponda.\n\nInciso reformado GM 29-12-2025\n\n3. Anexar la Autorización del resolutivo favorable del manifiesto Impacto Ambiental de conformidad con la legislación estatal en materia de protección al medio ambiente para los casos que corresponda.\n\nInciso adicionado GM 29-12-2025\n\n4. Factibilidad de dotación de agua potable por el organismo operador o autoridad competente según corresponda.\n\nInciso adicionado GM 29-12-2025\n\n5. Factibilidad de energía eléctrica emitida por la Comisión Federal de Electricidad.\n\nInciso adicionado GM 29-12-2025\n\n6. Anexar cualquier otra documentación que determine la legislación estatal o federal vigente.\n\nInciso adicionado GM 29-12-2025\n\nb. Específicos: En caso de que se trate de una Estación de Servicio o Gasolinera, deberá presentar:\n1. Documento con la autorización federal emitida por la ASEA conforme a lo establecido en la NOM-005-ASEA-2016 y la NOM-01 SEDE 2012 o la que se encuentre vigente.\n2. Análisis de riesgo emitido por la autoridad competente en materia de Protección Civil, en cuyo contenido se constate la ausencia de riesgos no mitigables.\n3. Copia simple de la autorización y del proyecto aprobado por los terceros autorizados por la ASEA, para las evaluaciones de Estaciones de Servicio en su etapa de diseño, bajo la NOM005-ASEA-2016 o lo que señale la normatividad federal vigente, así como la manifestación\n\nsuscrita por el RESPONSABLE POR ESPECIALIDAD correspondiente y el PCM, de que dicha autorización fue emitida conforme a la normativa aplicable.\n\na. Básicos\nV. Licencia para construcción para torres de transmisión de medios de comunicación y servicios:\n1. Estar al corriente en el pago del Impuesto predial\n2. Copia de Licencia de uso del Suelo para el trámite de la Licencia de Construcción vigente.\n3. 5 copias del plano constructivo indicando su ubicación en el predio, con cuadro de referencia incluyendo datos del propietario, ubicación de la obra, y firma del PCM y de los RESPONSABLES POR ESPECIALIDAD en los casos que indica el artículo 12.\n4. Memoria de diseño estructural con firma de Responsable por Especialidad.\n5. Memoria de instalaciones con firma de Responsable por Especialidad.\n6. Póliza que ampare la responsabilidad civil y daños a terceros, misma que deberá permanecer vigente por todo el tiempo que dure la construcción y operación.\n7. Dictamen de Seguridad y Operación.\n1. Autorización de la Secretaría de Comunicaciones y Transporte o su similar;\nb. Específicos:\n2. Autorización de la autoridad competente en materia de aeronáutica civil, en su caso, y\n3. Copia certificada de la concesión correspondiente.\nVI. Licencia para construcción en terrenos en proceso de regularización del Régimen de Propiedad:\na. Todos los demás incisos de la fracción II o III del presente Artículo.\nb. Copia certificada de la Cesión Ejidal o del Proceso de Regularización del Régimen de Propiedad.\nVII. Constancia de Alineamiento:\na. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\nb. El PREDIO o INMUEBLE deberá estar delimitado en su colindancia con la vía pública.\nVIII. Constancia de Recepción de Sistema de Tratamiento de Aguas Residuales:\na. Copia de la Licencia para Construcción.\nb. Copia del plano autorizado. Para los casos en los que exista un sistema de alcantarillado o plantas de tratamiento, no se requerirá la presente Constancia.\nIX. Constancia de Terminación de Obra:\n1. 2 copias del plano autorizado.\na. Básicos:\nb. Específicos:\n1. Constancia de recepción de Sistema de Tratamiento de Aguas Residuales;\n2. Acreditar mediante carta responsiva el cumplimiento de los estudios y memorias presentados y autorizados en licencia de construcción firmada por el PCM en conjunto con\n\nEL RESPONSABLE POR ESPECIALIDAD, en su caso, así como el cumplimiento de las disposiciones en materia de emisiones de ruido.\n\n3. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el RESPONSABLE POR ESPECIALIDAD en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\n4. Haber realizado la Actualización o mejora ante la Dirección de Catastro.\n5. La bitácora electrónica deberá estar actualizada por el PCM.\nX. Licencia para la excavación de zanjas en la vía pública:\n\nLa constancia de terminación de obra parcial, podrá ser emitida por la DIRECCIÓN, siempre y cuando lo considere factible, previa evaluación del documento suscrito por el propietario, posesionario o representante legal en el cual solicite y justifique el motivo por el cual requiere dicha autorización.\n\na. Solicitud a la DIRECCIÓN indicando los trabajos a efectuar en la vía pública o espacios públicos, y la duración de los mismos.\nb. Memoria descriptiva de la obra a efectuar.\nc. Croquis de localización y ubicación de la obra.\nd. Copia del plano del proyecto de la obra, con la aprobación de los prestadores de servicios públicos (Junta de Agua Potable y Alcantarillado de Yucatán, Comisión Federal de Electricidad, Teléfonos de México, etc.).\ne. Entrega de una fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público.\nf. Entregar presupuesto de obra.\ng. La autorización del Instituto Nacional de Antropología e Historia en caso de obras que se realicen en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nXI. Autorización para la construcción de Sistema de Tratamiento de Aguas Residuales en obra existente:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos\n2. Croquis o plano en planta ubicando en el terreno el perímetro de la construcción y la ubicación del Sistema de Tratamiento de Aguas Residuales.\n1. En caso de tratarse de fosa o tanques sépticos, el equipo deberá cumplir con la certificación correspondiente (NOM-006-CONAGUA1997 o la que esté vigente)\nb. Específicos:\n2. En caso de usos diferentes a vivienda individual, la capacidad deberá estar de acorde al volumen de descarga de agua, por lo que deberá estar firmado por un PCM o un responsable por especialidad.\n\n3. En caso de plantas de tratamiento, la calidad del agua efluente deberá cumplir con la Norma Oficial aplicable según el destino de la descarga, a través de una memoria firmada por un PCM o RESPONSABLE POR ESPECIALIDAD.\n\nXII. Anuencia de electrificación\n\nEs el documento que emite la DIRECCIÓN, a solicitud de la parte interesada y en el cual se informa si la infraestructura eléctrica que se pretende desarrollar se consolide en las vialidades propiedad del municipio. Su vigencia será el tiempo que dure la Administración Pública Municipal, a partir de su emisión. Para la obtención de la anuencia de electrificación, se deberá de cumplir con los siguientes requisitos:\n\na. Llenar y presentar el formato de solicitud\nb. Presentar el Anteproyecto de electrificación en el que se indique la manera en que se pretende abastecer de energía eléctrica al predio solicitado. (Ubicación de la infraestructura eléctrica existente y a desarrollar indicando las vialidades a utilizar)\nc. Presentar el oficio de la Comisión Federal de Electricidad en el que se solicita al propietario la anuencia por parte del Ayuntamiento de Mérida para proceder a suministrar el servicio de energía eléctrica.\nd. Factibilidad de Uso del Suelo vigente (únicamente para el giro de casa habitación), Licencia de Uso del Suelo o Licencia para Construcción vigentes (para giros diferentes a casa habitación). Anexar el comprobante de pago de los derechos generados por el presente trámite, por cada predio solicitado.\nXIII. Anuencia para construcción de ductos o sembrado de postes para servicios digitales, estos se otorgan en calles legalmente constituidas del municipio o en Desarrollos Inmobiliarios municipalizados, la empresa deberá presentar:\na. Identificación oficial, en caso de ser persona física o Copia del Acta Constitutiva, en caso de ser persona moral;\nb. Domicilio Fiscal y Registro Federal de Contribuyentes;\nc. Concesión de la Secretaría de Comunicaciones y Transporte, para la Explotación del Servicio de Telecomunicaciones;\nd. Documento con el cual acredite la personalidad con la que comparece a tramitar;\ne. Memoria descriptiva del proyecto, con firma autógrafa del PCM que fungirá como responsable;\nf. Copia del presupuesto de obra;\ng. Oficios de aprobación, con sus respectivos planos revisados, de los prestadores de servicios, tanto públicos y privados (telecomunicaciones, electricidad, agua potable o servicio similar), cuya infraestructura pudiera resultar afectada con motivo del proyecto que se pretende ejecutar;\nh. Oficios de la Dirección de Servicios Públicos Municipales y de la Dirección de Obras públicas en los que se manifieste no existe inconveniente alguno de ambas dependencias respecto del proyecto;\n\ni. Juego de cinco planos, con firma autógrafa del PCM, cuyas dimensiones sean de 60x90cms, en donde figure, para cada zona o sector, la ruta de los postes y su propuesta de ubicación, debiéndose considerar para esto último lo siguiente:\n1. No se podrá obstaculizar de modo alguno el acceso a predios existentes, bloquear las rampas de cualquier tipo, dañar los árboles que se encuentren en vía pública, afectar el mobiliario urbano existente, reducir el ancho mínimo de banqueta para el libre desplazamiento de personas con discapacidad, afectar los sistemas de drenaje pluvial.\n2. Los postes necesariamente deberán quedar en el borde exterior de las banquetas, si las hubiera, o junto al límite virtual de éstas con el espacio destinado para el arroyo vehicular, si físicamente no existieran, considerando un ancho mínimo de 1.50 metros. Esta circunstancia, desde luego, será objeto de una especial revisión y, en su caso, aprobación, dependiendo de las circunstancias, características, dimensiones y geometría que presentará la vialidad de que se trate.\nj. Carta Compromiso en el que se estipule que, al momento de emitirse la respuesta relativa a la Factibilidad, se pagarán los Derechos a que se refiere el inciso g) de la Fracción II del Artículo 76 de la Ley de Hacienda del Municipio de Mérida. Esto corresponde exclusivamente a la factibilidad, debido a que, para la construcción, primero debe estar autorizado el uso de la vía pública por el Cabildo y posteriormente podrá esta Dirección emitir el permiso de construcción correspondiente;\nk. Entrega de una Fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público,\nl. Y todos los demás que podrán requerirse dependiendo de la dirección o ruta que atraviese las líneas de los servicios a instalarse.\n\nXIV. Constancia de Cédula Urbana\n\nLa Cédula Urbana es un documento de carácter oficial emitido por la DIRECCIÓN la cual contiene información escrita sobre la vocación de un predio o tablaje, en la cual se describe las vialidades de influencia y zonificación que acreditan los usos y destinos del suelo y su compatibilidad, de acuerdo a lo establecido en el Programa Municipal de Desarrollo Urbano vigente.\n\nUna Cédula Urbana será vigente en tanto no se modifique el Programa Municipal de Desarrollo Urbano vigente que originó la información proporcionada.\n\nPara la solicitud y obtención de una Cédula Urbana es necesario cumplir con los siguientes requisitos:\n\na) Llenar y presentar el formato de solicitud que a efecto emita la DIRECCIÓN indicando el folio catastral del predio, y\n\nb) Realizar el pago de derechos correspondiente ante la Dirección de Finanzas y Tesorería del Municipio de Mérida.\n\nLos trámites y servicios a que se hace referencia en el presente artículo, podrán realizarse en línea a través de medios electrónicos en el Portal que sea habilitado para tal efecto, teniendo como medio de autentificación la E.firma emitida por el Servicio de Administración Tributaria o bien, de forma presencial a través de la Ventanilla Única Municipal u oficinas receptoras que se dispongan para tal efecto.\n\nXV. Modificación de proyecto:\n\na. 2 copias del plano del proyecto actualizado, cuando la modificación implique cambio de esquema y distribución, aumento de niveles, ocupación o cambio de áreas verdes o actualizaciones similares, firmado por el PCM.\nb. Estar al corriente en el impuesto predial.\nc. Modificación de memorias, cuando sea diferente a vivienda unifamiliar o multifamiliar horizontal, y represente una modificación de su estructura, dotación o disposición de aguas.\nXVI. Actualización de construcción.\n\nApartado XV adicionado GM 29-12-2025\n\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Carta aceptación de responsabilidad de la obra, firmada por el propietario, en el formato oficial establecido por la Dirección.\n4. Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\n5. Planta final de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno y pendientes y descargas pluviales.\n6. Planta(s) arquitectónica(s) final(es) de levantamiento, debidamente acotadas, en caso de ampliación.\n7. Planta(s) arquitectónica(s) final(es) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\n8. Fachadas o elevaciones finales con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas.\n9. 2 cortes representativos que contengan en alguno de ellos secciones finales de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y con referencias de niveles.\n10. Ubicación del sistema de tratamiento de aguas residuales y cisterna.\n11. Archivo digital del plano del proyecto.\nb. Específicos:\n\n1. Memoria(s) final(es) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n2. Resolutivo Favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nApartado XVI adicionado GM 29-12-2025\n\nEn caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con el trámite de Actualización, se deberá contar con las autorizaciones o la documentación necesaria que determine la legislación estatal o federal según corresponda para cada caso concreto.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con la actualización de las edificaciones o instalaciones que se encuentren terminadas, estas deberán haber mantenido su misma configuración y uso de manera ininterrumpida por un período comprobable de mínimo de cinco años, siempre que cumplan con los requisitos establecidos en el presente artículo.\n\nPárrafo adicionado GM 29-12-2025"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-AGS-CFAGS-ART51-v2025.12.26",
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r023453",
+    "MX-AGS-CFAGS-ART40-v2025.12.26",
+    "MX-AGS-CFAGS-ART53-v2025.12.26"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-AGS-CFAGS-ART51-v2025.12.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 13.875,
+   "total_s": 73.04700000002049,
+   "request_id": "97131391-f223-49c5-8989-5f13f4e36835",
+   "error": null,
+   "query": "¿En cuánto tiempo prescriben los créditos fiscales?",
+   "answer": "En el ámbito federal, el crédito fiscal se extingue por prescripción en el término de cinco años [cite: MX-FED-CFF-ART146-v2026.04.09r023453]. El plazo para que se configure la prescripción no podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido, sin computar los periodos en los que se encuentre suspendido [cite: MX-FED-CFF-ART146-v2026.04.09r023453].\n\nEn el Estado de Aguascalientes, los créditos fiscales prescriben en el término de cinco años [cite: MX-AGS-CFAGS-ART51-v2025.12.26]. En este mismo plazo se extingue por prescripción el derecho de los particulares para solicitar la devolución de las cantidades pagadas indebidamente [cite: MX-AGS-CFAGS-ART51-v2025.12.26].\n\n[análisis propio] Es importante considerar que el cómputo del plazo depende de si el crédito ya es exigible o si se han presentado actos que interrumpan o suspendan dicho término.",
+   "char_precision": 0.059042611457991015,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CFF-ART146-v2026.04.09r023453": [
+     "Artículo 146. El crédito fiscal se extingue por prescripción en el término de cinco años.\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consuma la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor.\n\nCuando se suspenda el procedimiento administrativo de ejecución en los términos del artículo 144 de este Código, también se suspenderá el plazo de la prescripción.\n\nAsimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal.\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo.\n\nLa declaratoria de prescripción de los créditos fiscales podrá realizarse de oficio por la autoridad recaudadora o a petición del contribuyente.\n\nLos plazos establecidos en este artículo no afectarán la implementación de los acuerdos alcanzados como resultado de los procedimientos de resolución de controversias previstos en los tratados para evitar la doble tributación de los que México es parte."
+    ],
+    "MX-AGS-CFAGS-ART51-v2025.12.26": [
+     "ARTICULO 51.- Los créditos fiscales prescriben en el término de cinco años. En el mismo plazo se extingue por prescripción el derecho de los particulares a solicitar la devolución de las cantidades pagadas indebidamente, que señala el artículo 100 de este Código. Este término se contará a partir del día en que el contribuyente efectuó el pago.\n\nLa prescripción del crédito fiscal produce la prescripción simultánea de los recargos y los gastos de ejecución.\n\nLa prescripción se inicia a partir de la fecha en que el crédito fue exigible."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-011",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QRO-CFQRO-ART46-v2026.12",
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r023453",
+    "MX-QRO-CFQRO-ART91-CAPUT-v2026.12",
+    "MX-QRO-CFQRO-ART33-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-QRO-CFQRO-ART46-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 12.202999999979511,
+   "total_s": 82.25,
+   "request_id": "584dd353-d9a2-42d6-89fc-af56bdc7f96f",
+   "error": null,
+   "query": "¿En cuánto tiempo prescriben los créditos fiscales?",
+   "answer": "Tanto en el ámbito federal como en el del Estado de Querétaro, el crédito fiscal se extingue por prescripción en un término de cinco años [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12]. El plazo para que se configure la prescripción, incluyendo cuando este se haya interrumpido, no podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n\n[análisis propio] Es importante considerar que el plazo puede suspenderse por diversas causas, como la suspensión del procedimiento administrativo de ejecución o cuando el contribuyente desocupe su domicilio fiscal sin presentar el aviso de cambio correspondiente o señale uno incorrecto.",
+   "char_precision": 0.2331952425497795,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CFF-ART146-v2026.04.09r023453": [
+     "Artículo 146. El crédito fiscal se extingue por prescripción en el término de cinco años.\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consuma la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor.\n\nCuando se suspenda el procedimiento administrativo de ejecución en los términos del artículo 144 de este Código, también se suspenderá el plazo de la prescripción.\n\nAsimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal.\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo.\n\nLa declaratoria de prescripción de los créditos fiscales podrá realizarse de oficio por la autoridad recaudadora o a petición del contribuyente.\n\nLos plazos establecidos en este artículo no afectarán la implementación de los acuerdos alcanzados como resultado de los procedimientos de resolución de controversias previstos en los tratados para evitar la doble tributación de los que México es parte."
+    ],
+    "MX-QRO-CFQRO-ART46-v2026.12": [
+     "Artículo 46. El crédito fiscal se extingue por prescripción en el término de cinco años. (Ref. P. O. No. 77, 20-XII-14)\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consume la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor. (Ref. P. O. No. 77, 20-XII-14)\n\nCuando se suspenda el procedimiento administrativo de ejecución, en los términos del artículo 143 de este Código, también se suspenderá el plazo de la prescripción. (Ref. P. O. No. 77, 20-XII-14)\n\nAsimismo, se suspenderá dicho plazo cuando el contribuyente hubiere desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal, hasta que se le localice. (Ref. P. O. No. 77, 20-XII-14)\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando éste se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo. (Adición P. O. No. 89, 19-XII-17)\n\nLa declaratoria de prescripción de los créditos fiscales deberá realizarse a petición del contribuyente. (Ref. P. O. No. 89, 19-XII-17)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CEMEX-ART246-v2026.06.03",
+    "MX-FED-LGIPE-ART251-v2026.06.02",
+    "MX-FED-CPEUM-ART116-FRACIV-INCJ-v2026.11",
+    "MX-MEX-CONSTMEX-ART12-P2-v2026.09.25",
+    "MX-FED-CPEUM-ART41-PARR1-FRACIV-v2026.11"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CEMEX-ART246-v2026.06.03"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 13.687999999965541,
+   "total_s": 79.42199999996228,
+   "request_id": "9949ac1b-fcea-4c5c-9265-f1595cdb9c1a",
+   "error": null,
+   "query": "¿Cuál es la duración máxima de las precampañas para la elección de Gobernador en el Estado de México?",
+   "answer": "La duración máxima de las precampañas para las elecciones de Gobernador en el Estado de México no podrá ser mayor a las dos terceras partes de la duración de las campañas [cite: MX-MEX-CEMEX-ART246-v2026.06.03]. Asimismo, las precampañas deberán concluirse antes del vigésimo quinto día anterior al del inicio del plazo para el registro de las candidaturas ante el órgano electoral respectivo [cite: MX-MEX-CEMEX-ART246-v2026.06.03].",
+   "char_precision": 0.07060200234039787,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CEMEX-ART246-v2026.06.03": [
+     "Artículo 246. La duración máxima de las precampañas para las elecciones de Gobernador, diputados e integrantes de los ayuntamientos no podrá ser mayor a las dos terceras partes de la duración de las campañas, y deberán de concluirse antes del vigésimo quinto día anterior al del inicio del plazo para el registro de las candidaturas ante el órgano electoral respectivo. Dentro de los plazos antes referidos, los partidos políticos podrán determinar libremente la duración de sus precampañas en los procesos internos de selección de candidatos."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-013",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CEZAC-ART13-v2026.12r021100",
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16",
+    "MX-FED-CPEUM-ART91-v2026.11",
+    "MX-ZAC-CEZAC-ART434-v2026.12r021100",
+    "MX-FED-CPEUM-ART116-FRACI-v2026.11"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 12.40600000001723,
+   "total_s": 99.81300000002375,
+   "request_id": "6ef5b7f0-01cc-457a-a1d8-85c651eb2c42",
+   "error": null,
+   "query": "¿Qué requisitos se necesitan para ser gobernador del estado?",
+   "answer": "Para ser Gobernador del Estado de Zacatecas se requiere: ser ciudadano(a) mexicano(a) en pleno ejercicio de sus derechos [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; ser persona nativa del Estado o tener ciudadanía zacatecana por declaración expresa de la Legislatura [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; tener residencia efectiva en el Estado por lo menos de cinco años inmediatamente anteriores al día de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; tener treinta años cumplidos el día de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no ser persona servidora pública cuando menos noventa días antes de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no estar en servicio activo en el Ejército Nacional, a menos que se separe del mismo seis meses antes de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no pertenecer al estado eclesiástico ni ser ministra o ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no haber sido condenada o condenado en juicio por delito infamante [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no estar cumpliendo una condena por violencia familiar, política o cualquier agresión de género en el ámbito privado o público [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; no estar cumpliendo una condena por delitos sexuales, contra la libertad sexual o la intimidad sexual [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]; y no estar inscrito o tener registro vigente como persona deudora alimentaria morosa que atente contra las obligaciones alimentarias, salvo que acredite estar al corriente del pago [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n\nAsimismo, existe una prohibición para quienes tengan o hayan tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato, unión de hecho, o parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad del Poder Ejecutivo del Estado [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].",
+   "char_precision": 0.34709193245778613,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16": [
+     "Artículo 75. Para ser Gobernadora o Gobernador del Estado se requiere:\n\nProemio reformado POG 16 de septiembre de 2026 (Decreto 370)\n\nI. Ser ciudadana mexicana o ciudadano mexicano en pleno ejercicio de sus derechos; Fracción reformada POG 16 de septiembre de 2026 (Decreto 370)\nII. Ser persona nativa del Estado o tener ciudadanía zacatecana por declaración expresa de la Legislatura;\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nIII. Tener residencia efectiva en el Estado por lo menos de cinco años inmediatamente anteriores al día de la elección.\n2. La residencia no se interrumpirá en el caso del desempeño de un cargo de elección popular o de naturaleza federal;\nIV. Tener treinta años cumplidos el día de la elección;\nV. No ser persona servidora pública cuando menos noventa días antes de la elección;\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nVI. No estar en servicio activo en el Ejército Nacional, a menos que se separe del mismo seis meses antes de la elección;\nVII. No haber sido condenada o condenado en juicio por delito infamante; Fracción reformada POG 16 de septiembre de 2026 (Decreto 370)\nVIII. No pertenecer al estado eclesiástico ni ser ministra o ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio en la forma y con la anticipación que establece la Ley Reglamentaria del Artículo 130 de la Constitución Política de los Estados Unidos Mexicanos;\n\nFracción reformada POG 24 de enero de 2026 (Decreto 187)\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nIX. No estar cumpliendo una condena por violencia familiar, política o cualquier agresión de género en el ámbito privado o público.\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319)\n\nX. No estar cumpliendo una condena por delitos sexuales, contra la libertad sexual o la intimidad sexual;\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319)\n\nXI. No estar inscrito o tener registro vigente como persona deudora alimentaria morosa que atente contra las obligaciones alimentarias, ya sea en el Estado de Zacatecas o en cualquier otra entidad, salvo que acredite estar al corriente del pago, y\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319) Fracción reformada POG 24 de enero de 2026 (Decreto 187)\n\nXII. No tener o haber tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato no relación de pareja, o parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad del Poder Ejecutivo del Estado.\n\nFracción adicionada POG 24 de enero de 2026 (Decreto 187)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-014",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550",
+    "MX-FED-CPEUM-ART91-v2026.11",
+    "MX-YUC-CONSTYUC-ART43TER-v2026.09.04r021550",
+    "MX-FED-CPEUM-ART116-FRACI-v2026.11",
+    "MX-YUC-CONSTYUC-ART47-v2026.09.04r021550"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 12.561999999976251,
+   "total_s": 88.70299999997951,
+   "request_id": "dc525bb8-d11b-4e99-b384-811106f3b4ea",
+   "error": null,
+   "query": "¿Qué requisitos se necesitan para ser gobernador del estado?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado de Yucatán se requiere cumplir con los siguientes requisitos:\n\nSer ciudadano mexicano por nacimiento y tener la calidad de ciudadano yucateco en el ejercicio de sus derechos [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]. En caso de no haber nacido en el Estado, se requiere tener residencia efectiva en él no menor de 5 años inmediatamente anteriores al día de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]. Asimismo, se debe contar con treinta años cumplidos el día de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n\nEs necesario estar inscrito en el Registro Federal de Electores y contar con Credencial para Votar vigente [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]. Además, se debe cumplir con lo dispuesto en la fracción I del artículo 116 de la Constitución Política de los Estados Unidos Mexicanos [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n\nExisten diversas prohibiciones, tales como: no ser ministro de culto religioso alguno, salvo que se haya separado definitivamente 5 años antes de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]; no estar en servicio activo en el Ejército o Guardia Nacional noventa días antes de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]; no ser deudor alimentario moroso [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550]; y no haber sido sentenciado con resolución firme por delitos intencionales que ameriten pena privativa de la libertad o actos de corrupción que ameriten inhabilitación [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].",
+   "char_precision": 0.4775091799265606,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550": [
+     "Artículo 46.- Para ser Gobernadora o Gobernador del Estado se requiere,\n\nademás de lo dispuesto en la fracción I del artículo 116 de la Constitución Política\n\nde los Estados Unidos Mexicanos:\n\nPárrafo reformado DO 13-03-2020\n\nI.- Ser ciudadano mexicano por nacimiento y tener además la calidad de\n\nciudadano yucateco en el ejercicio de sus derechos.\n\nII.- Haber nacido en el Estado y con vecindad no menor de un año\n\ninmediatamente anterior al día de la elección. La vecindad no se pierde por\n\ndesempeñar el cargo de Diputado Federal o Senador.\n\n Nota.- Esta Ley fue abrogada por el Código Electoral del Estado de Yucatán, contenida en el Decreto No. 58, publicado en el Diario Oficial del Gobierno del Estado de fecha 16 de diciembre de 1994.\n\nIII.- En caso de no haber nacido en el Estado, tener residencia efectiva en él\n\nno menor de 5 años inmediatamente anteriores al día de la elección.\n\nIV.- Tener treinta años cumplidos el día de la elección.\n\nV.- No ser ministro de culto religioso alguno, salvo que se haya separado\n\ndefinitivamente 5 años antes del día de la elección.\n\nVI.- No estar en servicio activo, en caso de pertenecer al Ejército o Guardia\n\nNacional, noventa días antes de la elección.\n\nVII.- No ser titular o encargado del despacho de alguna de las\n\ndependencias a que se refiere la Ley Orgánica de la Administración Pública del\n\nEstado, a menos que se separe de su puesto 90 días antes de la fecha de la\n\nelección;\n\nVIII.- No estar comprendido en alguna de las causas de incapacidad\n\nestablecidas en el artículo 53;\n\nIX.- No haber sido sentenciado con resolución firme de autoridad judicial\n\ncompetente, por la comisión de delito intencional, que amerite pena privativa de la\n\nlibertad; o por actos de corrupción que ameriten la inhabilitación para ocupar\n\ncargos públicos.\n\nFracción reformada DO 13-03-2020\n\nX.- No ser Magistrado del Tribunal Superior de Justicia, del Tribunal de\n\nDisciplina Judicial, del Tribunal de Justicia Administrativa o del Tribunal de los\n\nTrabajadores al Servicio del Estado y de los Municipios, integrante del Órgano de\n\nAdministración Judicial, Diputado local, Regidor o Síndico, a menos que se separe\n\nde su cargo ciento veinte días antes de la fecha de la elección;\n\nFracción reformada DO 04-07-2025\n\nXI.- No ser Magistrado o Secretario del Tribunal Electoral del Estado de\n\nYucatán, Consejero, Secretario Ejecutivo o sus equivalentes, de los órganos\n\nelectorales locales o nacionales, a menos que se separen de sus funciones 3 años\n\nantes de la fecha de la elección;\n\nXII.- No ser deudor alimentario moroso;\n\nFracción derogada D.O. 24-04-2006/ reformada DO 12-08-2022\n\nXIII.- No tener antecedentes penales por violencia familiar, delitos contra la\n\nintimidad personal, contra la imagen personal, violencia laboral contra las mujeres,\n\nviolencia obstétrica, violencia por parentesco, violencia institucional, hostigamiento\n\nsexual, acoso sexual, abuso sexual, estupro, violación o feminicidio, y\n\nFracción adicionada DO 12-08-2022\n\nXIV.- Estar inscrito en el Registro Federal de Electores y contar con\n\nCredencial para Votar vigente.\n\nFracción recorrida DO 12-08-2022"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-015",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833",
+    "MX-MEX-CEMEX-ART1-v2026.06.03",
+    "MX-MEX-CCMEX-ART8P76-P14-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART1P1-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART8P76-P1-v2026.11.09r015833"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 11.89000000001397,
+   "total_s": 55.64000000001397,
+   "request_id": "0bd9a61a-5c2f-4af8-a792-a3c88352b193",
+   "error": null,
+   "query": "¿Qué establece el artículo 2.1 del Código Civil del Estado de México?",
+   "answer": "El artículo 2.1 establece que la persona física es el ser humano desde que nace y es viable, hasta que muere; a quien se le atribuye capacidad de goce y de ejercicio [cite: MX-MEX-CCMEX-ART2P1-v2026.11.09r015833]. Asimismo, se determina que desde que es concebido se le tiene por persona para los efectos declarados por la ley [cite: MX-MEX-CCMEX-ART2P1-v2026.11.09r015833].\n\nRespecto a la viabilidad, se considera viable al ser humano que ha vivido veinticuatro horas posteriores a su nacimiento o es presentado vivo ante el Oficial del Registro Civil [cite: MX-MEX-CCMEX-ART2P1-v2026.11.09r015833].",
+   "char_precision": 0.054538320690557154,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833": [
+     "Artículo 2.1.- Persona física es el ser humano desde que nace y es viable, hasta que muere; a quien se le atribuye capacidad de goce y de ejercicio; y que desde que es concebido se le tiene por persona para los efectos declarados por la ley.\n\nEs viable el ser humano que ha vivido veinticuatro horas posteriores a su nacimiento o es presentado vivo ante el Oficial del Registro Civil.\n\nRestricciones a la personalidad"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-016",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-QRO-CPQRO-TRANS70-TERCERO-v2026.12r022304",
+    "MX-QRO-CPQRO-TRANS65-PRIMERO-v2026.12r022304",
+    "MX-QRO-CFQRO-TRANS17-QUINTO-FRACXL-v2026.12",
+    "MX-QRO-CFQRO-TRANS16-SEXTO-FRACXXVI-v2026.12",
+    "MX-QRO-CFQRO-TRANS17-QUINTO-FRACXXVI-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 12.89100000000326,
+   "total_s": 66.65700000000652,
+   "request_id": "f3e0ab6a-cb70-4838-a61f-2147b3311d37",
+   "error": null,
+   "query": "¿Qué dice la Ley de Movilidad del Estado de Querétaro sobre las fotomultas?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 1184.6
+}

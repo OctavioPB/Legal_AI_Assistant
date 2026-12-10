@@ -36,9 +36,68 @@ ROBOTS = {
     "https://www.congresobc.gob.mx/robots.txt", "https://congreso-gto.s3.amazonaws.com/robots.txt",
     "https://congresoweb.congresojal.gob.mx/robots.txt",
     "https://www.congresogto.gob.mx/robots.txt",  # ADR-066: Guanajuato's listing page
+    # ADR-095: Aguascalientes, State of Mexico, Querétaro, Zacatecas
+    "https://congresoags.gob.mx/robots.txt", "https://legislacion.edomex.gob.mx/robots.txt",
+    # ADR-096: Coahuila, Sinaloa (the Gaceta's file server on port 3001), Chiapas
+    "https://congresocoahuila.gob.mx/robots.txt", "https://gaceta.congresosinaloa.gob.mx:3001/robots.txt",
+    "https://www.congresochiapas.gob.mx/robots.txt",
+    "https://site.legislaturaqueretaro.gob.mx/robots.txt", "https://www.congresozac.gob.mx/robots.txt",
+    # ADR-097: Campeche and Guerrero publish fixed files
+    "https://legislacion.congresocam.gob.mx/robots.txt", "https://congresogro.gob.mx/robots.txt",
+    # ADR-098: Hidalgo and Tlaxcala publish fixed files
+    "https://www.congreso-hidalgo.gob.mx/robots.txt", "https://congresodetlaxcala.gob.mx/robots.txt",
 }  # fmt: skip
 GTO = BY_KEY["CC_GTO"]
-INBOX_ONLY = {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+# ADR-095: Baja California Sur (Word), Yucatán (prepared), Mérida and every new US source are inbox-only
+ADR095_INBOX = {
+    k for k in BY_KEY
+    if BY_KEY[k].inbox_only  # ADR-111: Baja California Sur is now followed (its Word files)
+    and (k.endswith(("_BCS", "_YUC", "_MER"))
+    or (k.startswith(("US_", "CA_", "TX_", "FL_")) and k not in ("CA_LABOR_CODE", "TX_LABOR_CODE", "FL_LABOR")))
+}  # fmt: skip
+# ADR-096: Sonora (a new file per version), Tamaulipas (Word), Tijuana and León, the texts prepared by a
+# declared rule or read from the PDF's text layer, and every new US source are inbox-only
+ADR096_INBOX = {
+    k for k in BY_KEY
+    if BY_KEY[k].inbox_only  # ADR-111: Tamaulipas is now followed (its Word files)
+    and (k.endswith(("_SON", "_TAMPS", "_TIJ", "_LEON"))
+         or k.startswith(("WA_", "IL_", "NM_"))
+         or (k.startswith("AZ_") and k != "AZ_LABOR"))
+} | {"CC_COAH", "CP_COAH", "CP_CHIS", "CF_CHIS", "CC_CHIS", "CPC_CHIS", "CONST_CHIS"}  # fmt: skip
+# ADR-097: Durango (prepared), Quintana Roo, Colima and Puebla (a new name per reform, or prepared) and
+# the two prepared Guerrero texts are inbox-only
+ADR097_INBOX = {k for k in BY_KEY if k.endswith(("_QROO", "_COL", "_PUE"))} | {
+    "CP_GRO",
+    "CE_GRO",
+}
+# ADR-098: Tabasco files each reform under its upload month
+# (ADR-111: six of the seven are now followed from the official laws page; the Civil Procedure Code is not on it)
+ADR098_INBOX = {k for k in BY_KEY if k.endswith("_TAB") and BY_KEY[k].inbox_only}
+# ADR-100: Morelos' texts need the declared `morelos` preparation
+# (ADR-111: Durango, Nayarit and Morelos now declare their preparation and are watched by URL)
+ADR100_INBOX = {k for k in BY_KEY if k.endswith("_CDMX")}
+# ADR-110: the new branches of BC, GTO, JAL, MICH and NL, Chihuahua and Veracruz: those without an official URL
+ADR110_INBOX = {
+    k
+    for k, d in BY_KEY.items()
+    if d.inbox_only
+    and k.endswith(("_NL", "_GTO", "_JAL", "_BC", "_MICH", "_CHIH", "_VER"))
+    and k not in {"CC_NL", "CC_BC", "CC_MICH", "CC_GTO", "CC_JAL", "CC_CHIH"}
+}
+# ADR-112: San Luis Potosí, brought through the inbox (its Congress does not answer)
+ADR112_INBOX = {k for k in BY_KEY if k.endswith("_SLP")}
+# ADR-114: a detect-only source is read through its listing (outcome ok), not "inbox"
+DETECT_ONLY = {k for k, d in BY_KEY.items() if d.detect_only}
+INBOX_ONLY = (
+    {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+    | ADR110_INBOX
+    | ADR112_INBOX
+    | ADR095_INBOX
+    | ADR096_INBOX
+    | ADR097_INBOX
+    | ADR098_INBOX
+    | ADR100_INBOX
+) - DETECT_ONLY
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
@@ -47,14 +106,24 @@ def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
         if d.fetch == "file" and d.source_url:
             routes[d.source_url] = FetchResult(200, b"", size=1000)
     routes[LEGINFO] = ok(LISTING)
-    routes[GTO.listing_url or ""] = ok(f'<a href="{GTO.source_url}">vigente</a>'.encode())
-    # ADR-069: Jalisco's codes list and Baja California's laws page with its codes postback
-    from tests.ingestion.test_listing import BC_CODES, BC_FORM_PAGE, JAL_PAGE
+    # ADR-066/069/111: every official listing page links the file each of its laws is held at; the
+    # Baja California page shows its codes only after the selector's postback
+    from tests.ingestion.test_listing import BC_FORM_PAGE
 
-    routes[BY_KEY["CC_JAL"].listing_url or ""] = ok(JAL_PAGE)
-    bc = BY_KEY["CC_BC"].listing_url or ""
-    routes[bc] = ok(BC_FORM_PAGE)
-    routes[f"POST {bc}"] = ok(BC_CODES)
+    pages: dict[str, list[str]] = {}
+    forms: set[str] = set()
+    for d in CORPUS:
+        if d.listing_url and d.source_url:
+            pages.setdefault(d.listing_url, []).append(d.source_url)
+            if d.listing_form:
+                forms.add(d.listing_url)
+    for url, links in pages.items():
+        body = "".join(f'<a href="{u}">vigente</a>' for u in links).encode()
+        if url in forms:
+            routes[url] = ok(BC_FORM_PAGE)
+            routes[f"POST {url}"] = ok(body)
+        else:
+            routes[url] = ok(body)
     routes[DIP.url] = ok(PAGE)
     routes[BY_ID["scjn"].url or ""] = ok(SCJN)
     routes[BY_ID["juego_corte"].url or ""] = ok(NEXOS)
@@ -98,10 +167,13 @@ def test_every_source_read_with_the_real_readers_and_nothing_else() -> None:
     laws = [c for c in f.calls if c[1] in {d.source_url for d in CORPUS if d.fetch == "file"}]
     assert all(c[0] == "HEAD" for c in laws), "a law is never downloaded by the canary"
     assert not any(c[0] == "GET" and c[1] == ZIP_URL for c in f.calls), "never the 1.2 GB archive"
-    # one request per source and method: Baja California's list is a GET plus its form's POST
-    per_url = [(c[0], c[1]) for c in f.calls if not c[1].endswith("/robots.txt")]
+    # one request per source and method; Baja California's page is read once per selector it is
+    # asked for (codes, constitution, laws: ADR-114), each a GET plus its form's POST
+    bc = BY_KEY["CC_BC"].listing_url
+    per_url = [(c[0], c[1]) for c in f.calls if not c[1].endswith("/robots.txt") and c[1] != bc]
     assert len(per_url) == len(set(per_url)), "one request per source"
-    assert [c[0] for c in f.calls if c[1] == BY_KEY["CC_BC"].listing_url] == ["GET", "POST"]
+    forms = {d.listing_form for d in CORPUS if d.listing_url == bc}
+    assert [c[0] for c in f.calls if c[1] == bc] == ["GET", "POST"] * len(forms)
     hosts = [c[1] for c in f.calls if c[1].endswith("/robots.txt")]
     assert len(hosts) == len(set(hosts)), "robots.txt once per host"
 
@@ -153,11 +225,11 @@ def test_the_report_puts_problems_first_and_counts_them() -> None:
         ).values()
     )
     text = report(checks, datetime(2026, 11, 18, 10, 23, tzinfo=UTC))
-    assert "**1 de 19 fuentes con problemas.**" in text
+    assert f"**1 de {len(CORPUS) + 4} fuentes con problemas.**" in text
     rows = [ln for ln in text.splitlines() if ln.startswith("| `")]
     assert rows[0].startswith("| `CPF`") and "bloqueada" in rows[0]
     clean = report(list(run(fetcher()).values()), datetime(2026, 11, 18, tzinfo=UTC))
-    assert "Las 19 fuentes responden y se leen bien." in clean
+    assert f"Las {len(CORPUS) + 4} fuentes responden y se leen bien." in clean
 
 
 def test_the_canary_speaks_with_the_watchers_user_agent() -> None:

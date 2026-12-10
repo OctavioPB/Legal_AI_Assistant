@@ -30,6 +30,20 @@
   A law it cannot name from the closed catalog is reported as not loaded / not identified, never guessed.
 - A catalog row may have no sources (Nevada, migration 0018: its official site refuses automated downloads,
   ADR-053). A session there is refused for lack of sources; nothing from another state is offered instead.
+  Mexico City's official sources refuse automation (the Consejería's robots.txt disallows the folder of its codes,
+  the Congress' host fails its TLS check; ADR-095, ADR-100). Since ADR-101 a person brought its Constitution and five
+  codes through the inbox: a CDMX session stacks them and federal law. Since ADR-114 the watcher reads the
+  Consejería's LISTING pages (robots.txt does not disallow them) and reports a different file; it never requests the PDFs.
+- Mérida (migration 0026, ADR-095) is the first municipality outside Nuevo León with sources: a Mérida session
+  stacks Mérida, Yucatán and the federation.
+- Tijuana and León (migration 0027, ADR-096) stack the same way (Tijuana + Baja California + federation; León +
+  Guanajuato + federation). Illinois, Washington and New Mexico are US state rows (0027). Guadalajara is a catalog
+  row with no municipal sources: a Guadalajara session sees Jalisco's and federal law only.
+- San Luis Potosí has sources since ADR-112 (a person brought its Constitution and six codes through the inbox). Oaxaca (ADR-110) and, before ADR-112, San Luis Potosí (ADR-097) had catalog rows and no sources: their Congress sites do not
+  answer (refused connections), and Oaxaca's only reachable copy (the Cámara de Diputados library) is a 1998
+  compilation, not law in force. A session there sees federal law only, so a question the federal codes also answer
+  (homicide, CPF) is answered from federal law, with ADR-054's notice. Veracruz has sources since ADR-110 (its site
+  answers again), as do Chihuahua and the remaining branches of BC, GTO, JAL, MICH and NL.
 - Matter scope (ADR-025) lives in the same predicate: a chunk that belongs to a matter is searched only by a
   session of that matter (`SessionContext.matter_id`, taken from the conversation, never from text). A firm
   document is filed under a catalog jurisdiction and stacks like any other source.

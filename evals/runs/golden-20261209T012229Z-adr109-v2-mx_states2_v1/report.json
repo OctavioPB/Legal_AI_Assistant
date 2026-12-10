@@ -1,0 +1,1215 @@
+{
+ "run_id": "golden-20261209T012229Z-adr109-v2-mx_states2_v1",
+ "ts": "20261209T012229Z",
+ "tag": "adr109-v2-mx_states2_v1",
+ "commit": "83ffb27",
+ "dirty": true,
+ "suite": "golden_mx_states2_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 16,
+ "n_by_category": {
+  "jurisdiction_isolation": 7,
+  "exact_identifier": 1,
+  "statutory_lookup": 7,
+  "refusal_required": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 16,
+   "recall_at_k": 0.9333,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.0667,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1609,
+   "char_recall_at_k": 0.9333,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 7,
+    "recall_at_k": 0.8571,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.1429,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1474,
+    "char_recall_at_k": 0.8571,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0545,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 7,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1896,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 14,
+    "n": 15,
+    "rate": 0.9333,
+    "lower": 0.6805,
+    "upper": 0.9983
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 1,
+    "n": 15,
+    "rate": 0.0667,
+    "lower": 0.0017,
+    "upper": 0.3195
+   },
+   "citation_precision": {
+    "k": 22,
+    "n": 22,
+    "rate": 1.0,
+    "lower": 0.8456,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 14,
+    "n": 14,
+    "rate": 1.0,
+    "lower": 0.7684,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 14,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2316
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 6,
+     "n": 7,
+     "rate": 0.8571,
+     "lower": 0.4213,
+     "upper": 0.9964
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 7,
+     "rate": 0.1429,
+     "lower": 0.0036,
+     "upper": 0.5787
+    },
+    "citation_precision": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lower": 0.6306,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "citation_precision": {
+     "k": 13,
+     "n": 13,
+     "rate": 1.0,
+     "lower": 0.7529,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 16,
+  "latency": {
+   "retrieval_p50": 9.17,
+   "retrieval_p95": 9.86,
+   "total_p50": 58.09,
+   "total_p95": 91.34
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge1-001",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-AGS-CPAGS-ART99-v2026.10.12",
+    "MX-AGS-CPAGS-ART97-v2026.10.12",
+    "MX-AGS-CPAGS-ART195-v2026.10.12",
+    "MX-AGS-CPAGS-ART98-v2026.10.12",
+    "MX-AGS-CPAGS-ART107-FRACX-v2026.10.12"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-AGS-CPAGS-ART97-v2026.10.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 10.03100000001723,
+   "total_s": 61.17099999997299,
+   "request_id": "4b2ec668-7f1f-47fd-971b-68ff12dafca0",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Aguascalientes el homicidio doloso?",
+   "answer": "El Homicidio Doloso consiste en privar de la vida a un ser humano por cualquier medio [cite: MX-AGS-CPAGS-ART97-v2026.10.12].",
+   "char_precision": 0.08659981768459435,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-AGS-CPAGS-ART97-v2026.10.12": [
+     "ARTÍCULO 97.- Homicidio Doloso. El Homicidio Doloso consiste en privar de la vida a un ser humano por cualquier medio.\n\n(REFORMADO, P.O. 23 DE SEPTIEMBRE DE 2024)\n\nAl responsable de Homicidio Doloso se le aplicarán de 25 a 35 años de prisión y de 25 a 250 días multa, y al pago total de la reparación de los daños y perjuicios ocasionados.\n\n(ADICIONADO, P.O. 21 DE AGOSTO DE 2017)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-002",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CPCMEX-LSEGUNDO-TSEXTO-CII-PARR1-v2021.05.14r021940",
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833",
+    "MX-MEX-CPCMEX-LQUINTO-TUNICO-CVII-PARR2-v2021.05.14r021940",
+    "MX-MEX-CCMEX-ART4P88-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART4P102-v2026.11.09r015833"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.797000000020489,
+   "total_s": 42.45400000002701,
+   "request_id": "46c08f7e-299e-4768-a0e1-0a7bc7bfc58e",
+   "error": null,
+   "query": "¿Qué clases de divorcio reconoce el Código Civil del Estado de México?",
+   "answer": "El divorcio se clasifica en incausado, voluntario, administrativo y notarial [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833]. Es incausado cuando cualquiera de los cónyuges lo solicita sin que exista necesidad de señalar la razón que lo motiva [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833]. Asimismo, es voluntario cuando se solicita de común acuerdo [cite: MX-MEX-CCMEX-ART4P89-v2026.11.09r015833].",
+   "char_precision": 0.15201654601861428,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CCMEX-ART4P89-v2026.11.09r015833": [
+     "Artículo 4.89. El divorcio se clasifica en incausado, voluntario, administrativo y notarial. Es incausado cuando cualquiera de los cónyuges lo solicita sin que exista necesidad de señalar la razón que lo motiva y es voluntario cuando se solicita de común acuerdo.\n\nDivorcio ante Notaría Pública"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-003",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QRO-CCQRO-ART96-v2026.12r020122",
+    "MX-QRO-CPCQRO-TRANS1-SEXTO-P3-v2026.12",
+    "MX-QRO-CCQRO-ART95-v2026.12r020122",
+    "MX-QRO-CCQRO-ART139BIS-v2026.12r020122",
+    "MX-QRO-CCQRO-ART153-v2026.12r020122"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-QRO-CCQRO-ART95-v2026.12r020122",
+    "MX-QRO-CCQRO-ART96-v2026.12r020122"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.85899999999674,
+   "total_s": 72.32799999997951,
+   "request_id": "47026cce-683d-40c4-92af-51cc4157cba8",
+   "error": null,
+   "query": "¿Qué deben presentar ante el Registro Civil quienes pretendan contraer matrimonio en Querétaro?",
+   "answer": "Las personas que pretendan contraer matrimonio deben presentar ante el Oficial del Registro Civil del domicilio de cualquiera de ellas una solicitud que contenga:\n* Nombres y apellidos, fecha y lugar de nacimiento, nacionalidad, ocupación y domicilio de ambos contrayentes; nombres y apellidos, nacionalidad, domicilio y parentesco con los contrayentes de dos testigos por cada persona que desee contraer matrimonio [cite: MX-QRO-CCQRO-ART95-v2026.12r020122].\n* La declaración de que no tienen impedimento legal para casarse [cite: MX-QRO-CCQRO-ART95-v2026.12r020122].\n* El régimen patrimonial al que se sujetará el matrimonio [cite: MX-QRO-CCQRO-ART95-v2026.12r020122].\n* La manifestación de que es su voluntad unirse en matrimonio, debiendo ir firmada por ambos contrayentes, salvo que no supieran o no pudieran hacerlo, caso en el que imprimirán sus huellas digitales, asentándose razón de ello [cite: MX-QRO-CCQRO-ART95-v2026.12r020122].\n\nAsimismo, al escrito se le debe acompañar lo siguiente [cite: MX-QRO-CCQRO-ART96-v2026.12r020122]:\n* Copia certificada del acta de nacimiento de ambos pretendientes [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* La constancia mediante la cual otorguen el consentimiento para que el matrimonio se celebre, de acuerdo a los supuestos previstos en el ordenamiento [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* La declaración de dos testigos mayores de edad, por cada uno de los pretendientes que los conozcan y les conste que no tienen impedimento legal para casarse [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* En su caso, copia certificada del acta de divorcio o de defunción [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Un certificado suscrito por un médico legalmente autorizado para ejercer la profesión, que asegure que los pretendientes no padecen enfermedad venérea, infecto-contagiosa, crónica o incurable que sean hereditarias [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* El convenio que los pretendientes celebren en relación a los bienes y que deba expresar con toda claridad, si el matrimonio se pretende contraer bajo régimen de sociedad conyugal o de separación de bienes [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Copia de la dispensa de impedimento, si los hubo [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].\n* Constancia expedida por el Director del Registro Civil del Estado de Querétaro, donde se acredite haber asistido a las asesorías en materia de violencia familiar, derechos y obligaciones del matrimonio y de los hijos, impartida por dicha institución [cite: MX-QRO-CCQRO-ART96-v2026.12r020122].",
+   "char_precision": 0.1709268726383641,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-QRO-CCQRO-ART95-v2026.12r020122": [
+     "Artículo 95. Las personas que pretendan contraer matrimonio presentarán al Oficial del Registro Civil del domicilio de cualquiera de ellas, una solicitud en la que se exprese:\n\nI. Nombres y apellidos, fecha y lugar de nacimiento, nacionalidad, ocupación y domicilio de ambos contrayentes; nombres y apellidos, nacionalidad, domicilio y parentesco con los contrayentes de dos testigos por cada persona que desee contraer matrimonio;\nII. Que no tienen impedimento legal para casarse;\n\nIII. El régimen patrimonial a que se sujetará el matrimonio; y\n\nIV. Que es su voluntad unirse en matrimonio. Esta solicitud deberá ir firmada por ambos contrayentes, salvo que no supieran o no pudieran hacerlo, caso en el que imprimirán sus huellas digitales, asentándose razón de ello."
+    ],
+    "MX-QRO-CCQRO-ART96-v2026.12r020122": [
+     "Artículo 96. Al escrito a que se refiere el artículo anterior se acompañará:\n\nI. Copia certificada del acta de nacimiento de ambos pretendientes;\nII. La constancia mediante la cual otorguen el consentimiento para que el matrimonio se celebre, de acuerdo a los supuestos previstos en este ordenamiento;\n\nIII. La declaración de dos testigos mayores de edad, por cada uno de los pretendientes que los conozcan y les conste que no tienen impedimento legal para casarse;\n\nIV. En su caso, copia certificada del acta de divorcio o de defunción;\n\nV. Un certificado suscrito por un médico legalmente autorizado para ejercer la profesión, que asegure que los pretendientes no padecen enfermedad venérea, infecto-contagiosa, crónica o incurable que sean hereditarias;\nVI. El convenio que los pretendientes celebren en relación a los bienes y que deba expresar con toda claridad, si el matrimonio se pretende contraer bajo régimen de sociedad conyugal o de separación de bienes. No podrá dejar de presentarse este convenio bajo ningún pretexto y el Oficial del Registro Civil está obligado a asesorar a los pretendientes, para su redacción; (Fe de erratas según oficio SSP/514/18/LIX emitido por el Presidente de la Mesa Directiva de la LIX Legislatura del Estado de Querétaro, publicado en el P. O. No. 92, 17-X-18)\nVII. Copia de la dispensa de impedimento, si los hubo.\nVIII. Constancia expedida por el Director del Registro Civil del Estado de Querétaro, donde se acredite haber asistido a las asesorías en materia de violencia familiar, derechos y obligaciones del matrimonio y de los hijos, impartida por dicha institución. (Adición P. O. No. 20, 1-IV-11)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-004",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BCS-CONSTBCS-ART26-v2026.09.08",
+    "MX-BCS-CCBCS-ART447-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART156-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART270-FRACII-P10-v2026.09.08r015011",
+    "MX-BCS-CCBCS-ART39-v2026.09.08r015011"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 9.39000000001397,
+   "total_s": 58.09299999999348,
+   "request_id": "552305cc-6a44-4780-9f73-a3aa0bd3f27f",
+   "error": null,
+   "query": "¿Qué edad deben tener los contrayentes para casarse en Baja California Sur?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-005",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158",
+    "MX-ZAC-CFAMZAC-ART260-v2026.08.22r021158",
+    "MX-FED-CCF-ART303-v2025.11.14r224727",
+    "MX-FED-CCF-ART304-v2025.11.14r224727",
+    "MX-ZAC-CCZAC-ART571-v2026.07.18r020614"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.344000000040978,
+   "total_s": 42.625,
+   "request_id": "a8e04fea-2dd5-44f9-8266-afefd333755e",
+   "error": null,
+   "query": "¿Quiénes están obligados a dar alimentos a los hijos en Zacatecas?",
+   "answer": "Los padres están obligados a dar alimentos a sus hijos [cite: MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158]. A falta o por imposibilidad de los padres, la obligación recae en los demás ascendientes por ambas líneas que estuvieren más próximos en grado [cite: MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158].",
+   "char_precision": 0.11563517915309446,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-ZAC-CFAMZAC-ART259-v2026.08.22r021158": [
+     "ARTÍCULO 259\n\nLos padres están obligados a dar alimentos a sus hijos. A falta o por imposibilidad de los padres, la obligación recae en los demás ascendientes por ambas líneas que estuvieren más próximas en grado."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-YUC-CPYUC-ART388-v2026.10.19r022433",
+    "MX-YUC-CPYUC-ART373-v2026.10.19r022433"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.14100000000326,
+   "total_s": 42.5,
+   "request_id": "5ab6e3bc-26c4-4e8e-9cea-c688de586dcc",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "En el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].\n\nEn el Estado de Yucatán, por el responsable de cualquier homicidio simple se le impondrán de diez a quince años de prisión [cite: MX-YUC-CPYUC-ART372-v2026.10.19r022433].",
+   "char_precision": 0.05572597137014315,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ],
+    "MX-YUC-CPYUC-ART372-v2026.10.19r022433": [
+     "Artículo 372.- El responsable de cualquier homicidio simple se le impondrán de diez a quince años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618",
+    "MX-BCS-CPBCS-ART136-v2026.10.10r021618",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-BCS-CPBCS-ART132-v2026.10.10r021618"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.297000000020489,
+   "total_s": 41.20400000002701,
+   "request_id": "b2418635-0e1d-4380-8a2f-2781ddcfac23",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "En el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].\n\nEn el Estado de Baja California Sur, a quien prive de la vida a otra persona se le impondrán de doce a veinte años de prisión [cite: MX-BCS-CPBCS-ART128-v2026.10.10r021618].",
+   "char_precision": 0.0470679012345679,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ],
+    "MX-BCS-CPBCS-ART128-v2026.10.10r021618": [
+     "Artículo 128. Homicidio simple. A quien prive de la vida a otra persona, se le impondrán de doce a veinte años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450",
+    "MX-ZAC-CPZAC-ART302-v2026.09.16r022450",
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-FED-CPF-ART308-v2026.11.13r022052",
+    "MX-ZAC-CPZAC-ART298-v2026.09.16r022450"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CPF-ART307-v2026.11.13r022052",
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.561999999976251,
+   "total_s": 42.17099999997299,
+   "request_id": "a99b1fd6-d5d9-4596-839c-60ced431bbfc",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple?",
+   "answer": "En el ámbito federal, al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial se le impondrán de doce a veinticuatro años de prisión [cite: MX-FED-CPF-ART307-v2026.11.13r022052].\n\nEn el Estado de Zacatecas, para el homicidio simple intencional que no tenga señalada una sanción especial, la pena es de ocho a veinte años de prisión y multa de doscientas a trescientas cuotas [cite: MX-ZAC-CPZAC-ART297-v2026.09.16r022450].",
+   "char_precision": 0.1077041011881947,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CPF-ART307-v2026.11.13r022052": [
+     "Artículo 307.- Al responsable de cualquier homicidio simple intencional que no tenga prevista una sanción especial en este Código, se le impondrán de doce a veinticuatro años de prisión.\n\nArtículo reformado DOF 05-01-1955, 17-05-1999"
+    ],
+    "MX-ZAC-CPZAC-ART297-v2026.09.16r022450": [
+     "Artículo 297.- Al responsable de cualquier homicidio simple intencional que no tenga señalada una sanción especial en este Código, se le impondrán de ocho a veinte años de prisión y multa de doscientas a trescientas cuotas.\n\nArtículo reformado POG 4 de agosto de 2012 (Decreto 414)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-009",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MER-RCONSTMER-ART31-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACII-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29",
+    "MX-MER-RCONSTMER-ART25-v2025.12.29",
+    "MX-MER-RCONSTMER-ART29-PARR1-CAPUT-v2025.12.29"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.219000000040978,
+   "total_s": 93.73500000004424,
+   "request_id": "6b48c979-e9ad-4df2-a5aa-b9876d71f867",
+   "error": null,
+   "query": "¿Qué requisitos hay para obtener una licencia de construcción de más de 45 metros cuadrados en Mérida?",
+   "answer": "Para obtener una Licencia para Construcción para una superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta, y bardas con una altura mayor de 2.50 metros, se requiere lo siguiente:\n\n*   Presentar 5 juegos de planos legibles en tamaño doble carta o mayor, según la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya: [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Ubicación del sistema de tratamiento de aguas residuales y cisterna [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Memoria(s) de cálculo en los casos que indica el Artículo 12 [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n    *   Archivo digital en AutoCAD 2010 en formato dwg [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n*   Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n*   Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n*   Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n*   En caso de uso diferente a vivienda, contar con la Licencia de Uso de Suelo para el trámite de la Licencia de Construcción vigente [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29]\n\n[análisis propio] Adicionalmente, si la construcción es diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria [cite: MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29].",
+   "char_precision": 0.43595667870036103,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MER-RCONSTMER-ART29-PARR1-FRACIII-v2025.12.29": [
+     "III. Licencia para Construcción para superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta y bardas con una altura mayor de 2.50 metros:\n\nPara estas construcciones, con excepción de la fracción II inciso a numeral 3 de este artículo, se aplicarán todos los incisos de la fracción anterior; y además lo siguiente:\n\n1. Se presentarán 5 juegos de planos legibles en tamaño doble carta o mayor, según se requiera por la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya:\na. Básicos:\na) Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\nb) Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales.\nc) Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación.\nd) Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\ne) Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas.\nf) 2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles.\ng) Ubicación del sistema de tratamiento de aguas residuales y cisterna.\nh) Memoria(s) de cálculo en los casos que indica el Artículo 12.\ni) Archivo digital en AutoCAD 2010 en formato dwg.\n1. Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nb. Específicos:\n2. Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n3. Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nInciso reformado GM 29-12-2025\n\n4. En caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente. 5. Cuando se trate de una construcción diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana, relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria. En las Zonas 2, 3 y 4, se estará a lo establecido en el PROGRAMA. En todos los casos, será necesario tramitar la Licencia de Urbanización en vialidad existente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.",
+     "Artículo 29. La solicitud de Licencia, Constancia o Autorización deberá ser suscrita por el propietario o poseedor y deberá incluir la responsiva de un PCM a excepción de los casos señalados en el Artículo 31 de este REGLAMENTO, y de los RESPONSABLES POR ESPECIALIDAD en su caso. La solicitud deberá ser presentada en las formas que expida la DIRECCIÓN, cumpliendo con los requisitos siguientes:\n\nI. Factibilidad de Uso del Suelo:\n\nUSO DEL SUELO\n\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Realizar el pago de derechos correspondientes\n1. Copia de solicitud realizada ante el Departamento de Espectáculos (en el caso de instalación temporal de circo, ferias o ruedos taurinos).\nb. Específicos:\nII. Licencia de Uso de Suelo para el trámite de la Licencia de Funcionamiento Municipal\n1. Llenar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Una copia del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local. En caso de compartir el predio con otro(s) uso(s) y / o casa habitación, el plano de conjunto donde se ubique el uso solicitado.\n5. Fotografías interiores y exteriores del PREDIO o INMUEBLE, que demuestren que se encuentra habilitado para albergar el uso solicitado.\n6. Memoria descriptiva indicando las actividades a realizar en el PREDIO o INMUEBLE.\n1. Autorizaciones en materia de seguridad humana emitidas por la Secretaria de Seguridad Pública y/o la Unidad de Protección Civil, que corresponda, según aplique para el uso solicitado.\nb. Específicos:\n\n2. Autorización en materia vial emitida por la SSP o Policía Municipal en el ámbito de su competencia según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n3. Cuando se trate de un giro de venta de bebidas alcohólicas, deberá acreditar el cumplimiento de los requisitos establecidos en el reglamento municipal correspondiente.\n4. Presentar carta responsiva expedida por el PCM en conjunto con el responsable por especialidad, en los casos que aplique, con el fin de acreditar el cumplimiento de las disposiciones en materia de emisiones de ruido.\n5. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el responsable por especialidad en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\nIII. Licencia de Uso del Suelo para el trámite de la Licencia para Construcción:\n1. Llenar y presentar el formato de solicitud\na. Básicos:\n2. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\n3. Estar al corriente en el pago del Impuesto predial.\n4. Fotografías interiores y exteriores del PREDIO o INMUEBLE.\n5. Memoria descriptiva indicando las actividades a realizar en el PREDIO.\n1. Factibilidad Urbano Ambiental o documento que corresponda en los casos establecidos en el PROGRAMA vigente.\nb. Específicos:\n2. Se deroga.\n\nDerogado GM 29-12-2025\n\n3. Para giros especiales, de alto impacto o mayores a 5000 metros cuadrados de construcción, dos copias del plano arquitectónico del proyecto debidamente acotado o a escala, amueblado e indicando los nombres de cada área o local.\nIV. Renovación de la Licencia de Uso de Suelo:\na. Estar al corriente del impuesto predial.\nb. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para los casos de modificación que dieron origen a la expedición de la licencia original\n\nApartado IV adicionado GM 29-12-2025\n\nLICENCIAS PARA CONSTRUCCIÓN\n\nI. Licencia de Demolición o Desmantelamiento:\na. Básicos:\n\n1. Escrito firmado por el Propietario y/ posesionario legal, que describa los trabajos a realizar, indicando el área a demoler, los mecanismos a utilizar y el tiempo que durará la demolición. En caso de NO ser propietario, deberá presentar anuencia del mismo o acreditar mediante escritura o convenio correspondiente la autorización otorgada por el propietario del predio para la realización de dichos trabajos.\n2. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión para casa habitación o, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción Municipal o de Funcionamiento Municipal vigentes, cuando el uso sea distinto a casa habitación.\n3. Estar al corriente en el pago del impuesto predial.\n4. Croquis del estado actual, indicando el área a demoler; si se trata de edificaciones mayores a 2 niveles, el croquis deberá contar con la firma de un PCM.\nb. Específicos:\n\nInciso reformado GM 29-12-2025\n\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica. En caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\nII. Licencia para Construcción para una superficie cubierta no mayor a 45.00 metros cuadrados en planta baja y bardas no mayores de 2.50 metros de altura:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Dos croquis en tamaño carta o doble carta según se requiera por la magnitud del proyecto, con medidas y escalas. Se podrá utilizar la chepina actualizada por el Catastro para señalar la ampliación de la construcción a realizar.\n1. La autorización del Instituto Nacional de Antropología e Historia local en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y en Zonas de Protección Arqueológica.\nb. Específicos:\n2. En caso de uso diferente a vivienda, copia de la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIII. Licencia para Construcción para superficie cubierta mayor de 45.00 metros cuadrados en planta baja y de cualquier superficie en planta alta y bardas con una altura mayor de 2.50 metros:\n\nPara estas construcciones, con excepción de la fracción II inciso a numeral 3 de este artículo, se aplicarán todos los incisos de la fracción anterior; y además lo siguiente:\n\n1. Se presentarán 5 juegos de planos legibles en tamaño doble carta o mayor, según se requiera por la magnitud del proyecto, con medidas, escalas y superficies de trabajos a realizar con firma de un PCM, que incluya:\na. Básicos:\na) Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\nb) Planta de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno, y pendientes y descargas pluviales.\nc) Planta(s) arquitectónica(s) de levantamiento debidamente acotadas, en caso de ampliación.\nd) Planta(s) arquitectónica(s) en escalas 1:50, 1:75, 1:100 o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\ne) Fachadas o elevaciones con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotadas.\nf) 2 cortes representativos que contengan en alguno de ellos, secciones de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100 o 1:125 debidamente acotados y con referencias de niveles.\ng) Ubicación del sistema de tratamiento de aguas residuales y cisterna.\nh) Memoria(s) de cálculo en los casos que indica el Artículo 12.\ni) Archivo digital en AutoCAD 2010 en formato dwg.\n1. Copia del oficio de autorización y del plano con sello original del Instituto Nacional de Antropología e Historia en caso de obras en PREDIOS o INMUEBLES ubicados en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nb. Específicos:\n2. Memoria(s) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n3. Resolutivo favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nInciso reformado GM 29-12-2025\n\n4. En caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente. 5. Cuando se trate de una construcción diferente a vivienda unifamiliar, de mediano o alto impacto y mayor a 2500 metros cuadrados de construcción y ubicada en la Zona 1 establecida en el PROGRAMA, deberá garantizar la infraestructura urbana, relativa a pavimento, banquetas, alumbrado público y agua potable; así como la conectividad vial necesaria. En las Zonas 2, 3 y 4, se estará a lo establecido en el PROGRAMA. En todos los casos, será necesario tramitar la Licencia de Urbanización en vialidad existente.\n\nEn caso de que el PREDIO O INMUEBLE, se encuentre dentro del ámbito de aplicación de la Declaratoria de Zonas de Patrimonio Cultural del Municipio de Mérida, el departamento correspondiente, solicitará el Dictamen favorable del Departamento de Patrimonio Cultural de la DIRECCIÓN.\n\nIV. Licencia para Construcción para Edificios que se destinen a Habitación Multifamiliar Vertical mayor a dos niveles, Comercio, Oficinas, Servicios, Equipamiento, Industria, Bodegas, Infraestructura, Actividades Primarias y Giros Especiales.\n\nPara estas construcciones se aplicarán, además de todos los incisos de la fracción anterior, lo siguiente:\n\n1. Memorias de diseño de todas las instalaciones necesarias para el correcto funcionamiento y seguridad de la construcción.\na. Básicos:\n2. Anexar el Análisis de Riesgo de conformidad con la legislación estatal en materia de protección civil para los casos que corresponda.\n\nInciso reformado GM 29-12-2025\n\n3. Anexar la Autorización del resolutivo favorable del manifiesto Impacto Ambiental de conformidad con la legislación estatal en materia de protección al medio ambiente para los casos que corresponda.\n\nInciso adicionado GM 29-12-2025\n\n4. Factibilidad de dotación de agua potable por el organismo operador o autoridad competente según corresponda.\n\nInciso adicionado GM 29-12-2025\n\n5. Factibilidad de energía eléctrica emitida por la Comisión Federal de Electricidad.\n\nInciso adicionado GM 29-12-2025\n\n6. Anexar cualquier otra documentación que determine la legislación estatal o federal vigente.\n\nInciso adicionado GM 29-12-2025\n\nb. Específicos: En caso de que se trate de una Estación de Servicio o Gasolinera, deberá presentar:\n1. Documento con la autorización federal emitida por la ASEA conforme a lo establecido en la NOM-005-ASEA-2016 y la NOM-01 SEDE 2012 o la que se encuentre vigente.\n2. Análisis de riesgo emitido por la autoridad competente en materia de Protección Civil, en cuyo contenido se constate la ausencia de riesgos no mitigables.\n3. Copia simple de la autorización y del proyecto aprobado por los terceros autorizados por la ASEA, para las evaluaciones de Estaciones de Servicio en su etapa de diseño, bajo la NOM005-ASEA-2016 o lo que señale la normatividad federal vigente, así como la manifestación\n\nsuscrita por el RESPONSABLE POR ESPECIALIDAD correspondiente y el PCM, de que dicha autorización fue emitida conforme a la normativa aplicable.\n\na. Básicos\nV. Licencia para construcción para torres de transmisión de medios de comunicación y servicios:\n1. Estar al corriente en el pago del Impuesto predial\n2. Copia de Licencia de uso del Suelo para el trámite de la Licencia de Construcción vigente.\n3. 5 copias del plano constructivo indicando su ubicación en el predio, con cuadro de referencia incluyendo datos del propietario, ubicación de la obra, y firma del PCM y de los RESPONSABLES POR ESPECIALIDAD en los casos que indica el artículo 12.\n4. Memoria de diseño estructural con firma de Responsable por Especialidad.\n5. Memoria de instalaciones con firma de Responsable por Especialidad.\n6. Póliza que ampare la responsabilidad civil y daños a terceros, misma que deberá permanecer vigente por todo el tiempo que dure la construcción y operación.\n7. Dictamen de Seguridad y Operación.\n1. Autorización de la Secretaría de Comunicaciones y Transporte o su similar;\nb. Específicos:\n2. Autorización de la autoridad competente en materia de aeronáutica civil, en su caso, y\n3. Copia certificada de la concesión correspondiente.\nVI. Licencia para construcción en terrenos en proceso de regularización del Régimen de Propiedad:\na. Todos los demás incisos de la fracción II o III del presente Artículo.\nb. Copia certificada de la Cesión Ejidal o del Proceso de Regularización del Régimen de Propiedad.\nVII. Constancia de Alineamiento:\na. Copia del testimonio de la escritura pública de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la legítima posesión.\nb. El PREDIO o INMUEBLE deberá estar delimitado en su colindancia con la vía pública.\nVIII. Constancia de Recepción de Sistema de Tratamiento de Aguas Residuales:\na. Copia de la Licencia para Construcción.\nb. Copia del plano autorizado. Para los casos en los que exista un sistema de alcantarillado o plantas de tratamiento, no se requerirá la presente Constancia.\nIX. Constancia de Terminación de Obra:\n1. 2 copias del plano autorizado.\na. Básicos:\nb. Específicos:\n1. Constancia de recepción de Sistema de Tratamiento de Aguas Residuales;\n2. Acreditar mediante carta responsiva el cumplimiento de los estudios y memorias presentados y autorizados en licencia de construcción firmada por el PCM en conjunto con\n\nEL RESPONSABLE POR ESPECIALIDAD, en su caso, así como el cumplimiento de las disposiciones en materia de emisiones de ruido.\n\n3. Cuando se trate de un giro de mediano o alto impacto, mayor a 100 metros cuadrados de superficie construida, deberá presentar un Dictamen de Seguridad y Operación suscrito por el PCM en conjunto con el RESPONSABLE POR ESPECIALIDAD en su caso, a fin de acreditar la seguridad de la construcción y la adecuada operación, para el uso solicitado.\n4. Haber realizado la Actualización o mejora ante la Dirección de Catastro.\n5. La bitácora electrónica deberá estar actualizada por el PCM.\nX. Licencia para la excavación de zanjas en la vía pública:\n\nLa constancia de terminación de obra parcial, podrá ser emitida por la DIRECCIÓN, siempre y cuando lo considere factible, previa evaluación del documento suscrito por el propietario, posesionario o representante legal en el cual solicite y justifique el motivo por el cual requiere dicha autorización.\n\na. Solicitud a la DIRECCIÓN indicando los trabajos a efectuar en la vía pública o espacios públicos, y la duración de los mismos.\nb. Memoria descriptiva de la obra a efectuar.\nc. Croquis de localización y ubicación de la obra.\nd. Copia del plano del proyecto de la obra, con la aprobación de los prestadores de servicios públicos (Junta de Agua Potable y Alcantarillado de Yucatán, Comisión Federal de Electricidad, Teléfonos de México, etc.).\ne. Entrega de una fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público.\nf. Entregar presupuesto de obra.\ng. La autorización del Instituto Nacional de Antropología e Historia en caso de obras que se realicen en la Zona de Monumentos Históricos y Zonas de Protección Arqueológica.\nXI. Autorización para la construcción de Sistema de Tratamiento de Aguas Residuales en obra existente:\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos\n2. Croquis o plano en planta ubicando en el terreno el perímetro de la construcción y la ubicación del Sistema de Tratamiento de Aguas Residuales.\n1. En caso de tratarse de fosa o tanques sépticos, el equipo deberá cumplir con la certificación correspondiente (NOM-006-CONAGUA1997 o la que esté vigente)\nb. Específicos:\n2. En caso de usos diferentes a vivienda individual, la capacidad deberá estar de acorde al volumen de descarga de agua, por lo que deberá estar firmado por un PCM o un responsable por especialidad.\n\n3. En caso de plantas de tratamiento, la calidad del agua efluente deberá cumplir con la Norma Oficial aplicable según el destino de la descarga, a través de una memoria firmada por un PCM o RESPONSABLE POR ESPECIALIDAD.\n\nXII. Anuencia de electrificación\n\nEs el documento que emite la DIRECCIÓN, a solicitud de la parte interesada y en el cual se informa si la infraestructura eléctrica que se pretende desarrollar se consolide en las vialidades propiedad del municipio. Su vigencia será el tiempo que dure la Administración Pública Municipal, a partir de su emisión. Para la obtención de la anuencia de electrificación, se deberá de cumplir con los siguientes requisitos:\n\na. Llenar y presentar el formato de solicitud\nb. Presentar el Anteproyecto de electrificación en el que se indique la manera en que se pretende abastecer de energía eléctrica al predio solicitado. (Ubicación de la infraestructura eléctrica existente y a desarrollar indicando las vialidades a utilizar)\nc. Presentar el oficio de la Comisión Federal de Electricidad en el que se solicita al propietario la anuencia por parte del Ayuntamiento de Mérida para proceder a suministrar el servicio de energía eléctrica.\nd. Factibilidad de Uso del Suelo vigente (únicamente para el giro de casa habitación), Licencia de Uso del Suelo o Licencia para Construcción vigentes (para giros diferentes a casa habitación). Anexar el comprobante de pago de los derechos generados por el presente trámite, por cada predio solicitado.\nXIII. Anuencia para construcción de ductos o sembrado de postes para servicios digitales, estos se otorgan en calles legalmente constituidas del municipio o en Desarrollos Inmobiliarios municipalizados, la empresa deberá presentar:\na. Identificación oficial, en caso de ser persona física o Copia del Acta Constitutiva, en caso de ser persona moral;\nb. Domicilio Fiscal y Registro Federal de Contribuyentes;\nc. Concesión de la Secretaría de Comunicaciones y Transporte, para la Explotación del Servicio de Telecomunicaciones;\nd. Documento con el cual acredite la personalidad con la que comparece a tramitar;\ne. Memoria descriptiva del proyecto, con firma autógrafa del PCM que fungirá como responsable;\nf. Copia del presupuesto de obra;\ng. Oficios de aprobación, con sus respectivos planos revisados, de los prestadores de servicios, tanto públicos y privados (telecomunicaciones, electricidad, agua potable o servicio similar), cuya infraestructura pudiera resultar afectada con motivo del proyecto que se pretende ejecutar;\nh. Oficios de la Dirección de Servicios Públicos Municipales y de la Dirección de Obras públicas en los que se manifieste no existe inconveniente alguno de ambas dependencias respecto del proyecto;\n\ni. Juego de cinco planos, con firma autógrafa del PCM, cuyas dimensiones sean de 60x90cms, en donde figure, para cada zona o sector, la ruta de los postes y su propuesta de ubicación, debiéndose considerar para esto último lo siguiente:\n1. No se podrá obstaculizar de modo alguno el acceso a predios existentes, bloquear las rampas de cualquier tipo, dañar los árboles que se encuentren en vía pública, afectar el mobiliario urbano existente, reducir el ancho mínimo de banqueta para el libre desplazamiento de personas con discapacidad, afectar los sistemas de drenaje pluvial.\n2. Los postes necesariamente deberán quedar en el borde exterior de las banquetas, si las hubiera, o junto al límite virtual de éstas con el espacio destinado para el arroyo vehicular, si físicamente no existieran, considerando un ancho mínimo de 1.50 metros. Esta circunstancia, desde luego, será objeto de una especial revisión y, en su caso, aprobación, dependiendo de las circunstancias, características, dimensiones y geometría que presentará la vialidad de que se trate.\nj. Carta Compromiso en el que se estipule que, al momento de emitirse la respuesta relativa a la Factibilidad, se pagarán los Derechos a que se refiere el inciso g) de la Fracción II del Artículo 76 de la Ley de Hacienda del Municipio de Mérida. Esto corresponde exclusivamente a la factibilidad, debido a que, para la construcción, primero debe estar autorizado el uso de la vía pública por el Cabildo y posteriormente podrá esta Dirección emitir el permiso de construcción correspondiente;\nk. Entrega de una Fianza por el 50% del monto de las obras de la afectación a la vía pública, para garantizar la reparación de las mismas; la fianza podrá entregarse en efectivo o a través de instrumento emitido por institución afianzadora legalmente constituida registrada y autorizada ante la Secretaría de Hacienda y Crédito Público,\nl. Y todos los demás que podrán requerirse dependiendo de la dirección o ruta que atraviese las líneas de los servicios a instalarse.\n\nXIV. Constancia de Cédula Urbana\n\nLa Cédula Urbana es un documento de carácter oficial emitido por la DIRECCIÓN la cual contiene información escrita sobre la vocación de un predio o tablaje, en la cual se describe las vialidades de influencia y zonificación que acreditan los usos y destinos del suelo y su compatibilidad, de acuerdo a lo establecido en el Programa Municipal de Desarrollo Urbano vigente.\n\nUna Cédula Urbana será vigente en tanto no se modifique el Programa Municipal de Desarrollo Urbano vigente que originó la información proporcionada.\n\nPara la solicitud y obtención de una Cédula Urbana es necesario cumplir con los siguientes requisitos:\n\na) Llenar y presentar el formato de solicitud que a efecto emita la DIRECCIÓN indicando el folio catastral del predio, y\n\nb) Realizar el pago de derechos correspondiente ante la Dirección de Finanzas y Tesorería del Municipio de Mérida.\n\nLos trámites y servicios a que se hace referencia en el presente artículo, podrán realizarse en línea a través de medios electrónicos en el Portal que sea habilitado para tal efecto, teniendo como medio de autentificación la E.firma emitida por el Servicio de Administración Tributaria o bien, de forma presencial a través de la Ventanilla Única Municipal u oficinas receptoras que se dispongan para tal efecto.\n\nXV. Modificación de proyecto:\n\na. 2 copias del plano del proyecto actualizado, cuando la modificación implique cambio de esquema y distribución, aumento de niveles, ocupación o cambio de áreas verdes o actualizaciones similares, firmado por el PCM.\nb. Estar al corriente en el impuesto predial.\nc. Modificación de memorias, cuando sea diferente a vivienda unifamiliar o multifamiliar horizontal, y represente una modificación de su estructura, dotación o disposición de aguas.\nXVI. Actualización de construcción.\n\nApartado XV adicionado GM 29-12-2025\n\n1. Copia del testimonio de la escritura de propiedad del PREDIO o INMUEBLE, o documento notariado que compruebe la posesión.\na. Básicos:\n2. Estar al corriente en el pago del Impuesto predial.\n3. Carta aceptación de responsabilidad de la obra, firmada por el propietario, en el formato oficial establecido por la Dirección.\n4. Planta de localización, ubicando el terreno en la zona con un radio de 250.00 metros.\n5. Planta final de conjunto acotada conforme al terreno acreditado, señalando la ubicación de la construcción en el terreno y pendientes y descargas pluviales.\n6. Planta(s) arquitectónica(s) final(es) de levantamiento, debidamente acotadas, en caso de ampliación.\n7. Planta(s) arquitectónica(s) final(es) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y referenciadas a ejes, indicando los nombres de cada área o local.\n8. Fachadas o elevaciones finales con vista a la vía pública o privada en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas.\n9. 2 cortes representativos que contengan en alguno de ellos secciones finales de baño(s) y escalera(s) en escalas 1:50, 1:75, 1:100, o 1:125, debidamente acotadas y con referencias de niveles.\n10. Ubicación del sistema de tratamiento de aguas residuales y cisterna.\n11. Archivo digital del plano del proyecto.\nb. Específicos:\n\n1. Memoria(s) final(es) de cálculo en los casos que indica el Artículo 12 de este REGLAMENTO.\n2. Resolutivo Favorable del estudio de impacto vial, según aplique para el uso solicitado, de acuerdo a lo señalado en el PROGRAMA.\n\nApartado XVI adicionado GM 29-12-2025\n\nEn caso de uso diferente a vivienda, contar con la Licencia de Uso del Suelo para el trámite de la Licencia de Construcción vigente.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con el trámite de Actualización, se deberá contar con las autorizaciones o la documentación necesaria que determine la legislación estatal o federal según corresponda para cada caso concreto.\n\nPárrafo adicionado GM 29-12-2025\n\nPara proceder con la actualización de las edificaciones o instalaciones que se encuentren terminadas, estas deberán haber mantenido su misma configuración y uso de manera ininterrumpida por un período comprobable de mínimo de cinco años, siempre que cumplan con los requisitos establecidos en el presente artículo.\n\nPárrafo adicionado GM 29-12-2025"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-AGS-CFAGS-ART51-v2025.12.26",
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r023453",
+    "MX-AGS-CFAGS-ART40-v2025.12.26",
+    "MX-AGS-CFAGS-ART53-v2025.12.26"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-AGS-CFAGS-ART51-v2025.12.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.202999999979511,
+   "total_s": 54.0,
+   "request_id": "653e5831-cf63-461a-aca4-3fca834930cb",
+   "error": null,
+   "query": "¿En cuánto tiempo prescriben los créditos fiscales?",
+   "answer": "En el ámbito federal, el crédito fiscal se extingue por prescripción en el término de cinco años [cite: MX-FED-CFF-ART146-v2026.04.09r023453]. El plazo para que se configure la prescripción no podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido, sin computar los periodos en los que se encuentre suspendido [cite: MX-FED-CFF-ART146-v2026.04.09r023453].\n\nEn el Estado de Aguascalientes, los créditos fiscales prescriben en el término de cinco años [cite: MX-AGS-CFAGS-ART51-v2025.12.26]. En este mismo plazo se extingue por prescripción el derecho de los particulares a solicitar la devolución de las cantidades pagadas indebidamente [cite: MX-AGS-CFAGS-ART51-v2025.12.26].",
+   "char_precision": 0.059042611457991015,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CFF-ART146-v2026.04.09r023453": [
+     "Artículo 146. El crédito fiscal se extingue por prescripción en el término de cinco años.\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consuma la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor.\n\nCuando se suspenda el procedimiento administrativo de ejecución en los términos del artículo 144 de este Código, también se suspenderá el plazo de la prescripción.\n\nAsimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal.\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo.\n\nLa declaratoria de prescripción de los créditos fiscales podrá realizarse de oficio por la autoridad recaudadora o a petición del contribuyente.\n\nLos plazos establecidos en este artículo no afectarán la implementación de los acuerdos alcanzados como resultado de los procedimientos de resolución de controversias previstos en los tratados para evitar la doble tributación de los que México es parte."
+    ],
+    "MX-AGS-CFAGS-ART51-v2025.12.26": [
+     "ARTICULO 51.- Los créditos fiscales prescriben en el término de cinco años. En el mismo plazo se extingue por prescripción el derecho de los particulares a solicitar la devolución de las cantidades pagadas indebidamente, que señala el artículo 100 de este Código. Este término se contará a partir del día en que el contribuyente efectuó el pago.\n\nLa prescripción del crédito fiscal produce la prescripción simultánea de los recargos y los gastos de ejecución.\n\nLa prescripción se inicia a partir de la fecha en que el crédito fue exigible."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-011",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QRO-CFQRO-ART46-v2026.12",
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r023453",
+    "MX-QRO-CFQRO-ART91-CAPUT-v2026.12",
+    "MX-QRO-CFQRO-ART33-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-FED-CFF-ART146-v2026.04.09r023453",
+    "MX-QRO-CFQRO-ART46-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.60899999999674,
+   "total_s": 61.60899999999674,
+   "request_id": "8f42f928-cec6-4bd3-b476-497ff8fcce6c",
+   "error": null,
+   "query": "¿En cuánto tiempo prescriben los créditos fiscales?",
+   "answer": "El término de prescripción para la extinción de un crédito fiscal es de cinco años [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n\nEl plazo para que se configure la prescripción tiene las siguientes reglas:\n* El término se inicia a partir de la fecha en que el pago pudo ser legalmente exigido [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n* El plazo no podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido, incluso cuando se haya interrumpido el término [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n* En dicho plazo de diez años no se computarán los periodos en los que el plazo se encontraba suspendido por las causas previstas en la ley [cite: MX-FED-CFF-ART146-v2026.04.09r023453 MX-QRO-CFQRO-ART46-v2026.12].\n\n[análisis propio] Es importante considerar que la interrupción o suspensión del plazo dependerá de las actuaciones de la autoridad o de las situaciones del contribuyente descritas en la normativa.",
+   "char_precision": 0.2331952425497795,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-FED-CFF-ART146-v2026.04.09r023453": [
+     "Artículo 146. El crédito fiscal se extingue por prescripción en el término de cinco años.\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consuma la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor.\n\nCuando se suspenda el procedimiento administrativo de ejecución en los términos del artículo 144 de este Código, también se suspenderá el plazo de la prescripción.\n\nAsimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal.\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo.\n\nLa declaratoria de prescripción de los créditos fiscales podrá realizarse de oficio por la autoridad recaudadora o a petición del contribuyente.\n\nLos plazos establecidos en este artículo no afectarán la implementación de los acuerdos alcanzados como resultado de los procedimientos de resolución de controversias previstos en los tratados para evitar la doble tributación de los que México es parte."
+    ],
+    "MX-QRO-CFQRO-ART46-v2026.12": [
+     "Artículo 46. El crédito fiscal se extingue por prescripción en el término de cinco años. (Ref. P. O. No. 77, 20-XII-14)\n\nEl término de la prescripción se inicia a partir de la fecha en que el pago pudo ser legalmente exigido y se podrá oponer como excepción en los recursos administrativos o a través del juicio contencioso administrativo. El término para que se consume la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito. Se considera gestión de cobro cualquier actuación de la autoridad dentro del procedimiento administrativo de ejecución, siempre que se haga del conocimiento del deudor. (Ref. P. O. No. 77, 20-XII-14)\n\nCuando se suspenda el procedimiento administrativo de ejecución, en los términos del artículo 143 de este Código, también se suspenderá el plazo de la prescripción. (Ref. P. O. No. 77, 20-XII-14)\n\nAsimismo, se suspenderá dicho plazo cuando el contribuyente hubiere desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal, hasta que se le localice. (Ref. P. O. No. 77, 20-XII-14)\n\nEl plazo para que se configure la prescripción, en ningún caso, incluyendo cuando éste se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo. (Adición P. O. No. 89, 19-XII-17)\n\nLa declaratoria de prescripción de los créditos fiscales deberá realizarse a petición del contribuyente. (Ref. P. O. No. 89, 19-XII-17)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CEMEX-ART246-v2026.06.03",
+    "MX-FED-LGIPE-ART251-v2026.06.02",
+    "MX-FED-CPEUM-ART116-FRACIV-INCJ-v2026.11",
+    "MX-MEX-CONSTMEX-ART12-P2-v2026.09.25",
+    "MX-FED-CPEUM-ART41-PARR1-FRACIV-v2026.11"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CEMEX-ART246-v2026.06.03",
+    "MX-MEX-CONSTMEX-ART12-P2-v2026.09.25"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.171999999962281,
+   "total_s": 61.07799999997951,
+   "request_id": "a8e85764-5bca-4d07-934f-cf6d4d180f03",
+   "error": null,
+   "query": "¿Cuál es la duración máxima de las precampañas para la elección de Gobernador en el Estado de México?",
+   "answer": "La duración máxima de las precampañas para las elecciones de Gobernador en el Estado de México no podrá ser mayor a las dos terceras partes de la duración de las campañas [cite: MX-MEX-CEMEX-ART246-v2026.06.03]. Asimismo, las precampañas no podrán durar más de las dos terceras partes de las respectivas campañas electorales [cite: MX-MEX-CONSTMEX-ART12-P2-v2026.09.25].",
+   "char_precision": 0.07060200234039787,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CEMEX-ART246-v2026.06.03": [
+     "Artículo 246. La duración máxima de las precampañas para las elecciones de Gobernador, diputados e integrantes de los ayuntamientos no podrá ser mayor a las dos terceras partes de la duración de las campañas, y deberán de concluirse antes del vigésimo quinto día anterior al del inicio del plazo para el registro de las candidaturas ante el órgano electoral respectivo. Dentro de los plazos antes referidos, los partidos políticos podrán determinar libremente la duración de sus precampañas en los procesos internos de selección de candidatos."
+    ],
+    "MX-MEX-CONSTMEX-ART12-P2-v2026.09.25": [
+     "Los partidos políticos, las candidatas y los candidatos independientes, en su caso, podrán acceder a la radio y a la televisión, conforme a lo dispuesto en el apartado B de la base III del artículo 41 de la Constitución Federal, los cuales en ningún momento podrán contratar o adquirir, por sí o por terceras personas, tiempos en cualquier modalidad de radio y televisión.\n\nPublicada en el Periódico Oficial \"Gaceta del Gobierno\" el 10, 14 y 17 de noviembre de 1917. Última reforma POGG 25 de septiembre de 2026.\n\nNinguna otra persona, física o jurídica colectiva, sea a título propio o por cuenta de terceros, podrá contratar propaganda en radio y televisión dirigida a influir en las preferencias electorales de las y los ciudadanos, ni a favor o en contra de partidos políticos o de candidatas y candidatos a cargos de elección popular.\n\nLa ley establecerá los plazos para la realización de los procesos partidistas de selección y postulación de candidatas y candidatos a cargos de elección popular, así como las reglas para el desarrollo de las precampañas. También establecerá los plazos para el desarrollo de las campañas electorales de los partidos políticos, de las candidatas y candidatos independientes.\n\nLa duración máxima de las campañas será de sesenta días para la elección de Gobernadora o Gobernador y de treinta y cinco días cuando se elijan Diputadas y Diputados locales o Ayuntamientos. Asimismo, las precampañas no podrán durar más de las dos terceras partes de las respectivas campañas electorales; la ley de la materia fijará los criterios para establecer los límites a las erogaciones de los partidos políticos en sus precampañas y campañas electorales, así como los montos máximos que tengan las aportaciones de los y las militantes y simpatizantes.\n\nLa violación a estas disposiciones por los partidos o cualquier otra persona física o moral, será sancionada conforme a la ley.\n\nLa propaganda política o electoral que realicen y difundan los partidos políticos, candidatas y candidatos deberán abstenerse de expresiones que calumnien a las personas o que contengan violencia política en razón de género.\n\nDesde el inicio de las campañas electorales y hasta la conclusión de la respectiva jornada electoral, deberá suspenderse la difusión en los medios de comunicación social toda propaganda gubernamental, tanto de las autoridades estatales, como municipales y cualquier otro ente público. Las únicas excepciones a lo anterior serán las campañas de información de las autoridades electorales, las relativas a servicios educativos y de salud o las necesarias para la protección civil en caso de emergencia.\n\nLa propaganda impresa deberá ser reciclable, preferentemente deberá elaborarse con materiales reciclados o biodegradables que no contengan sustancias tóxicas ni materiales que produzcan riesgos a la salud de las personas.\n\nLas infracciones a lo dispuesto en materia de propaganda electoral darán motivo a la imposición de sanciones en los términos que determine la ley. El Instituto Electoral del Estado de México impondrá las sanciones en el ámbito de su competencia mediante procedimientos ordinarios y especiales expeditos o, en su caso, solicitará a la autoridad competente la imposición de las mismas.\n\nEl Instituto Electoral del Estado de México y el Tribunal Electoral podrán ordenar la realización de recuentos de alguna o algunas casillas, siempre que ello no sea obstáculo para resolver dentro de los plazos establecidos en la ley, la que determinará los casos en que podrán realizarse recuentos totales o parciales en los ámbitos administrativo y jurisdiccional.\n\nLa ley determinará las faltas en materia electoral, estableciendo los procedimientos aplicables y las sanciones que deba imponerse.",
+     "Artículo 12.- Los partidos políticos son entidades de interés público con personalidad jurídica y patrimonio propio, con registro ante el Instituto Nacional Electoral y el Instituto Electoral del Estado de México, tienen como fin promover la participación del pueblo en la vida democrática, cumplir con el principio de paridad de género, contribuir a la integración de los órganos de representación política y como organizaciones de ciudadanas y ciudadanos, facilitarles el acceso al ejercicio del poder público, de acuerdo con los programas, principios e ideas que postulan y mediante el sufragio Publicada en el Periódico Oficial \"Gaceta del Gobierno\" el 10, 14 y 17 de noviembre de 1917. Última reforma POGG 25 de septiembre de 2026.\n\nuniversal, libre, secreto y directo, así como las reglas para garantizar la alternancia de género en las postulaciones para el cargo de Gobernador o Gobernadora, la paridad de género en las candidaturas a Diputaciones Locales e integrantes de los Ayuntamientos, y a los demás cargos de elección popular, así como contribuir a la erradicación de la violencia política en razón de género. Su participación en los procesos electorales estará determinada por la ley. Es derecho de los partidos políticos solicitar el registro de las candidatas y candidatos a cargos de elección popular. Solo las ciudadanas y ciudadanos podrán formar partidos políticos y afiliarse libre e individualmente a ellos, sin la intervención de organizaciones civiles, sociales o gremiales, nacionales o extranjeras, o con objeto social diferente a la creación de partidos y sin que medie afiliación corporativa.\n\nLas autoridades electorales solamente podrán intervenir en los asuntos internos de los partidos políticos en los términos que señalen ésta Constitución y la ley respectiva.\n\nEn los procesos electorales los partidos políticos tendrán derecho a postular candidatas y candidatos, formulas, planillas o listas, por sí mismos, en coalición o en candidatura común con otros partidos.\n\nLa coalición podrá ser total, parcial o flexible y deberá formalizarse, mediante convenio por el cual no podrá existir transferencia o distribución de votación entre los partidos coaligados, de acuerdo con lo que establece la legislación de la materia.\n\nCada partido político en lo individual, independiente de participar coaligado, deberá garantizar la paridad de género, en las candidaturas locales correspondientes.\n\nTratándose de la elección de Gobernador o Gobernadora, los partidos políticos deberán postular como candidato o candidata a una persona del género distinto a la registrada en la elección anterior.\n\nNinguna ciudadana o ciudadano podrá ser registrado como candidata o candidato a distintos cargos de elección popular en el mismo proceso electoral. Los partidos políticos podrán registrar simultáneamente, en un proceso comicial hasta cuatro fórmulas de candidatas y candidatos a las Diputaciones por mayoría relativa y por representación proporcional.\n\nDerogado\n\nEl partido político local que no obtenga, al menos el tres por ciento de la votación válida emitida en la elección para Gobernadora o Gobernador o Diputadas y Diputados a la Legislatura del Estado, le será cancelado el registro. Para tener derecho a participar en la asignación de Diputaciones de representación proporcional, los partidos políticos deberán haber obtenido al menos el tres por ciento de la votación válida emitida en la elección para Diputadas y Diputados.\n\nLa ley garantizará que los partidos políticos cuenten de manera equitativa con elementos para llevar a cabo sus actividades. La ley establecerá las reglas a las que se sujetará el financiamiento tanto público como privado de los partidos políticos. De igual manera, la ley establecerá el procedimiento para la liquidación de las obligaciones de los partidos que pierdan su registro y los supuestos en que sus bienes y remanentes pasarán a formar parte del patrimonio del Estado.\n\nLos partidos políticos, las candidatas y los candidatos independientes, en su caso, podrán acceder a la radio y a la televisión, conforme a lo dispuesto en el apartado B de la base III del artículo 41 de la Constitución Federal, los cuales en ningún momento podrán contratar o adquirir, por sí o por terceras personas, tiempos en cualquier modalidad de radio y televisión.\n\nPublicada en el Periódico Oficial \"Gaceta del Gobierno\" el 10, 14 y 17 de noviembre de 1917. Última reforma POGG 25 de septiembre de 2026.\n\nNinguna otra persona, física o jurídica colectiva, sea a título propio o por cuenta de terceros, podrá contratar propaganda en radio y televisión dirigida a influir en las preferencias electorales de las y los ciudadanos, ni a favor o en contra de partidos políticos o de candidatas y candidatos a cargos de elección popular.\n\nLa ley establecerá los plazos para la realización de los procesos partidistas de selección y postulación de candidatas y candidatos a cargos de elección popular, así como las reglas para el desarrollo de las precampañas. También establecerá los plazos para el desarrollo de las campañas electorales de los partidos políticos, de las candidatas y candidatos independientes.\n\nLa duración máxima de las campañas será de sesenta días para la elección de Gobernadora o Gobernador y de treinta y cinco días cuando se elijan Diputadas y Diputados locales o Ayuntamientos. Asimismo, las precampañas no podrán durar más de las dos terceras partes de las respectivas campañas electorales; la ley de la materia fijará los criterios para establecer los límites a las erogaciones de los partidos políticos en sus precampañas y campañas electorales, así como los montos máximos que tengan las aportaciones de los y las militantes y simpatizantes.\n\nLa violación a estas disposiciones por los partidos o cualquier otra persona física o moral, será sancionada conforme a la ley.\n\nLa propaganda política o electoral que realicen y difundan los partidos políticos, candidatas y candidatos deberán abstenerse de expresiones que calumnien a las personas o que contengan violencia política en razón de género.\n\nDesde el inicio de las campañas electorales y hasta la conclusión de la respectiva jornada electoral, deberá suspenderse la difusión en los medios de comunicación social toda propaganda gubernamental, tanto de las autoridades estatales, como municipales y cualquier otro ente público. Las únicas excepciones a lo anterior serán las campañas de información de las autoridades electorales, las relativas a servicios educativos y de salud o las necesarias para la protección civil en caso de emergencia.\n\nLa propaganda impresa deberá ser reciclable, preferentemente deberá elaborarse con materiales reciclados o biodegradables que no contengan sustancias tóxicas ni materiales que produzcan riesgos a la salud de las personas.\n\nLas infracciones a lo dispuesto en materia de propaganda electoral darán motivo a la imposición de sanciones en los términos que determine la ley. El Instituto Electoral del Estado de México impondrá las sanciones en el ámbito de su competencia mediante procedimientos ordinarios y especiales expeditos o, en su caso, solicitará a la autoridad competente la imposición de las mismas.\n\nEl Instituto Electoral del Estado de México y el Tribunal Electoral podrán ordenar la realización de recuentos de alguna o algunas casillas, siempre que ello no sea obstáculo para resolver dentro de los plazos establecidos en la ley, la que determinará los casos en que podrán realizarse recuentos totales o parciales en los ámbitos administrativo y jurisdiccional.\n\nLa ley determinará las faltas en materia electoral, estableciendo los procedimientos aplicables y las sanciones que deba imponerse."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-013",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-ZAC-CEZAC-ART13-v2026.12r021100",
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16",
+    "MX-FED-CPEUM-ART91-v2026.11",
+    "MX-ZAC-CEZAC-ART434-v2026.12r021100",
+    "MX-FED-CPEUM-ART116-FRACI-v2026.11"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.547000000020489,
+   "total_s": 83.84399999998277,
+   "request_id": "561e0952-705a-4e79-920d-1701ab7e29a4",
+   "error": null,
+   "query": "¿Qué requisitos se necesitan para ser gobernador del estado?",
+   "answer": "Para ser Gobernador o Gobernadora del Estado de Zacatecas se requiere:\n\n*   Ser ciudadana mexicana o ciudadano mexicano en pleno ejercicio de sus derechos [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   Ser persona nativa del Estado o tener ciudadanía zacatecana por declaración expresa de la Legislatura [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   Tener residencia efectiva en el Estado por lo menos de cinco años inmediatamente anteriores al día de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16]. La residencia no se interrumpirá en el caso del desempeño de un cargo de elección popular o de naturaleza federal [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   Tener treinta años cumplidos el día de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No ser persona servidora pública cuando menos noventa días antes de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No estar en servicio activo en el Ejército Nacional, a menos que se separe del mismo seis meses antes de la elección [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No pertenecer al estado eclesiástico ni ser ministra o ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio en la forma y con la anticipación que establece la Ley Reglamentaria del Artículo 130 de la Constitución Política de los Estados Unidos Mexicanos [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No haber sido condenada o condenado en juicio por delito infamante [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No estar cumpliendo una condena por violencia familiar, política o cualquier agresión de género en el ámbito privado o público [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No estar cumpliendo una condena por delitos sexuales, contra la libertad sexual o la intimidad sexual [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No estar inscrito o tener registro vigente como persona deudora alimentaria morosa que atente contra las obligaciones alimentarias, ya sea en el Estado de Zacatecas o en cualquier otra entidad, salvo que acredite estar al corriente del pago [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].\n*   No tener o haber tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato no relación de pareja, o parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad del Poder Ejecutivo del Estado [cite: MX-ZAC-CONSTZAC-ART75-v2026.09.16].",
+   "char_precision": 0.34709193245778613,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-ZAC-CONSTZAC-ART75-v2026.09.16": [
+     "Artículo 75. Para ser Gobernadora o Gobernador del Estado se requiere:\n\nProemio reformado POG 16 de septiembre de 2026 (Decreto 370)\n\nI. Ser ciudadana mexicana o ciudadano mexicano en pleno ejercicio de sus derechos; Fracción reformada POG 16 de septiembre de 2026 (Decreto 370)\nII. Ser persona nativa del Estado o tener ciudadanía zacatecana por declaración expresa de la Legislatura;\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nIII. Tener residencia efectiva en el Estado por lo menos de cinco años inmediatamente anteriores al día de la elección.\n2. La residencia no se interrumpirá en el caso del desempeño de un cargo de elección popular o de naturaleza federal;\nIV. Tener treinta años cumplidos el día de la elección;\nV. No ser persona servidora pública cuando menos noventa días antes de la elección;\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nVI. No estar en servicio activo en el Ejército Nacional, a menos que se separe del mismo seis meses antes de la elección;\nVII. No haber sido condenada o condenado en juicio por delito infamante; Fracción reformada POG 16 de septiembre de 2026 (Decreto 370)\nVIII. No pertenecer al estado eclesiástico ni ser ministra o ministro de algún culto religioso, a menos que se separe formal, material y definitivamente de su ministerio en la forma y con la anticipación que establece la Ley Reglamentaria del Artículo 130 de la Constitución Política de los Estados Unidos Mexicanos;\n\nFracción reformada POG 24 de enero de 2026 (Decreto 187)\n\nFracción reformada POG 16 de septiembre de 2026 (Decreto 370)\n\nIX. No estar cumpliendo una condena por violencia familiar, política o cualquier agresión de género en el ámbito privado o público.\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319)\n\nX. No estar cumpliendo una condena por delitos sexuales, contra la libertad sexual o la intimidad sexual;\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319)\n\nXI. No estar inscrito o tener registro vigente como persona deudora alimentaria morosa que atente contra las obligaciones alimentarias, ya sea en el Estado de Zacatecas o en cualquier otra entidad, salvo que acredite estar al corriente del pago, y\n\nFracción adicionada POG 30 de septiembre de 2023 (Decreto 319) Fracción reformada POG 24 de enero de 2026 (Decreto 187)\n\nXII. No tener o haber tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato no relación de pareja, o parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad del Poder Ejecutivo del Estado.\n\nFracción adicionada POG 24 de enero de 2026 (Decreto 187)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-014",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550",
+    "MX-FED-CPEUM-ART91-v2026.11",
+    "MX-YUC-CONSTYUC-ART43TER-v2026.09.04r021550",
+    "MX-FED-CPEUM-ART116-FRACI-v2026.11",
+    "MX-YUC-CONSTYUC-ART47-v2026.09.04r021550"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550",
+    "MX-FED-CPEUM-ART116-FRACIII-CAPUT-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.51600000000326,
+   "total_s": 91.34400000004098,
+   "request_id": "c77807b2-a31d-45e3-83e4-1283076d5127",
+   "error": null,
+   "query": "¿Qué requisitos se necesitan para ser gobernador del estado?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado de Yucatán se requiere cumplir con los siguientes requisitos:\n\n*   Ser ciudadano mexicano por nacimiento y tener además la calidad de ciudadano yucateco en el ejercicio de sus derechos [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   Haber nacido en el Estado y con vecindad no menor de un año inmediatamente anterior al día de la elección, sin que la vecindad se pierda por desempeñar el cargo de Diputado Federal o Senador [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   En caso de no haber nacido en el Estado, contar con residencia efectiva en él no menor de 5 años inmediatamente anteriores al día de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   Tener treinta años cumplidos el día de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No ser ministro de culto religioso alguno, salvo que se haya separado definitivamente 5 años antes del día de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No estar en servicio activo, en caso de pertenecer al Ejército o Guardia Nacional, noventa días antes de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No ser titular o encargado del despacho de alguna de las dependencias de la Administración Pública del Estado, a menos que se separe de su puesto 90 días antes de la fecha de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No estar comprendido en las causas de incapacidad establecidas en el artículo 53 [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No haber sido sentenciado con resolución firme por autoridad judicial competente por la comisión de delito intencional que amerite pena privativa de la libertad, o por actos de corrupción que ameriten la inhabilitación para ocupar cargos públicos [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No ser Magistrado del Tribunal Superior de Justicia, del Tribunal de Disciplina Judicial, del Tribunal de Justicia Administrativa o del Tribunal de los Trabajadores al Servicio del Estado y de los Municipios, integrante del Órgano de Administración Judicial, Diputado local, Regidor o Síndico, a menos que se separe de su cargo ciento veinte días antes de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No ser Magistrado o Secretario del Tribunal Electoral del Estado de Yucatán, Consejero, Secretario Ejecutivo o sus equivalentes de los órganos electorales locales o nacionales, a menos que se separen de sus funciones 3 años antes de la fecha de la elección [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No ser deudor alimentario moroso [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   No tener antecedentes penales por violencia familiar, delitos contra la intimidad personal, contra la imagen personal, violencia laboral contra las mujeres, violencia obstétrica, violencia por parentesco, violencia institucional, hostigamiento sexual, acoso sexual, abuso sexual, estupro, violación o feminicidio [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   Estar inscrito en el Registro Federal de Electores y contar con Credencial para Votar vigente [cite: MX-YUC-CONSTYUC-ART46-v2026.09.04r021550].\n*   Ser ciudadano mexicano por nacimiento que no tenga ni adquiera otra nacionalidad (o que renuncie a ella previo a solicitar su registro como candidato) [cite: MX-FED-CPEUM-ART116-FRACIII-CAPUT-v2026.11].",
+   "char_precision": 0.4775091799265606,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-YUC-CONSTYUC-ART46-v2026.09.04r021550": [
+     "Artículo 46.- Para ser Gobernadora o Gobernador del Estado se requiere,\n\nademás de lo dispuesto en la fracción I del artículo 116 de la Constitución Política\n\nde los Estados Unidos Mexicanos:\n\nPárrafo reformado DO 13-03-2020\n\nI.- Ser ciudadano mexicano por nacimiento y tener además la calidad de\n\nciudadano yucateco en el ejercicio de sus derechos.\n\nII.- Haber nacido en el Estado y con vecindad no menor de un año\n\ninmediatamente anterior al día de la elección. La vecindad no se pierde por\n\ndesempeñar el cargo de Diputado Federal o Senador.\n\n Nota.- Esta Ley fue abrogada por el Código Electoral del Estado de Yucatán, contenida en el Decreto No. 58, publicado en el Diario Oficial del Gobierno del Estado de fecha 16 de diciembre de 1994.\n\nIII.- En caso de no haber nacido en el Estado, tener residencia efectiva en él\n\nno menor de 5 años inmediatamente anteriores al día de la elección.\n\nIV.- Tener treinta años cumplidos el día de la elección.\n\nV.- No ser ministro de culto religioso alguno, salvo que se haya separado\n\ndefinitivamente 5 años antes del día de la elección.\n\nVI.- No estar en servicio activo, en caso de pertenecer al Ejército o Guardia\n\nNacional, noventa días antes de la elección.\n\nVII.- No ser titular o encargado del despacho de alguna de las\n\ndependencias a que se refiere la Ley Orgánica de la Administración Pública del\n\nEstado, a menos que se separe de su puesto 90 días antes de la fecha de la\n\nelección;\n\nVIII.- No estar comprendido en alguna de las causas de incapacidad\n\nestablecidas en el artículo 53;\n\nIX.- No haber sido sentenciado con resolución firme de autoridad judicial\n\ncompetente, por la comisión de delito intencional, que amerite pena privativa de la\n\nlibertad; o por actos de corrupción que ameriten la inhabilitación para ocupar\n\ncargos públicos.\n\nFracción reformada DO 13-03-2020\n\nX.- No ser Magistrado del Tribunal Superior de Justicia, del Tribunal de\n\nDisciplina Judicial, del Tribunal de Justicia Administrativa o del Tribunal de los\n\nTrabajadores al Servicio del Estado y de los Municipios, integrante del Órgano de\n\nAdministración Judicial, Diputado local, Regidor o Síndico, a menos que se separe\n\nde su cargo ciento veinte días antes de la fecha de la elección;\n\nFracción reformada DO 04-07-2025\n\nXI.- No ser Magistrado o Secretario del Tribunal Electoral del Estado de\n\nYucatán, Consejero, Secretario Ejecutivo o sus equivalentes, de los órganos\n\nelectorales locales o nacionales, a menos que se separen de sus funciones 3 años\n\nantes de la fecha de la elección;\n\nXII.- No ser deudor alimentario moroso;\n\nFracción derogada D.O. 24-04-2006/ reformada DO 12-08-2022\n\nXIII.- No tener antecedentes penales por violencia familiar, delitos contra la\n\nintimidad personal, contra la imagen personal, violencia laboral contra las mujeres,\n\nviolencia obstétrica, violencia por parentesco, violencia institucional, hostigamiento\n\nsexual, acoso sexual, abuso sexual, estupro, violación o feminicidio, y\n\nFracción adicionada DO 12-08-2022\n\nXIV.- Estar inscrito en el Registro Federal de Electores y contar con\n\nCredencial para Votar vigente.\n\nFracción recorrida DO 12-08-2022"
+    ],
+    "MX-FED-CPEUM-ART116-FRACIII-CAPUT-v2026.11": [
+     "Artículo 116. El poder público de los estados se dividirá, para su ejercicio, en Ejecutivo, Legislativo y Judicial, y no podrán reunirse dos o más de estos poderes en una sola persona o corporación, ni depositarse el legislativo en un solo individuo.\n\nLos poderes de los Estados se organizarán conforme a la Constitución de cada uno de ellos, con sujeción a las siguientes normas:\n\nI. Los gobernadores de los Estados no podrán durar en su encargo más de seis años y su mandato podrá ser revocado. Las Constituciones de los Estados establecerán las normas relativas a los procesos de revocación de mandato del gobernador de la entidad.\n\nPárrafo reformado DOF 20-12-2019\n\nLa elección de los gobernadores de los Estados y de las Legislaturas Locales será directa y en los términos que dispongan las leyes electorales respectivas.\n\nLos gobernadores de los Estados, cuyo origen sea la elección popular, ordinaria o extraordinaria, en ningún caso y por ningún motivo podrán volver a ocupar ese cargo, ni aun con el carácter de interinos, provisionales, sustitutos o encargados del despacho.\n\nNunca podrán ser electos para el período inmediato:\n\na) El gobernador sustituto constitucional, o el designado para concluir el período en caso de falta absoluta del constitucional, aun cuando tenga distinta denominación;\nb) El gobernador interino, el provisional o el ciudadano que, bajo cualquier denominación, supla las faltas temporales del gobernador, siempre que desempeñe el cargo los dos últimos años del periodo.\n\nInciso reformado DOF 26-09-2008\n\nIX. Derogada.\nX. Derogada.\n\nc) La persona que tenga o haya tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato o unión de hecho, o de parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad de la gubernatura.\n\nInciso adicionado DOF 01-04-2025\n\nSólo podrá ser gobernador o gobernadora constitucional de un Estado un ciudadano o ciudadana mexicana por nacimiento que no tenga ni adquiera otra nacionalidad y, en caso de tenerla renunciar a ella previo a solicitar su registro como candidato o candidata en los términos que establezca la ley, así como ser nativo o nativa de dicho Estado, o con residencia efectiva no menor de cinco años inmediatamente anteriores al día de los comicios, y tener 30 años cumplidos el día de la elección, o menos, si así lo establece la Constitución Política de la Entidad Federativa.\n\nPárrafo reformado DOF 26-09-2008, 07-10-2026\n\nQuien ejerza el cargo no podrá adquirir ni solicitar otra nacionalidad, ni invocar ante autoridad extranjera una nacionalidad distinta de la mexicana. Quedan comprendidos en esta prohibición, entre otros supuestos, el uso de pasaporte o documento de identidad expedido por un Estado extranjero, el ejercicio de los derechos políticos inherentes a la ciudadanía ante este y el acogerse a su protección diplomática. La contravención de esta disposición se sancionará en los términos del Título Cuarto de esta Constitución, y de las constituciones de las entidades federativas.\n\nPárrafo adicionado DOF 07-10-2026\n\nII. El número de representantes en las legislaturas de los Estados será proporcional al de habitantes de cada uno; pero, en todo caso, no podrá ser menor de siete diputados en los Estados cuya población no llegue a 400 mil habitantes; de nueve, en aquellos cuya población exceda de este número y no llegue a 800 mil habitantes, y de 11 en los Estados cuya población sea superior a esta última cifra.\n\nLas Constituciones estatales deberán establecer que el presupuesto anual de las legislaturas locales no exceda del cero punto setenta por ciento del presupuesto de egresos de la entidad federativa correspondiente. Asimismo, deberán garantizar los principios de paridad, igualdad sustantiva y perspectiva de género, en la integración y funcionamiento de los órganos legislativos locales; así como prohibir la reelección de las personas diputadas a las legislaturas de los Estados para el periodo inmediato posterior al ejercicio de su mandato. Las personas diputadas suplentes podrán ser electas para el periodo inmediato con el carácter de propietarias, siempre que no hubieren estado en ejercicio, pero las personas diputadas propietarias no podrán ser electas para el período inmediato con el carácter de suplentes. En ningún caso, podrá participar en la elección de una diputación la persona que tenga o haya tenido en los últimos tres años anteriores al día de la elección un vínculo de matrimonio o concubinato o unión de hecho, o de parentesco por consanguinidad o civil en línea recta sin limitación de grado y en línea colateral hasta el cuarto grado o de afinidad hasta el segundo grado, con la persona que está ejerciendo la titularidad de la diputación.\n\nPárrafo reformado DOF 10-02-2014, 01-04-2025, 23-04-2026\n\nLas legislaturas de los Estados se integrarán con diputados electos, según los principios de mayoría relativa y de representación proporcional, en los términos que señalen sus leyes. En ningún caso, un partido político podrá contar con un número de diputados por ambos principios que representen un porcentaje del total de la legislatura que exceda en ocho puntos su porcentaje de votación emitida. Esta base no se aplicará al partido político que por sus triunfos en distritos uninominales obtenga un porcentaje de curules del total de la legislatura, superior a la\n\nsuma del porcentaje de su votación emitida más el ocho por ciento. Asimismo, en la integración de la legislatura, el porcentaje de representación de un partido político no podrá ser menor al porcentaje de votación que hubiere recibido menos ocho puntos porcentuales. Párrafo reformado DOF 22-08-1996, 10-02-2014\n\nCorresponde a las legislaturas de los Estados la aprobación anual del presupuesto de egresos correspondiente. Al señalar las remuneraciones de servidores públicos deberán sujetarse a las bases previstas en el artículo 127 de esta Constitución.\n\nPárrafo adicionado DOF 24-08-2009\n\nLos poderes estatales Legislativo, Ejecutivo y Judicial, así como los organismos con autonomía reconocida en sus constituciones locales, deberán incluir dentro de sus proyectos de presupuestos, los tabuladores desglosados de las remuneraciones que se propone perciban sus servidores públicos. Estas propuestas deberán observar el procedimiento que para la aprobación de los presupuestos de egresos de los Estados, establezcan las disposiciones constitucionales y legales aplicables.\n\nPárrafo adicionado DOF 24-08-2009\n\nLas legislaturas de los estados contarán con entidades estatales de fiscalización, las cuales serán órganos con autonomía técnica y de gestión en el ejercicio de sus atribuciones y para decidir sobre su organización interna, funcionamiento y resoluciones, en los términos que dispongan sus leyes. La función de fiscalización se desarrollará conforme a los principios de legalidad, imparcialidad y confiabilidad. Asimismo, deberán fiscalizar las acciones de Estados y Municipios en materia de fondos, recursos locales y deuda pública. Los informes de auditoría de las entidades estatales de fiscalización tendrán carácter público.\n\nPárrafo adicionado DOF 07-05-2008. Reformado DOF 26-05-2015, 27-05-2015\n\nEl titular de la entidad de fiscalización de las entidades federativas será electo por las dos terceras partes de los miembros presentes en las legislaturas locales, por periodos no menores a siete años y deberá contar con experiencia de cinco años en materia de control, auditoría financiera y de responsabilidades.\n\nPárrafo adicionado DOF 07-05-2008\n\nLa cuenta pública del año anterior deberá ser enviada a la Legislatura del Estado, a más tardar el 30 de abril. Sólo se podrá ampliar el plazo de presentación cuando medie solicitud del Gobernador, suficientemente justificada a juicio de la Legislatura.\n\nPárrafo adicionado DOF 27-05-2015\n\nLas Legislaturas de los Estados regularán los términos para que los ciudadanos puedan presentar iniciativas de ley ante el respectivo Congreso.\n\nPárrafo adicionado DOF 09-08-2012\n\nIII. El Poder Judicial de los Estados se ejercerá por los tribunales que establezcan las Constituciones respectivas.\n\nLa independencia de las magistradas y los magistrados y juezas y jueces en el ejercicio de sus funciones deberá estar garantizada por las Constituciones y las Leyes Orgánicas de los Estados, las cuales establecerán las condiciones para su elección por voto directo y secreto de la ciudadanía; la creación de un Tribunal de Disciplina Judicial y de un órgano de administración judicial con independencia técnica, de gestión y para emitir sus resoluciones, conforme a las bases establecidas en esta Constitución para el Poder Judicial de la Federación; así como del ingreso, formación y permanencia de quienes sirvan a los Poderes Judiciales de los Estados.\n\nPárrafo reformado DOF 15-09-2024\n\nLas Magistradas y los Magistrados y las juezas y los jueces integrantes de los Poderes Judiciales Locales, deberán reunir los requisitos señalados por las fracciones I a IV del párrafo segundo del artículo 97 de esta Constitución y los demás que establezcan las Constituciones y las Leyes Orgánicas de los Estados. No podrán ser Magistradas o Magistrados las personas que hayan ocupado el cargo de titular de Secretaría o su equivalente, Fiscal o Diputada o Diputado Local, en sus respectivos Estados, durante el año previo al día de la publicación de la convocatoria respectiva por el Congreso local.\n\nPárrafo reformado DOF 31-12-1994, 15-09-2024\n\nLas propuestas de candidaturas y la elección de los magistrados, magistradas, juezas y jueces integrantes de los Poderes Judiciales Locales se sujetarán a las mismas bases, etapas, procedimientos, términos, plazos, modalidades, requisitos, duración de los cargos y demás disposiciones que esta Constitución establece para el Poder Judicial de la Federación en todo lo que resulte aplicable, incluyendo de manera enunciativa:\n\na) El establecimiento de mecanismos públicos, abiertos, transparentes, inclusivos, accesibles y paritarios de evaluación y selección que garanticen la participación de todas las personas interesadas;\nb) La integración por cada poder local de Comités de Evaluación que, a través de criterios y metodologías homologadas de evaluación y selección, verifiquen el cumplimiento de los requisitos constitucionales y legales de las personas participantes y seleccionen a las cuatro personas mejor evaluadas para cada cargo que cuenten con los conocimientos técnicos necesarios para el desempeño del cargo y se hayan distinguido por su honestidad, buena fama pública, competencia y antecedentes académicos y profesionales en el ejercicio de la actividad jurídica;\nc) La depuración por parte de cada Comité de Evaluación del listado de las personas mejor evaluadas mediante insaculación pública, así como la postulación por cada poder estatal de dos candidaturas para cada especialidad sujeta a elección, observando la paridad de género, y\nd) La evaluación del desempeño de las personas juzgadoras que resulten electas durante su primer año de ejercicio, así como de su capacitación y actualización permanente por parte del Tribunal de Disciplina Judicial local.\n\nPárrafo reformado DOF 15-09-2024. Reformado con incisos DOF 02-06-2026\n\nLas y los magistrados y las y los jueces durarán en el ejercicio de su encargo nueve años, podrán ser reelectos y, si lo fueren, sólo podrán ser privados de sus puestos en los términos que determinen las Constituciones y las Leyes de Responsabilidades de los Servidores Públicos de los Estados.\n\nPárrafo reformado DOF 15-09-2024\n\nLas magistradas y los magistrados y las juezas y los jueces percibirán una remuneración adecuada e irrenunciable, la cual no podrá ser mayor a la establecida para la persona titular de la Presidencia de la República en el presupuesto correspondiente y no será disminuida durante su encargo.\n\nPárrafo reformado DOF 15-09-2024\n\nReforma DOF 31-12-1994: Derogó de la fracción el entonces párrafo quinto\n\nIV. De conformidad con las bases establecidas en esta Constitución y las leyes generales en la materia, las Constituciones y leyes de los Estados en materia electoral, garantizarán que:\n\nPárrafo reformado DOF 10-02-2014\n\na) Las elecciones de los gobernadores, de los miembros de las legislaturas locales y de los integrantes de los ayuntamientos se realicen mediante sufragio universal, libre, secreto y directo; y que la jornada comicial tenga lugar el primer domingo de junio del año que corresponda. Los Estados cuyas jornadas electorales se celebren en el año de los comicios federales y no coincidan en la misma fecha de la jornada federal, no estarán obligados por esta última disposición;\nb) En el ejercicio de la función electoral, a cargo de las autoridades electorales, sean principios rectores los de certeza, imparcialidad, independencia, legalidad, máxima publicidad y objetividad;\n\nInciso reformado DOF 10-02-2014\n\nInciso reformado DOF 10-02-2014\n\nc) Las autoridades que tengan a su cargo la organización de las elecciones y las jurisdiccionales que resuelvan las controversias en la materia, gocen de autonomía en su funcionamiento, e independencia en sus decisiones, conforme a lo siguiente y lo que determinen las leyes:\n- 1o. Los organismos públicos locales electorales contarán con un órgano de dirección superior integrado por un consejero Presidente y seis consejeros electorales, con derecho a voz y voto; el Secretario Ejecutivo y los representantes de los partidos políticos concurrirán a las sesiones sólo con derecho a voz; cada partido político contará con un representante en dicho órgano.\n- 2o. El consejero Presidente y los consejeros electorales serán designados por el Consejo General del Instituto Nacional Electoral, en los términos previstos por la ley. Los consejeros electorales estatales deberán ser originarios de la entidad federativa correspondiente o contar con una residencia efectiva de por lo menos cinco años anteriores a su designación, y cumplir con los requisitos y el perfil que acredite su idoneidad para el cargo que establezca la ley. En caso de que ocurra una vacante de consejero electoral estatal, el Consejo General del Instituto Nacional Electoral hará la designación correspondiente en términos de este artículo y la ley. Si la vacante se verifica durante los primeros cuatro años de su encargo, se elegirá un sustituto para concluir el período. Si la falta ocurriese dentro de los últimos tres años, se elegirá a un consejero para un nuevo periodo.\n- 3o. Los consejeros electorales estatales tendrán un período de desempeño de siete años y no podrán ser reelectos; percibirán una remuneración acorde con sus funciones y podrán ser removidos por el Consejo General del Instituto Nacional Electoral, por las causas graves que establezca la ley.\n- 4o. Los consejeros electorales estatales y demás servidores públicos que establezca la ley, no podrán tener otro empleo, cargo o comisión, con excepción de los no remunerados en actividades docentes, científicas, culturales, de investigación o de beneficencia. Tampoco podrán asumir un cargo público en los órganos emanados de las elecciones en cuya organización y desarrollo hubieren participado, ni ser postulados para un cargo de elección popular o asumir un cargo de dirigencia partidista, durante los dos años posteriores al término de su encargo.\n- 5o. Las autoridades electorales jurisdiccionales se integrarán por un número impar de magistrados, quienes serán electos por las dos terceras partes de los miembros presentes de la Cámara de Senadores, previa convocatoria pública, en los términos que determine la ley.\n\n- 6o. Los organismos públicos locales electorales contarán con servidores públicos investidos de fé pública para actos de naturaleza electoral, cuyas atribuciones y funcionamiento serán reguladas por la ley.\n- 7o. Las impugnaciones en contra de los actos que, conforme a la base V del artículo 41 de esta Constitución, realice el Instituto Nacional Electoral con motivo de los procesos electorales locales, serán resueltas por el Tribunal Electoral del Poder Judicial de la Federación, conforme lo determine la ley.\n\nInciso reformado DOF 10-02-2014\n\nd) Las autoridades electorales competentes de carácter administrativo puedan convenir con el Instituto Nacional Electoral se haga cargo de la organización de los procesos electorales locales;\n\nInciso reformado DOF 10-02-2014\n\ne) Los partidos políticos sólo se constituyan por ciudadanos sin intervención de organizaciones gremiales, o con objeto social diferente y sin que haya afiliación corporativa. Asimismo tengan reconocido el derecho para solicitar el registro de candidatos a cargos de elección popular, con excepción de lo dispuesto en el artículo 2°., apartado A, fracciones III y VII, de esta Constitución.\n\nInciso reformado DOF 27-12-2013\n\nf) Las autoridades electorales solamente puedan intervenir en los asuntos internos de los partidos en los términos que expresamente señalen;\n\nEl partido político local que no obtenga, al menos, el tres por ciento del total de la votación válida emitida en cualquiera de las elecciones que se celebren para la renovación del Poder Ejecutivo o Legislativo locales, le será cancelado el registro. Esta disposición no será aplicable para los partidos políticos nacionales que participen en las elecciones locales;\n\nPárrafo adicionado DOF 10-02-2014\n\ng) Los partidos políticos reciban, en forma equitativa, financiamiento público para sus actividades ordinarias permanentes y las tendientes a la obtención del voto durante los procesos electorales. Del mismo modo se establezca el procedimiento para la liquidación de los partidos que pierdan su registro y el destino de sus bienes y remanentes;\nh) Se fijen los criterios para establecer los límites a las erogaciones de los partidos políticos en sus precampañas y campañas electorales, así como los montos máximos que tengan las aportaciones de sus militantes y simpatizantes;\n\nInciso reformado DOF 10-02-2014\n\ni) Los partidos políticos accedan a la radio y la televisión, conforme a las normas establecidas por el apartado B de la base III del artículo 41 de esta Constitución;\nj) Se fijen las reglas para las precampañas y las campañas electorales de los partidos políticos, así como las sanciones para quienes las infrinjan. En todo caso, la duración de las campañas será de sesenta a noventa días para la elección de gobernador y de treinta a sesenta días cuando sólo se elijan diputados locales o ayuntamientos; las precampañas no podrán durar más de las dos terceras partes de las respectivas campañas electorales;\n\nInciso reformado DOF 10-02-2014\n\nk) Se regule el régimen aplicable a la postulación, registro, derechos y obligaciones de los candidatos independientes, garantizando su derecho al financiamiento público y al acceso a\n\nla radio y la televisión en los términos establecidos en esta Constitución y en las leyes correspondientes;\n\nInciso reformado DOF 10-02-2014\n\nl) Se establezca un sistema de medios de impugnación para que todos los actos y resoluciones electorales se sujeten invariablemente al principio de legalidad. Igualmente, que se señalen los supuestos y las reglas para la realización, en los ámbitos administrativo y jurisdiccional, de recuentos totales o parciales de votación;\nm) Se fijen las causales de nulidad de las elecciones de gobernador, diputados locales y ayuntamientos, así como los plazos convenientes para el desahogo de todas las instancias impugnativas, tomando en cuenta el principio de definitividad de las etapas de los procesos electorales, y\nn) Se verifique, al menos, una elección local en la misma fecha en que tenga lugar alguna de las elecciones federales;\n\nInciso adicionado DOF 10-02-2014\n\no) Se tipifiquen los delitos y determinen las faltas en materia electoral, así como las sanciones que por ellos deban imponerse.\n\nInciso recorrido DOF 10-02-2014\n\np) Se fijen las bases y requisitos para que en las elecciones los ciudadanos soliciten su registro como candidatos para poder ser votados en forma independiente a todos los cargos de elección popular, en los términos del artículo 35 de esta Constitución.\n\nInciso adicionado DOF 27-12-2013. Recorrido DOF 10-02-2014 Fracción adicionada DOF 22-08-1996. Reformada DOF 13-11-2007\n\nV. Las Constituciones y leyes de los Estados deberán instituir Tribunales de Justicia Administrativa, dotados de plena autonomía para dictar sus fallos y establecer su organización, funcionamiento, procedimientos y, en su caso, recursos contra sus resoluciones. Los Tribunales tendrán a su cargo dirimir las controversias que se susciten entre la administración pública local y municipal y los particulares; imponer, en los términos que disponga la ley, las sanciones a los servidores públicos locales y municipales por responsabilidad administrativa grave, y a los particulares que incurran en actos vinculados con faltas administrativas graves; así como fincar a los responsables el pago de las indemnizaciones y sanciones pecuniarias que deriven de los daños y perjuicios que afecten a la Hacienda Pública Estatal o Municipal o al patrimonio de los entes públicos locales o municipales.\n\nPara la investigación, substanciación y sanción de las responsabilidades administrativas de los miembros del Poder Judicial de los Estados, se observará lo previsto en las Constituciones respectivas, sin perjuicio de las atribuciones de las entidades de fiscalización sobre el manejo, la custodia y aplicación de recursos públicos;\n\nFracción recorrida y reformada DOF 22-08-1996. Reformada DOF 27-05-2015\n\nVI. Las relaciones de trabajo entre los estados y sus trabajadores, se regirán por las leyes que expidan las legislaturas de los estados con base en lo dispuesto por el Artículo 123 de la Constitución Política de los Estados Unidos Mexicanos y sus disposiciones reglamentarias; y\n\nFracción recorrida y reformada DOF 22-08-1996\n\nVII. La Federación y los Estados, en los términos de ley, podrán convenir la asunción por parte de éstos del ejercicio de sus funciones, la ejecución y operación de obras y la prestación de servicios públicos, cuando el desarrollo económico y social lo haga necesario.\n\nLos Estados estarán facultados para celebrar esos convenios con sus Municipios, a efecto de que éstos asuman la prestación de los servicios o la atención de las funciones a las que se refiere el párrafo anterior.\n\nFracción recorrida DOF 22-08-1996\n\nVIII. Las Constituciones de los Estados en términos de la ley general, definirán la competencia de los órganos encargados de la contraloría u homólogos de los poderes ejecutivo, legislativo y judicial y demás sujetos obligados responsables de garantizar el derecho de acceso a la información pública y de protección de datos personales en posesión de los sujetos obligados, conforme a los principios y bases establecidos por el artículo 6o. de esta Constitución y la ley general que emita el Congreso de la Unión para establecer las bases, principios generales y procedimientos del ejercicio de este derecho.\n\nFracción adicionada DOF 07-02-2014. Reformada DOF 20-12-2024\n\nIX. Las Constituciones de los Estados garantizarán que las funciones de procuración de justicia se realicen con base en los principios de autonomía, eficiencia, imparcialidad, legalidad, objetividad, profesionalismo y responsabilidad, así como con perspectiva de género y respeto a los derechos humanos.\n\nPara proteger el derecho de las mujeres a una vida libre de violencias, las instituciones de procuración de justicia deberán contar con fiscalías especializadas de investigación de delitos relacionados con las violencias de género contra las mujeres.\n\nFracción adicionada DOF 10-02-2014. Reformada DOF 15-11-2024\n\nX. Las Legislaturas de las entidades federativas, observando en todo momento la supremacía de los símbolos patrios, podrán legislar en materia de símbolos estatales, como son: himno, escudo y bandera, a fin de fomentar el patrimonio cultural, la historia y la identidad local.\n\nFracción adicionada DOF 08-05-2023\n\nEn el ámbito de los Poderes Judiciales de los Estados, no podrán crearse ni mantenerse en operación fondos, fideicomisos, mandatos o contratos análogos que no estén previstos en la ley.\n\nPárrafo adicionado DOF 15-09-2024 Artículo reformado DOF 17-03-1987"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-015",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833",
+    "MX-MEX-CEMEX-ART1-v2026.06.03",
+    "MX-MEX-CCMEX-ART8P76-P14-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART1P1-v2026.11.09r015833",
+    "MX-MEX-CCMEX-ART8P76-P1-v2026.11.09r015833"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.061999999976251,
+   "total_s": 43.85899999999674,
+   "request_id": "5729e834-ff99-4110-805a-3b2347a4ef6e",
+   "error": null,
+   "query": "¿Qué establece el artículo 2.1 del Código Civil del Estado de México?",
+   "answer": "Persona física es el ser humano desde que nace y es viable, hasta que muere; a quien se le atribuye capacidad de goce y de ejercicio; y que desde que es concebido se le tiene por persona para los efectos declarados por la ley [cite: MX-MEX-CCMEX-ART2P1-v2026.11.09r015833].\n\nEs viable el ser humano que ha vivido veinticuatro horas posteriores a su nacimiento o es presentado vivo ante el Oficial del Registro Civil [cite: MX-MEX-CCMEX-ART2P1-v2026.11.09r015833].",
+   "char_precision": 0.054538320690557154,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MEX-CCMEX-ART2P1-v2026.11.09r015833": [
+     "Artículo 2.1.- Persona física es el ser humano desde que nace y es viable, hasta que muere; a quien se le atribuye capacidad de goce y de ejercicio; y que desde que es concebido se le tiene por persona para los efectos declarados por la ley.\n\nEs viable el ser humano que ha vivido veinticuatro horas posteriores a su nacimiento o es presentado vivo ante el Oficial del Registro Civil.\n\nRestricciones a la personalidad"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge1-016",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-QRO-CPQRO-TRANS70-TERCERO-v2026.12r022304",
+    "MX-QRO-CPQRO-TRANS65-PRIMERO-v2026.12r022304",
+    "MX-QRO-CFQRO-TRANS17-QUINTO-FRACXL-v2026.12",
+    "MX-QRO-CFQRO-TRANS16-SEXTO-FRACXXVI-v2026.12",
+    "MX-QRO-CFQRO-TRANS17-QUINTO-FRACXXVI-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.702999999979511,
+   "total_s": 51.95299999997951,
+   "request_id": "10525fc6-77f0-47a5-9155-1a7eb14c35f1",
+   "error": null,
+   "query": "¿Qué dice la Ley de Movilidad del Estado de Querétaro sobre las fotomultas?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 944.2
+}

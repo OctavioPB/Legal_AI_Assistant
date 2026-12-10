@@ -20,6 +20,14 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, text
 
 from app.corpus.lineage import successions
+from app.corpus.verify_ext import (
+    US_LABELS,
+    US_LAWS,
+    florida_doc,
+    mx_state_laws,
+    state_doc,
+    us_unit,
+)
 from app.ingestion.corpus import BY_KEY
 from app.validation.validator import _ELLIPSIS, fold_words
 
@@ -83,7 +91,9 @@ _LAWS: tuple[LawName, ...] = (
         r"constitucion\s+politica\s+de\s+los\s+estados\s+unidos\s+mexicanos|\bcpeum\b"
         r"|constitucion\s+(?:politica\s+)?federal|carta\s+magna"
         r"|\bconstitucion\b(?!\s+(?:politica\s+)?(?:del|de\s+la|para|de)\s+(?:estado|ciudad|nuevo|baja|"
-        r"jalisco|california|guanajuato|michoacan))",
+        r"jalisco|california|guanajuato|michoacan|aguascalientes|queretaro|zacatecas|yucatan|"
+        r"coahuila|sinaloa|chiapas|sonora|tamaulipas|durango|colima|campeche|guerrero|puebla|"
+        r"quintana|veracruz|san\s+luis|tabasco|hidalgo|tlaxcala|nayarit|morelos|chihuahua))",
         "Constitución Política de los Estados Unidos Mexicanos",
     ),
     LawName(
@@ -221,7 +231,15 @@ _LAWS: tuple[LawName, ...] = (
         "Ley General en Materia de Delitos Electorales",
     ),
 )
-_AMBIGUOUS = re.compile(r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+nuevo))")
+# ADR-095: the state codes loaded on 2026-12-01, named with their state, go first: a specific name
+# ("Código Civil de Zacatecas") is never read as a bare or federal one
+_LAWS = tuple(LawName(k, pat, label) for k, pat, label in mx_state_laws()) + _LAWS
+_AMBIGUOUS = re.compile(
+    r"codigo\s+civil(?!\s+(?:federal|para|del|de\s+(?:nuevo|aguascalientes|queretaro|zacatecas|"
+    r"yucatan|baja|coahuila|sinaloa|chiapas|sonora|tamaulipas|durango|colima|campeche|guerrero|"
+    r"puebla|quintana|veracruz|san\s+luis|tabasco|hidalgo|tlaxcala|nayarit|morelos|la\s+ciudad|"
+    r"chihuahua)))"
+)
 _ANY_LAW = re.compile("|".join(f"(?:{law.pattern})" for law in _LAWS))
 _ANAPHORA = re.compile(
     r"(?:de\s+la\s+|del\s+)?(?:citad[ao]|mism[ao]|referid[ao]|invocad[ao]|dich[ao])\s+"
@@ -232,14 +250,17 @@ _ANAPHORA = re.compile(
 # "47", "47o" (47º folded), "47 bis", "15-C", "153A", "2o.-A" (ADR-092: the LIVA's own form). A
 # spaced single letter is NOT a suffix ("47 a la").
 _NUM = (
-    r"\d{1,4}(?:o\b\.?)?"
+    r"\d{1,4}(?:\.\d{1,4}(?=\W|$))?(?:o\b\.?)?"  # ADR-095: "2.345" (State of Mexico)
+    r"(?:-\d{1,3}(?!\w))?"  # ADR-107: "449-1" (CDMX Código Fiscal, LFPCA 58-10)
     r"(?:\s*-?\s*(?:bis|ter|quater|quinquies|sexies)\b|\s*-\s*[a-z]\b|[a-z]\b)?"
 )
 _ROMAN = r"[ivxlc]{1,7}"
+# ADR-109: a fracción may carry its suffix ("fracción XIV Bis", "XIII bis", "VIII Quáter").
+_FRAC = rf"{_ROMAN}(?:\s+(?:bis|ter|quater))?"
 _ART = re.compile(
     rf"\bart(?:iculos?|s?\.)\s*(?P<nums>{_NUM}(?:\s*(?:,|y|e|al|a)\s*{_NUM})*)"
     rf"(?:\s*,?\s*apartado\s+(?P<apart>[a-z])\b)?"
-    rf"(?:\s*,?\s*(?:fracc?(?:ion(?:es)?|\.)|fr\.)\s*(?P<fracs>{_ROMAN}(?:\s*(?:,|y|e)\s*{_ROMAN})*)\b)?"
+    rf"(?:\s*,?\s*(?:fracc?(?:ion(?:es)?|\.)|fr\.)\s*(?P<fracs>{_FRAC}(?:\s*(?:,|y|e)\s*{_FRAC})*)\b)?"
     rf"(?:\s*,?\s*inciso\s+(?P<inc>[a-z])\)?)?"
 )
 _SEC = r"(?:§§?|sec(?:tion|s?\.)?|s\.)\s*"
@@ -251,6 +272,50 @@ _SUBS2 = r"(?P<subs2>(?:\([a-z0-9]{1,4}\))*)"
 # sections are whole units (A./1. are not markers), Florida keeps only its subsections "(1)" (its
 # "(a)" and "1." are joined to them). A deeper reference resolves to the unit that holds it.
 _US_SUB_DEPTH = {"AZ_LABOR": 0, "FL_LABOR": 1}
+# ADR-096: Arizona's other titles are whole sections too
+_US_SUB_DEPTH.update(
+    dict.fromkeys(
+        ("AZ_CRIMES", "AZ_FAMILY", "AZ_CIVPROC", "AZ_COMMERCIAL", "AZ_TAX", "AZ_ELECTIONS"), 0
+    )
+)
+_US_SUB_DEPTH.update(dict.fromkeys(("AZ_ADMIN", "AZ_IMMIGRATION"), 0))
+# ADR-096: Washington keeps its subsections "(1)" (deeper items joined); New Mexico's sections are
+# whole units (its "A." items are paragraphs, "(1)" and "(a)" joined); Illinois nests like
+# California.
+_US_SUB_DEPTH.update(
+    {
+        k: 1
+        for k in (
+            "WA_CRIMES",
+            "WA_CRIMPROC",
+            "WA_FAMILY",
+            "WA_CIVPROC",
+            "WA_COMMERCIAL",
+            "WA_TAX",
+            "WA_ELECTIONS",
+            "WA_APA",
+            "WA_LABOR",
+            "WA_PROPERTY",
+        )
+    }
+)
+_US_SUB_DEPTH.update(
+    {
+        k: 0
+        for k in (
+            "NM_CRIMES",
+            "NM_CRIMPROC",
+            "NM_DOMESTIC",
+            "NM_LIMITATIONS",
+            "NM_HUMANRIGHTS",
+            "NM_EMPLOYMENT",
+            "NM_UCC",
+            "NM_ELECTIONS",
+            "NM_TAXATION",
+            "NM_PUBLICAFFAIRS",
+        )
+    }
+)
 
 
 def _us(official_id: str, label: str, *forms: str) -> tuple[str, str, re.Pattern[str]]:
@@ -274,8 +339,9 @@ _US_LAWS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
         "FL_LABOR",
         "Florida Statutes",
         rf"(?:fla\.?\s*stat\.?(?:\s+ann\.?)?|florida\s+statutes)\s*,?\s*{_SEC}"
-        rf"(?P<sec>\d{{3}}\.\d{{2,4}}){_SUBS}",
-        rf"{_SEC}(?P<sec2>\d{{3}}\.\d{{2,4}}){_SUBS2}\s*,\s*"
+        # ADR-095: one- and two-digit chapters too (ch. 61 dissolution of marriage, ch. 90 evidence)
+        rf"(?P<sec>\d{{1,3}}\.\d{{2,4}}){_SUBS}",
+        rf"{_SEC}(?P<sec2>\d{{1,3}}\.\d{{2,4}}){_SUBS2}\s*,\s*"
         rf"(?:fla\.\s*stat\.?|f\.\s*s\.|florida\s+statutes)",
     ),
     _us(
@@ -320,15 +386,23 @@ class Ref(BaseModel):
     fraccion: str | None = None
     inciso: str | None = None
     us_subs: tuple[str, ...] = ()
+    # ADR-095: a US unit that is not a "§" section (a rule, a constitutional provision, a Texas
+    # article): its cite token and how it is written
+    us_token: str | None = None
+    display: str | None = None
     span: tuple[int, int]
     quotes: tuple[str, ...] = ()
 
 
 def _norm_article(raw: str) -> str:
-    m = re.match(r"(\d+)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?", raw.strip())
+    m = re.match(
+        r"(\d+(?:\.\d+)?(?:-\d+(?!\w))?)(?:o\b\.?)?\s*-?\s*(bis|ter|quater|quinquies|sexies|[a-z]\b)?",
+        raw.strip(),
+    )
     if not m:
         return raw.upper()
-    return m.group(1) + (m.group(2) or "").upper()
+    # the parser's own token: "2.345" -> 2P345 (normalizer_mx, ADR-095); "449-1" -> 449H1 (ADR-107)
+    return m.group(1).replace(".", "P").replace("-", "H") + (m.group(2) or "").upper()
 
 
 def _split_list(raw: str, item: str) -> list[str]:
@@ -451,7 +525,7 @@ def extract(brief: str) -> list[Ref]:
             last_law = law
         nums = _split_list(m.group("nums"), _NUM)
         nums += [x.group(1) for x in _MORE_NUMS.finditer(window[:at])]
-        fracs = _split_list(m.group("fracs"), _ROMAN) if m.group("fracs") else [None]
+        fracs = _split_list(m.group("fracs"), _FRAC) if m.group("fracs") else [None]
         q = quotes_for(i)
         for n_i, num in enumerate(nums):
             for fr in fracs if n_i == 0 else [None]:  # "47, fracción II, y 48": II is of 47
@@ -462,7 +536,7 @@ def extract(brief: str) -> list[Ref]:
                         resolution=how,  # type: ignore[arg-type]
                         article=_norm_article(num),
                         apartado=(m.group("apart") or None),
-                        fraccion=fr.upper() if fr else None,
+                        fraccion="".join(fr.split()).upper() if fr else None,  # "XIVBIS"
                         inciso=m.group("inc") or None,
                         span=(m.start(), m.end()),
                         quotes=q,
@@ -471,7 +545,8 @@ def extract(brief: str) -> list[Ref]:
                 if len(refs) >= MAX_REFS:
                     return refs
     taken: list[tuple[int, int]] = []
-    for official_id, label, rx in _US_LAWS:
+    extra = tuple((k, US_LABELS[k], re.compile(p)) for k, p in US_LAWS if k in US_LABELS)
+    for official_id, label, rx in _US_LAWS + extra:
         for m in rx.finditer(folded):
             if any(a < m.end() and m.start() < b for a, b in taken):
                 continue  # already read as another state's reference
@@ -480,13 +555,27 @@ def extract(brief: str) -> list[Ref]:
             sec = groups.get("sec") or groups.get("sec2")
             marks = groups.get("subs") or groups.get("subs2") or ""
             subs = re.findall(r"\(([a-z0-9]{1,4})\)", marks)
+            oid, lab = official_id, label
+            if oid == "FL_LABOR" and sec:  # one numbering, several loaded documents (ADR-095)
+                oid = florida_doc(sec) or oid
+                lab = BY_KEY[oid].title if oid in BY_KEY else lab
+            elif oid in ("WA_CRIMES", "NM_CRIMES", "IL_CRIMES", "AZ_LABOR"):
+                # ADR-096: the section's title, chapter or act names the document; a section of
+                # one that is not loaded is not read as a reference (never pinned to another law)
+                doc = state_doc(oid, sec, groups)
+                if doc is None:
+                    continue
+                oid, lab = doc, BY_KEY[doc].title
+            unit = us_unit(oid, groups)
             refs.append(
                 Ref(
-                    official_id=official_id,
-                    law_label=label,
+                    official_id=oid,
+                    law_label=lab,
                     resolution="named",
-                    article=sec,
+                    article=unit[0] if unit else sec,
                     us_subs=tuple(subs),
+                    us_token=unit[0] if unit else None,
+                    display=unit[1] if unit else None,
                     span=(m.start(), m.end()),
                     quotes=quotes_for(sentence_of(m.start())),
                 )
@@ -501,10 +590,17 @@ def stem(ref: Ref) -> str | None:
         return None
     d = BY_KEY.get(ref.official_id) or APPROVED[ref.official_id]
     base = f"{d.country}-{d.scope}-{d.code}"
+    if d.grammar == "us" and ref.us_token:
+        s = f"{base}-{ref.us_token}"
+        for sub in ref.us_subs:
+            s += f"-SUB{sub.upper()}"
+        return s
     if d.grammar == "us":
         # the parser's own token rule (normalizer_us): "1102.5" -> 1102P5, "23-363" -> 23363
-        s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', ref.article.replace('.', 'P')).upper()}"
-        for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, len(ref.us_subs))]:
+        art = ref.article.replace("-", "H") if ref.article.count("-") >= 2 else ref.article
+        s = f"{base}-SEC{re.sub('[^A-Za-z0-9]', '', art.replace('.', 'P')).upper()}"
+        depth = 1 if ref.official_id.startswith("FL_") else len(ref.us_subs)
+        for sub in ref.us_subs[: _US_SUB_DEPTH.get(ref.official_id, depth)]:
             s += f"-SUB{sub.upper()}"
         return s
     s = f"{base}-ART{ref.article}"
@@ -533,7 +629,9 @@ class Finding(BaseModel):
 
 def human_ref(ref: Ref) -> str:
     parts: list[str] = []
-    if ref.article:
+    if ref.display:
+        parts.append(ref.display + "".join(f"({s})" for s in ref.us_subs))
+    elif ref.article:
         parts.append(
             ("§ " if ref.official_id and _grammar(ref.official_id) == "us" else "art. ")
             + ref.article
@@ -542,7 +640,8 @@ def human_ref(ref: Ref) -> str:
     if ref.apartado:
         parts.append(f"apartado {ref.apartado.upper()}")
     if ref.fraccion:
-        parts.append(f"fracc. {ref.fraccion}")
+        frac = re.sub(r"(BIS|TER|QUATER)$", lambda m: " " + m.group(1).title(), ref.fraccion)
+        parts.append(f"fracc. {frac}")
     if ref.inciso:
         parts.append(f"inciso {ref.inciso})")
     if ref.law_label:

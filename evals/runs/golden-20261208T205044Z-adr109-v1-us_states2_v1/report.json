@@ -1,0 +1,1428 @@
+{
+ "run_id": "golden-20261208T205044Z-adr109-v1-us_states2_v1",
+ "ts": "20261208T205044Z",
+ "tag": "adr109-v1-us_states2_v1",
+ "commit": "7029795",
+ "dirty": true,
+ "suite": "golden_us_states2_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "c201ec230e38b71c901f3f931fc4a2ed169caf960b64314f01ada7d496bbe20e",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 20,
+ "n_by_category": {
+  "statutory_lookup": 8,
+  "exact_identifier": 2,
+  "refusal_required": 1,
+  "jurisdiction_isolation": 8,
+  "cross_lingual": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 20,
+   "recall_at_k": 0.7895,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.2105,
+   "citation_precision": 1.0,
+   "gold_citation": 0.7333,
+   "regeneration_rate": 0.2,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1377,
+   "char_recall_at_k": 0.7895,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 8,
+    "recall_at_k": 0.875,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.25,
+    "citation_precision": 1.0,
+    "gold_citation": 0.6667,
+    "regeneration_rate": 0.125,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1731,
+    "char_recall_at_k": 0.875,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 2,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0644,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 8,
+    "recall_at_k": 0.625,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.125,
+    "citation_precision": 1.0,
+    "gold_citation": 0.7143,
+    "regeneration_rate": 0.25,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1355,
+    "char_recall_at_k": 0.625,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 1.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0183,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 15,
+    "n": 19,
+    "rate": 0.7895,
+    "lower": 0.5443,
+    "upper": 0.9395
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 20,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1684
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 20,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1684
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 4,
+    "n": 19,
+    "rate": 0.2105,
+    "lower": 0.0605,
+    "upper": 0.4557
+   },
+   "citation_precision": {
+    "k": 21,
+    "n": 21,
+    "rate": 1.0,
+    "lower": 0.8389,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 11,
+    "n": 15,
+    "rate": 0.7333,
+    "lower": 0.449,
+    "upper": 0.9221
+   },
+   "regeneration_rate": {
+    "k": 4,
+    "n": 20,
+    "rate": 0.2,
+    "lower": 0.0573,
+    "upper": 0.4366
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 15,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.218
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 7,
+     "n": 8,
+     "rate": 0.875,
+     "lower": 0.4735,
+     "upper": 0.9968
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 2,
+     "n": 8,
+     "rate": 0.25,
+     "lower": 0.0319,
+     "upper": 0.6509
+    },
+    "citation_precision": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 6,
+     "rate": 0.6667,
+     "lower": 0.2228,
+     "upper": 0.9567
+    },
+    "regeneration_rate": {
+     "k": 1,
+     "n": 8,
+     "rate": 0.125,
+     "lower": 0.0032,
+     "upper": 0.5265
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 6,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4593
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "citation_precision": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 5,
+     "n": 8,
+     "rate": 0.625,
+     "lower": 0.2449,
+     "upper": 0.9148
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 8,
+     "rate": 0.125,
+     "lower": 0.0032,
+     "upper": 0.5265
+    },
+    "citation_precision": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "lower": 0.7354,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 5,
+     "n": 7,
+     "rate": 0.7143,
+     "lower": 0.2904,
+     "upper": 0.9633
+    },
+    "regeneration_rate": {
+     "k": 2,
+     "n": 8,
+     "rate": 0.25,
+     "lower": 0.0319,
+     "upper": 0.6509
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 7,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.4096
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 20,
+  "latency": {
+   "retrieval_p50": 8.09,
+   "retrieval_p95": 9.0,
+   "total_p50": 52.25,
+   "total_p95": 62.67
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "gu2-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-WA-RCW-SEC9AP32P030-v2026.12",
+    "US-WA-RCW-SEC9AP32P060-v2026.12",
+    "US-WA-RCW-SEC9AP32P050-v2026.12",
+    "US-WA-RCW-SEC9AP32P040-v2026.12",
+    "US-WA-RCW-SEC9AP36P011-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-WA-RCW-SEC9AP32P030-v2026.12",
+    "US-WA-RCW-SEC9AP32P040-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.172000000020489,
+   "total_s": 58.65700000000652,
+   "request_id": "b9429be7-3798-497b-846e-6730a9ad4c60",
+   "error": null,
+   "query": "How does Washington law define first degree murder?",
+   "answer": "Under Washington law, a person is guilty of murder in the first degree when they meet any of the following criteria: (a) \"With a premeditated intent to cause the death of another person, he or she causes the death of such person or of a third person\"; (b) \"Under circumstances manifesting an extreme indifference to human life, he or she engages in conduct which creates a grave risk of death to any person, and thereby causes the death of a person\"; or (c) they commit or attempt to commit robbery in the first or second degree, rape in the first or second degree, burglary in the first degree, arson in the first or second degree, or kidnapping in the first or second degree, and in the course of or in furtherance of such crime or in immediate flight therefrom, they or another participant causes the death of a person other than one of the participants [cite: US-WA-RCW-SEC9AP32P030-v2026.12].\n\nIn cases involving multiple participants in the underlying crime mentioned in subdivision (1)(c), a defendant may establish a defense by a preponderance of the evidence if they: (i) did not commit the homicidal act or aid its commission; (ii) were not armed with a deadly weapon or substance capable of causing death or serious physical injury; (iii) had no reasonable grounds to believe another participant was armed; and (iv) had no reasonable grounds to believe another participant intended to engage in conduct likely to result in death or serious physical injury [cite: US-WA-RCW-SEC9AP32P030-v2026.12].\n\nMurder in the first degree is classified as a class A felony [cite: US-WA-RCW-SEC9AP32P030-v2026.12]. Notwithstanding other sentencing provisions, any person convicted of murder in the first degree shall be sentenced to life imprisonment [cite: US-WA-RCW-SEC9AP32P040-v2026.12].",
+   "char_precision": 0.40784586815227486,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-WA-RCW-SEC9AP32P030-v2026.12": [
+     "§ 9A.32.030. Murder in the first degree.\n(1) A person is guilty of murder in the first degree when: (a) With a premeditated intent to cause the death of another person, he or she causes the death of such person or of a third person; or (b) Under circumstances manifesting an extreme indifference to human life, he or she engages in conduct which creates a grave risk of death to any person, and thereby causes the death of a person; or (c) He or she commits or attempts to commit the crime of either (1) robbery in the first or second degree, (2) rape in the first or second degree, (3) burglary in the first degree, (4) arson in the first or second degree, or (5) kidnapping in the first or second degree, and in the course of or in furtherance of such crime or in immediate flight therefrom, he or she, or another participant, causes the death of a person other than one of the participants: Except that in any prosecution under this subdivision (1)(c) in which the defendant was not the only participant in the underlying crime, if established by the defendant by a preponderance of the evidence, it is a defense that the defendant: (i) Did not commit the homicidal act or in any way solicit, request, command, importune, cause, or aid the commission thereof; and (ii) Was not armed with a deadly weapon, or any instrument, article, or substance readily capable of causing death or serious physical injury; and (iii) Had no reasonable grounds to believe that any other participant was armed with such a weapon, instrument, article, or substance; and (iv) Had no reasonable grounds to believe that any other participant intended to engage in conduct likely to result in death or serious physical injury.\n(2) Murder in the first degree is a class A felony."
+    ],
+    "US-WA-RCW-SEC9AP32P040-v2026.12": [
+     "§ 9A.32.040. Murder in the first degree—Sentence. Notwithstanding RCW 9A.32.030(2), any person convicted of the crime of murder in the first degree shall be sentenced to life imprisonment."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-NM-NMSA-SEC31H18H15-P2-v2026.12",
+    "US-NM-NMSA-SEC30H2H1-v2026.12",
+    "US-NM-NMSA-SEC31H18H23-v2026.12",
+    "US-NM-NMSA-SEC31H20AH5-v2026.12",
+    "US-FED-USC18-SEC1111-v2026.11.23r101408"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-NM-NMSA-SEC30H2H1-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.953000000037719,
+   "total_s": 53.32800000003772,
+   "request_id": "116fa3a0-1d32-4541-9cbc-e3a454f9e9a2",
+   "error": null,
+   "query": "How does New Mexico law define first degree murder?",
+   "answer": "Under New Mexico law, murder in the first degree is a capital felony [cite: US-NM-NMSA-SEC30H2H1-v2026.12]. It is defined as the killing of one human being by another without lawful justification or excuse, through any of the following means: (1) by any kind of willful, deliberate and premeditated killing; (2) in the commission of or attempt to commit any felony; or (3) by any act greatly dangerous to the lives of others, indicating a depraved mind regardless of human life [cite: US-NM-NMSA-SEC30H2H1-v2026.12].",
+   "char_precision": 0.11629392971246007,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-NM-NMSA-SEC30H2H1-v2026.12": [
+     "§ 30-2-1. Murder.\nA. Murder in the first degree is the killing of one human being by another without lawful justification or excuse, by any of the means with which death may be caused: (1) by any kind of willful, deliberate and premeditated killing; (2) in the commission of or attempt to commit any felony; or (3) by any act greatly dangerous to the lives of others, indicating a depraved mind regardless of human life. Whoever commits murder in the first degree is guilty of a capital felony.\nB. Unless he is acting upon sufficient provocation, upon a sudden quarrel or in the heat of passion, a person who kills another human being without lawful justification or excuse commits murder in the second degree if in performing the acts which cause the death he knows that such acts create a strong probability of death or great bodily harm to that individual or another. Murder in the second degree is a lesser included offense of the crime of murder in the first degree. Whoever commits murder in the second degree is guilty of a second degree felony resulting in the death of a human being."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC131105-v2026.12",
+    "US-AZ-ARS-SEC131104-v2026.12",
+    "US-FED-USC18-SEC1111-v2026.11.23r101408",
+    "US-FED-USC18-SEC36-SUBB-SUB2-v2026.11.23r101408",
+    "US-FED-USC18-SEC1091-v2026.11.23r101408"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-AZ-ARS-SEC131105-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.0,
+   "total_s": 57.01499999995576,
+   "request_id": "45bebfa5-744c-4850-8121-eeb6baa4fe48",
+   "error": null,
+   "query": "How does Arizona law define first degree murder?",
+   "answer": "Under Arizona law, a person commits first degree murder if they meet any of the following criteria:\n\n1. They cause the death of another person, including an unborn child, with premeditation, or cause the death of an unborn child as a result of causing the death of another person with premeditation, while intending or knowing that their conduct will cause death [cite: US-AZ-ARS-SEC131105-v2026.12].\n2. They commit or attempt to commit specific felonies—including sexual conduct with a minor, sexual assault, child molestation, terrorism, certain marijuana or dangerous drug offenses, kidnapping, burglary, arson, robbery, or child abuse—and, in the course of or in furtherance of the offense or immediate flight from it, cause the death of any person [cite: US-AZ-ARS-SEC131105-v2026.12].\n3. They cause the death of a law enforcement officer who is in the line of duty, intending or knowing that their conduct will cause the death of said officer [cite: US-AZ-ARS-SEC131105-v2026.12].\n\nFirst degree murder is classified as a class 1 felony and is punishable by death or life imprisonment [cite: US-AZ-ARS-SEC131105-v2026.12].",
+   "char_precision": 0.29537521815008727,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-AZ-ARS-SEC131105-v2026.12": [
+     "§ 13-1105. First degree murder; classification\nA. A person commits first degree murder if:\n1. Intending or knowing that the person's conduct will cause death, the person causes the death of another person, including an unborn child, with premeditation or, as a result of causing the death of another person with premeditation, causes the death of an unborn child.\n2. Acting either alone or with one or more other persons the person commits or attempts to commit sexual conduct with a minor under section 13-1405, sexual assault under section 13-1406, molestation of a child under section 13-1410, terrorism under section 13-2308.01, marijuana offenses under section 13-3405, subsection A, paragraph 4, dangerous drug offenses under section 13-3407, subsection A, paragraphs 4 and 7, narcotics offenses under section 13-3408, subsection A, paragraph 7 that equal or exceed the statutory threshold amount for each offense or combination of offenses, involving or using minors in drug offenses under section 13-3409, drive by shooting under section 13-1209, kidnapping under section 13-1304, burglary under section 13-1506, 13-1507 or 13-1508, arson under section 13-1703 or 13-1704, robbery under section 13-1902, 13-1903 or 13-1904, escape under section 13-2503 or 13-2504, child abuse under section 13-3623, subsection A, paragraph 1 or unlawful flight from a pursuing law enforcement vehicle under section 28-622.01 and, in the course of and in furtherance of the offense or immediate flight from the offense, the person or another person causes the death of any person.\n3. Intending or knowing that the person's conduct will cause death to a law enforcement officer, the person causes the death of a law enforcement officer who is in the line of duty.\nB. Homicide, as prescribed in subsection A, paragraph 2 of this section, requires no specific mental state other than what is required for the commission of any of the enumerated felonies.\nC. An offense under subsection A, paragraph 1 of this section applies to an unborn child in the womb at any stage of its development. A person shall not be prosecuted under subsection A, paragraph 1 of this section if any of the following applies:\n1. The person was performing an abortion for which the consent of the pregnant woman, or a person authorized by law to act on the pregnant woman's behalf, has been obtained or for which the consent was implied or authorized by law.\n2. The person was performing medical treatment on the pregnant woman or the pregnant woman's unborn child.\n3. The person was the unborn child's mother.\nD. First degree murder is a class 1 felony and is punishable by death or life imprisonment as provided by sections 13-751 and 13-752."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-IL-CRIM-SEC92-v2026.11",
+    "US-IL-CRIM-SEC91-v2026.11",
+    "US-IL-CRIM-SEC93P3-SUBB-SUB2-v2026.11",
+    "US-IL-CRIM-SEC93P3-SUBB-SUB1-v2026.11",
+    "US-IL-CRIM-SEC93-SUBE-P2-v2026.11"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-IL-CRIM-SEC91-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 1,
+   "retrieval_s": 8.89100000000326,
+   "total_s": 62.67200000002049,
+   "request_id": "ba1175c8-323e-4ae3-bea9-d7c17a1614dc",
+   "error": null,
+   "query": "How does Illinois law define first degree murder?",
+   "answer": "Under the Illinois Criminal Code of 2012, a person commits first degree murder if, while performing the acts that cause death, they kill an individual without lawful justification and meet one of the following criteria:\n\n*   he or she either \"intends to kill or do great bodily harm to that individual or another, or knows that such acts will cause death to that individual or another\"; or [cite: US-IL-CRIM-SEC91-v2026.11]\n*   he or she \"knows that such acts create a strong probability of death or great bodily harm to that individual or another\"; or [cite: US-IL-CRIM-SEC91-v2026.11]\n*   Acting alone or with others, they \"commits or attempts to commit a forcible felony other than second degree murder, and in the course of or in furtherance of such crime or flight therefrom, he or she or another participant causes the death of a person\" [cite: US-IL-CRIM-SEC91-v2026.11].",
+   "char_precision": 0.1448,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-IL-CRIM-SEC91-v2026.11": [
+     "§ 9-1. First degree murder.\n(a) A person who kills an individual without lawful justification commits first degree murder if, in performing the acts which cause the death:\n(1) he or she either intends to kill or do great bodily harm to that individual or another, or knows that such acts will cause death to that individual or another; or\n(2) he or she knows that such acts create a strong probability of death or great bodily harm to that individual or another; or\n(3) he or she, acting alone or with one or more participants, commits or attempts to commit a forcible felony other than second degree murder, and in the course of or in furtherance of such crime or flight therefrom, he or she or another participant causes the death of a person.\n(b) (Blank).\n(b-5) (Blank).\n(c) (Blank).\n(d) (Blank).\n(e) (Blank).\n(f) (Blank).\n(g) (Blank).\n(h) (Blank).\n(h-5) (Blank).\n(i) (Blank).\n(j) (Blank).\n(k) (Blank)."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-WA-RCW-SEC9AP16P110-v2026.12",
+    "US-WA-RCW-SEC4P16P350-v2026.12",
+    "US-WA-RCW-SEC4P16P370-v2026.12",
+    "US-WA-RCW-SEC4P28P360-v2026.12",
+    "US-WA-RCW-SEC4P16P100-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-WA-RCW-SEC4P28P360-v2026.12",
+    "US-WA-RCW-SEC4P16P100-v2026.12",
+    "US-WA-RCW-SEC4P16P350-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 8.813000000023749,
+   "total_s": 52.25,
+   "request_id": "4f7e072f-0f5b-4e67-a34d-d0f50a867377",
+   "error": null,
+   "query": "What is the statute of limitations for a personal injury action in Washington?",
+   "answer": "In a civil action for personal injuries, the complaint must not include a statement of the damages sought, but must instead contain a \"prayer for damages as shall be determined\" [cite: US-WA-RCW-SEC4P28P360-v2026.12]. A defendant in such an action may request a statement from the plaintiff at any time, setting forth the amounts of special and general damages sought, which the plaintiff must serve within fifteen days after the request [cite: US-WA-RCW-SEC4P28P360-v2026.12].\n\n[análisis propio] The provided fragments do not establish a general statute of limitations for all personal injury actions; they only specify limitations for specific types of actions, such as libel, slander, assault, assault and battery, or false imprisonment, which must be brought within two years [cite: US-WA-RCW-SEC4P16P100-v2026.12]. Additionally, for civil actions for damages for injury resulting from health care, the action must be commenced within three years of the act or omission, or one year from when the injury or condition was discovered or reasonably should have been discovered, whichever period expires later, provided it is not more than eight years after the act or omission [cite: US-WA-RCW-SEC4P16P350-v2026.12].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "US-WA-RCW-SEC4P28P360-v2026.12": [
+     "§ 4.28.360. Personal injury action—Complaint not to include statement of damages—Request for statement. In any civil action for personal injuries, the complaint shall not contain a statement of the damages sought but shall contain a prayer for damages as shall be determined. A defendant in such action may at any time request a statement from the plaintiff setting forth separately the amounts of any special damages and general damages sought. Not later than fifteen days after service of such request to the plaintiff, the plaintiff shall have served the defendant with such statement."
+    ],
+    "US-WA-RCW-SEC4P16P100-v2026.12": [
+     "§ 4.16.100. Actions limited to two years. Within two years:\n(1) An action for libel, slander, assault, assault and battery, or false imprisonment.\n(2) An action upon a statute for a forfeiture or penalty to the state."
+    ],
+    "US-WA-RCW-SEC4P16P350-v2026.12": [
+     "§ 4.16.350. Action for injuries resulting from health care or related services—Physicians, dentists, nurses, etc.—Hospitals, clinics, nursing homes, etc. Any civil action for damages for injury occurring as a result of health care which is provided after June 25, 1976, against:\n(1) A person licensed by this state to provide health care or related services, including, but not limited to, a physician, osteopathic physician, dentist, nurse, optometrist, podiatric physician and surgeon, chiropractor, physical therapist, psychologist, pharmacist, optician, physician's assistant, osteopathic physician's assistant, nurse practitioner, or physician's trained mobile intensive care paramedic, including, in the event such person is deceased, his or her estate or personal representative;\n(2) An employee or agent of a person described in subsection (1) of this section, acting in the course and scope of his or her employment, including, in the event such employee or agent is deceased, his or her estate or personal representative; or\n(3) An entity, whether or not incorporated, facility, or institution employing one or more persons described in subsection (1) of this section, including, but not limited to, a hospital, clinic, health maintenance organization, or nursing home; or an officer, director, employee, or agent thereof acting in the course and scope of his or her employment, including, in the event such officer, director, employee, or agent is deceased, his or her estate or personal representative; based upon alleged professional negligence shall be commenced within three years of the act or omission alleged to have caused the injury or condition, or one year of the time the patient or his or her representative discovered or reasonably should have discovered that the injury or condition was caused by said act or omission, whichever period expires later, except that in no event shall an action be commenced more than eight years after said act or omission: PROVIDED, That the time for commencement of an action is tolled upon proof of fraud, intentional concealment, or the presence of a foreign body not intended to have a therapeutic or diagnostic purpose or effect, until the date the patient or the patient's representative has actual knowledge of the act of fraud or concealment, or of the presence of the foreign body; the patient or the patient's representative has one year from the date of the actual knowledge in which to commence a civil action for damages. For purposes of this section, notwithstanding RCW 4.16.190, the knowledge of a custodial parent or guardian shall be imputed to a person under the age of eighteen years, and such imputed knowledge shall operate to bar the claim of such minor to the same extent that the claim of an adult would be barred under this section. Any action not commenced in accordance with this section shall be barred. For purposes of this section, with respect to care provided after June 25, 1976, and before August 1, 1986, the knowledge of a custodial parent or guardian shall be imputed as of April 29, 1987, to persons under the age of eighteen years. This section does not apply to a civil action based on intentional conduct brought against those individuals or entities specified in this section by a person for recovery of damages for injury occurring as a result of childhood sexual abuse as defined in RCW 4.16.340(5)."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-NM-NMSA-SEC12H12H16-v2026.12",
+    "US-NM-NMSA-SEC30H42H6-v2026.12",
+    "US-NM-NMSA-SEC37H1H30-v2026.12",
+    "US-NM-NMSA-SEC31H22H14-v2026.12",
+    "US-NM-NMSA-SEC30H1H8-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 1,
+   "retrieval_s": 7.938000000023749,
+   "total_s": 42.17200000002049,
+   "request_id": "c0b7a0bb-ac81-480b-bc84-118444bba006",
+   "error": null,
+   "query": "What is the statute of limitations for a personal injury action in New Mexico?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC12821P01-v2026.12",
+    "US-FED-USC18-SEC2320-SUBB-SUB2-SUBUA-v2026.11.23r101408",
+    "US-FED-USC18-SEC2255-v2026.11.23r101408",
+    "US-AZ-ARS-SEC12542-v2026.12",
+    "US-AZ-ARS-SEC23371-v2026.11"
+   ],
+   "gold_rank": 4,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-AZ-ARS-SEC12542-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.546999999962281,
+   "total_s": 52.17199999996228,
+   "request_id": "53c92f48-cf80-438c-89f2-821b4e811f5a",
+   "error": null,
+   "query": "What is the statute of limitations for a personal injury action in Arizona?",
+   "answer": "Except as provided in section 12-551, actions for \"injuries done to the person of another\" must be \"commenced and prosecuted within two years after the cause of action accrues, and not afterward\" [cite: US-AZ-ARS-SEC12542-v2026.12]. \n\nIn cases where death ensues from such injuries, the action is \"considered as accruing at the death of the party injured\" [cite: US-AZ-ARS-SEC12542-v2026.12].",
+   "char_precision": 0.1197561850125493,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-AZ-ARS-SEC12542-v2026.12": [
+     "§ 12-542. Injury to person; injury when death ensues; injury to property; conversion of property; forcible entry and forcible detainer; two year limitation\nExcept as provided in section 12-551 there shall be commenced and prosecuted within two years after the cause of action accrues, and not afterward, the following actions:\n1. For injuries done to the person of another including causes of action for medical malpractice as defined in section 12-561.\n2. For injuries done to the person of another when death ensues from such injuries, which action shall be considered as accruing at the death of the party injured.\n3. For trespass for injury done to the estate or the property of another.\n4. For taking or carrying away the goods and chattels of another.\n5. For detaining the personal property of another and for converting such property to one's own use.\n6. For forcible entry or forcible detainer, which action shall be considered as accruing at the commencement of the forcible entry or detainer."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-IL-CIVPROC-SEC13205-v2026.11",
+    "US-IL-CIVPROC-SEC13214P2-v2026.11",
+    "US-IL-CIVPROC-SEC13114-v2026.11",
+    "US-IL-CIVPROC-SEC13212-v2026.11",
+    "US-IL-CIVPROC-SEC13213-SUBD-DUP2-v2026.11"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-IL-CIVPROC-SEC13213-SUBD-DUP2-v2026.11",
+    "US-IL-CIVPROC-SEC13212-v2026.11",
+    "US-IL-CIVPROC-SEC13205-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 7.813000000023749,
+   "total_s": 58.18800000002375,
+   "request_id": "d887a0cd-b6d5-4f62-b0b7-81a6a8648ea1",
+   "error": null,
+   "query": "What is the statute of limitations for a personal injury action in Illinois?",
+   "answer": "The statute of limitations for a personal injury action in Illinois depends on the specific nature of the claim:\n\nFor product liability actions based on strict liability in tort, a plaintiff may bring an action within 2 years after the date on which the claimant knew, or through the use of reasonable diligence should have known, of the existence of the personal injury, but in no event shall such action be brought more than 8 years after the date on which such personal injury occurred [cite: US-IL-CIVPROC-SEC13213-SUBD-DUP2-v2026.11]. Generally, product liability actions must be commenced within the applicable limitations period and, in any event, within 12 years from the date of first sale, lease or delivery of possession by a seller or 10 years from the date of first sale, lease or delivery of possession to its initial user, consumer, or other non-seller, whichever period expires earlier [cite: US-IL-CIVPROC-SEC13213-SUBD-DUP2-v2026.11].\n\nIn actions for damages for injury or death against a physician, dentist, registered nurse, or hospital arising out of patient care, the action must be brought more than 2 years after the date on which the claimant knew, or through the use of reasonable diligence should have known, or received notice in writing of the existence of the injury or death, but in no event more than 4 years after the date on which the act or omission or occurrence alleged to have been the cause of such injury or death occurred [cite: US-IL-CIVPROC-SEC13212-v2026.11].\n\nFor all other civil actions not otherwise provided for, such as actions to recover damages for an injury done to property, the action shall be commenced within 5 years next after the cause of action accrued [cite: US-IL-CIVPROC-SEC13205-v2026.11].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "US-IL-CIVPROC-SEC13213-SUBD-DUP2-v2026.11": [
+     "(d) Notwithstanding the provisions of subsection (b) and paragraph (2) of subsection (c) if the injury complained of occurs within any of the periods provided by subsection (b) and paragraph (2) of subsection (c), the plaintiff may bring an action within 2 years after the date on which the claimant knew, or through the use of reasonable diligence should have known, of the existence of the personal injury, death or property damage, but in no event shall such action be brought more than 8 years after the date on which such personal injury, death or property damage occurred. In any such case, if the person entitled to bring the action was, at the time the personal injury, death or property damage occurred, under the age of 18 years, or under a legal disability, then the period of limitations does not begin to run until the person attains the age of 18 years, or the disability is removed.",
+     "§ 13-213. Product liability.\n(a) As used in this Section, the term:\n(1) \"Alteration, modification or change\" or \"altered, modified, or changed\" means an alteration, modification or change that was made in the original makeup characteristics, function or design of a product or in the original recommendations, instructions and warnings given with respect to a product including the failure properly to maintain and care for a product.\n(2) \"Product\" means any tangible object or goods distributed in commerce, including any service provided in connection with the product. Where the term \"product unit\" is used, it refers to a single item or unit of a product.\n(3) \"Product liability action\" means any action based on the doctrine of strict liability in tort brought against the seller of a product on account of personal injury, (including illness, disease, disability and death) or property, economic or other damage allegedly caused by or resulting from the manufacture, construction, preparation, assembly, installation, testing, makeup, characteristics, functions, design, formula, plan, recommendation, specification, prescription, advertising, sale, marketing, packaging, labeling, repair, maintenance or disposal of, or warning or instruction regarding any product. This definition excludes actions brought by State or federal regulatory agencies pursuant to statute.\n(4) \"Seller\" means one who, in the course of a business conducted for the purpose, sells, distributes, leases, assembles, installs, produces, manufactures, fabricates, prepares, constructs, packages, labels, markets, repairs, maintains, or otherwise is involved in placing a product in the stream of commerce.\n(b) Subject to the provisions of subsections (c) and (d) no product liability action based on the doctrine of strict liability in tort shall be commenced except within the applicable limitations period and, in any event, within 12 years from the date of first sale, lease or delivery of possession by a seller or 10 years from the date of first sale, lease or delivery of possession to its initial user, consumer, or other non-seller, whichever period expires earlier, of any product unit that is claimed to have injured or damaged the plaintiff, unless the defendant expressly has warranted or promised the product for a longer period and the action is brought within that period.\n(c) No product liability action based on the doctrine of strict liability in tort to recover for injury or damage claimed to have resulted from an alteration, modification or change of the product unit subsequent to the date of first sale, lease or delivery of possession of the product unit to its initial user, consumer or other non-seller shall be limited or barred by subsection (b) hereof if:\n(1) the action is brought against a seller making, authorizing, or furnishing materials for the accomplishment of such alteration, modification or change (or against a seller furnishing specifications or instructions for the accomplishment of such alteration, modification or change when the injury is claimed to have resulted from failure to provide adequate specifications or instructions), and\n(2) the action commenced within the applicable limitation period and, in any event, within 10 years from the date such alteration, modification or change was made, unless defendant expressly has warranted or promised the product for a longer period and the action is brought within that period, and\n(3) when the injury or damage is claimed to have resulted from an alteration, modification or change of a product unit, there is proof that such alteration, modification or change had the effect of introducing into the use of the product unit, by reason of defective materials or workmanship, a hazard not existing prior to such alteration, modification or change.\n(d) Notwithstanding the provisions of subsection (b) and paragraph (2) of subsection (c) if the injury complained of occurs within any of the periods provided by subsection (b) and paragraph (2) of subsection (c), the plaintiff may bring an action within 2 years after the date on which the claimant knew, or through the use of reasonable diligence should have known, of the existence of the personal injury, death or property damage, but in no event shall such action be brought more than 8 years after the date on which such personal injury, death or property damage occurred. In any such case, if the person entitled to bring the action was, at the time the personal injury, death or property damage occurred, under the age of 18 years, or under a legal disability, then the period of limitations does not begin to run until the person attains the age of 18 years, or the disability is removed.\n(e) Replacement of a component part of a product unit with a substitute part having the same formula or design as the original part shall not be deemed a sale, lease or delivery of possession or an alteration, modification or change for the purpose of permitting commencement of a product liability action based on the doctrine of strict liability in tort to recover for injury or damage claimed to have resulted from the formula or design of such product unit or of the substitute part when such action would otherwise be barred according to the provisions of subsection (b) of this Section.\n(f) Nothing in this Section shall be construed to create a cause of action or to affect the right of any person to seek and obtain indemnity or contribution.\n(g) The provisions of this Section 13-213 of this Act apply to any cause of action accruing on or after January 1, 1979, involving any product which was in or entered the stream of commerce prior to, on, or after January 1, 1979."
+    ],
+    "US-IL-CIVPROC-SEC13212-v2026.11": [
+     "§ 13-212. Physician or hospital.\n(a) Except as provided in Section 13-215 or 13-215.1 of this Act, no action for damages for injury or death against any physician, dentist, registered nurse or hospital duly licensed under the laws of this State, whether based upon tort, or breach of contract, or otherwise, arising out of patient care shall be brought more than 2 years after the date on which the claimant knew, or through the use of reasonable diligence should have known, or received notice in writing of the existence of the injury or death for which damages are sought in the action, whichever of such date occurs first, but in no event shall such action be brought more than 4 years after the date on which occurred the act or omission or occurrence alleged in such action to have been the cause of such injury or death.\n(b) Except as provided in Section 13-215 or 13-215.1 of this Act, no action for damages for injury or death against any physician, dentist, registered nurse or hospital duly licensed under the laws of this State, whether based upon tort, or breach of contract, or otherwise, arising out of patient care shall be brought more than 8 years after the date on which occurred the act or omission or occurrence alleged in such action to have been the cause of such injury or death where the person entitled to bring the action was, at the time the cause of action accrued, under the age of 18 years; provided, however, that in no event may the cause of action be brought after the person's 22nd birthday. If the person was under the age of 18 years when the cause of action accrued and, as a result of this amendatory Act of 1987, the action is either barred or there remains less than 3 years to bring such action, then he or she may bring the action within 3 years of July 20, 1987.\n(c) If the person entitled to bring an action described in this Section is, at the time the cause of action accrued, under a legal disability other than being under the age of 18 years, then the period of limitations does not begin to run until the disability is removed.\n(d) If the person entitled to bring an action described in this Section is not under a legal disability at the time the cause of action accrues, but becomes under a legal disability before the period of limitations otherwise runs, the period of limitations is stayed until the disability is removed. This subsection (d) does not invalidate any statute of repose provisions contained in this Section. This subsection (d) applies to actions commenced or pending on or after the effective date of this amendatory Act of the 98th General Assembly."
+    ],
+    "US-IL-CIVPROC-SEC13205-v2026.11": [
+     "§ 13-205. Five year limitation. Except as provided in Section 2-725 of the \"Uniform Commercial Code\", approved July 31, 1961, as amended, and Section 11-13 of \"The Illinois Public Aid Code\", approved April 11, 1967, as amended, actions on unwritten contracts, expressed or implied, or on awards of arbitration, or to recover damages for an injury done to property, real or personal, or to recover the possession of personal property or damages for the detention or conversion thereof, and all civil actions not otherwise provided for, shall be commenced within 5 years next after the cause of action accrued."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-009",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-WA-RCW-SEC26P09P020-v2026.12",
+    "US-WA-RCW-SEC26P09P080-v2026.12",
+    "US-WA-RCW-SEC26P09P050-SUB1-v2026.12",
+    "US-WA-RCW-SEC26P09P030-v2026.12",
+    "US-WA-RCW-SEC26P09P138-SUB3-v2026.12"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-WA-RCW-SEC26P09P080-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.811999999976251,
+   "total_s": 55.125,
+   "request_id": "94c8a87a-d7f8-4a7c-9b4e-83595522e80a",
+   "error": null,
+   "query": "How does a Washington court divide property and liabilities in a dissolution of marriage?",
+   "answer": "In a proceeding for the dissolution of marriage, the court shall make a disposition of the property and the liabilities of the parties, whether community or separate, as shall appear just and equitable [cite: US-WA-RCW-SEC26P09P080-v2026.12]. This determination must be made without regard to misconduct [cite: US-WA-RCW-SEC26P09P080-v2026.12].\n\nIn making this disposition, the court must consider all relevant factors, which include, but are not limited to:\n* The nature and extent of the community property [cite: US-WA-RCW-SEC26P09P080-v2026.12].\n* The nature and extent of the separate property [cite: US-WA-RCW-SEC26P09P080-v2026.12].\n* The duration of the marriage or domestic partnership [cite: US-WA-RCW-SEC26P09P080-v2026.12].\n* The economic circumstances of each spouse or domestic partner at the time the division of property is to become effective, including the desirability of awarding the family home or the right to live therein for reasonable periods to a spouse or domestic partner with whom the children reside the majority of the time [cite: US-WA-RCW-SEC26P09P080-v2026.12].",
+   "char_precision": 0.13539165237278444,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-WA-RCW-SEC26P09P080-v2026.12": [
+     "§ 26.09.080. Disposition of property and liabilities—Factors. In a proceeding for dissolution of the marriage or domestic partnership, legal separation, declaration of invalidity, or in a proceeding for disposition of property following dissolution of the marriage or the domestic partnership by a court which lacked personal jurisdiction over the absent spouse or absent domestic partner or lacked jurisdiction to dispose of the property, the court shall, without regard to misconduct, make such disposition of the property and the liabilities of the parties, either community or separate, as shall appear just and equitable after considering all relevant factors including, but not limited to:\n(1) The nature and extent of the community property;\n(2) The nature and extent of the separate property;\n(3) The duration of the marriage or domestic partnership; and\n(4) The economic circumstances of each spouse or domestic partner at the time the division of property is to become effective, including the desirability of awarding the family home or the right to live therein for reasonable periods to a spouse or domestic partner with whom the children reside the majority of the time."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-010",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-NM-NMSA-SEC40H4H5-v2026.12",
+    "US-NM-NMSA-SEC40H4H3-v2026.12",
+    "US-NM-NMSA-SEC40H4H14-v2026.12",
+    "US-NM-CONST-ARTVISEC23-v2026.12",
+    "US-NM-NMSA-SEC40H9H2-P1-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-NM-NMSA-SEC40H4H14-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 8.09299999999348,
+   "total_s": 48.65600000001723,
+   "request_id": "11b8a8cd-1d90-45ce-afe1-ea45d03930d7",
+   "error": null,
+   "query": "What may a New Mexico court order about property and alimony in a dissolution of marriage?",
+   "answer": "In proceedings for the dissolution of marriage, separation, or support between husband and wife, the court may make an allowance of certain property or properties of either party or of both parties for the maintenance, education and support of the minor children of the parties [cite: US-NM-NMSA-SEC40H4H14-v2026.12].\n\nAdditionally, the court may vest title to the part of the property so allowed in a conservator appointed by the court [cite: US-NM-NMSA-SEC40H4H14-v2026.12]. The conservator must qualify and serve in such capacity as provided in Sections 5-101 through 5-502 of the [Uniform] Probate Code [cite: US-NM-NMSA-SEC40H4H14-v2026.12].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "US-NM-NMSA-SEC40H4H14-v2026.12": [
+     "§ 40-4-14. Allowance in property; appointment and removal of guardian. In proceedings for the dissolution of marriage, separation or support between husband and wife, the court may make an allowance of certain property or properties of either party or of both parties for the maintenance, education and support of the minor children of the parties, and may vest title to the part of the property so allowed in a conservator appointed by the court. The conservator must qualify and serve in such capacity as provided in Sections 5-101 through 5-502 [45-5-101 to 45-5-502 NMSA 1978] of the [Uniform] Probate Code."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-011",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-ARS-SEC25211-v2026.12",
+    "US-AZ-ARS-SEC25214-v2026.12",
+    "US-AZ-ARS-SEC133102-P2-v2026.12",
+    "US-FED-IRC-SEC168-SUBI-SUB10-v2026.11.23r100911",
+    "US-AZ-ARS-SEC425061-P16-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.96899999998277,
+   "total_s": 8.96899999998277,
+   "request_id": "3665f1a1-cc04-4590-bf2d-1696981c8ae6",
+   "error": null,
+   "query": "What property is community property in Arizona?",
+   "answer": null,
+   "char_precision": 0.10832260832260832,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-WA-RCW-SEC49P12P121-v2026.12",
+    "US-WA-RCW-SEC49P46P005-v2026.12",
+    "US-WA-RCW-SEC49P12P020-v2026.12",
+    "US-WA-RCW-SEC49P46P020-v2026.12",
+    "US-WA-RCW-SEC49P12P170-v2026.12"
+   ],
+   "gold_rank": 4,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-WA-RCW-SEC49P46P020-v2026.12",
+    "US-WA-RCW-SEC49P12P121-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.1869999999762513,
+   "total_s": 48.89000000001397,
+   "request_id": "3ce9f815-835b-4109-8e22-8e0c7f68e9ec",
+   "error": null,
+   "query": "What minimum wage must a Washington employer pay?",
+   "answer": "The minimum wage for employees who have reached the age of eighteen years is established by the department of labor and industries, which calculates an adjusted minimum wage rate every September 30th to maintain employee purchasing power by increasing the current year's rate by the rate of inflation [cite: US-WA-RCW-SEC49P46P020-v2026.12]. This adjusted rate takes effect on the following January 1st [cite: US-WA-RCW-SEC49P46P020-v2026.12].\n\nFor employees under the age of eighteen years, the director establishes the minimum wage by regulation [cite: US-WA-RCW-SEC49P46P020-v2026.12]. Additionally, the minimum wage for minors is prescribed in RCW 49.46.020 [cite: US-WA-RCW-SEC49P12P121-v2026.12].\n\nEmployers must pay all tips, gratuities, and service charges (except those itemized as not being payable to the employee) to their employees [cite: US-WA-RCW-SEC49P46P020-v2026.12]. These tips and service charges are in addition to, and may not count towards, the employee's hourly minimum wage [cite: US-WA-RCW-SEC49P46P020-v2026.12].",
+   "char_precision": 0.40368117298393386,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-WA-RCW-SEC49P46P020-v2026.12": [
+     "§ 49.46.020. Minimum hourly wage—Paid sick leave. (1)(a) Beginning January 1, 2017, and until January 1, 2018, every employer shall pay to each of his or her employees who has reached the age of eighteen years wages at a rate of not less than eleven dollars per hour. (b) Beginning January 1, 2018, and until January 1, 2019, every employer shall pay to each of his or her employees who has reached the age of eighteen years wages at a rate of not less than eleven dollars and fifty cents per hour. (c) Beginning January 1, 2019, and until January 1, 2020, every employer shall pay to each of his or her employees who has reached the age of eighteen years wages at a rate of not less than twelve dollars per hour. (d) Beginning January 1, 2020, and until January 1, 2021, every employer shall pay to each of his or her employees who has reached the age of eighteen years wages at a rate of not less than thirteen dollars and fifty cents per hour. (2)(a) Beginning on January 1, 2021, and each following January 1st as set forth under (b) of this subsection, every employer shall pay to each of his or her employees who has reached the age of eighteen years wages at a rate of not less than the amount established under (b) of this subsection. (b) On September 30, 2020, and on each following September 30th, the department of labor and industries shall calculate an adjusted minimum wage rate to maintain employee purchasing power by increasing the current year's minimum wage rate by the rate of inflation. The adjusted minimum wage rate shall be calculated to the nearest cent using the consumer price index for urban wage earners and clerical workers, CPI-W, or a successor index, for the twelve months prior to each September 1st as calculated by the United States department of labor. Each adjusted minimum wage rate calculated under this subsection (2)(b) takes effect on the following January 1st.\n(3) An employer must pay to its employees: (a) All tips and gratuities; and (b) all service charges as defined under RCW 49.46.160 except those that, pursuant to RCW 49.46.160, are itemized as not being payable to the employee or employees servicing the customer. Tips and service charges paid to an employee are in addition to, and may not count towards, the employee's hourly minimum wage.\n(4) Beginning January 1, 2018, except as provided in RCW 49.46.180, every employer must provide to each of its employees paid sick leave as provided in RCW 49.46.200 and 49.46.210.\n(5) The director shall by regulation establish the minimum wage for employees under the age of eighteen years."
+    ],
+    "US-WA-RCW-SEC49P12P121-v2026.12": [
+     "§ 49.12.121. Wages and working conditions of minors—Special rules—Work permits.\n(1) The department may at any time inquire into wages, hours, and conditions of labor of minors employed in any trade, business, or occupation in the state of Washington and may adopt special rules for the protection of the safety, health, and welfare of minor employees. However, the rules may not limit the hours per day or per week, or other specified work period, that may be worked by minors who are emancipated by court order.\n(2) The department shall issue work permits to employers for the employment of minors, after being assured the proposed employment of a minor meets the standards for the health, safety, and welfare of minors as set forth in the rules adopted by the department. No minor person shall be employed in any occupation, trade, or industry subject to chapter 16, Laws of 1973 2nd ex. sess., unless a work permit has been properly issued, with the consent of the parent, guardian, or other person having legal custody of the minor and with the approval of the school which such minor may then be attending. However, the consent of a parent, guardian, or other person, or the approval of the school which the minor may then be attending, is unnecessary if the minor is emancipated by court order.\n(3) The minimum wage for minors shall be as prescribed in RCW 49.46.020."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-013",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-NM-NMSA-SEC50H4H22-v2026.12",
+    "US-NM-NMSA-SEC50H4H2-v2026.12",
+    "US-NM-NMSA-SEC7H2FH15-DUP2-v2026.12",
+    "US-NM-NMSA-SEC7H2FH15-v2026.12",
+    "US-FED-USC29-SEC206-SUBA-v2026.11.23"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-NM-NMSA-SEC50H4H22-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.702999999979511,
+   "total_s": 54.89100000000326,
+   "request_id": "f6753ee9-0f98-4146-9b64-e8a79ca4e6cb",
+   "error": null,
+   "query": "What minimum wage must a New Mexico employer pay?",
+   "answer": "In New Mexico, an employer must pay a minimum wage rate of at least twelve dollars ($12.00) an hour on and after January 1, 2023 [cite: US-NM-NMSA-SEC50H4H22-v2026.12].\n\nFor employees who customarily and regularly receive more than thirty dollars ($30.00) a month in tips, the employer may consider tips as part of wages, provided that the tips combined with the employer's cash wage do not equal less than the minimum wage rate of $12.00 per hour [cite: US-NM-NMSA-SEC50H4H22-v2026.12].",
+   "char_precision": 0.16842875191169626,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-NM-NMSA-SEC50H4H22-v2026.12": [
+     "§ 50-4-22. Minimum wages.\nA. Except as provided in Subsection C of this section, an employer shall pay to an employee a minimum wage rate of: (1) prior to January 1, 2020, at least seven dollars fifty cents ($7.50) an hour; (2) beginning January 1, 2020 and prior to January 1, 2021, at least nine dollars ($9.00) an hour; (3) beginning January 1, 2021 and prior to January 1, 2022, at least ten dollars fifty cents ($10.50) an hour; (4) beginning January 1, 2022 and prior to January 1, 2023, at least eleven dollars fifty cents ($11.50) an hour; and (5) on and after January 1, 2023, at least twelve dollars ($12.00) an hour.\nB. An employer furnishing food, utilities, supplies or housing to an employee who is engaged in agriculture may deduct the reasonable value of such furnished items from any wages due to the employee.\nC. An employee who customarily and regularly receives more than thirty dollars ($30.00) a month in tips shall be paid a minimum hourly wage as follows: (1) prior to January 1, 2020, at least two dollars thirteen cents ($2.13) an hour; (2) beginning January 1, 2020 and prior to January 1, 2021, at least two dollars thirty-five cents ($2.35) an hour; (3) beginning January 1, 2021 and prior to January 1, 2022, at least two dollars fifty-five cents ($2.55) an hour; (4) beginning January 1, 2022 and prior to January 1, 2023, at least two dollars eighty cents ($2.80) an hour; (5) on and after January 1, 2023, at least three dollars ($3.00) an hour; and (6) the employer may consider tips as part of wages, but the tips combined with the employer's cash wage shall not equal less than the minimum wage rate as provided in Subsection A of this section. All tips received by such employees shall be retained by the employee, except that nothing in this section shall prohibit the pooling of tips among wait staff.\nD. An employee shall not be required to work more than forty hours in any week of seven days, unless the employee is paid one and one-half times the employee's regular hourly rate of pay for all hours worked in excess of forty hours. For an employee who is paid a fixed salary for fluctuating hours and who is employed by an employer a majority of whose business in New Mexico consists of providing investigative services to the federal government, the hourly rate may be calculated in accordance with the provisions of the federal Fair Labor Standards Act of 1938 and the regulations pursuant to that act; provided that in no case shall the hourly rate be less than the federal minimum wage."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-014",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-WA-CONST-ARTISEC7-v2026.12",
+    "US-WA-CONST-ARTXXVSEC1-P1-v2026.12",
+    "US-WA-RCW-SEC9AP36P080-SUB9-v2026.12",
+    "US-WA-CONST-ARTXXVIISEC1-v2026.12",
+    "US-WA-RCW-SEC49P60P400-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-WA-CONST-ARTISEC7-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.186999999976251,
+   "total_s": 45.56199999997625,
+   "request_id": "79ecc1b6-0c78-4be7-a81f-bad16f125ae6",
+   "error": null,
+   "query": "What does article I, section 7 of the Washington Constitution protect?",
+   "answer": "Article I, § 7 of the Washington Constitution provides that \"No person shall be disturbed in his private affairs, or his home invaded, without authority of law\" [cite: US-WA-CONST-ARTISEC7-v2026.12].",
+   "char_precision": 0.023439789041898623,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-WA-CONST-ARTISEC7-v2026.12": [
+     "Art. I, § 7. INVASION OF PRIVATE AFFAIRS OR HOME PROHIBITED. No person shall be disturbed in his private affairs, or his home invaded, without authority of law."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-015",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-NM-NMSA-SEC30H42H3-P1-v2026.12",
+    "US-NM-CONST-ARTXXIISEC10-v2026.12",
+    "US-NM-CONST-ARTIISEC10-v2026.12",
+    "US-FED-FRCRP-RULE41-CAPUT-v2026.11.23",
+    "US-NM-NMSA-SEC50H2H1-v2026.12"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-NM-CONST-ARTIISEC10-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.702999999979511,
+   "total_s": 52.01600000000326,
+   "request_id": "81549f49-6087-4d25-b5b6-e28e2d6ea62f",
+   "error": null,
+   "query": "What does the New Mexico Constitution say about searches and seizures?",
+   "answer": "The people shall be secure in their persons, papers, homes and effects, from unreasonable searches and seizures [cite: US-NM-CONST-ARTIISEC10-v2026.12]. Additionally, no warrant to search any place, or seize any person or thing, shall issue without describing the place to be searched, or the persons or things to be seized, nor without a written showing of probable cause, supported by oath or affirmation [cite: US-NM-CONST-ARTIISEC10-v2026.12].",
+   "char_precision": 0.062411570507781795,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-NM-CONST-ARTIISEC10-v2026.12": [
+     "Art. II, § 10. [Searches and seizures.] The people shall be secure in their persons, papers, homes and effects, from unreasonable searches and seizures, and no warrant to search any place, or seize any person or thing, shall issue without describing the place to be searched, or the persons or things to be seized, nor without a written showing of probable cause, supported by oath or affirmation."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-016",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-AZ-CONST-ARTIISEC8-v2026.12",
+    "US-AZ-CONST-ARTIISEC12-v2026.12",
+    "US-AZ-ARS-SEC133102-P2-v2026.12",
+    "US-AZ-ARS-SEC25311-v2026.12",
+    "US-AZ-ARS-SEC25501-v2026.12"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.65600000001723,
+   "total_s": 8.65600000001723,
+   "request_id": "4bd61857-5d08-4756-ba5e-2b57667ad8b5",
+   "error": null,
+   "query": "¿Qué protege la Constitución de Arizona sobre la vida privada?",
+   "answer": null,
+   "char_precision": 0.018288426636883987,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-017",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-IL-MARR-SEC503-SUBB-SUB2-v2026.11",
+    "US-IL-MARR-SEC503-SUBD-v2026.11",
+    "US-IL-MARR-SEC510-SUBA-SUB6-DUP2-v2026.11",
+    "US-IL-MARR-SEC510-SUBA-SUB6-v2026.11",
+    "US-IL-MARR-SEC503-SUBB-SUB3-v2026.11"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 1,
+   "retrieval_s": 1.1719999999622814,
+   "total_s": 93.96899999998277,
+   "request_id": "bd7d7cf8-ffd3-482d-8fa4-afbc92015219",
+   "error": null,
+   "query": "How does an Illinois court divide marital property in a dissolution of marriage?",
+   "answer": null,
+   "char_precision": 0.2711864406779661,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-018",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-IL-MWL-SEC2-v2026.11",
+    "US-IL-MWL-SEC3-SUBD-v2026.11",
+    "US-IL-MWL-SEC4A-SUB2-v2026.11",
+    "US-IL-MWL-SEC10-v2026.11",
+    "US-IL-MWL-SEC4-SUBA-SUB1-v2026.11"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-IL-MWL-SEC4A-SUB1-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 8.077999999979511,
+   "total_s": 59.53100000001723,
+   "request_id": "1ba0117c-d937-479b-916d-2410a120d512",
+   "error": null,
+   "query": "What minimum wage must an Illinois employer pay?",
+   "answer": "An employer in Illinois must pay employees who are 18 years of age or older in every occupation a wage of not less than $15 per hour on and after January 1, 2025 [cite: US-IL-MWL-SEC4A-SUB1-v2026.11].\n\nFor employees under 18 years of age, the minimum wage depends on their hours worked during a calendar year:\n*   If they have worked more than 650 hours for the employer during any calendar year, they must be paid a wage not less than the wage required for employees who are 18 years of age or older [cite: US-IL-MWL-SEC4A-SUB1-v2026.11].\n*   If they have not worked more than 650 hours, the rate is $13 per hour on and after January 1, 2025 [cite: US-IL-MWL-SEC4A-SUB1-v2026.11].\n\n[análisis propio] Please note that these rates are subject to the specific conditions and exceptions outlined in the Illinois Minimum Wage Law.",
+   "char_precision": 0.2351184415937012,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-IL-MWL-SEC4A-SUB1-v2026.11": [
+     "§ 4a. (1) Except as otherwise provided in this Section, no employer shall employ any of his employees for a workweek of more than 40 hours unless such employee receives compensation for his employment in excess of the hours above specified at a rate not less than 1 1/2 times the regular rate at which he is employed.\n(2) The provisions of subsection (1) of this Section are not applicable to:\nA. Any salesman or mechanic primarily engaged in selling or servicing automobiles, trucks or farm implements, if he is employed by a nonmanufacturing establishment primarily engaged in the business of selling such vehicles or implements to ultimate purchasers.\nB. Any salesman primarily engaged in selling trailers, boats, or aircraft, if he is employed by a nonmanufacturing establishment primarily engaged in the business of selling trailers, boats, or aircraft to ultimate purchasers.\nC. Any employer of agricultural labor, with respect to such agricultural employment.\nD. Any employee of a governmental body excluded from the definition of \"employee\" under paragraph (e)(2)(C) of Section 3 of the Federal Fair Labor Standards Act of 1938.\nE. Any employee employed in a bona fide executive, administrative or professional capacity, including any radio or television announcer, news editor, or chief engineer, as defined by or covered by the Federal Fair Labor Standards Act of 1938 and the rules adopted under that Act, as both exist on March 30, 2003, but compensated at the amount of salary specified in subsections (a) and (b) of Section 541.600 of Title 29 of the Code of Federal Regulations as proposed in the Federal Register on March 31, 2003 or a greater amount of salary as may be adopted by the United States Department of Labor. For bona fide executive, administrative, and professional employees of not-for-profit corporations, the Director may, by regulation, adopt a weekly wage rate standard lower than that provided for executive, administrative, and professional employees covered under the Fair Labor Standards Act of 1938, as now or hereafter amended.\nF. Any commissioned employee as described in paragraph (i) of Section 7 of the Federal Fair Labor Standards Act of 1938 and rules and regulations promulgated thereunder, as now or hereafter amended.\nG. Any employment of an employee in the stead of another employee of the same employer pursuant to a worktime exchange agreement between employees.\nH. Any employee of a not-for-profit educational or residential child care institution who (a) on a daily basis is directly involved in educating or caring for children who (1) are orphans, foster children, abused, neglected or abandoned children, or are otherwise homeless children and (2) reside in residential facilities of the institution and (b) is compensated at an annual rate of not less than $13,000 or, if the employee resides in such facilities and receives without cost board and lodging from such institution, not less than $10,000.\nI. Any employee employed as a crew member of any uninspected towing vessel, as defined by Section 2101(40) of Title 46 of the United States Code, operating in any navigable waters in or along the boundaries of the State of Illinois.\nJ. Any employee who is a member of a bargaining unit recognized by the Illinois Labor Relations Board and whose union has contractually agreed to an alternate shift schedule as allowed by subsection (b) of Section 7 of the Fair Labor Standards Act of 1938.\n(3) Any employer may employ any employee for a period or periods of not more than 10 hours in the aggregate in any workweek in excess of the maximum hours specified in subsection (1) of this Section without paying the compensation for overtime employment prescribed in subsection (1) if during that period or periods the employee is receiving remedial education that:\n(a) is provided to employees who lack a high school diploma or educational attainment at the eighth grade level;\n(b) is designed to provide reading and other basic skills at an eighth grade level or below; and\n(c) does not include job specific training.\n(4) A governmental body is not in violation of subsection (1) if the governmental body provides compensatory time pursuant to paragraph (o) of Section 7 of the Federal Fair Labor Standards Act of 1938, as now or hereafter amended, or is engaged in fire protection or law enforcement activities and meets the requirements of paragraph (k) of Section 7 or paragraph (b)(20) of Section 13 of the Federal Fair Labor Standards Act of 1938, as now or hereafter amended."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-019",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "US-IL-CONST-ARTISEC6-v2026.11",
+    "US-IL-HRA-SEC1102-v2026.11",
+    "US-IL-CONST-ARTISEC2-v2026.11",
+    "US-IL-CONST-ARTISEC25-v2026.11",
+    "US-IL-CONST-ARTISEC18-v2026.11"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "US-IL-CONST-ARTISEC6-v2026.11"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.296999999962281,
+   "total_s": 41.59399999998277,
+   "request_id": "bb2db7fe-260d-42aa-a06e-3be8545c4e85",
+   "error": null,
+   "query": "What does Article I, Section 6 of the Illinois Constitution protect?",
+   "answer": "Article I, Section 6 of the Illinois Constitution protects the right of the people to be \"secure in their persons, houses, papers and other possessions against unreasonable searches, seizures, invasions of privacy or interceptions of communications by eavesdropping devices or other means\" [cite: US-IL-CONST-ARTISEC6-v2026.11].\n\nAdditionally, this section establishes that no warrant shall be issued without probable cause, and such warrant must be \"supported by affidavit particularly describing the place to be searched and the persons or things to be seized\" [cite: US-IL-CONST-ARTISEC6-v2026.11].",
+   "char_precision": 0.10536044362292052,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "US-IL-CONST-ARTISEC6-v2026.11": [
+     "Art. I, § 6. SEARCHES, SEIZURES, PRIVACY AND INTERCEPTIONS.\nThe people shall have the right to be secure in their persons, houses, papers and other possessions against unreasonable searches, seizures, invasions of privacy or interceptions of communications by eavesdropping devices or other means. No warrant shall issue without probable cause, supported by affidavit particularly describing the place to be searched and the persons or things to be seized."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gu2-020",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "US-NM-NMSA-SEC12H12AH12-v2026.12",
+    "US-NM-NMSA-SEC7H9GH1-P4-v2026.12",
+    "US-NM-NMSA-SEC12H10BH9-v2026.12",
+    "US-NM-NMSA-SEC7H1H8P8-P2-v2026.12",
+    "US-NM-NMSA-SEC50H1H3-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 1,
+   "retrieval_s": 8.170999999972992,
+   "total_s": 48.73399999999674,
+   "request_id": "304b4dd8-7b59-4f8b-a43f-6943ae3493e8",
+   "error": null,
+   "query": "What benefits does an injured worker receive under the New Mexico Workers' Compensation Act?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 1003.2
+}

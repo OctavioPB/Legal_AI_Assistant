@@ -28,12 +28,12 @@ from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from functools import partial
-from typing import Literal
+from typing import Any, Literal
 
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
 from app.ingestion.leginfo import latest_archive
-from app.ingestion.listing import newest_listed, read_listing
+from app.ingestion.listing import detection, newest_listed, read_listing
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.news.sources import SOURCES, FeedError, NewsSource, parse_rss, parse_scjn
 
@@ -67,6 +67,7 @@ class Canary:
     def __init__(self, fetcher: Fetcher) -> None:
         self.fetcher = fetcher
         self._robots: dict[str, bool | None] = {}
+        self._listings: dict[Any, FetchResult] = {}  # ADR-111: one read per listing page
 
     def _robots_gate(self, key: str, kind: Kind, url: str) -> Check | None:
         host = urllib.parse.urlsplit(url).netloc
@@ -91,6 +92,8 @@ class Canary:
 
     def law(self, d: CorpusDoc) -> Check:
         url = d.source_url or ""
+        if d.detect_only and d.listing_url and d.listing_pattern:  # ADR-114: the listing only
+            return self._detect(d)
         if not url and d.inbox_only:
             return Check(d.key, "law", url, "inbox", detail="no fixed official file: new versions "
                          "come through data/corpus/inbox/")  # fmt: skip
@@ -124,7 +127,7 @@ class Canary:
             if gate:
                 return gate
             form = dict(d.listing_form) if d.listing_form else None
-            page = read_listing(self.fetcher, d.listing_url, form)
+            page = read_listing(self.fetcher, d.listing_url, form, self._listings)
             bad = self._refused(d.key, "law", d.listing_url, page)
             if bad:
                 return bad
@@ -143,6 +146,24 @@ class Canary:
             )
         head = self.fetcher.get(url, method="HEAD")
         return self._refused(d.key, "law", url, head) or Check(d.key, "law", url, "ok", head.status)
+
+    def _detect(self, d: CorpusDoc) -> Check:
+        assert d.listing_url and d.listing_pattern
+        gate = self._robots_gate(d.key, "law", d.listing_url)
+        if gate:
+            return gate
+        form = dict(d.listing_form) if d.listing_form else None
+        page = read_listing(self.fetcher, d.listing_url, form, self._listings)
+        bad = self._refused(d.key, "law", d.listing_url, page)
+        if bad:
+            return bad
+        kind, urls = detection(page.body or b"", d.listing_url, d.listing_pattern, d.source_url or "")
+        if kind == "layout":
+            return Check(d.key, "law", d.listing_url, "layout", page.status,
+                         detail="no link on the listing matches the law's pattern")  # fmt: skip
+        note = "the held file is the only one listed" if kind == "unchanged" else (
+            f"a DIFFERENT file is listed (a reform?): {urls[0] if urls else 'the held one is gone'}")  # fmt: skip
+        return Check(d.key, "law", d.listing_url, "ok", page.status, detail=note)
 
     def index(self, spec: IndexSpec) -> Check:
         key = f"index:{spec.index_id}"

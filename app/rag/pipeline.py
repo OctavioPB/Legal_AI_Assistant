@@ -120,7 +120,7 @@ def _rank(
         order = list(zip(cands, scores, strict=True))
     if (
         settings.retrieval_local_first
-        and ctx.country == "MX"
+        and ctx.country in ("MX", "US")  # ADR-095: US state sessions too
         and ctx.level in ("state", "municipal")
     ):
         k = len([p for p in order if p[0].cite_id in first])
@@ -139,8 +139,9 @@ def local_first(order: list[tuple[Hit, float]], tau: float | None) -> list[tuple
     criminal question of the common order the state's own code governs."""
     from app.corpus.regimes import FEDERAL_SCOPE_CODES
 
-    def local(h: Hit) -> bool:
-        return h.cite_id.startswith("MX-") and not h.cite_id.startswith("MX-FED-")
+    def local(h: Hit) -> bool:  # the session's own state or municipal law, in either country
+        parts = h.cite_id.split("-")
+        return parts[0] in ("MX", "US") and len(parts) > 1 and parts[1] != "FED"
 
     lifted = [p for p in order if local(p[0]) and tau is not None and p[1] >= tau]
     out: list[tuple[Hit, float]] = []

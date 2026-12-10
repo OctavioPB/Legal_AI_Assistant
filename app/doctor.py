@@ -10,6 +10,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -354,6 +355,59 @@ def check_reforms(conn: Connection, tau_path: Path | None = None) -> list[Check]
     return out
 
 
+def check_dated_repeals(conn: Connection, today: date | None = None) -> list[Check]:
+    """ADR-102/105: a Texas section repealed from a FUTURE date ("Repealed by Acts ..., eff.
+    April 1, 2027.") stays in force until then, because the grammar reads the date at parse time.
+    Once the date passes, the live index still shows it in force until the law is parsed again."""
+    from app.ingestion.normalizer_us import repeal_date
+
+    day = today or date.today()
+    rows = conn.execute(
+        text(
+            "SELECT d.official_id, c.text FROM chunks c JOIN documents d ON d.id = c.document_id "
+            "WHERE c.generation = (SELECT id FROM index_generations WHERE status = 'active') "
+            "AND c.country = 'US' AND c.is_current AND d.valid_to IS NULL "
+            "AND c.text ~ 'Repealed by .*eff\\.'"
+        )
+    ).all()
+    due: dict[str, int] = {}
+    for r in rows:
+        if any(
+            (d := repeal_date(ln.strip())) is not None and d <= day for ln in r.text.splitlines()
+        ):
+            due[r.official_id] = due.get(r.official_id, 0) + 1
+    detail = ", ".join(f"{k} {v}" for k, v in sorted(due.items()))
+    return [Check("no dated repeal has taken effect since its law was parsed (ADR-102)",
+                  "WARN" if due else "PASS",
+                  f"{detail}: python -m app.ingestion.rebuild build --tree-fallback, then activate"
+                  if due else "")]  # fmt: skip
+
+
+def check_freshness(conn: Connection, now: datetime | None = None) -> list[Check]:
+    """ADR-111/114: every law followed by itself was looked at lately, none is failing, and no
+    detect-only law lists a different file than the one held (a person must bring it)."""
+    from app.ingestion.discover import watched_sources
+    from app.ingestion.freshness import collect
+
+    rows = collect(
+        conn, watched_sources(conn), now=now or datetime.now(UTC), stale_days=WATCH_STALE_DAYS
+    )
+    out: list[Check] = []
+    for status, name, hint in (
+        ("detected", "no law lists a different file than the one held (ADR-114)",
+         "bring the new file through the inbox"),
+        ("failing", "no followed law's source is failing (ADR-111)", "see source_checks"),
+        ("stale", "every followed law was checked in the last days (ADR-111)",
+         "run dev-up.ps1 -WatchReforms"),
+        ("never", "every followed law has been visited by the watcher (ADR-111)",
+         "run dev-up.ps1 -WatchReforms"),
+    ):  # fmt: skip
+        hit = sorted(r.key for r in rows if r.status == status)
+        shown = ", ".join(hit[:8]) + (f" (+{len(hit) - 8})" if len(hit) > 8 else "")
+        out.append(Check(name, "WARN" if hit else "PASS", f"{shown}: {hint}" if hit else ""))
+    return out
+
+
 def check_news(conn: Connection) -> list[Check]:
     """ADR-027: the news feed was refreshed recently (it runs with the daily reform watcher). Press
     sources are not legal sources: one of them failing is reported here, never as a blocked law."""
@@ -373,7 +427,7 @@ def check_news(conn: Connection) -> list[Check]:
 
 DB_CHECKS: tuple[Callable[[Connection], list[Check]], ...] = (
     check_extensions, check_roles, check_rls, check_behaviour, check_search_config, check_generations,
-    check_reforms, check_news,
+    check_reforms, check_dated_repeals, check_freshness, check_news,
 )  # fmt: skip
 
 

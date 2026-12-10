@@ -1,0 +1,1073 @@
+{
+ "run_id": "golden-20261209T015848Z-adr109-v2-mx_states6_v1",
+ "ts": "20261209T015848Z",
+ "tag": "adr109-v2-mx_states6_v1",
+ "commit": "83ffb27",
+ "dirty": true,
+ "suite": "golden_mx_states6_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 13,
+ "n_by_category": {
+  "exact_identifier": 1,
+  "cross_lingual": 1,
+  "refusal_required": 2,
+  "jurisdiction_isolation": 8,
+  "statutory_lookup": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 13,
+   "recall_at_k": 0.6364,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.4545,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.0704,
+   "char_recall_at_k": 0.6364,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0773,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 8,
+    "recall_at_k": 0.75,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.375,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0871,
+    "char_recall_at_k": 0.75,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 2,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 7,
+    "n": 11,
+    "rate": 0.6364,
+    "lower": 0.3079,
+    "upper": 0.8907
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "gate_refusal_on_refuse": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 5,
+    "n": 11,
+    "rate": 0.4545,
+    "lower": 0.1675,
+    "upper": 0.7662
+   },
+   "citation_precision": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "lower": 0.6306,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 6,
+    "n": 6,
+    "rate": 1.0,
+    "lower": 0.5407,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 6,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.4593
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 6,
+     "n": 8,
+     "rate": 0.75,
+     "lower": 0.3491,
+     "upper": 0.9681
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 3,
+     "n": 8,
+     "rate": 0.375,
+     "lower": 0.0852,
+     "upper": 0.7551
+    },
+    "citation_precision": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 8,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3694
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 13,
+  "latency": {
+   "retrieval_p50": 8.62,
+   "retrieval_p95": 9.5,
+   "total_p50": 38.3,
+   "total_p95": 53.81
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge5-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NAY-CPNAY-ART361-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART357-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART359-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART96-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART381-v2026.11.06r022230"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 5.60899999999674,
+   "total_s": 5.60899999999674,
+   "request_id": "310697f6-b593-48aa-aa6f-c1019eed7d13",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Nayarit el delito de homicidio?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NAY-CPNAY-ART357-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART96-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART359-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART352BIS-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART314-v2026.11.06r022230"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-NAY-CPNAY-ART357-v2026.11.06r022230"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 2.10999999998603,
+   "total_s": 35.76600000000326,
+   "request_id": "3aa048c2-1203-486c-bbf8-eddadaf2ca88",
+   "error": null,
+   "query": "¿Qué pena corresponde en Nayarit al homicidio simple intencional?",
+   "answer": "Al responsable de cualquier homicidio simple intencional que no tenga señalada una sanción especial en el Código Penal se le impondrán de diez a veinte años de prisión y multa de quince a cien días [cite: MX-NAY-CPNAY-ART357-v2026.11.06r022230].",
+   "char_precision": 0.05775010734220696,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-NAY-CPNAY-ART357-v2026.11.06r022230": [
+     "ARTÍCULO 357.- Al responsable de cualquier homicidio simple intencional\n\nque no tenga señalada una sanción especial en este Código, se le impondrán\n\nde diez a veinte años de prisión y multa de quince a cien días.\n\n(REFORMADO PRIMER PÁRRAFO, P.O. 8 DE NOVIEMBRE DE 2016)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MOR-CPMOR-ART106-v2026.10.07",
+    "MX-MOR-CPMOR-ART111-v2026.10.07",
+    "MX-MOR-CPMOR-ART223-v2026.10.07",
+    "MX-MOR-CPMOR-ART137-v2026.10.07",
+    "MX-MOR-CPMOR-ART110-v2026.10.07"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MOR-CPMOR-ART106-v2026.10.07",
+    "MX-MOR-CPMOR-ART111-v2026.10.07",
+    "MX-MOR-CPMOR-ART110-v2026.10.07"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.5,
+   "total_s": 48.73399999999674,
+   "request_id": "3a35435c-8a15-4070-a935-ecd3bd146f1f",
+   "error": null,
+   "query": "¿Qué pena corresponde en Morelos a quien prive de la vida a otro?",
+   "answer": "Al que prive de la vida a otro se le impondrán de veinte a cuarenta años de prisión y multa de mil a diez mil Unidades de Medida y Actualización [cite: MX-MOR-CPMOR-ART106-v2026.10.07].\n\nSi la privación de la vida ocurre por petición expresa, libre, reiterada, seria e inequívoca de la víctima, y con motivo de una enfermedad incurable o en fase terminal, la pena es de cuatro a doce años de prisión y de setecientos a cinco mil días-multa [cite: MX-MOR-CPMOR-ART111-v2026.10.07].\n\nEn el caso de homicidio en riña, las sanciones varían según la participación:\n* Si se trata del provocador, se impondrán de cinco a doce años de prisión y de setecientos cincuenta a cinco mil días-multa [cite: MX-MOR-CPMOR-ART110-v2026.10.07].\n* Si se trata del provocado, la pena es de dos a siete años de prisión, y de quinientos a tres mil días-multa [cite: MX-MOR-CPMOR-ART110-v2026.10.07].",
+   "char_precision": 0.09987515605493133,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MOR-CPMOR-ART106-v2026.10.07": [
+     "ARTÍCULO 106.- Al que prive de la vida a otro se le impondrán de veinte a cuarenta años de prisión y multa de mil a diez mil Unidades de Medida y Actualización."
+    ],
+    "MX-MOR-CPMOR-ART111-v2026.10.07": [
+     "ARTÍCULO 111.- Al que prive de la vida a otro, por petición expresa, libre, reiterada, seria e inequívoca de éste, y con motivo de una enfermedad incurable o en fase terminal, se le impondrán de cuatro a doce años de prisión y de setecientos a cinco mil días-multa."
+    ],
+    "MX-MOR-CPMOR-ART110-v2026.10.07": [
+     "ARTÍCULO 110.- Al que cometa homicidio en riña de conformidad con lo establecido en el artículo 127 de este Código, se le impondrán de cinco a doce años de prisión y de setecientos cincuenta a cinco mil días-multa, si se trata del provocador, y de dos a siete años de prisión, y de quinientos a tres mil días-multa, si se trata del provocado"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NAY-CCNAY-ART1690-v2025.12.17",
+    "MX-NAY-CCNAY-ART1770-v2025.12.17",
+    "MX-NAY-CCNAY-ART1820F-v2025.12.17",
+    "MX-NAY-CCNAY-ART1820C-v2025.12.17",
+    "MX-NAY-CCNAY-ART1781-v2025.12.17"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 9.89100000000326,
+   "total_s": 9.89100000000326,
+   "request_id": "7b7e28e4-f031-4b2a-9cf1-989f81708b3f",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Nayarit?",
+   "answer": null,
+   "char_precision": 0.12102473498233215,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MOR-CCMOR-ART2104-v2026.12.07",
+    "MX-MOR-CCMOR-ART1875-v2026.12.07",
+    "MX-MOR-CCMOR-ART1805-v2026.12.07",
+    "MX-FED-CCF-ART2406-v2025.11.14r224727",
+    "MX-MOR-CFMOR-ART30-v2026.12.07"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MOR-CCMOR-ART1875-v2026.12.07"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.9839999999967404,
+   "total_s": 38.63999999995576,
+   "request_id": "2a67be84-e3e2-4ba1-a806-b473968d08a9",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Morelos?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-MOR-CCMOR-ART1875-v2026.12.07]. El contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa, estando en consecuencia facultado para exigir la prestación respectiva al arrendador, sin poder ejercer un poder jurídico directo o inmediato sobre la cosa [cite: MX-MOR-CCMOR-ART1875-v2026.12.07].",
+   "char_precision": 0.13782051282051283,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MOR-CCMOR-ART1875-v2026.12.07": [
+     "ARTICULO 1875.- DEFINICION LEGAL DE ARRENDAMIENTO. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa, estando en consecuencia facultado para exigir la prestación respectiva al arrendador, sin poder ejercer un poder jurídico directo o inmediato sobre la cosa."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NAY-CCNAY-ART93-v2025.12.17",
+    "MX-NAY-CONSTNAY-ART16-v2026.11.06",
+    "MX-NAY-CCNAY-ART382-v2025.12.17",
+    "MX-NAY-CPNAY-ART8-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART303-v2026.11.06r022230"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.75,
+   "total_s": 38.29700000002049,
+   "request_id": "a18ae2e3-5ece-40aa-940d-595eb82175a4",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Nayarit?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MOR-CFAMMOR-ART361-v2026.11.18",
+    "MX-MOR-CPFMOR-ART509-v2026.12.07",
+    "MX-MOR-CFAMMOR-TRANS8-TERCERO-P1-v2026.11.18",
+    "MX-MOR-CONSTMOR-ART75-v2026.01.27",
+    "MX-MOR-CFAMMOR-ART72-v2026.11.18"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MOR-CFAMMOR-ART72-v2026.11.18"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.625,
+   "total_s": 44.60999999998603,
+   "request_id": "a987951a-a482-4b68-82a3-fabf1a1d4dae",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Morelos?",
+   "answer": "Para contraer matrimonio, los contrayentes necesitan haber cumplido dieciocho años [cite: MX-MOR-CFAMMOR-ART72-v2026.11.18].",
+   "char_precision": 0.016011094301563288,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MOR-CFAMMOR-ART72-v2026.11.18": [
+     "ARTÍCULO 72.- EDAD PARA CONTRAER MATRIMONIO. Para contraer matrimonio los contrayentes necesitan haber cumplido dieciocho años."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MOR-CFAMMOR-ART43-v2026.11.18",
+    "MX-MOR-CFAMMOR-ART44-v2026.11.18",
+    "MX-FED-CCF-ART308-v2025.11.14r224727",
+    "MX-MOR-CPMOR-ART201-v2026.10.07",
+    "MX-MOR-CFAMMOR-ART38-v2026.11.18"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MOR-CFAMMOR-ART43-v2026.11.18"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.75,
+   "total_s": 48.17200000002049,
+   "request_id": "ca91750e-ea4a-4d39-b876-06edceb972fc",
+   "error": null,
+   "query": "¿Qué comprenden los alimentos según el Código Familiar de Morelos?",
+   "answer": "Los alimentos comprenden la casa, la comida, el vestido, la atención médica integral, incluyendo la salud mental; la asistencia en caso de enfermedad; el esparcimiento; los gastos de embarazo y parto, en cuanto no estén cubiertos de otra forma; los gastos necesarios para la educación básica y media superior de la persona acreedora alimentista; y para proporcionarle algún oficio, arte o profesión honestos y adecuados a sus circunstancias personales [cite: MX-MOR-CFAMMOR-ART43-v2026.11.18].\n\nEn el caso de las niñas, niños y adolescentes con algún tipo de discapacidad o que requieran sistemas de apoyo para el ejercicio de su capacidad jurídica, los alimentos incluirán lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo [cite: MX-MOR-CFAMMOR-ART43-v2026.11.18].\n\nRespecto a los adultos mayores que no tengan autosuficiencia económica, además de su atención geriátrica, se procurará que los alimentos se les proporcionen integrándolos a la familia [cite: MX-MOR-CFAMMOR-ART43-v2026.11.18].",
+   "char_precision": 0.26464887431042194,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MOR-CFAMMOR-ART43-v2026.11.18": [
+     "ARTÍCULO 43.- ALIMENTOS. - Los alimentos comprenden la casa, la comida, el vestido, la atención médica integral, incluyendo la salud mental; la asistencia en caso de enfermedad; el esparcimiento; los gastos de embarazo y parto, en cuanto no estén cubiertos de otra forma; los gastos necesarios para la educación básica y media superior de la persona acreedora alimentista; y para proporcionarle algún oficio, arte o profesión honestos y adecuados a sus circunstancias personales, y con relación a las niñas, niños y adolescentes con algún tipo de discapacidad o que requieran sistemas de apoyo para el ejercicio de su capacidad jurídica, los alimentos incluirán lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo. Esta obligación subsistirá no obstante la mayoría de edad de la persona acreedora alimentista, si ésta se encuentre incapacitada para trabajar, y hasta los veinticinco años si la persona acreedora alimentista se encuentre estudiando y no cause baja, conforme al reglamento escolar, y que esta se curse en instituciones educativas que se encuentren en posibilidades de pagar las personas deudoras alimentistas, siempre que las personas acreedoras no cuenten con ingresos propios.\n\nEn los mismos términos se entienden los alimentos respecto a los acreedores alimentarios a que se refiere el artículo 41 de este Ordenamiento. En el caso de los adultos mayores, cuando no tengan autosuficiencia económica, además de su atención geriátrica, se procurará que los alimentos se les proporcionen integrándolos a la familia.\n\n2006/07/13 2006/09/04 2006/09/06 2006/10/01 XLIX Legislatura\n\nLa obligación de dar alimentos no comprende la de proveer capital a los hijos para ejercer el oficio, arte o profesión a que se hubieren dedica."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-009",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MOR-CCMOR-ART1875-v2026.12.07",
+    "MX-MOR-CONSTMOR-ART110-v2026.01.27",
+    "MX-MOR-CONSTMOR-TRANS33-SEGUNDO-DUP2-v2026.01.27",
+    "MX-MOR-CONSTMOR-TRANS32-PRIMERO-P1-v2026.01.27",
+    "MX-MOR-CONSTMOR-TRANS33-SEGUNDO-DUP5-v2026.01.27"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MOR-CCMOR-ART1875-v2026.12.07"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.46799999999348,
+   "total_s": 55.25,
+   "request_id": "7f50360e-ca87-4eb5-8a61-7c774ec27421",
+   "error": null,
+   "query": "¿Qué dice el artículo 1875 del Código Civil para el Estado Libre y Soberano de Morelos?",
+   "answer": "El artículo 1875 del Código Civil para el Estado Libre y Soberano de Morelos establece la definición legal de arrendamiento, la cual ocurre cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-MOR-CCMOR-ART1875-v2026.12.07].\n\nAsimismo, se dispone que el contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa [cite: MX-MOR-CCMOR-ART1875-v2026.12.07]. Por consiguiente, el arrendatario está facultado para exigir la prestación respectiva al arrendador, sin poder ejercer un poder jurídico directo o inmediato sobre la cosa [cite: MX-MOR-CCMOR-ART1875-v2026.12.07].",
+   "char_precision": 0.0773149535510938,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MOR-CCMOR-ART1875-v2026.12.07": [
+     "ARTICULO 1875.- DEFINICION LEGAL DE ARRENDAMIENTO. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa, estando en consecuencia facultado para exigir la prestación respectiva al arrendador, sin poder ejercer un poder jurídico directo o inmediato sobre la cosa."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-010",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NAY-CCNAY-ART93-v2025.12.17",
+    "MX-NAY-CONSTNAY-ART16-v2026.11.06",
+    "MX-NAY-CCNAY-ART382-v2025.12.17",
+    "MX-NAY-CPNAY-ART8-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART303-v2026.11.06r022230"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.920999999972992,
+   "total_s": 8.920999999972992,
+   "request_id": "19efd587-02f2-4dab-9a41-cd2d3000042a",
+   "error": null,
+   "query": "What is the minimum age to marry in Nayarit?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-011",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-NAY-CPNAY-ART191-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART8-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART421-FRACV-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART421-FRACI-v2026.11.06r022230",
+    "MX-NAY-CPNAY-ART421-FRACII-v2026.11.06r022230"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.7040000000270084,
+   "total_s": 1.7040000000270084,
+   "request_id": "8e0cef29-446a-4e44-9b60-31107b9cb431",
+   "error": null,
+   "query": "¿Qué límite de velocidad fija la Ley de Movilidad del Estado de Nayarit en zonas escolares?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CFCDMX-ART287-PARR1-PARR1-FRACI-DUP3-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART504-PARR1-PARR1-PARR1-PARR1-FRACVI-INCC-P5-DUP3-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART133-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-FRACII-CAPUT-P3-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-PARR1-FRACV-P4-v2026.10.08r090025"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.5310000000172295,
+   "total_s": 53.81199999997625,
+   "request_id": "e5c67fc5-c758-4bb9-b12b-ec727c406de7",
+   "error": null,
+   "query": "¿Qué tarifa del impuesto predial establece el Código Fiscal de la Ciudad de México?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge5-013",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-CDMX-CFCDMX-ART164BIS-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART480-FRACIX-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART164BIS1-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-CAPUT-P1-DUP5-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART256-APARTADOB-v2026.10.08r090025"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 8.625,
+   "total_s": 8.625,
+   "request_id": "7575d787-fb60-41ee-be57-53dee3ddef79",
+   "error": null,
+   "query": "¿Qué sanción prevé la Ley de Cultura Cívica de la Ciudad de México por ingerir bebidas alcohólicas en la vía pública?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 398.2
+}

@@ -72,19 +72,30 @@ uv run python -m evals.run --file evals/golden/golden_states_v1.jsonl [--retriev
 uv run python -m evals.run --file evals/golden/golden_federal_codes_v1.jsonl [--retrieval-only]   # ADR-076: CCOM, LGSM, LGTOC, CNPP, CNPCF
 uv run python -m evals.run --file evals/golden/golden_branches_v1.jsonl [--retrieval-only]   # ADR-092: amparo, administrative, immigration, tax, electoral laws
 PLANNER_WORKFLOWS='["conversar","dossier_builder"]' uv run python -m evals.run --file evals/golden/golden_multi_issue_v1.jsonl   # ADR-056: planner (off by default, not adopted)
-uv run python -I scripts/extract_us_statutes.py tx|fl|az <src> <out.txt>   # official Texas/Florida/Arizona HTML -> the US grammar's dump format (ADR-053)
+uv run python -I scripts/extract_us_statutes.py tx|fl|az|az-const|wa|wa-const|il <src> <out.txt> [--prefix pe]   # official state statute files -> the US grammar's dump format (ADR-053, 095, 096)
+uv run python scripts/extract_us_statutes.py nm|nm-const <chapter.pdf> <out.txt>   # New Mexico NMSA chapters / Constitution from NMOneSource PDFs (ADR-096; needs pypdfium2)
+uv run python scripts/pdf_text_layer.py <in.pdf> <out.txt>   # a PDF's own text layer when Docling mixed its lines (ADR-096, MANIFEST.md)
+uv run python -I scripts/extract_uscode.py <usc.xml> <out.txt> --title 8 --select /us/usc/t8/ch12   # US Code release point (USLM) -> dump format (ADR-095)
+uv run python -I scripts/extract_us_constitution.py | extract_fl_constitution.py ; PYTHONPATH=. uv run python scripts/extract_ca_constitution.py <pubinfo.zip> <out>   # constitutions (ADR-095)
+uv run python -I scripts/prep_mx_state_text.py bare-articles|yucatan|history-items|repealed-run|titled-articles|leading-notes|decree-notes|plural-headings|dotted-index|page-headers|ojp-front|morelos|nayarit|cdmx <in> <out>   # declared per-source preparation of a state text (ADR-095, MANIFEST.md)
+uv run python -m evals.run --file evals/golden/golden_mx_states2_v1.jsonl | golden_us_branches_v1.jsonl [--retrieval-only]   # ADR-095: six more states + Mérida; US law by branch
+uv run python -m evals.run --file evals/golden/golden_mx_states3_v1.jsonl | golden_us_states2_v1.jsonl [--retrieval-only]   # ADR-096: five more states, Tijuana, León; IL, WA, NM, AZ
+uv run python -m evals.run --file evals/golden/golden_mx_states4_v1.jsonl [--retrieval-only]   # ADR-097: DGO, QROO, COL, CAMP, GRO, PUE
+uv run python -m evals.run --file evals/golden/golden_mx_states5_v1.jsonl [--retrieval-only]   # ADR-098: TAB, HGO, TLAX
+uv run python -m evals.run --file evals/golden/golden_mx_states6_v1.jsonl [--retrieval-only]   # ADR-100: NAY, MOR, CDMX refusals
+uv run python -m evals.run --file evals/golden/golden_mx_states7_v1.jsonl [--retrieval-only]   # ADR-101: Mexico City (inbox)
 uv run python -m evals.run --suite golden --model-profile qwen|gemma|claude   # ADR-024: measure a profile; copy the headline numbers to config/model_measurements.yaml
 # Claude profile (ADR-024, remote, opt-in): ANTHROPIC_API_KEY in .env + `uv add anthropic` + firm admin enables it in Ajustes
 uv run python -m app.ingestion.seed [--only LFT]   # embed + load the demo corpus (needs `ollama pull bge-m3`; ~18 min for all 15)
 uv run python -m app.orchestration.pins [--check]  # (re)pin the local models from the Ollama runtime / detect drift
-uv run python -m app.ingestion.rebuild status|build [--note T]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
+uv run python -m app.ingestion.rebuild status|build [--note T] [--tree-fallback]|fill N|activate N|rollback|prune N   # ADR-006: next index generation built aside, switched atomically (superuser step)
 uv run python -m app.demo                          # demo firm + user (random password shown once -> .demo-credentials)
 uv run python -m evals.reviews summary|agreement|candidates ana.json=lawyer:ana [luis.json=lawyer:luis] [--out f.jsonl]   # ADR-094: lawyers' grades, downloaded by each lawyer from Ajustes
 uv run python -m app.accounts create-firm|list|add-user|set-plan|replace-admin|disable-user|enable-user|reset-password|suspend|activate|offboard ...   # ADR-071: the operator's account command (one admin per firm, seats per plan)
 uv run python -m evals.calibrate_tau [--reranker cross] [--write]   # calibrate the refusal threshold from the probe sets (also sweeps the m-fragment gate, ADR-007; records the index generation)
 TYPED_RECORDS_WORKFLOWS='[]' uv run python -m evals.run --suite golden --tag x   # ADR-033: typed records are the default for Dossier Builder on local clients; '[]' measures free text
 uv run pytest -m live                              # real local models (Ollama must be running)
-uv run python -m app.ingestion.watch [--only LFT] [--dry-run] [--check-urls] [--if-stale 20] [--no-indexes]   # reform watcher (ADR-017/026; the ONLY job with network: official URLs of corpus.py + indexes.py)
+uv run python -m app.ingestion.watch [--only LFT] [--dry-run] [--check-urls] [--if-stale 20] [--no-indexes] [--accept-moved KEY] [--reparse KEY]   # reform watcher (ADR-017/026; the ONLY job with network: official URLs of corpus.py + indexes.py; a version whose articles swapped texts is held, ADR-103; --reparse: the version in use's source dropped in the inbox enters as a new version when a grammar fix reads it differently, ADR-106)
 uv run python -m evals.e2e.run_case laboral_01 --credentials .demo-credentials [--keep] && uv run python -m evals.e2e.review evals/e2e/runs/<run>.json   # end-to-end case + lawyer review packet (docs/EVALUACION-E2E.md)
 uv run python -m evals.e2e.debate laboral_01 --credentials .demo-credentials [--rounds 3] | --rescore <run.json>   # ADR-058: automatic debates scored by code
 uv run --no-project --isolated python -m app.ingestion.canary [--report r.md]   # ADR-029: read-only check of every official/news source with the real readers (daily in .github/workflows/etl-canary.yml)

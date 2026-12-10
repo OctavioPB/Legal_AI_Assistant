@@ -234,10 +234,24 @@ def test_names_and_codes_come_from_the_official_file_name() -> None:
 def test_every_static_source_has_an_official_url_now() -> None:
     """ADR-026 C: the four inbox-only sources got their official route. Since the expansion of
     2026-11-28 a source may instead be DECLARED inbox-only (no fixed official file)."""
-    assert all((d.source_url or "").startswith("https://") != d.inbox_only for d in BY_KEY.values())
+    assert all(
+        (d.source_url or "").startswith("https://") != (d.inbox_only and not d.detect_only)
+        for d in BY_KEY.values()
+    )  # ADR-114: a detect-only law is inbox-only AND names the file it holds
+    from tests.test_canary import (
+        ADR095_INBOX,
+        ADR096_INBOX,
+        ADR097_INBOX,
+        ADR098_INBOX,
+        ADR100_INBOX,
+        ADR110_INBOX,
+        ADR112_INBOX,
+    )
+
+    detect = {d.key for d in BY_KEY.values() if d.detect_only}
     assert {d.key for d in BY_KEY.values() if d.inbox_only} == {
         "CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR",
-    }  # fmt: skip
+    } | ADR095_INBOX | ADR096_INBOX | ADR097_INBOX | ADR098_INBOX | ADR100_INBOX | ADR110_INBOX | ADR112_INBOX | detect  # fmt: skip
     assert BY_KEY["CA_LABOR_CODE"].fetch == "leginfo"
 
 
@@ -331,6 +345,33 @@ def test_california_is_watched_by_etag_and_re_reads_only_changed_sections(
     changes = {r.id: r.change for r in q(ingestor_engine,
                "SELECT coalesce(new_cite_id, old_cite_id) AS id, change FROM cite_lineage")}  # fmt: skip
     assert {k.rsplit("-v", 1)[0]: v for k, v in changes.items()}["US-CA-LAB-SEC201"] == "amended"
+
+
+def test_a_renumbered_archive_never_serves_one_sections_cached_text_under_another() -> None:
+    """ADR-099: a new yearly archive renumbers its .lob files. On 2026-12-07 the cache, keyed by the
+    .lob name alone, gave 656 of 2 636 Labor Code sections the text of another section (§ 226
+    showed § 510's). A cached text is used only for the same row: .lob, section and row ids."""
+    first = {
+        "200": (
+            "LAW_SECTION_TBL_1.lob",
+            f"As used in this part: wages includes all amounts {FILL}",
+        ),
+        "201": ("LAW_SECTION_TBL_2.lob", f"If an employer discharges an employee, wages {FILL}"),
+    }
+    with zipfile.ZipFile(io.BytesIO(_archive(first))) as z:
+        cache = extract_code(z, "LAB", date(2026, 11, 17)).cache
+    renumbered = {  # the same law; the archive swapped the two file names
+        "200": ("LAW_SECTION_TBL_2.lob", first["200"][1]),
+        "201": ("LAW_SECTION_TBL_1.lob", first["201"][1]),
+    }
+    with zipfile.ZipFile(io.BytesIO(_archive(renumbered))) as z:
+        ex = extract_code(z, "LAB", date(2026, 12, 7), cache)
+    by_sec = {ln.split(" ", 2)[1]: ln for ln in ex.text.split("\n\n") if ln.startswith("§")}
+    assert "wages includes" in by_sec["200"] and "discharges" in by_sec["201"]
+    assert ex.lob_reads == 2  # neither cached text could be trusted, both were read again
+    with zipfile.ZipFile(io.BytesIO(_archive(renumbered))) as z:
+        again = extract_code(z, "LAB", date(2026, 12, 8), ex.cache)
+    assert again.lob_reads == 0 and again.text == ex.text  # an unchanged row is still cached
 
 
 def test_a_server_that_ignores_byte_ranges_fails_the_source_instead_of_downloading_it(

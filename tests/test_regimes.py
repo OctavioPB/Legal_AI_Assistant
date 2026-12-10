@@ -241,3 +241,36 @@ def test_a_cited_transitorio_carries_the_transitional_notice() -> None:
     )
     got = {c.cite_id: c.applicability for c in _citations(r, (trans, ccf_trans), None, bc)}
     assert got == {trans: "transitional", ccf_trans: "federal_scope"}
+
+
+def test_us_federal_crimes_and_rules_are_flagged_and_follow_state_law_in_state_sessions() -> None:
+    """ADR-095: in a California or Texas session, 18 U.S.C. § 1111 ranked above the state's own
+    murder section; federal crimes and the federal rules govern federal matters and courts only."""
+    import uuid
+
+    from app.chat.service import _citations
+    from app.corpus.regimes import federal_scope
+    from app.rag.context import SessionContext
+    from app.rag.pipeline import Retrieval, local_first
+
+    usc18, frcp = "US-FED-USC18-SEC1111-v2026.11.23", "US-FED-FRCP-RULE56-SUBA-v2026.11.23"
+    flsa, ca = "US-FED-USC29-SEC212-v2026.11.23", "US-CA-PEN-SEC187-v2026.11.30"
+    assert federal_scope(usc18, "US", "state") and federal_scope(frcp, "US", "state")
+    assert not federal_scope(usc18, "US", "federal")
+    assert not federal_scope(flsa, "US", "state")  # federal labor law governs in every state
+    assert not federal_scope(usc18, "MX", "state")  # never across countries
+
+    order = [(_hit(usc18, ""), 0.70), (_hit(flsa, ""), 0.66), (_hit(ca, ""), 0.62)]
+    assert [h.cite_id for h, _ in local_first(order, 0.58)] == [ca, usc18, flsa]
+    assert [h.cite_id for h, _ in local_first(order, 0.65)] == [usc18, flsa, ca]  # under tau: stays
+
+    r = Retrieval(
+        refusal=None, semantic_ids=(), lexical_ids=(), fragments=(),
+        hits=(_hit(usc18, ""), _hit(ca, "")),
+    )  # fmt: skip
+    t = uuid.uuid4()
+    session = SessionContext(
+        tenant_id=t, jurisdiction_id=38, country="US", level="state", state_code="CA"
+    )
+    got = {c.cite_id: c.applicability for c in _citations(r, (usc18, ca), None, session)}
+    assert got == {usc18: "federal_scope_us", ca: None}

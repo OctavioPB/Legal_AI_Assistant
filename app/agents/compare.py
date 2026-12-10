@@ -81,7 +81,7 @@ def only_federal_scope(result: ChatResult) -> bool:
     return (
         result.status == "answered"
         and bool(result.citations)
-        and all(c.applicability == "federal_scope" for c in result.citations)
+        and all(c.applicability in ("federal_scope", "federal_scope_us") for c in result.citations)
     )
 
 
