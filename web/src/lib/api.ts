@@ -938,3 +938,14 @@ export const addFirmUser = async (body: { email: string; display_name: string; p
   (await (await send("firm/users", "POST", body)).json()) as { user: FirmUser; password: string };
 export const setFirmUser = async (email: string, action: "disable" | "enable" | "reset-password") =>
   (await (await send(`firm/users/${encodeURIComponent(email)}/${action}`, "POST")).json()) as FirmUser | { user: FirmUser; password: string };
+
+// ---- privacy notice of the testing period (ADR-119) -----------------------------------------
+export interface NoticeAcceptance {
+  version: string;
+  accepted_at: string | null;
+  required: boolean; // the request came from the internet: the app is closed until accepted
+}
+
+export const getNoticeAcceptance = () => json<NoticeAcceptance>("notice/acceptance");
+export const acceptNotice = async (version: string) =>
+  (await (await send("notice/acceptance", "POST", { version })).json()) as NoticeAcceptance;

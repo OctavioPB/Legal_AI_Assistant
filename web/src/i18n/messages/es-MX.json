@@ -57,7 +57,8 @@
     "submitting": "Verificando…",
     "error": {
       "invalid": "Credenciales no válidas.",
-      "unavailable": "El servicio no está disponible. Intente de nuevo en unos minutos."
+      "unavailable": "El servicio no está disponible. Intente de nuevo en unos minutos.",
+      "throttled": "Demasiados intentos fallidos con estos datos. Espere unos 15 minutos e intente de nuevo."
     },
     "intro": "Ingrese con los datos que le entregó su despacho. El despacho y el correo se recuerdan en este equipo; la contraseña, nunca.",
     "showPassword": "Mostrar contraseña",
@@ -66,7 +67,8 @@
     "proofCite": "<b>Cada cita se comprueba</b> contra el texto de la ley antes de mostrarse. Si no hay fundamento, lo dice.",
     "proofCurrent": "<b>Ley vigente, revisada cada noche.</b> Le avisa cuando una reforma toca algo que usted citó.",
     "proofPrivate": "<b>Sus expedientes no salen del despacho.</b> El modelo trabaja en este equipo.",
-    "coverage": "México (federal y estados) y Estados Unidos · laboral, civil, mercantil, penal, procesal, migratorio, fiscal y electoral"
+    "coverage": "México (federal y estados) y Estados Unidos · laboral, civil, mercantil, penal, procesal, migratorio, fiscal y electoral",
+    "privacy": "Aviso de privacidad del periodo de prueba"
   },
   "workspace": {
     "loading": "Cargando catálogo…",
@@ -188,7 +190,8 @@
     "ocr": "Este documento se leyó con reconocimiento de texto (OCR) en las páginas {pages}, con una confianza media de {pct} %. El texto puede tener errores de lectura: compárelo con el original antes de citarlo."
   },
   "footer": {
-    "disclaimer": "Herramienta de investigación. No sustituye el criterio profesional del abogado."
+    "disclaimer": "Herramienta de investigación. No sustituye el criterio profesional del abogado.",
+    "privacy": "Aviso de privacidad"
   },
   "workbench": {
     "you": "Su consulta",
@@ -1165,7 +1168,7 @@
     "label": "Buscar en sus asuntos, abrir una ley o preguntar",
     "placeholder": "Buscar en sus asuntos, abrir una ley («art 47 LFT») o preguntar",
     "shortcut": "Ctrl K",
-    "new": "+ Nueva consulta",
+    "new": "Nueva consulta",
     "groupLaws": "Ir a la ley",
     "groupMatters": "Sus asuntos",
     "groupActions": "Acciones",
@@ -1201,5 +1204,61 @@
     "cancel": "Cancelar",
     "saved": "Calificación guardada.",
     "failed": "No se pudo guardar. Inténtelo de nuevo."
+  },
+  "notice": {
+    "title": "Aviso de privacidad del periodo de prueba",
+    "intro": "Esta es una versión de prueba. Lea qué datos guarda, dónde, quién los ve y cómo se borran antes de usarla.",
+    "version": "Versión del aviso: {version}",
+    "required": "Para usar la aplicación desde internet, primero acepte este aviso al final de la página.",
+    "operatorUnset": "la persona que le envió su enlace de acceso",
+    "operator": {
+      "title": "Quién opera esta prueba",
+      "body": "La aplicación funciona en una computadora de {operator}, no en un servicio en la nube. Esa persona es responsable de los datos durante la prueba.",
+      "contact": "Para preguntar, corregir o borrar sus datos: {contact}."
+    },
+    "what": {
+      "title": "Qué datos se guardan",
+      "body": "Su nombre, correo y despacho; su contraseña solo como huella cifrada, nunca en claro. Sus consultas y las respuestas, sus asuntos, notas, fuentes guardadas, vínculos y calificaciones. De los documentos que suba se guarda el texto extraído, no el archivo original. Cada respuesta queda además en un registro de auditoría con la consulta y el texto entregado."
+    },
+    "where": {
+      "title": "Dónde se guardan",
+      "body": "En la base de datos de esa computadora. La conexión entre su navegador y ella va cifrada (HTTPS) de extremo a extremo; el servicio que la hace accesible por internet (Tailscale) transmite el tráfico cifrado y no puede leerlo."
+    },
+    "who": {
+      "title": "Quién puede verlos",
+      "body": "Solo las personas de su despacho, y dentro de él lo de cada asunto solo sus miembros; otro despacho no ve nada suyo (la base de datos lo impide en cada consulta). La persona que opera la computadora tiene acceso técnico a la base de datos; no la consulta salvo para mantener el servicio o cumplir una solicitud suya."
+    },
+    "leaves": {
+      "title": "Qué sale de la computadora",
+      "body": "Nada de lo que usted escribe. El modelo de lenguaje funciona en la propia computadora. La excepción es el modelo externo «Claude», apagado de inicio: solo si la persona administradora de su despacho lo activa, la consulta y los fragmentos de ley de esa conversación se envían a Anthropic, y la aplicación lo avisa antes de empezar. La revisión diaria de reformas y noticias solo lee sitios públicos; no envía datos suyos."
+    },
+    "use": {
+      "title": "Para qué se usan",
+      "body": "Solo para darle el servicio durante la prueba y para que usted y su despacho retomen su trabajo. No se usan para entrenar modelos. Sus calificaciones de respuestas salen de la computadora solo si usted las descarga y las entrega."
+    },
+    "keep": {
+      "title": "Cuánto tiempo se guardan",
+      "body": "Mientras dure la prueba. Usted puede borrar sus conversaciones y documentos en cualquier momento. Al terminar la prueba, o cuando lo pida, se borra su despacho completo: usuarios, conversaciones, asuntos y documentos; el registro de auditoría también, si lo pide."
+    },
+    "real": {
+      "title": "Use solo casos ficticios",
+      "body": "Durante la prueba no escriba ni suba información real de clientes. Esta prueba no tiene un contrato de tratamiento de datos que proteja el secreto profesional. Use casos inventados o datos públicos."
+    },
+    "rights": {
+      "title": "Sus derechos",
+      "body": "Puede pedir acceso a sus datos, su corrección, su borrado o que dejen de usarse, a la persona que opera esta prueba. Si deja de participar, su acceso se puede revocar al instante."
+    },
+    "formal": {
+      "title": "Este aviso y el aviso legal",
+      "body": "Este aviso describe una prueba con casos ficticios. Antes de que la aplicación reciba datos reales, se publicará un aviso de privacidad conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares."
+    },
+    "accept": {
+      "title": "Aceptación",
+      "check": "Leí este aviso y usaré solo casos ficticios durante la prueba.",
+      "button": "Aceptar y continuar",
+      "done": "Usted aceptó esta versión del aviso el {when}.",
+      "outdated": "El aviso cambió mientras lo leía. Recargue la página y léalo de nuevo.",
+      "failed": "No fue posible registrar su aceptación. Intente de nuevo."
+    }
   }
 }

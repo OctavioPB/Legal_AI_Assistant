@@ -533,6 +533,17 @@ The same frame as §8 (bar, tokens, typography, tone); no tool uses the model fo
 - A new password is shown ONCE in a notice box (`role=status`) with "Cópiela ahora y entréguela en persona: no se
   vuelve a mostrar ni se envía por correo". Errors are sentences (no seats, email taken).
 
+### 9.17 Aviso de privacidad del periodo de prueba (ADR-119) and the sign-in lockout (ADR-118), 2026-12-10
+- `/privacidad`, public (readable before signing in), linked from the sign-in card and the footer. The `tool-page`
+  layout: `h1`, one intro sentence, the version in small muted text, then one `section` per topic with an `h2`
+  and a plain paragraph (who runs it, what is kept, where, who sees it, what leaves the computer, what it is used
+  for, how long, fictional cases only, rights, the legal notice still to come). Plain words, no legal jargon.
+- A visitor from the internet who has not accepted sees a notice box at the top ("primero acepte este aviso al
+  final de la página") and, at the end, a checkbox ("Leí este aviso y usaré solo casos ficticios") that enables
+  the primary button "Aceptar y continuar". Once accepted: one status line with the date. Errors are sentences.
+- The sign-in card's error line gains one message: too many failed attempts, wait about 15 minutes. It never
+  says whether the account exists.
+
 ## 10. OPB style (v2, 2026-11-08): how it is applied
 
 Structure reference: Library-RAG (the same product family). Everything lives in section 4 of `globals.css`.
@@ -639,7 +650,10 @@ verification seal**: the strip of §12.4 carries verification. It replaces §11.
   page (no white band under it). The three workspaces keep their pages and are active under "Inicio" (they are
   reached from the start page, a matter and the bar).
 - A **command bar** at the top of every signed-in page: a search field "Buscar en sus asuntos, abrir una ley o
-  preguntar" with `Ctrl K`, and "+ Nueva consulta" (gold, to the start page). Ctrl/⌘+K focuses it. Typing lists, in
+  preguntar" with `Ctrl K`, and "Nueva consulta" (to the start page). Ctrl/⌘+K focuses it. Look (2026-12-10, the owner
+  found the first version heavy): the field is a soft pill (page background, hairline border, at most 44 rem wide,
+  46 px tall), the `Ctrl K` hint a small pill inside it; the button is a compact primary pill of the same height with
+  a "+" icon, never gold (gold stays for the one CTA of a page, Brand.md 3). Typing lists, in
   groups: laws by name or "art 47 LFT" (opens Leyes at that article), the user's matters by title, and the actions
   (ask this text, upload a document, review a brief, the bulletin, compare). Arrows move, Enter opens, Esc closes;
   the list is a `listbox` tied to the field (`aria-activedescendant`). Nothing is sent by typing.

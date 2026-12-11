@@ -92,6 +92,9 @@ export const ALLOWED: Route[] = [
   r("GET", "lan/devices"),
   r("POST", "lan/pair", { query: { via: oneOf("lan", "remote") } }), // ADR-117: via=remote
   r("DELETE", "lan/devices/[0-9a-f]{12}"),
+  // ADR-119: the privacy notice of the testing period (the caller's own acceptance)
+  r("GET", "notice/acceptance"),
+  r("POST", "notice/acceptance"),
   // ADR-074/089: the firm administrator's users
   r("GET", "firm/users"),
   r("POST", "firm/users"),

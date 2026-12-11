@@ -131,8 +131,12 @@ Windows does not sleep.
 
 Tell every tester before they start:
 
-- It is a demo: no real client documents or data. Their questions and uploads travel to this PC, and no privacy notice
-  or contract covers them yet.
+- It is a demo: no real client documents or data. Their questions and uploads travel to this PC. Before using the app
+  over the internet each tester accepts the privacy notice of the testing period (`/privacidad`, ADR-119); it says what
+  is kept, who sees it and to use fictional cases only. It is not the legal notice (LFPDPPP), which must exist before
+  any real data. Put who runs the test and a contact in `.env` so the notice names them:
+  `PRIVACY_OPERATOR="Nombre o despacho"` and `PRIVACY_CONTACT="correo@ejemplo.mx"`.
+- Five wrong passwords in 15 minutes lock that firm + email for 15 minutes (ADR-118); a restart of the API clears it.
 - Answers come one at a time from one GPU (about half a minute to a minute each): with several people asking at once,
   each waits for the ones before.
 - It works only while this PC is on, connected, with the app running.

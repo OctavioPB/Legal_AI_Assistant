@@ -50,6 +50,7 @@ TENANT_TABLES: dict[str, tuple[str, tuple[str, ...]]] = {
     "matter_sources": ("tenant_id", ("private", "matter_child")),
     "matter_links": ("tenant_id", ("private", "matter_child")),  # ADR-085
     "answer_reviews": ("tenant_id", ("private", "message")),  # ADR-094
+    "notice_acceptances": ("tenant_id", ("private",)),  # ADR-119
     "verification_reports": ("tenant_id", ("private", "personal")),
     "pipeline_runs": ("tenant_id", ("private", "personal")),
     "tenant_model_policy": ("tenant_id", ("private",)),
@@ -145,6 +146,8 @@ def test_raw_sql_sees_only_own_and_public_rows(
             assert helpers.visible_tenants(app_engine, me, table) <= {me}
         # the firm's model policy (ADR-024): both firms have one, each sees exactly its own
         assert helpers.visible_tenants(app_engine, me, "tenant_model_policy") == {me}
+        # ADR-119: both firms' users accepted the notice; each firm sees only its own rows
+        assert helpers.visible_tenants(app_engine, me, "notice_acceptances") == {me}
         # client content (ADR-016/018/019): both tenants have rows, each sees exactly its own, and
         # only with the user anchor; without it (same tenant!) nothing at all
         user = helpers.SEEDED_USERS[me]

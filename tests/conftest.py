@@ -115,7 +115,7 @@ def db_cleanup(admin_engine: Engine) -> Iterator[None]:
             text(
                 "TRUNCATE client_files, cite_lineage, corpus_changes, source_checks, corpus_sources, "
                 "corpus_index_entries, news_items, chunks, doc_nodes, documents, "
-                "answer_reviews, matter_links, matter_sources, matter_notes, matter_cheatsheets, matter_impact_notes, verification_reports, pipeline_runs, messages, conversations, "
+                "notice_acceptances, answer_reviews, matter_links, matter_sources, matter_notes, matter_cheatsheets, matter_impact_notes, verification_reports, pipeline_runs, messages, conversations, "
                 "matter_members, matters, dossiers, tenant_model_policy, tenant_subscriptions, sessions, users, audit_log "
                 "RESTART IDENTITY"
             )

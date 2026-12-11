@@ -3224,6 +3224,64 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   and `/` 403 at once. The test conversation, file and devices were removed. Closes the live-check item; the login
   rate limit and the privacy notice stay pending.
 
+
+- ADR-118 (Accepted 2026-12-10, at the owner's request after ADR-117's live check; the design decided by Claude under
+  the owner's delegation): Failed sign-ins lock the (firm, email) pair for a while, and a spray across accounts is
+  stopped; the check runs before the password is verified. Closes ADR-117's pending login rate limit.
+  Context: with remote mode the sign-in form is reachable from the internet by any paired browser, and ADR-074 left
+  it with no limit. Options: (A) rely on pairing alone (a one-time link is the first lock, but a link forwarded or a
+  device lost gives unlimited guesses); (B) per client address (the API only sees the web server on loopback, and
+  behind Funnel every visitor would share one address); (C) per (firm, email) as submitted, plus a global count of
+  failures; (D) a CAPTCHA (a third-party service, rejected: no external calls from the page, style.md). Decision: C.
+  `app/api/throttle.py::LoginThrottle`: `login_max_failures` (5) within `login_window_seconds` (900) lock the pair
+  for `login_lockout_seconds` (900), right password or not; more than `login_global_failures_per_minute` (30)
+  failures across every pair refuse every sign-in for the rest of that minute. The key is a SHA-256 of the
+  normalized pair, whether or not the account exists (no oracle: an unknown account locks exactly like a real one;
+  no list of addresses kept in memory). A success clears the pair's failures. The API answers 429 with Retry-After;
+  the web's session route passes it on as `throttled` and the sign-in card says to wait about 15 minutes (Brand.md
+  9.17). In-process state: the API is one process (ADR-025); a multi-process deployment keeps the counts in Redis.
+  Evidence: `tests/api/test_login_throttle.py` (5: a pair locks after its failures and opens after the lockout,
+  failures outside the window do not add up and a success resets, a spray is stopped for a minute, the API refuses a
+  locked pair with the right password while a colleague signs in, an unknown account locks the same way).
+  Consequences: (+) a guessed password stops after 5 tries per 15 minutes; (−) anyone who knows a firm's slug and a
+  user's email can lock that user out for 15 minutes (accepted for a pilot of a few people; the operator can
+  restart the API to clear it); (−) the global limit lets a spray delay everyone's sign-in by up to a minute.
+
+- ADR-119 (Accepted 2026-12-10, at the owner's request; the mechanism and the text decided by Claude under the owner's
+  delegation; the legal notice stays Pending): A visitor from the internet accepts a privacy notice of the testing
+  period before using the app; the acceptance is recorded per user and version and enforced by the API.
+  Closes ADR-117's pending privacy notice for the testing period, not the legal one.
+  Context: remote testers' questions and uploads reach the operator's PC; nothing told them what is kept, who sees
+  it or to use fictional cases only. A privacy notice under Mexico's LFPDPPP needs the responsible party's identity,
+  domicile and a lawyer's review, which Claude cannot supply. Options: (A) a guide only (nothing records that a
+  tester read it); (B) a notice page plus a recorded acceptance, enforced in the web only (a direct API call skips
+  it); (C) B enforced by the API for requests that came through the internet; (D) also at this PC and on the home
+  network (the operator would accept their own notice). Decision: C. `notice_acceptances` (migration 0029:
+  tenant_id, user_id, version, accepted_at; tenant-private `private`, the app role may only SELECT and INSERT; in
+  the isolation registry, its seed and the erase order). `GET /notice` is public (version, `privacy_operator`,
+  `privacy_contact` from settings); `GET/POST /notice/acceptance` read and record the caller's own acceptance of the
+  version the page showed (another version: 409 `notice_outdated`). `deps.principal` reads the acceptance in the same
+  query as the user and, when the web marked the request `remote` (from the gateway's own mark, ADR-117), refuses
+  every route except `/me` and `/notice/acceptance` with 403 `notice_required`. Web: `/privacidad`, public, linked
+  from the sign-in card and the footer, its text in the catalogs (es-MX, en-US): who runs the test, what is kept
+  (account, questions and answers, matters, notes, the extracted text of uploads and not the file, the audit log),
+  where (that PC; HTTPS to it, Tailscale carries encrypted traffic), who sees it (the firm under RLS; the operator
+  has technical access), what leaves the PC (nothing, unless the firm's admin turns on the Claude profile, ADR-024),
+  use (the service only; never training, ADR-080), retention and deletion (offboarding on request, ADR-071/013),
+  fictional cases only (no data-processing agreement protects professional secrecy), rights, and that the legal
+  notice will come before real data. A checkbox ("Leí este aviso y usaré solo casos ficticios") enables "Aceptar y
+  continuar"; `NoticeGate` takes an unaccepted remote visitor to the page (convenience; the API is the lock). A new
+  text is a new `privacy_notice_version`, accepted again.
+  Evidence: `tests/api/test_notice.py` (5: public notice; a remote visitor refused until accepting, `/me` open, an
+  outdated version refused, acceptance idempotent; one user's acceptance does not open the app for a colleague;
+  not required at the PC or on the LAN; acceptance needs a session), the isolation tests with the new table, browser
+  checks 197/197 (redirect to the notice, the checkbox gating the button, axe light and dark, readable without a
+  session, the link on the sign-in card).
+  Consequences: (+) every remote tester is told, in plain words, to use fictional cases, and the firm has a record of
+  who accepted which version; (−) this is a notice for a test with fictional data, not the LFPDPPP notice: before
+  real client data, the owner publishes the legal notice (identity, domicile, purposes, ARCO channel, transfers)
+  reviewed by a lawyer, plus data-processing terms per firm. Pending: `PRIVACY_OPERATOR` and `PRIVACY_CONTACT` in
+  `.env` (until then the page names "la persona que le envió su enlace de acceso"); the legal notice.
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

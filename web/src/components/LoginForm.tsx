@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-type Status = "idle" | "submitting" | "invalid" | "unavailable";
+type Status = "idle" | "submitting" | "invalid" | "unavailable" | "throttled";
 
 // Per-viewer convenience: the firm and the email are remembered on this browser so a returning
 // user only types the password. The password itself is never stored anywhere by the page.
@@ -59,7 +60,8 @@ export function LoginForm() {
         window.location.assign("/");
         return;
       }
-      setStatus(res.status === 401 ? "invalid" : "unavailable");
+      // ADR-118: 429 = too many failed sign-ins for this firm and email
+      setStatus(res.status === 401 ? "invalid" : res.status === 429 ? "throttled" : "unavailable");
       refs.password.current?.focus();
     } catch {
       setStatus("unavailable");
@@ -70,7 +72,7 @@ export function LoginForm() {
     <form className="login-card" onSubmit={onSubmit} aria-labelledby="login-title">
       <h1 id="login-title">{t("title")}</h1>
       <p className="small muted">{t("intro")}</p>
-      {(status === "invalid" || status === "unavailable") && (
+      {(status === "invalid" || status === "unavailable" || status === "throttled") && (
         <p className="form-status" role="alert">
           {t(`error.${status}`)}
         </p>
@@ -95,6 +97,9 @@ export function LoginForm() {
         {status === "submitting" ? t("submitting") : t("submit")}
       </button>
       <p className="small muted">{t("help")}</p>
+      <p className="small">
+        <Link href="/privacidad">{t("privacy")}</Link>
+      </p>
     </form>
   );
 }

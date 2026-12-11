@@ -130,6 +130,15 @@ class Settings(BaseSettings):
     remote_port: int = 3190  # loopback only; the tunnel connects here
     remote_host: str | None = None  # the tunnel's public name; None = asked from `tailscale status`
     remote_pairing_hours: int = 72  # a link sent to a lawyer elsewhere works once, for this long
+    # ADR-118: failed sign-ins per (firm, email), counted before the password is checked
+    login_max_failures: int = 5  # failures within the window that lock that pair
+    login_window_seconds: int = 900
+    login_lockout_seconds: int = 900  # how long a locked pair is refused, right password or not
+    login_global_failures_per_minute: int = 30  # across every pair: a spray across accounts
+    # ADR-119: the privacy notice of the testing period; a remote visitor accepts it first
+    privacy_notice_version: str = "2026-12-10"  # a new text is a new version, accepted again
+    privacy_operator: str | None = None  # who runs this installation, shown in the notice (.env)
+    privacy_contact: str | None = None  # where a tester asks for access, correction or deletion
     # ADR-028: key-points sheet of a matter (its own cited sources only; one page)
     cheatsheet_conversations_max: int = 12  # newest conversations of the matter read
     cheatsheet_turns_per_conversation: int = 3  # last exchanges of each, in the USER turn
