@@ -3282,6 +3282,47 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   real client data, the owner publishes the legal notice (identity, domicile, purposes, ARCO channel, transfers)
   reviewed by a lawyer, plus data-processing terms per firm. Pending: `PRIVACY_OPERATOR` and `PRIVACY_CONTACT` in
   `.env` (until then the page names "la persona que le envió su enlace de acceso"); the legal notice.
+- ADR-120 (Accepted 2026-12-10, at the owner's request "carga el Código Familiar de Michoacán"; the preparation and the
+  cases decided by Claude under the owner's delegation): Michoacán's Código Familiar is loaded from the Congress' own file,
+  read under a declared preparation, as an inbox-only source.
+  Context: ADR-110 completed Michoacán's branches but its family code was missing (Michoacán split family law out of its
+  Civil Code in 2015; CC_MICH art. 544 sends the reader to it), so a family question in a Michoacán session was answered
+  from federal law or the Civil Code's cross-references, or refused. Options for the text: (A) the PDF as Docling reads
+  it; (B) a declared preparation of headings only, as for Nayarit (ADR-100); (C) a copy elsewhere (rejected, ADR-053).
+  Decision: B. Source: `http://congresomich.gob.mx/file/CODIGO-FAMILIAR-REF-5-DE-ABRIL-DE-2021.pdf` (211 pages; the
+  site answers http only; robots.txt allows it; the listing offers only this version), sha256 in SHA256SUMS. Docling
+  as for every PDF, then `michoacan` (`app/ingestion/prep_mx.py`): the letter-spaced "T R A N S I T O R I O S" read as
+  "TRANSITORIOS"; after the editor's note ("[N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ..."),
+  each later decree's bare "P.O. <date>." line opens its own transitorios block (without it every decree's "ÚNICO." /
+  "PRIMERO." was text of art. 956); "Artículos 956." read as "Artículo 956.". 26 lines change; the grammar reads 1 245
+  articles with no gap or duplicate, 26 transitorio units, 31 repealed. Loaded into the live generation with the same
+  embedder, chunker version and thresholds: 1 314 chunks, 0 over the window, version label 2021.04.05 (the last reform
+  in the file's name), `inbox_only` (http, and a preparation). The citation grammar names it from the registry
+  (`verify_ext`: kind CFAM, state MICH), never as the Civil Code (test).
+  Evidence. Suite `evals/golden/golden_mx_states10_v1.jsonl` (10 ai-draft cases: alimentos, divorce and loss of patria
+  potestad with Sinaloa's, Morelos', Zacatecas' and the CCF's same-subject articles as distractors, concubinato,
+  marriage requirements, administrative divorce, the characteristics of alimentos, "artículo 444" against CCF art. 444,
+  a cross-lingual case and a refusal): retrieval-only `golden-20261211T014907Z-adr120-mx-states10-retrieval` recall 8/9,
+  leakage 0, distractor rate 0.2 (CCF arts. 308 and 444 in the top 5 of a Michoacán session, which stacks federal law),
+  refusal 1/1 at the gate. Full `golden-20261211T015448Z-adr120-mx-states10-full` (gemma4:26b): answered 8 of 9, refusal
+  accuracy 1/1, citation precision 1.00, gold cited 7/8, regenerations 0, leakage 0. Misses: ge8-002 (effects of
+  divorce) declined by the model with the gold at rank 4; ge8-009 (cross-lingual "right to receive support") answered
+  from CC_MICH art. 544 (the right is not renounceable), not art. 443: grounded, incomplete. In ge8-001 two Civil Code
+  articles that cross-refer to the family code rank above art. 443: legitimate competitors. Regression, retrieval-only,
+  the two suites with Michoacán sessions against ADR-112's runs, case by case ignoring version suffixes
+  (`golden-20261211T015614Z-adr120-regress-golden_states_v1`, `...015709Z-...-golden_mx_states8_v1`): identical except a
+  family-code transitorio entering gs1-011's context (still gate-refused) and ge6-001, whose gold pointed to the CP_NL
+  version the daily watcher retired on 2026-12-03 (same article at rank 5): a stale id, not this change. Re-pointed
+  through the lineage: CP_NL art. 308 and CC_BCS art. 157 (`unchanged`), and by hand CONST_ZAC art. 75 (amended by the
+  2026-11-28 reform, the same requirements article, ge1-013's gold and ge1-014's distractor). τ (`tau-20261211T020133Z`,
+  probe set v3): identical rates, 0.58 kept (record updated by hand); doctor 67/67; pytest 2 557 passed; tests
+  `tests/ingestion/test_michoacan_family_adr120.py`.
+  Consequences: (+) a Michoacán session answers family questions from its own code (the demo firm of the walkthrough,
+  docs/operations/DEMO-MICHOACAN.md, can show it); (−) all cases ai-draft; the file is the 2021 compilation the Congress
+  publishes, so a later reform is seen only when a person brings the new file; the site is http only. Pending: a person
+  reviews the site's terms of use and checks that no reform after 2021-04-05 is missing from the published file; lawyer
+  review of the 10 cases.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

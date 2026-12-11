@@ -93,12 +93,13 @@ cuando una toca algo que el despacho ya citó.
   paráfrasis sea fiel o que la norma aplique: eso lo dice la constancia.
 - **«¿Dónde quedan mis datos?»** En esta computadora, no en la nube; el modelo trabaja aquí. Durante la prueba, solo casos
   ficticios (el aviso de privacidad del periodo de prueba lo dice, en `/privacidad`).
-- **«¿Qué leyes tiene de Michoacán?»** La Constitución y los códigos Civil, Penal, de Procedimientos Civiles, Fiscal,
-  Electoral y de Justicia Administrativa, además de toda la ley federal (LFT, CPEUM, Código de Comercio, LGTOC, CNPP, CNPCF,
+- **«¿Qué leyes tiene de Michoacán?»** La Constitución y los códigos Civil, Familiar, Penal, de Procedimientos Civiles,
+  Fiscal, Electoral y de Justicia Administrativa, además de toda la ley federal (LFT, CPEUM, Código de Comercio, LGTOC, CNPP, CNPCF,
   Ley de Amparo, fiscales, migratorias y electorales).
 - **«¿Y jurisprudencia?»** No está cargada; hoy responde solo con legislación. Dígalo.
-- **«¿Y el Código Familiar de Michoacán?»** No está cargado. Una pregunta de alimentos o divorcio en Michoacán se responde
-  con lo que sí hay o con una negativa.
+- **«¿Y el Código Familiar de Michoacán?»** Está cargado (versión con la reforma del 5 de abril de 2021, la que publica el
+  Congreso). Pruebe en vivo «¿Qué comprenden los alimentos según el Código Familiar de Michoacán?» (art. 443) o «¿En qué
+  casos se pierde la patria potestad en Michoacán?» (art. 422).
 - **«¿Cuánto tarda?»** Entre 15 segundos y un minuto y medio por respuesta, en esta computadora. Con varias personas a la
   vez, las respuestas se hacen en fila.
 
