@@ -16,6 +16,7 @@ raíz del repositorio, un archivo que nunca se sube a git. Entre como la Lic. Vi
 | **Inmobiliaria Tarascos vs. Comercializadora Purépecha**, rentas vencidas (Morelia) | Contrato de arrendamiento; 3 consultas al Código Civil de Michoacán y al contrato; una investigación sobre la demanda (Código de Procedimientos Civiles de Michoacán); fuente y vínculo al art. 1559; una nota. |
 | **Agroinsumos del Bajío vs. Huertas San Juan**, cobro de pagaré (Zamora) | Pagaré; 3 consultas: requisitos del pagaré, prescripción de la acción cambiaria y vía ejecutiva mercantil. |
 | **Defensa de Luis Alberto Huerta**, robo (Zamora) | 2 consultas: la pena del robo en el Código Penal de Michoacán y el acuerdo reparatorio en el CNPP. |
+| **Ramírez Soto vs. Morales Díaz**, pensión alimenticia (Morelia) | Convenio de divorcio de 2023 y recibo de nómina del padre; 4 consultas al Código Familiar de Michoacán y al convenio (qué comprenden los alimentos, art. 443; el incremento automático anual, art. 451; las medidas del auto de admisión, art. 464; la pensión pactada, cláusula TERCERA); una investigación (aumento de la pensión, arts. 451, 462 y 474; la pena por incumplir, art. 181 del Código Penal); dos casos en Argumentar (el incremento no pagado y el aumento proporcional); 7 fuentes guardadas; 3 vínculos documento → ley; 3 notas; la hoja de puntos clave. Compartido con el Lic. Tapia. |
 | Fuera de asuntos | «Consultas rápidas»: vacaciones con seis años de servicio, y una pregunta que la app **no** responde (el registro sanitario de huertas: esa ley no está cargada). Una comparación Michoacán / Jalisco / Guanajuato del plazo máximo del arrendamiento. |
 
 Los archivos Word están en `data/demo/michoacan/`; súbalos en vivo si quiere mostrar cómo entra un documento. El borrador de
@@ -71,8 +72,11 @@ Las citas de los arts. 47 y 48 coinciden palabra por palabra. Diga al abogado qu
 - *Hoja clave e impacto*: una hoja de puntos clave de una página para llevar a la audiencia, verificada como una respuesta.
 - *Consultas › Buscar en el asunto*: busque «confianza» y aparecen el aviso, el vínculo y la conversación que lo cita.
 
-**7. Otras materias (2 min).** Abra en un minuto los asuntos de arrendamiento (Código Civil de Michoacán y el contrato),
-del pagaré (LGTOC y Código de Comercio) y penal (Código Penal de Michoacán y CNPP). Luego *Biblioteca › Comparar estados*:
+**7. Otras materias (3 min).** Abra **Ramírez Soto vs. Morales Díaz** (pensión alimenticia): la pregunta «¿aumenta cada
+año la pensión fijada en el convenio?» responde con el art. 451 del Código Familiar, y en *Ley citada y vínculos* la cláusula
+TERCERA del convenio está vinculada a ese artículo («el convenio no prevé la actualización: la ley la da»). El recibo de
+nómina del padre está vinculado a la proporcionalidad (art. 444). Luego abra en un minuto los asuntos de arrendamiento
+(Código Civil de Michoacán y el contrato), del pagaré (LGTOC y Código de Comercio) y penal (Código Penal de Michoacán y CNPP). Luego *Biblioteca › Comparar estados*:
 para un local comercial, Michoacán permite hasta **15 años** (art. 1559) y Jalisco y Guanajuato hasta **20**, cada columna
 citando su propio código.
 
@@ -106,8 +110,12 @@ cuando una toca algo que el despacho ya citó.
 ## Rehacer la demo
 
 ```powershell
-uv run python scripts/demo/seed_michoacan.py --reset   # borra el despacho demo (solo ese) y lo vuelve a cargar, ~15 min
+uv run python scripts/demo/seed_michoacan.py --reset        # borra el despacho demo (solo ese) y lo vuelve a cargar, ~20 min
+uv run python scripts/demo/seed_michoacan.py --add-family   # solo agrega el asunto de pensión alimenticia al despacho ya cargado
 ```
+
+El modelo no siempre da la misma respuesta de una corrida a otra: si al reconstruir una pregunta queda en negativa, vuelva a
+hacerla en la app o borre esa conversación y repítala.
 
 Un despacho borrado conserva su nombre corto como registro (ADR-013), así que cada reconstrucción usa el siguiente:
 `villasenor-morelia`, `villasenor-morelia-2`, etc. El nombre vigente está en `.demo-michoacan-credentials`. El registro de

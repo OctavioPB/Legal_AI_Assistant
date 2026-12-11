@@ -220,12 +220,152 @@ def create_firm(reset: bool) -> tuple[str, str]:
     return admin, assoc
 
 
+FAMILY_REF = "FAM-2026-022"
+
+
+def family(mv: Lawyer, mich: int, jorge: dict[str, Any]) -> str:
+    """A child-support matter in Morelia: arrears, the automatic yearly increase, a higher pension."""
+    fam = mv.matter(
+        "Ramírez Soto vs. Morales Díaz — pensión alimenticia",
+        FAMILY_REF,
+        "Divorcio voluntario de 2023 (Juzgado Segundo Familiar de Morelia, exp. 412/2023). El convenio fijó $4,800.00 "
+        "mensuales para Sofía (9 años) y Emiliano (6 años). El padre pagó hasta mayo de 2026 y nunca aplicó el "
+        "incremento anual; desde enero de 2026 es gerente regional con $31,500.00 de sueldo. Representamos a la "
+        "madre: pensiones vencidas, incremento, aumento de la pensión y descuento por nómina; valorar la denuncia por "
+        "incumplimiento de la obligación alimentaria.",
+    )
+    mv.post(f"/matters/{fam}/members", {"user_id": jorge["user_id"]})
+    convenio = mv.upload(OUT / "convenio-divorcio-ramirez-morales.docx",
+                         "Convenio de divorcio Ramírez Soto / Morales Díaz (2023)", "convenio", mich, fam)  # fmt: skip
+    recibo = mv.upload(OUT / "recibo-nomina-morales-diaz.docx", "Recibo de nómina del deudor, noviembre 2026",
+                       "recibo_nomina", mich, fam)  # fmt: skip
+
+    c = mv.conversation(
+        "chat", "Alimentos: qué comprenden y cómo se actualizan", mich, "general", fam
+    )
+    mv.ask(c, "¿Qué comprenden los alimentos según el Código Familiar de Michoacán?")
+    mv.ask(
+        c,
+        "¿La pensión alimenticia fijada en un convenio en cantidad determinada aumenta cada año según el Código "
+        "Familiar de Michoacán?",
+    )
+    mv.ask(
+        c,
+        "¿Qué medidas toma el juez de instrucción en el auto de admisión de una demanda de alimentos en Michoacán?",
+    )
+    mv.ask(
+        c,
+        "¿Qué pensión alimenticia pactaron Claudia Ramírez Soto y Héctor Morales Díaz en su convenio de divorcio?",
+    )
+
+    r = mv.conversation("research", "Aumento de pensión y pensiones vencidas", mich, "general", fam)
+    mv.ask(
+        r,
+        "¿Cómo se promueve el aumento de una pensión alimenticia en Michoacán y qué debe acreditarse para "
+        "decretar alimentos?",
+        "research",
+    )
+    mv.ask(
+        r,
+        "¿Qué pena establece el Código Penal para el Estado de Michoacán a quien incumpla su "
+        "obligación de dar alimentos?",
+        "research",
+    )
+
+    facts = {
+        "side": "actor",
+        "facts": "Por convenio aprobado en 2023 el padre paga $4,800.00 mensuales a sus dos hijos, de 9 y 6 años, "
+        "que viven con la madre en Morelia. Desde enero de 2026 gana $31,500.00 mensuales. Dejó de pagar desde "
+        "junio de 2026 y nunca actualizó la pensión.",
+        "claim": "Pago de las pensiones vencidas con su incremento anual y aumento de la pensión.",
+    }
+    # One case per point: a single argument mixing both, or a second round in the same case, was refused
+    # (validator coverage / model declined) when this was built; each point alone is answered. The model is
+    # not deterministic across runs (ADR-070): a rebuild may still see a refusal; re-run that case.
+    for title, argument in (
+        (
+            "Incremento automático no pagado",
+            "La pensión fijada en el convenio en cantidad determinada debió incrementarse cada año de forma "
+            "automática conforme al Código Familiar de Michoacán, por lo que el padre adeuda las pensiones "
+            "vencidas con ese incremento.",
+        ),
+        (
+            "Aumento proporcional de la pensión",
+            "Los alimentos deben ser proporcionales a la posibilidad del que los da y a la necesidad de quien los "
+            "recibe; como los ingresos del padre aumentaron, procede aumentar la pensión de los menores.",
+        ),
+    ):
+        case = mv.conversation("case", title, mich, "general", fam, facts)
+        mv.ask(case, argument, "attack")
+        mv.ask(case, argument, "strengthen")
+
+    for law, art, contains, note in (
+        ("CFAM_MICH", "443", None, "Qué comprenden los alimentos: incluye educación de los hijos."),
+        ("CFAM_MICH", "444", "proporcional", "Proporcionalidad: posibilidad del deudor y necesidad de los hijos."),
+        ("CFAM_MICH", "451", None, "Incremento automático anual de la pensión fijada en cantidad determinada."),
+        ("CFAM_MICH", "452", None, "Los menores gozan de la presunción de necesitar alimentos."),
+        ("CFAM_MICH", "464", None, "Pensión provisional y descuento por nómina desde el auto de admisión."),
+        ("CFAM_MICH", "474", None, "El aumento se promueve en juicio especial oral."),
+        ("CP_MICH", "181", None, "Incumplimiento de la obligación alimentaria: valorar la denuncia."),
+    ):  # fmt: skip
+        mv.post(
+            f"/matters/{fam}/sources", {"cite_id": mv.law_unit(law, art, contains), "note": note}
+        )
+    say("  fuentes guardadas: CFAM 443, 444, 451, 452, 464, 474; CP 181")
+    for doc, words, law, art, contains, note in (
+        (convenio, "TERCERA", "CFAM_MICH", "451", None,
+         "El convenio fija una cantidad determinada y no prevé su actualización: la ley la da cada año."),
+        (convenio, "CUARTA", "CFAM_MICH", "443", None,
+         "Los gastos escolares y médicos forman parte de los alimentos, no son un favor del padre."),
+        (recibo, "sueldo mensual", "CFAM_MICH", "444", "proporcional",
+         "Ingreso actual del deudor: $31,500.00 más bono. Base para pedir el aumento proporcional."),
+    ):  # fmt: skip
+        mv.post(f"/matters/{fam}/links", {"document_cite_id": mv.unit_with(doc, words),
+                                          "law_cite_id": mv.law_unit(law, art, contains), "note": note})  # fmt: skip
+    say("  vínculos documento-ley: 3")
+    for body in (
+        "Adeudo al 30 de noviembre: seis mensualidades (junio a noviembre de 2026), $28,800.00 sin el incremento "
+        "anual. Calcular el incremento con el INPC de 2024 y 2025.",
+        "El recibo de nómina lo exhibió el propio deudor en la audiencia de convivencia del 21 de octubre; pedir al "
+        "juez que oficie a la empresa para confirmar el ingreso.",
+        "La clienta tiene los comprobantes de colegiatura de Sofía (Colegio Valladolid) y las recetas del pediatra "
+        "de Emiliano: escanearlos para la demanda.",
+    ):
+        mv.post(f"/matters/{fam}/notes", {"body": body})
+    say("  notas: 3")
+    sheet = mv.stream(f"/matters/{fam}/cheatsheets/stream", {"language": "es"})
+    say(f"  hoja de puntos clave (familiar): {sheet.get('event')} {str(sheet)[:120]}")
+    return fam
+
+
+def add_family() -> int:
+    """Add only the family matter to the demo firm already built (no rebuild)."""
+    global SLUG
+    text = CREDS.read_text(encoding="utf-8")
+    SLUG = re.search(r"firm:\s+(\S+)", text).group(1)  # type: ignore[union-attr]
+    pw = re.search(re.escape(ADMIN[0]) + r"\npassword: (\S+)", text).group(1)  # type: ignore[union-attr]
+    mv = Lawyer(ADMIN[0], pw)
+    if any(m.get("client_ref") == FAMILY_REF for m in mv.get("/matters")):
+        raise SystemExit(f"{SLUG} already has the matter {FAMILY_REF}")
+    jorge = next(u for u in mv.get("/matters/colleagues") if u["email"] == ASSOCIATE[0])
+    family(mv, jurisdiction(mv, "MICH"), jorge)
+    (ROOT / ".run").mkdir(exist_ok=True)
+    with (ROOT / ".run" / "demo-michoacan.log").open("a", encoding="utf-8") as f:
+        f.write("\n".join(LOG) + "\n")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--reset", action="store_true")
+    ap.add_argument(
+        "--add-family", action="store_true", help="add only the family matter to the built firm"
+    )
     args = ap.parse_args()
     httpx.get(f"{API}/health", timeout=5).raise_for_status()
     write_all()
+    if args.add_family:
+        return add_family()
     admin_pw, _ = create_firm(args.reset)
     mv = Lawyer(ADMIN[0], admin_pw)
     MICH, FED = jurisdiction(mv, "MICH"), jurisdiction(mv, None)
@@ -399,6 +539,9 @@ def main() -> int:
         c4,
         "¿En qué delitos procede un acuerdo reparatorio conforme al Código Nacional de Procedimientos Penales?",
     )
+
+    # ── 4b. Family: child support in Morelia (Código Familiar, ADR-120) ──────────────────────────────
+    family(mv, MICH, jorge)
 
     # ── 5. Outside any matter: quick questions, an honest refusal, a comparison of three states ────
     c5 = mv.conversation("chat", "Consultas rápidas", MICH, "labor")

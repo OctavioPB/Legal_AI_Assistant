@@ -210,7 +210,50 @@ Uruapan, Michoacán, a 5 de diciembre de 2026.
 Rosa Elena Pérez Gómez
 """
 
+CONVENIO_DIVORCIO = [
+    "**CONVENIO QUE REGULA LAS CONSECUENCIAS DEL DIVORCIO**",
+    "En la ciudad de Morelia, Michoacán de Ocampo, a 14 de marzo de 2023, comparecen la C. CLAUDIA RAMÍREZ SOTO, "
+    "con domicilio en calle Vasco de Quiroga 318, colonia Centro, Morelia, y el C. HÉCTOR MORALES DÍAZ, con "
+    "domicilio en avenida Camelinas 2150, departamento 7, colonia Félix Ireta, Morelia, quienes procrearon a los "
+    "menores SOFÍA y EMILIANO, ambos de apellidos MORALES RAMÍREZ, nacidos el 22 de mayo de 2017 y el 9 de agosto "
+    "de 2020, y celebran el presente convenio para ser presentado ante el Juzgado Segundo de Primera Instancia en "
+    "Materia Familiar del Distrito Judicial de Morelia, expediente 412/2023, al tenor de las siguientes:",
+    "**CLÁUSULAS**",
+    "PRIMERA.- GUARDA Y CUSTODIA. La guarda y custodia de los menores Sofía y Emiliano corresponde a la madre, "
+    "Claudia Ramírez Soto, en el domicilio señalado en el proemio. Ambos progenitores conservan la patria potestad.",
+    "SEGUNDA.- CONVIVENCIA. El padre convivirá con los menores los fines de semana alternos, del sábado a las 10:00 "
+    "horas al domingo a las 18:00 horas, y la mitad de los periodos vacacionales escolares.",
+    "TERCERA.- PENSIÓN ALIMENTICIA. El C. Héctor Morales Díaz se obliga a pagar por concepto de pensión alimenticia "
+    "a favor de sus hijos la cantidad mensual de $4,800.00 (CUATRO MIL OCHOCIENTOS PESOS 00/100 M.N.), que "
+    "depositará dentro de los primeros cinco días de cada mes en la cuenta bancaria que la madre designe.",
+    "CUARTA.- GASTOS EXTRAORDINARIOS. Los gastos médicos no cubiertos por la seguridad social, las inscripciones, "
+    "uniformes y útiles escolares se cubrirán por mitad entre ambos progenitores, contra la presentación del "
+    "comprobante respectivo.",
+    "QUINTA.- GARANTÍA. Para garantizar el pago de la pensión, el deudor alimentario exhibe billete de depósito por "
+    "el importe de tres mensualidades, $14,400.00 (CATORCE MIL CUATROCIENTOS PESOS 00/100 M.N.).",
+    "SEXTA.- DOMICILIOS. Cualquier cambio de domicilio de los menores o del deudor alimentario se comunicará al "
+    "otro progenitor y al Juzgado dentro de los diez días siguientes.",
+    "Leído que fue el presente convenio y enteradas las partes de su contenido y alcance legal, lo firman por "
+    "duplicado. Aprobado por resolución del 28 de abril de 2023, que causó ejecutoria.",
+    "CLAUDIA RAMÍREZ SOTO                    HÉCTOR MORALES DÍAZ",
+]
+
+RECIBO_NOMINA_DEUDOR = [
+    "**RECIBO DE NÓMINA**",
+    "Empresa: DISTRIBUIDORA DE MAQUINARIA AGRÍCOLA DEL CENTRO, S.A. DE C.V. Registro patronal IMSS: "
+    "M45-71203-10-2. Domicilio: Periférico Paseo de la República 5120, Morelia, Michoacán.",
+    "Trabajador: HÉCTOR MORALES DÍAZ. Puesto: gerente regional de ventas. Fecha de ingreso: 2 de enero de 2026.",
+    "Periodo de pago: del 1 al 30 de noviembre de 2026 (mensual).",
+    "Percepciones: sueldo mensual $31,500.00 (TREINTA Y UN MIL QUINIENTOS PESOS 00/100 M.N.); bono de "
+    "cumplimiento de metas $2,000.00 (DOS MIL PESOS 00/100 M.N.).",
+    "Deducciones: ISR retenido $4,512.30; cuota obrera IMSS $788.40.",
+    "Neto pagado: $28,199.30 (VEINTIOCHO MIL CIENTO NOVENTA Y NUEVE PESOS 30/100 M.N.), por transferencia el 30 de "
+    "noviembre de 2026.",
+]
+
 DOCUMENTS: dict[str, list[str]] = {
+    "convenio-divorcio-ramirez-morales.docx": CONVENIO_DIVORCIO,
+    "recibo-nomina-morales-diaz.docx": RECIBO_NOMINA_DEUDOR,
     "contrato-trabajo-perez-gomez.docx": CONTRATO_TRABAJO,
     "aviso-rescision-perez-gomez.docx": AVISO_RESCISION,
     "recibo-nomina-perez-gomez.docx": RECIBO_NOMINA,
