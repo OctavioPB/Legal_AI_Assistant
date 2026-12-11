@@ -86,6 +86,7 @@ ignore_missing_imports = true
 "app/doctor.py" = ["E501"]
 # the registry of official sources: one URL per line reads better than a wrapped string
 "app/ingestion/corpus.py" = ["E501"]
+"scripts/demo/*.py" = ["E501"]  # the demo firm's documents and questions are prose
 "evals/probes/make_probes.py" = ["E501"]
 "evals/run.py" = ["E501", "RUF028"]  # report lines read better unwrapped
 "evals/review_sheet.py" = ["E501"]

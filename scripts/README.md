@@ -9,6 +9,7 @@ Tools run by hand or by the launchers. Library code lives in `app/`; a script is
 | `mutation_check.py` | Mutation check of `app/validation/` (ADR-038 A); run in CI. |
 | `corpus/` | Extraction and declared preparation of official legal texts (see below). |
 | `embed_adapt/` | The embedder-adaptation experiment of ADR-046 (rejected; kept to re-test). |
+| `demo/` | `seed_michoacan.py` builds the fictional Morelia demo firm through the real API; `documents.py` writes its synthetic Word documents (guide: `docs/operations/DEMO-MICHOACAN.md`). |
 
 ## corpus/
 
