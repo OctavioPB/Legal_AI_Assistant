@@ -3214,6 +3214,15 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   (−) Funnel is a beta with unpublished bandwidth limits. Pending: the live check through the real tunnel (the owner's
   Tailscale sign-in comes first): answers streamed, an upload, a revoked device; a login rate limit before any wider
   pilot; a privacy notice before real client data is ever used.
+  Live check 2026-12-10, through the real tunnel (`https://<pc>.<tailnet>.ts.net`, Funnel → 127.0.0.1:3190, started
+  by the owner with `dev-up.ps1 -Remote`). Fetched from outside the tailnet over the public internet: 403 with the
+  access-link page. From a client: unpaired `/`, `/login`, `/api/v1/me` 403, HSTS present, a spoofed
+  `X-Forwarded-For: 127.0.0.1` 403, an invented code 403. A link from `pair --remote` redeemed once (303 to /login, a
+  `Secure` cookie); the same link from a second client 403. Sign-in 200 and `/me` 200; a question streamed as
+  `text/event-stream` (first event at once, answered in 92 s with 21 citations, LFT art. 47); a contract uploaded
+  (202, ready) and deleted (204); the PC-only `/api/v1/lan/devices` 403 for a remote visitor; after `revoke`, `/me`
+  and `/` 403 at once. The test conversation, file and devices were removed. Closes the live-check item; the login
+  rate limit and the privacy notice stay pending.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
