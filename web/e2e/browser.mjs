@@ -692,8 +692,27 @@ check("'Mostrar contraseña' reveals what was typed", (await page.getByLabel("Co
 check("the login says whom to ask for access", (await page.locator(".login-card").innerText()).includes("administradora de su despacho"));
 
 // ---- protection ------------------------------------------------------------------------------
+// ---- privacy notice of the testing period (ADR-119, Brand.md 9.17) ------------------------------
+await page.route("**/api/v1/notice/acceptance", (route) => route.fulfill({ json: { version: "2026-12-10", accepted_at: null, required: true } }));
+await page.goto(`${BASE}/conversar`);
+await page.waitForURL("**/privacidad");
+check("Privacidad: a visitor from the internet who has not accepted is taken to the notice", new URL(page.url()).pathname === "/privacidad");
+await page.getByRole("heading", { level: 1, name: "Aviso de privacidad del periodo de prueba" }).waitFor();
+const accept = page.getByRole("button", { name: "Aceptar y continuar" });
+check("Privacidad: the notice says to use fictional cases and asks first", (await page.locator(".tool-page").innerText()).includes("Use solo casos ficticios") && (await page.locator(".reform-notice").count()) === 1 && (await accept.isDisabled()));
+await page.getByLabel("Leí este aviso y usaré solo casos ficticios durante la prueba.").check();
+check("Privacidad: the checkbox enables the acceptance", await accept.isEnabled());
+await axe("privacidad (light)");
+await pick("Oscuro");
+await axe("privacidad (dark)");
+await pick("Claro");
+await page.unroute("**/api/v1/notice/acceptance");
 const anon = await browser.newContext();
 const anonPage = await anon.newPage();
+await anonPage.goto(`${BASE}/privacidad`);
+check("without a session, the privacy notice is readable", new URL(anonPage.url()).pathname === "/privacidad" && (await anonPage.getByRole("heading", { level: 1 }).innerText()).includes("Aviso de privacidad"));
+await anonPage.goto(`${BASE}/login`);
+check("the sign-in card links to the privacy notice", (await anonPage.getByRole("link", { name: "Aviso de privacidad del periodo de prueba" }).count()) === 1);
 await anonPage.goto(`${BASE}/`);
 check("without a session, / redirects to /login", new URL(anonPage.url()).pathname === "/login");
 await anon.close();

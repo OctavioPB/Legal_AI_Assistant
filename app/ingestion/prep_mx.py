@@ -15,6 +15,7 @@
     uv run python -I scripts/corpus/prep_mx_state_text.py cdmx <in.txt> <out.txt>
     uv run python -I scripts/corpus/prep_mx_state_text.py veracruz <in.txt> <out.txt>
     uv run python -I scripts/corpus/prep_mx_state_text.py glued-articles <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py michoacan <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -768,6 +769,40 @@ def slp(lines: list[str]) -> tuple[list[str], int]:
     return out, n
 
 
+# michoacan (2026-12-10): the Congress of Michoacán prints the code's own transitorios under a
+# letter-spaced "T R A N S I T O R I O S", then an editor's note ("[N. DE E. A CONTINUACIÓN SE
+# TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ...]") and each later decree's transitorios after a bare
+# "P.O. 8 DE ABRIL DE 2016." line, with no heading of their own: without one, every decree's
+# "ÚNICO." / "PRIMERO." stays text of the code's last article. Once, a heading is printed in the
+# plural ("Artículos 956. Queda prohibido ..."). Only those lines change (Código Familiar).
+_MICH_TRANS = re.compile(r"^\s*T R A N S I T O R I O S\s*$")
+_MICH_EDITOR = re.compile(
+    r"^\[N\. DE E\. A CONTINUACI[ÓO]N,? SE TRANSCRIBEN LOS ART[ÍI]CULOS TRANSITORIOS"
+)
+_MICH_PLURAL = re.compile(r"^Art[ií]culos(?=\s+\d+\.\s+[A-ZÁÉÍÓÚ])")
+
+
+def michoacan(lines: list[str]) -> tuple[list[str], int]:
+    """Transitorios headings of the code and of each transcribed decree; a plural heading."""
+    out: list[str] = []
+    changed = 0
+    editor = False
+    for ln in lines:
+        if _MICH_TRANS.match(ln):
+            out.append("TRANSITORIOS")
+            changed += 1
+            continue
+        if _MICH_EDITOR.match(ln.strip()):
+            editor = True
+        elif editor and _NAY_DECREE_DATE.match(ln.strip()):
+            out += ["TRANSITORIOS", ""]
+            changed += 2
+        new = _MICH_PLURAL.sub("Artículo", ln)
+        changed += new != ln
+        out.append(new)
+    return out, changed
+
+
 RULES = {
     "bare-articles": bare_articles,
     "yucatan": yucatan,
@@ -786,6 +821,7 @@ RULES = {
     "veracruz": veracruz,
     "glued-articles": glued_articles,
     "slp": slp,
+    "michoacan": michoacan,
 }
 
 
@@ -829,6 +865,7 @@ def main(argv: list[str] | None = None) -> int:
         "veracruz": "page headers dropped or headings split",
         "glued-articles": "glued article headings put on their own line",
         "slp": "accents composed and broken headings restored",
+        "michoacan": "transitorios headings added or a plural heading restored",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

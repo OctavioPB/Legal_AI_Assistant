@@ -2903,9 +2903,10 @@ input[type="checkbox"] {
   top: 0;
   z-index: 20;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-4);
   align-items: center;
-  padding: var(--space-2) var(--space-6);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-6);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -2913,38 +2914,48 @@ input[type="checkbox"] {
   position: relative;
   flex: 1;
   min-width: 0;
+  max-width: 44rem;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   background: var(--bg);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2) 0 var(--space-4);
   color: var(--text-muted);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .command:focus-within {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+  border-color: var(--border);
+  background: var(--surface);
 }
 .command-input {
   flex: 1;
   min-width: 0;
+  height: 100%;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
-  padding: 0.6rem 0;
-  min-height: 44px;
+  font-size: 0.95rem;
+  padding: 0;
 }
 .command-input:focus {
   outline: none;
 }
 .command-kbd {
   flex: none;
-  font: 600 0.75rem var(--font-ui, inherit);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0 0.4rem;
+  font: 600 0.7rem var(--font-ui, inherit);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.35rem 0.6rem;
   color: var(--text-muted);
 }
 .command-list {
@@ -2982,12 +2993,25 @@ input[type="checkbox"] {
   display: flex;
   align-items: center;
 }
+.command:hover:not(:focus-within) {
+  border-color: var(--border);
+}
 .command-option-on {
   background: var(--primary-soft);
   color: var(--on-primary-soft);
 }
 .command-new {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 46px;
+  padding: 0 var(--space-5, 1.25rem);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
 }

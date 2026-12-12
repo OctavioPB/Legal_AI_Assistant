@@ -316,3 +316,14 @@ comparan con el archivo que tenemos y avisan si aparece otro. No piden el archiv
 Además, la Constitución y la Ley del Procedimiento para los Actos de la Administración Pública de Baja California
 (selectores 4 y 1) pasaron a seguimiento completo: su archivo oficial coincide byte a byte con la semilla y
 `verify_prep.py` da SAME.
+
+## Código Familiar de Michoacán 2026-12-10 (ADR-120)
+
+| Archivo | Fuente oficial | Ámbito | Versión |
+|---|---|---|---|
+| raw/CFAM_MICH.pdf | congresomich.gob.mx/leyes: `file/CODIGO-FAMILIAR-REF-5-DE-ABRIL-DE-2021.pdf` (211 pp.; el sitio solo responde por http; robots.txt lo permite; la lista ofrece solo esta versión) | MX-MICH | reforma P.O. 2021-04-05 |
+
+Texto: Docling y la preparación declarada `michoacan` (`app/ingestion/prep_mx.py`): «T R A N S I T O R I O S» se lee como
+«TRANSITORIOS»; tras la nota del editor, la línea «P.O. <fecha>.» de cada decreto transcrito abre su propio bloque de
+transitorios; un encabezado en plural («Artículos 956.») se lee en singular. Solo cambian 26 líneas. La gramática lee
+1 245 artículos, sin huecos ni duplicados. Solo por buzón (`inbox_only`): http y preparación declarada.

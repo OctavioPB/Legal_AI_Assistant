@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CommandBar } from "@/components/CommandBar";
 import { Header } from "@/components/Header";
 import { LocaleShell } from "@/components/LocaleShell";
+import { NoticeGate } from "@/components/NoticeGate";
 import { CATALOGS, DEFAULT_LOCALE, isLocale } from "@/i18n/locales";
 import { isTheme, type Theme } from "@/lib/theme";
 import "./globals.css";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} data-theme={theme === "system" ? undefined : theme}>
       <body>
         <LocaleShell initialLocale={locale}>
+          <NoticeGate />
           {/* Brand.md 12.2: side rail | command bar + content (the login page has a top band instead) */}
           <div className="app-shell">
             <Header initialTheme={theme} />

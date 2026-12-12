@@ -1628,6 +1628,11 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Código de Justicia Administrativa del Estado de Michoacán de Ocampo",
               ('MX', 'state', 'MICH', None), ('administrative', 'procedural'),
               version_label="2019.08.28", inbox_only=True),
+    # ADR-120: http only, and the text needs the declared `michoacan` preparation.
+    CorpusDoc("CFAM_MICH", "text", "MX", "MICH", "CFAMMICH", "es", "codigo",
+              "Código Familiar para el Estado de Michoacán de Ocampo",
+              ('MX', 'state', 'MICH', None), ('family', 'civil'),
+              version_label="2021.04.05", inbox_only=True),
     CorpusDoc("CONST_CHIH", "text", "MX", "CHIH", "CONSTCHIH", "es", "ley",
               "Constitución Política del Estado Libre y Soberano de Chihuahua",
               ('MX', 'state', 'CHIH', None), ('constitutional',),

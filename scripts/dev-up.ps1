@@ -23,6 +23,12 @@
   (python -m app.lan pair) y cada persona sigue iniciando sesión con su cuenta. Windows puede pedir
   permiso para que Python acepte conexiones en redes privadas.
 
+  -Remote (ADR-117, apagado por defecto): para demos y pruebas con abogados en otras ciudades. Lanza una
+  segunda pasarela SOLO en 127.0.0.1:3190 y la publica con Tailscale Funnel (https://<equipo>.ts.net).
+  Requiere Tailscale instalado y conectado en este equipo (tailscale up). Cada persona recibe un enlace de
+  acceso de un solo uso (pagina Dispositivos o python -m app.lan pair --remote) y luego inicia sesion
+  con su cuenta. El equipo no se suspende mientras la pasarela corre. -Stop apaga el Funnel.
+
   -WatchReforms: revisa las fuentes oficiales y carga las reformas. Única pieza que usa la red, y solo
   hacia las URL oficiales de app/ingestion/corpus.py. Si Docker u Ollama no están disponibles, lo
   anota y termina sin error (se reintenta en la siguiente ejecución). Log: .run\watch-AAAAMMDD.log
@@ -32,6 +38,7 @@
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Yes       # sin preguntas
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Status    # qué está corriendo
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Lan       # también en la red local (QR para emparejar)
+  powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Remote    # también por internet (Tailscale Funnel)
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Stop      # cerrar API y web
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -Stop -All # además Docker y Ollama
   powershell -ExecutionPolicy Bypass -File scripts\dev-up.ps1 -ScheduleReforms    # revisión diaria de reformas
@@ -55,9 +62,11 @@ param(
     [double]$IfStaleHours = 20, # con -WatchReforms: solo si la última revisión es más vieja (0 = siempre)
     [switch]$DryRun,            # con -WatchReforms: solo comparar; no escribe nada
     [switch]$Lan,               # ADR-083: también en la red local, para dispositivos emparejados
+    [switch]$Remote,            # ADR-117: también por internet, con Tailscale Funnel (enlaces de acceso)
     [int]$ApiPort = 8000,
     [int]$WebPort = 3100,
-    [int]$LanPort = 3180
+    [int]$LanPort = 3180,
+    [int]$RemotePort = 3190
 )
 
 Set-StrictMode -Version Latest
@@ -120,6 +129,15 @@ function Wait-Http([string]$url, [int]$seconds, [string]$what) {
         Start-Sleep -Seconds 1
     }
     return $false
+}
+
+function Get-TailscaleExe {
+    # ADR-117: the Tailscale command, on PATH or in its default install folder
+    $c = Get-Command tailscale -ErrorAction SilentlyContinue
+    if ($c) { return $c.Source }
+    $p = Join-Path $env:ProgramFiles "Tailscale\tailscale.exe"
+    if (Test-Path $p) { return $p }
+    return $null
 }
 
 function Get-Listener([int]$port) {
@@ -300,6 +318,10 @@ function Show-Status {
     if (@(Get-Listener $LanPort).Count -gt 0) {
         $rows += @{ n = "Red local"; p = $LanPort; ok = { Test-Http "http://127.0.0.1:$LanPort/login" } }
     }
+    # ADR-117: the remote gateway answers 403 to a loopback Host on purpose; listening is the check
+    if (@(Get-Listener $RemotePort).Count -gt 0) {
+        $rows += @{ n = "Remoto"; p = $RemotePort; ok = { @(Get-Listener $RemotePort).Count -gt 0 } }
+    }
     foreach ($r in $rows) {
         $up = & $r.ok
         $addr = (@(Get-Listener $r.p) | ForEach-Object { "$($_.Address)" }) -join ", "
@@ -315,7 +337,12 @@ function Show-Status {
 function Stop-App {
     Write-Step "Cerrando la aplicación"
     $saved = Read-Pids
-    foreach ($port in @($ApiPort, $WebPort, $LanPort)) {
+    if (@(Get-Listener $RemotePort).Count -gt 0) {
+        # ADR-117: take the public address down before the gateway behind it
+        $ts = Get-TailscaleExe
+        if ($ts) { & $ts funnel reset 2>&1 | Out-Null; Write-Ok "Tailscale Funnel apagado" }
+    }
+    foreach ($port in @($ApiPort, $WebPort, $LanPort, $RemotePort)) {
         foreach ($l in @(Get-Listener $port)) {
             if (Test-OurProcess $l) { Stop-Tree $l.Pid; Write-Ok "puerto $port cerrado (PID $($l.Pid))" }
             else { Write-Warn2 "puerto $port lo usa otro programa ($($l.Name)); no se toca" }
@@ -551,10 +578,40 @@ if ($Lan) {
     }
 }
 
+# ADR-117: the remote gateway, only with -Remote; it listens on LOOPBACK and Tailscale Funnel publishes it
+$remotePid = $null
+if ($Remote) {
+    $ts = Get-TailscaleExe
+    if (-not $ts) {
+        Write-Warn2 "Tailscale no está instalado (winget install Tailscale.Tailscale); el modo remoto no se enciende"
+    } else {
+        $remotePid = Start-Detached -Exe $Python -Cwd $Root -ArgList @("-m", "app.lan", "remote") `
+            -EnvVars @{ PYTHONIOENCODING = "utf-8"; REMOTE_PORT = "$RemotePort"; LAN_WEB_URL = "http://127.0.0.1:$WebPort" } `
+            -Out (Join-Path $RunDir "remote.log") -Err (Join-Path $RunDir "remote.err.log")
+        $deadline = (Get-Date).AddSeconds(30)
+        while ((Get-Date) -lt $deadline -and @(Get-Listener $RemotePort).Count -eq 0) { Start-Sleep -Seconds 1 }
+        if (@(Get-Listener $RemotePort).Count -gt 0 -and (Assert-LoopbackOnly $RemotePort "Remoto")) {
+            # the first time, Tailscale prints a link to allow Funnel for this tailnet: shown as is
+            & $ts funnel --bg $RemotePort
+            if ($LASTEXITCODE -eq 0) {
+                Write-Ok "modo remoto encendido; enlaces de acceso en la página Dispositivos"
+                $env:PYTHONIOENCODING = "utf-8"
+                & $Python -m app.lan pair --remote
+                Remove-Item Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+            } else {
+                Write-Warn2 "Tailscale Funnel no se encendió (¿tailscale up? ¿Funnel permitido en la tailnet?)"
+            }
+        } else {
+            Get-Content (Join-Path $RunDir "remote.err.log") -Tail 10 -ErrorAction SilentlyContinue
+            Write-Warn2 "la pasarela remota no arrancó ($RunDir\remote.err.log)"
+        }
+    }
+}
+
 $prev = Read-Pids
 $ollamaPid = $startedOllama
 if (-not $ollamaPid -and $prev -and $prev.PSObject.Properties.Name -contains "ollama") { $ollamaPid = $prev.ollama }
-Save-Pids @{ api = $apiPid; web = $webPid; lan = $lanPid; ollama = $ollamaPid; started = (Get-Date).ToString("s") }
+Save-Pids @{ api = $apiPid; web = $webPid; lan = $lanPid; remote = $remotePid; ollama = $ollamaPid; started = (Get-Date).ToString("s") }
 
 if (-not $NoReformCheck) {
     # ADR-017: en segundo plano y solo si la última revisión es vieja; no retrasa el arranque.
@@ -575,4 +632,5 @@ Write-Host "  Una respuesta tarda 1.5-4 min con el modelo de 26B; un tema fuera 
 if (-not (Test-ReformTask)) { Write-Host "  Reformas:     para revisarlas cada día: dev-up.ps1 -ScheduleReforms" }
 if ($Lan) { Write-Host "  Red local:    otro dispositivo: uv run python -m app.lan pair · lista: devices · quitar: revoke <id>" }
 else { Write-Host "  Red local:    apagada (para teléfonos y tabletas de su red: dev-up.ps1 -Lan)" }
+if ($Remote) { Write-Host "  Remoto:       otro abogado: página Dispositivos › Crear enlace de acceso (o python -m app.lan pair --remote)" }
 if (-not $NoBrowser) { Start-Process "http://127.0.0.1:$WebPort" }

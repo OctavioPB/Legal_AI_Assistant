@@ -37,7 +37,14 @@ export async function POST(request: Request) {
   if (upstream.status === 401 || upstream.status === 403 || upstream.status === 422) {
     return NextResponse.json({ error: "invalid" }, { status: 401 });
   }
-  if (upstream.status === 429) return NextResponse.json({ error: "unavailable" }, { status: 429 });
+  // ADR-118: too many failed sign-ins for this firm and email; the wait comes from the API
+  if (upstream.status === 429) {
+    const wait = upstream.headers.get("retry-after");
+    return NextResponse.json(
+      { error: "throttled" },
+      { status: 429, headers: wait && /^\d{1,6}$/.test(wait) ? { "retry-after": wait } : undefined },
+    );
+  }
   if (!upstream.ok) return NextResponse.json({ error: "unavailable" }, { status: 503 });
   const data: { access_token?: string } = await upstream.json().catch(() => ({}));
   const token = data.access_token;

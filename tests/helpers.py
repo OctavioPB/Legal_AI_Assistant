@@ -349,6 +349,13 @@ def seed_product_rows(app_engine: Engine, tenant: uuid.UUID) -> tuple[uuid.UUID,
             ),
             {"t": tenant, "u": user, "m": matter},
         )
+        conn.execute(  # ADR-119: the user accepted the privacy notice of the testing period
+            text(
+                "INSERT INTO notice_acceptances (tenant_id, user_id, version) VALUES (:t, :u, 'seed') "
+                "ON CONFLICT DO NOTHING"
+            ),
+            {"t": tenant, "u": user},
+        )
         conn.execute(  # ADR-024: the firm's model policy (tenant-private)
             text(
                 "INSERT INTO tenant_model_policy (tenant_id, updated_by) VALUES (:t, :u) "

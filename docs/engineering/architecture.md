@@ -3177,6 +3177,152 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Consequences: (+) a new test or script has an obvious home, and the docs have an index; (−) links into the old
   paths from outside the repository (bookmarks, an old clone's notes) break; this entry is their map.
 
+- ADR-117 (Accepted 2026-12-10, option A chosen by the product owner): Lawyers elsewhere in Mexico test the app on
+  this PC through Tailscale Funnel, behind a remote mode of the LAN gateway: a one-time access link, then their account.
+  Amends ADR-014 and ADR-083: while remote mode is on, the app is reachable from the internet.
+  Context: the owner wants demos and user tests with lawyers in several states, cannot install the app at their
+  offices, has no budget for cloud hosting, and the lawyers have no IT staff. Options (checked 2026-12-10): (A) Tailscale
+  Funnel: free, installed on this PC only, a fixed `https://<pc>.<tailnet>.ts.net` name, TLS ending on this PC; beta,
+  with bandwidth limits Tailscale does not publish; (B) Cloudflare quick tunnels: no account, but Cloudflare documents
+  that they carry no server-sent events (every answer is streamed that way) and the name changes on every start;
+  (C) a named Cloudflare Tunnel: stable, needs a domain (~USD 10/year), and Cloudflare terminates TLS; (D) a port
+  forwarded on the home router: exposes the home address and needs certificates (rejected). Decision: A.
+  The hole it had to close: Funnel connects to a local port from 127.0.0.1, so pointing it at the web server, or at the
+  LAN gateway, would make every visitor from the internet look like someone sitting at this PC (ADR-083 lets loopback
+  in without pairing, and ADR-088's "Dispositivos" page trusts requests without the gateway mark). Built: a remote mode
+  of the same gateway (`python -m app.lan remote`, `app/lan/access.py::decide_remote`, `build_app(public_host=)`), bound
+  to `127.0.0.1:remote_port` (3190) only: the socket address is never a reason to let a request in; the Host must be
+  the tunnel's public name (from `tailscale status --json`, or `remote_host`); every path but `/pair` needs a paired
+  device; the device cookie is `Secure`; responses carry HSTS; the cross-site check expects `https://`; forwarded
+  requests are marked `remote`, which the web turns into `x-legalai-origin: remote`, so the PC-only pages refuse them.
+  Access is two locks, as on the LAN: a one-time link (`python -m app.lan pair --remote` or "Dispositivos" › "Crear
+  enlace de acceso"), valid `remote_pairing_hours` (72: it is sent, not scanned) and spent on first use, then the
+  person's account; devices paired this way are listed "por internet" and revoked at once. `dev-up.ps1 -Remote` starts
+  the gateway, checks it listens on loopback only, runs `tailscale funnel --bg 3190` and prints a link; `-Stop` runs
+  `tailscale funnel reset` first. The gateway keeps Windows awake while it runs (`SetThreadExecutionState`), since
+  nobody elsewhere can wake the PC. Testers get one firm each (`app.accounts create-firm`), so RLS keeps their work
+  apart.
+  Evidence: 7 tests in `tests/lan/test_remote.py` (loopback never trusted, foreign and loopback Host refused, link
+  once then login, `Secure` cookie and HSTS, `remote` mark, device token kept from the web server, revocation, the CLI
+  without Tailscale, the page's remote links refused to a remote visitor); the LAN suites unchanged (22 pass); ruff,
+  mypy, web guards 73/73 and tsc clean. Tailscale 1.106.4 installed with winget; its CLI syntax checked.
+  Consequences: (+) a lawyer anywhere tries the app with a link and a password, nothing installed, at no cost;
+  (−) the PC is reachable from the internet while the mode is on: the attack surface is the gateway's refusal page and
+  `/pair`'s 128-bit one-time codes, then the login (which has no rate limit of its own, ADR-074: only authorised
+  browsers reach it); (−) one GPU: answers queue, one at a time; (−) testers' questions and uploads reach this PC with
+  no privacy notice or data-processing terms: demos with fictional matters only, said in the guide and on the page;
+  (−) Funnel is a beta with unpublished bandwidth limits. Pending: the live check through the real tunnel (the owner's
+  Tailscale sign-in comes first): answers streamed, an upload, a revoked device; a login rate limit before any wider
+  pilot; a privacy notice before real client data is ever used.
+  Live check 2026-12-10, through the real tunnel (`https://<pc>.<tailnet>.ts.net`, Funnel → 127.0.0.1:3190, started
+  by the owner with `dev-up.ps1 -Remote`). Fetched from outside the tailnet over the public internet: 403 with the
+  access-link page. From a client: unpaired `/`, `/login`, `/api/v1/me` 403, HSTS present, a spoofed
+  `X-Forwarded-For: 127.0.0.1` 403, an invented code 403. A link from `pair --remote` redeemed once (303 to /login, a
+  `Secure` cookie); the same link from a second client 403. Sign-in 200 and `/me` 200; a question streamed as
+  `text/event-stream` (first event at once, answered in 92 s with 21 citations, LFT art. 47); a contract uploaded
+  (202, ready) and deleted (204); the PC-only `/api/v1/lan/devices` 403 for a remote visitor; after `revoke`, `/me`
+  and `/` 403 at once. The test conversation, file and devices were removed. Closes the live-check item; the login
+  rate limit and the privacy notice stay pending.
+
+
+- ADR-118 (Accepted 2026-12-10, at the owner's request after ADR-117's live check; the design decided by Claude under
+  the owner's delegation): Failed sign-ins lock the (firm, email) pair for a while, and a spray across accounts is
+  stopped; the check runs before the password is verified. Closes ADR-117's pending login rate limit.
+  Context: with remote mode the sign-in form is reachable from the internet by any paired browser, and ADR-074 left
+  it with no limit. Options: (A) rely on pairing alone (a one-time link is the first lock, but a link forwarded or a
+  device lost gives unlimited guesses); (B) per client address (the API only sees the web server on loopback, and
+  behind Funnel every visitor would share one address); (C) per (firm, email) as submitted, plus a global count of
+  failures; (D) a CAPTCHA (a third-party service, rejected: no external calls from the page, style.md). Decision: C.
+  `app/api/throttle.py::LoginThrottle`: `login_max_failures` (5) within `login_window_seconds` (900) lock the pair
+  for `login_lockout_seconds` (900), right password or not; more than `login_global_failures_per_minute` (30)
+  failures across every pair refuse every sign-in for the rest of that minute. The key is a SHA-256 of the
+  normalized pair, whether or not the account exists (no oracle: an unknown account locks exactly like a real one;
+  no list of addresses kept in memory). A success clears the pair's failures. The API answers 429 with Retry-After;
+  the web's session route passes it on as `throttled` and the sign-in card says to wait about 15 minutes (Brand.md
+  9.17). In-process state: the API is one process (ADR-025); a multi-process deployment keeps the counts in Redis.
+  Evidence: `tests/api/test_login_throttle.py` (5: a pair locks after its failures and opens after the lockout,
+  failures outside the window do not add up and a success resets, a spray is stopped for a minute, the API refuses a
+  locked pair with the right password while a colleague signs in, an unknown account locks the same way).
+  Consequences: (+) a guessed password stops after 5 tries per 15 minutes; (−) anyone who knows a firm's slug and a
+  user's email can lock that user out for 15 minutes (accepted for a pilot of a few people; the operator can
+  restart the API to clear it); (−) the global limit lets a spray delay everyone's sign-in by up to a minute.
+
+- ADR-119 (Accepted 2026-12-10, at the owner's request; the mechanism and the text decided by Claude under the owner's
+  delegation; the legal notice stays Pending): A visitor from the internet accepts a privacy notice of the testing
+  period before using the app; the acceptance is recorded per user and version and enforced by the API.
+  Closes ADR-117's pending privacy notice for the testing period, not the legal one.
+  Context: remote testers' questions and uploads reach the operator's PC; nothing told them what is kept, who sees
+  it or to use fictional cases only. A privacy notice under Mexico's LFPDPPP needs the responsible party's identity,
+  domicile and a lawyer's review, which Claude cannot supply. Options: (A) a guide only (nothing records that a
+  tester read it); (B) a notice page plus a recorded acceptance, enforced in the web only (a direct API call skips
+  it); (C) B enforced by the API for requests that came through the internet; (D) also at this PC and on the home
+  network (the operator would accept their own notice). Decision: C. `notice_acceptances` (migration 0029:
+  tenant_id, user_id, version, accepted_at; tenant-private `private`, the app role may only SELECT and INSERT; in
+  the isolation registry, its seed and the erase order). `GET /notice` is public (version, `privacy_operator`,
+  `privacy_contact` from settings); `GET/POST /notice/acceptance` read and record the caller's own acceptance of the
+  version the page showed (another version: 409 `notice_outdated`). `deps.principal` reads the acceptance in the same
+  query as the user and, when the web marked the request `remote` (from the gateway's own mark, ADR-117), refuses
+  every route except `/me` and `/notice/acceptance` with 403 `notice_required`. Web: `/privacidad`, public, linked
+  from the sign-in card and the footer, its text in the catalogs (es-MX, en-US): who runs the test, what is kept
+  (account, questions and answers, matters, notes, the extracted text of uploads and not the file, the audit log),
+  where (that PC; HTTPS to it, Tailscale carries encrypted traffic), who sees it (the firm under RLS; the operator
+  has technical access), what leaves the PC (nothing, unless the firm's admin turns on the Claude profile, ADR-024),
+  use (the service only; never training, ADR-080), retention and deletion (offboarding on request, ADR-071/013),
+  fictional cases only (no data-processing agreement protects professional secrecy), rights, and that the legal
+  notice will come before real data. A checkbox ("Leí este aviso y usaré solo casos ficticios") enables "Aceptar y
+  continuar"; `NoticeGate` takes an unaccepted remote visitor to the page (convenience; the API is the lock). A new
+  text is a new `privacy_notice_version`, accepted again.
+  Evidence: `tests/api/test_notice.py` (5: public notice; a remote visitor refused until accepting, `/me` open, an
+  outdated version refused, acceptance idempotent; one user's acceptance does not open the app for a colleague;
+  not required at the PC or on the LAN; acceptance needs a session), the isolation tests with the new table, browser
+  checks 197/197 (redirect to the notice, the checkbox gating the button, axe light and dark, readable without a
+  session, the link on the sign-in card).
+  Consequences: (+) every remote tester is told, in plain words, to use fictional cases, and the firm has a record of
+  who accepted which version; (−) this is a notice for a test with fictional data, not the LFPDPPP notice: before
+  real client data, the owner publishes the legal notice (identity, domicile, purposes, ARCO channel, transfers)
+  reviewed by a lawyer, plus data-processing terms per firm. Pending: `PRIVACY_OPERATOR` and `PRIVACY_CONTACT` in
+  `.env` (until then the page names "la persona que le envió su enlace de acceso"); the legal notice.
+- ADR-120 (Accepted 2026-12-10, at the owner's request "carga el Código Familiar de Michoacán"; the preparation and the
+  cases decided by Claude under the owner's delegation): Michoacán's Código Familiar is loaded from the Congress' own file,
+  read under a declared preparation, as an inbox-only source.
+  Context: ADR-110 completed Michoacán's branches but its family code was missing (Michoacán split family law out of its
+  Civil Code in 2015; CC_MICH art. 544 sends the reader to it), so a family question in a Michoacán session was answered
+  from federal law or the Civil Code's cross-references, or refused. Options for the text: (A) the PDF as Docling reads
+  it; (B) a declared preparation of headings only, as for Nayarit (ADR-100); (C) a copy elsewhere (rejected, ADR-053).
+  Decision: B. Source: `http://congresomich.gob.mx/file/CODIGO-FAMILIAR-REF-5-DE-ABRIL-DE-2021.pdf` (211 pages; the
+  site answers http only; robots.txt allows it; the listing offers only this version), sha256 in SHA256SUMS. Docling
+  as for every PDF, then `michoacan` (`app/ingestion/prep_mx.py`): the letter-spaced "T R A N S I T O R I O S" read as
+  "TRANSITORIOS"; after the editor's note ("[N. DE E. A CONTINUACIÓN SE TRANSCRIBEN LOS ARTÍCULOS TRANSITORIOS ..."),
+  each later decree's bare "P.O. <date>." line opens its own transitorios block (without it every decree's "ÚNICO." /
+  "PRIMERO." was text of art. 956); "Artículos 956." read as "Artículo 956.". 26 lines change; the grammar reads 1 245
+  articles with no gap or duplicate, 26 transitorio units, 31 repealed. Loaded into the live generation with the same
+  embedder, chunker version and thresholds: 1 314 chunks, 0 over the window, version label 2021.04.05 (the last reform
+  in the file's name), `inbox_only` (http, and a preparation). The citation grammar names it from the registry
+  (`verify_ext`: kind CFAM, state MICH), never as the Civil Code (test).
+  Evidence. Suite `evals/golden/golden_mx_states10_v1.jsonl` (10 ai-draft cases: alimentos, divorce and loss of patria
+  potestad with Sinaloa's, Morelos', Zacatecas' and the CCF's same-subject articles as distractors, concubinato,
+  marriage requirements, administrative divorce, the characteristics of alimentos, "artículo 444" against CCF art. 444,
+  a cross-lingual case and a refusal): retrieval-only `golden-20261211T014907Z-adr120-mx-states10-retrieval` recall 8/9,
+  leakage 0, distractor rate 0.2 (CCF arts. 308 and 444 in the top 5 of a Michoacán session, which stacks federal law),
+  refusal 1/1 at the gate. Full `golden-20261211T015448Z-adr120-mx-states10-full` (gemma4:26b): answered 8 of 9, refusal
+  accuracy 1/1, citation precision 1.00, gold cited 7/8, regenerations 0, leakage 0. Misses: ge8-002 (effects of
+  divorce) declined by the model with the gold at rank 4; ge8-009 (cross-lingual "right to receive support") answered
+  from CC_MICH art. 544 (the right is not renounceable), not art. 443: grounded, incomplete. In ge8-001 two Civil Code
+  articles that cross-refer to the family code rank above art. 443: legitimate competitors. Regression, retrieval-only,
+  the two suites with Michoacán sessions against ADR-112's runs, case by case ignoring version suffixes
+  (`golden-20261211T015614Z-adr120-regress-golden_states_v1`, `...015709Z-...-golden_mx_states8_v1`): identical except a
+  family-code transitorio entering gs1-011's context (still gate-refused) and ge6-001, whose gold pointed to the CP_NL
+  version the daily watcher retired on 2026-12-03 (same article at rank 5): a stale id, not this change. Re-pointed
+  through the lineage: CP_NL art. 308 and CC_BCS art. 157 (`unchanged`), and by hand CONST_ZAC art. 75 (amended by the
+  2026-11-28 reform, the same requirements article, ge1-013's gold and ge1-014's distractor). τ (`tau-20261211T020133Z`,
+  probe set v3): identical rates, 0.58 kept (record updated by hand); doctor 67/67; pytest 2 557 passed; tests
+  `tests/ingestion/test_michoacan_family_adr120.py`.
+  Consequences: (+) a Michoacán session answers family questions from its own code (the demo firm of the walkthrough,
+  docs/operations/DEMO-MICHOACAN.md, can show it); (−) all cases ai-draft; the file is the 2021 compilation the Congress
+  publishes, so a later reform is seen only when a person brings the new file; the site is http only. Pending: a person
+  reviews the site's terms of use and checks that no reform after 2021-04-05 is missing from the published file; lawyer
+  review of the 10 cases.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

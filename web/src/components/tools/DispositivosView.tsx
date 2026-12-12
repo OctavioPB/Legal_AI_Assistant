@@ -7,7 +7,8 @@ import { useDateTime } from "@/lib/format";
 
 /** ADR-088 (Brand.md 9.15): LAN mode's devices, for the firm administrator at this PC. Pairing shows
  *  a one-time QR; removing a device ends its access at once. A phone that opens this page is told
- *  that it only works on the PC (the API refuses it, whatever the page shows). */
+ *  that it only works on the PC (the API refuses it, whatever the page shows). ADR-117: when the remote
+ *  gateway is on, an "Acceso por internet" section creates one-time https links to send. */
 export function DispositivosView() {
   const t = useTranslations("devices");
   const when = useDateTime();
@@ -16,6 +17,8 @@ export function DispositivosView() {
   const [failed, setFailed] = useState(false);
   const [pairing, setPairing] = useState<{ link: string; expires: string; qr_svg: string } | null>(null);
   const [pairError, setPairError] = useState<string | null>(null);
+  const [remote, setRemote] = useState<{ link: string; expires: string } | null>(null);
+  const [remoteError, setRemoteError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -36,6 +39,16 @@ export function DispositivosView() {
       setPairing(await pairLanDevice());
     } catch (e) {
       setPairError(e instanceof ApiError && e.code === "lan_off" ? t("off") : t("pairFailed"));
+    }
+  };
+
+  const pairRemote = async () => {
+    setRemoteError(null);
+    try {
+      const out = await pairLanDevice("remote");
+      setRemote({ link: out.link, expires: out.expires });
+    } catch (e) {
+      setRemoteError(e instanceof ApiError && e.code === "remote_off" ? t("remoteOff") : t("pairFailed"));
     }
   };
 
@@ -86,6 +99,35 @@ export function DispositivosView() {
               </div>
             )}
           </section>
+          <section aria-labelledby="lan-remote">
+            <h2 id="lan-remote">{t("remote")}</h2>
+            {state.remote_enabled ? (
+              <p>
+                {t("remoteOn")} <code>{state.remote_url}</code>
+              </p>
+            ) : (
+              <p className="small muted">{t("remoteOff")}</p>
+            )}
+            <p>
+              <button type="button" className="button" disabled={!state.remote_enabled} onClick={() => void pairRemote()}>
+                {t("remotePair")}
+              </button>
+            </p>
+            {remoteError && (
+              <p className="form-status" role="alert">
+                {remoteError}
+              </p>
+            )}
+            {remote && (
+              <div role="status">
+                <p className="small">
+                  {t("remoteLink")} <code className="pairing-link">{remote.link}</code>
+                </p>
+                <p className="small muted">{t("remoteOnce", { when: when(remote.expires) })}</p>
+              </div>
+            )}
+            <p className="small muted">{t("remoteHelp")}</p>
+          </section>
           <section aria-labelledby="lan-devices">
             <h2 id="lan-devices">{t("devices")}</h2>
             {state.devices.length === 0 ? (
@@ -96,6 +138,7 @@ export function DispositivosView() {
                   <li key={d.id}>
                     <p>
                       <strong>{d.name}</strong>{" "}
+                      {d.via === "remote" && <span className="badge">{t("viaRemote")}</span>}{" "}
                       <span className="small muted">
                         · {t("seen", { when: when(d.last_seen) })} · {t("expires", { when: when(d.expires) })}
                       </span>

@@ -17,6 +17,7 @@ from sqlalchemy import text
 
 from app.api.auth import AuthError, Principal, authenticate, issue_token
 from app.api.deps import AppState, CodedError, PrincipalDep, StateDep, require_admin
+from app.api.throttle import LoginThrottled, login_key
 from app.chat.service import ChatRequest, ChatResult, answer_query
 from app.corpus.lineage import successions
 from app.db.session import tenant_transaction
@@ -96,10 +97,24 @@ def health(st: StateDep) -> dict[str, Any]:
 
 @router.post("/auth/login", response_model=LoginOut)
 def login(body: LoginBody, st: StateDep) -> LoginOut:
+    # ADR-118: a locked (firm, email) pair is refused before its password is even checked
+    throttle = st.login_throttle
+    assert throttle is not None
+    key = login_key(body.tenant, body.email)
+    try:
+        throttle.check(key)
+    except LoginThrottled as exc:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "too many sign-in attempts",
+            headers={"Retry-After": str(exc.retry_after)},
+        ) from None
     try:
         p = authenticate(st.engine, body.tenant.strip().lower(), body.email, body.password)
     except AuthError:
+        throttle.failed(key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid credentials") from None
+    throttle.succeeded(key)
     return LoginOut(
         access_token=issue_token(p, st.settings),
         expires_in=st.settings.jwt_ttl_minutes * 60,

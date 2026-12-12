@@ -57,7 +57,8 @@
     "submitting": "Verifying…",
     "error": {
       "invalid": "Invalid credentials.",
-      "unavailable": "The service is unavailable. Please try again in a few minutes."
+      "unavailable": "The service is unavailable. Please try again in a few minutes.",
+      "throttled": "Too many failed attempts with these details. Wait about 15 minutes and try again."
     },
     "intro": "Sign in with the details your firm gave you. The firm and email are remembered on this computer; the password never is.",
     "showPassword": "Show password",
@@ -66,7 +67,8 @@
     "proofCite": "<b>Every citation is checked</b> against the text of the law before it is shown. If there is no basis, it says so.",
     "proofCurrent": "<b>Law in force, checked every night.</b> You are told when a reform touches something you cited.",
     "proofPrivate": "<b>Your files never leave the firm.</b> The model runs on this machine.",
-    "coverage": "Mexico (federal and states) and the United States · labor, civil, commercial, criminal, procedure, immigration, tax and elections"
+    "coverage": "Mexico (federal and states) and the United States · labor, civil, commercial, criminal, procedure, immigration, tax and elections",
+    "privacy": "Privacy notice for the testing period"
   },
   "workspace": {
     "loading": "Loading catalog…",
@@ -188,7 +190,8 @@
     "ocr": "This document was read with text recognition (OCR) on pages {pages}, with a mean confidence of {pct}%. The text may contain reading errors: check it against the original before citing it."
   },
   "footer": {
-    "disclaimer": "Research tool. It does not replace a lawyer's professional judgment."
+    "disclaimer": "Research tool. It does not replace a lawyer's professional judgment.",
+    "privacy": "Privacy notice"
   },
   "workbench": {
     "you": "Your question",
@@ -1119,7 +1122,15 @@
     "confirm": "Remove this device? It loses access at once.",
     "remove": "Remove",
     "keep": "Keep",
-    "help": "A device pairs again when it expires. Traffic on the network is not encrypted: use it only on your private network."
+    "help": "A device pairs again when it expires. Traffic on the network is not encrypted: use it only on your private network.",
+    "remote": "Access over the internet",
+    "remoteOn": "Remote mode is on. Public address:",
+    "remoteOff": "Remote mode is off. To turn it on, start the app with dev-up.ps1 -Remote (Tailscale must be connected on this computer).",
+    "remotePair": "Create an access link",
+    "remoteLink": "Send this link to one person only (WhatsApp or email):",
+    "remoteOnce": "It works once, until {when}. Then the person signs in with their account.",
+    "remoteHelp": "It is for demos and testing: answers come one at a time from this computer, which must stay on. Do not upload real client documents.",
+    "viaRemote": "over the internet"
   },
   "firmUsers": {
     "title": "The firm's users",
@@ -1157,7 +1168,7 @@
     "label": "Search your matters, open a law or ask",
     "placeholder": "Search your matters, open a law (\"art 47 LFT\") or ask",
     "shortcut": "Ctrl K",
-    "new": "+ New question",
+    "new": "New question",
     "groupLaws": "Go to the law",
     "groupMatters": "Your matters",
     "groupActions": "Actions",
@@ -1193,5 +1204,61 @@
     "cancel": "Cancel",
     "saved": "Grade saved.",
     "failed": "It could not be saved. Try again."
+  },
+  "notice": {
+    "title": "Privacy notice for the testing period",
+    "intro": "This is a test version. Read which data it keeps, where, who sees it and how it is deleted before you use it.",
+    "version": "Notice version: {version}",
+    "required": "To use the application over the internet, first accept this notice at the end of the page.",
+    "operatorUnset": "the person who sent you your access link",
+    "operator": {
+      "title": "Who runs this test",
+      "body": "The application runs on a computer of {operator}, not on a cloud service. That person is responsible for the data during the test.",
+      "contact": "To ask about, correct or delete your data: {contact}."
+    },
+    "what": {
+      "title": "What is kept",
+      "body": "Your name, email and firm; your password only as an encrypted fingerprint, never in clear. Your questions and the answers, your matters, notes, saved sources, links and ratings. For documents you upload, the extracted text is kept, not the original file. Each answer is also kept in an audit log with the question and the text delivered."
+    },
+    "where": {
+      "title": "Where it is kept",
+      "body": "In that computer's database. The connection between your browser and it is encrypted (HTTPS) end to end; the service that makes it reachable over the internet (Tailscale) carries the encrypted traffic and cannot read it."
+    },
+    "who": {
+      "title": "Who can see it",
+      "body": "Only people of your firm, and within it each matter's content only its members; another firm sees nothing of yours (the database enforces it on every query). The person who runs the computer has technical access to the database; they do not consult it except to maintain the service or to fulfil a request of yours."
+    },
+    "leaves": {
+      "title": "What leaves the computer",
+      "body": "Nothing you write. The language model runs on the computer itself. The exception is the external model “Claude”, off by default: only if your firm's administrator turns it on are that conversation's question and law fragments sent to Anthropic, and the application says so before it starts. The daily check of reforms and news only reads public websites; it sends none of your data."
+    },
+    "use": {
+      "title": "What it is used for",
+      "body": "Only to provide the service during the test and so that you and your firm can pick up your work. It is not used to train models. Your ratings of answers leave the computer only if you download them and hand them over."
+    },
+    "keep": {
+      "title": "How long it is kept",
+      "body": "For as long as the test lasts. You can delete your conversations and documents at any time. When the test ends, or when you ask, your whole firm is deleted: users, conversations, matters and documents; the audit log too, if you ask."
+    },
+    "real": {
+      "title": "Use fictional cases only",
+      "body": "During the test do not type or upload real client information. This test has no data-processing agreement that protects professional secrecy. Use invented cases or public data."
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": "You can ask the person who runs this test for access to your data, its correction, its deletion, or that it stop being used. If you stop taking part, your access can be revoked at once."
+    },
+    "formal": {
+      "title": "This notice and the legal notice",
+      "body": "This notice covers a test with fictional cases. Before the application receives real data, a privacy notice under Mexico's Federal Law on the Protection of Personal Data Held by Private Parties will be published."
+    },
+    "accept": {
+      "title": "Acceptance",
+      "check": "I have read this notice and will use fictional cases only during the test.",
+      "button": "Accept and continue",
+      "done": "You accepted this version of the notice on {when}.",
+      "outdated": "The notice changed while you were reading it. Reload the page and read it again.",
+      "failed": "Your acceptance could not be recorded. Try again."
+    }
   }
 }

@@ -16,6 +16,7 @@ plan or record.
 | [product/](product/) | [PITCH.md](product/PITCH.md) | Purpose of the product and its engineering summary |
 | [evaluation/](evaluation/) | [EVALUACION-E2E.md](evaluation/EVALUACION-E2E.md) | End-to-end cases and their review by lawyers |
 | [operations/](operations/) | [LOCAL_DEMO.md](operations/LOCAL_DEMO.md) | Running the local demo: models, OCR, LAN mode, scheduled reform watch |
+| | [DEMO-MICHOACAN.md](operations/DEMO-MICHOACAN.md) | Guion (es) para mostrar la app a un abogado, sobre el despacho demo de Morelia que carga `scripts/demo/seed_michoacan.py` |
 | | [reports/](operations/reports/) | Freshness reports of the corpus (ADR-111), kept as dated snapshots |
 | [research/](research/) | [RESEARCH.md](research/RESEARCH.md) · [lessons-from-library-rag.md](research/lessons-from-library-rag.md) | Literature behind the proposed ADRs; lessons imported from the sibling project |
 | | [thesis/](research/thesis/) | The academic write-up of the project (PDF and HTML, Spanish and English) |

@@ -47,7 +47,8 @@ async function forward(request: Request, ctx: { params: Promise<{ path: string[]
         accept: route.stream ? "text/event-stream" : "application/json",
         // ADR-088: this server listens on loopback; only the LAN gateway sets x-legalai-gateway, so a
         // request without it was made at this PC. The API reads this, never the browser's headers.
-        "x-legalai-origin": request.headers.get("x-legalai-gateway") ? "lan" : "pc",
+        // ADR-117: "remote" when the gateway forwarded it from the tunnel; PC-only pages refuse both.
+        "x-legalai-origin": originOf(request.headers.get("x-legalai-gateway")),
       },
       body: body || undefined,
       cache: "no-store",
@@ -62,6 +63,11 @@ async function forward(request: Request, ctx: { params: Promise<{ path: string[]
   }
   if (route.stream) headers.set("cache-control", "no-store, no-transform");
   return new Response(upstream.body, { status: upstream.status, headers });
+}
+
+function originOf(mark: string | null): "pc" | "lan" | "remote" {
+  if (mark === null) return "pc";
+  return mark === "remote" ? "remote" : "lan";
 }
 
 export const GET = forward;
