@@ -107,6 +107,11 @@
   rule was checked to change only line breaks, the header and punctuation of four headings.
 - ADR-112: declared preparation `slp` (San Luis Potosí, from the inbox): Docling's decomposed accents are NFC-composed and
   the mangled headings ("ARTCULO", "ART 12.-", "ART.-5.-", "ART. 7 · .-") restored; nothing else changes.
+- ADR-121: Oaxaca is read from the PDF's text layer in its own mode (`pdf_text_layer.py --source oaxaca`: the page
+  header dropped where it is printed, transitorio items and decree dates open paragraphs, a wrapped cross-reference
+  never does), because Docling mixed lines of neighbouring articles; then the declared preparation `oaxaca`
+  (transitorios headings, one block per transcribed decree, two broken headings). The default text-layer reading is
+  unchanged.
 - ADR-113: the declared preparations live in `app/ingestion/prep_mx.py` and a source names them in `CorpusDoc.prep`; the watcher
   applies them after Docling (or, for Word, LibreOffice: `app/ingestion/word.py`), so a reform of a prepared law is read like its seed.
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an

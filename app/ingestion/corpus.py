@@ -1722,6 +1722,32 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Código Procesal Administrativo para el Estado de San Luis Potosí",
               ('MX', 'state', 'SLP', None), ('administrative', 'procedural'),
               version_label="2024.09.18", inbox_only=True),
+    # ADR-121: Oaxaca, from official files a person brought through the inbox (the Congress' site
+    # does not answer automated requests); the date of each label is its last reform's publication.
+    CorpusDoc("CONST_OAX", "text", "MX", "OAX", "CONSTOAX", "es", "ley",
+              "Constitución Política del Estado Libre y Soberano de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('constitutional',),
+              version_label="2026.08.01", inbox_only=True),
+    CorpusDoc("CC_OAX", "text", "MX", "OAX", "CCOAX", "es", "codigo",
+              "Código Civil para el Estado de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('civil',),
+              version_label="2026.09.05", inbox_only=True),
+    CorpusDoc("CFAM_OAX", "text", "MX", "OAX", "CFAMOAX", "es", "codigo",
+              "Código Familiar para el Estado de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('family', 'civil'),
+              version_label="2026.09.26", inbox_only=True),
+    CorpusDoc("CP_OAX", "text", "MX", "OAX", "CPOAX", "es", "codigo",
+              "Código Penal para el Estado Libre y Soberano de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('criminal',),
+              version_label="2026.10.10", inbox_only=True),
+    CorpusDoc("CPC_OAX", "text", "MX", "OAX", "CPCOAX", "es", "codigo",
+              "Código de Procedimientos Civiles para el Estado de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('procedural', 'civil'),
+              version_label="2021.03.13", inbox_only=True),
+    CorpusDoc("CFM_OAX", "text", "MX", "OAX", "CFMOAX", "es", "codigo",
+              "Código Fiscal Municipal del Estado de Oaxaca",
+              ('MX', 'state', 'OAX', None), ('fiscal',),
+              version_label="2021.10.16", inbox_only=True),
 )  # fmt: skip
 # The closed catalog of legal domains a source may be filed under: the domains of the corpus and of
 # the personas' soft boost (0001_jurisdictions.PERSONAS), plus a few common ones of federal law.

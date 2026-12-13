@@ -327,3 +327,35 @@ Texto: Docling y la preparación declarada `michoacan` (`app/ingestion/prep_mx.p
 «TRANSITORIOS»; tras la nota del editor, la línea «P.O. <fecha>.» de cada decreto transcrito abre su propio bloque de
 transitorios; un encabezado en plural («Artículos 956.») se lee en singular. Solo cambian 26 líneas. La gramática lee
 1 245 artículos, sin huecos ni duplicados. Solo por buzón (`inbox_only`): http y preparación declarada.
+
+## Oaxaca por el buzón 2026-12-13 (ADR-121)
+
+El sitio del Congreso (www.congresooaxaca.gob.mx) no responde a solicitudes automáticas (ADR-110), así que una persona
+descargó de él los archivos oficiales y los dejó en `data/corpus/inbox/`; el programa no descargó nada. Todos solo por
+buzón (`inbox_only`). La versión de cada uno es la fecha de publicación de su última reforma, leída del encabezado
+(«Última reforma: Decreto ..., publicado en el Periódico Oficial ... de fecha ...»).
+
+| Archivo | Ley | Última reforma (P.O.) | Notas |
+|---|---|---|---|
+| raw/CONST_OAX.pdf | Constitución Política del Estado Libre y Soberano de Oaxaca | 2026-08-01 (Dto. 1596) | |
+| raw/CC_OAX.pdf | Código Civil para el Estado de Oaxaca | 2026-09-05 (Dto. 1667) | arts. 338, 2617 y 2669 no están impresos en el archivo oficial; 1 139 artículos derogados (la materia familiar pasó al Código Familiar) |
+| raw/CFAM_OAX.pdf | Código Familiar para el Estado de Oaxaca | 2026-09-26 (Dto. 1655) | |
+| raw/CP_OAX.pdf | Código Penal para el Estado Libre y Soberano de Oaxaca | 2026-10-10 (Dto. 1718) | |
+| raw/CPC_OAX.pdf | Código de Procedimientos Civiles para el Estado de Oaxaca | 2021-03-13 (Dto. 2125) | |
+| raw/CFM_OAX.pdf | Código Fiscal Municipal del Estado de Oaxaca | 2021-10-16 (Dto. 2756) | ley estatal que rige la hacienda de los municipios; el Código Fiscal del Estado no se entregó |
+
+Texto: la capa de texto del propio PDF, leída en modo `oaxaca` (`scripts/corpus/pdf_text_layer.py <pdf> <txt> --source
+oaxaca`): quita el encabezado que el Congreso imprime al principio de cada página (Docling lo dejaba a media oración) y
+abre párrafo en los transitorios, la nota del editor y la línea «P.O. <fecha>.» de cada decreto. Docling revolvió
+renglones de artículos vecinos en el Código Familiar (26 artículos, p. ej. 200-201, 278, 290-291, 840-841) y en el Penal
+(272-277); comparado artículo por artículo, el modo `oaxaca` da el mismo texto que Docling donde Docling lee bien y el
+orden correcto donde no. Se pierde la separación entre párrafos de un mismo artículo (el texto queda completo), como en
+Chiapas y Veracruz. Después, la preparación declarada `oaxaca` (`app/ingestion/prep_mx.py`): los encabezados de
+transitorios («ARTICULOS TRANSITORIOS», «TRANSITORIOS:», «T R A N S I T O R I O S») se leen como «TRANSITORIOS»; tras la
+nota del editor, la línea de fecha de cada decreto abre su bloque y el encabezado propio del decreto no se repite; dos
+encabezados mal impresos se restauran («Artículo 280 Se deroga.» → «Artículo 280.- Se deroga.», «Artículo l°.-» →
+«Artículo 1°.-»). Cada texto lee todos los artículos que imprime, sin duplicados.
+
+**No se cargaron.** Los dos Códigos de Procedimientos Penales entregados (el de 2006, última reforma 2015, y otro con
+reforma de 2016): los sustituye el Código Nacional de Procedimientos Penales. No se entregaron la ley electoral, el Código Fiscal del Estado ni la ley de
+procedimiento administrativo.

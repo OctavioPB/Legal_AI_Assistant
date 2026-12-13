@@ -170,6 +170,18 @@ _REFORM_DATE_NAY = re.compile(
 )
 
 
+# Oaxaca (ADR-121): "Última reforma: Decreto número 1596, aprobado por la LXVI Legislatura del
+# Estado el 14 de julio del 2026, publicado en el Periódico Oficial número 31 Décima primera
+# sección, de fecha 1 de agosto del 2026." The date after "publicado", never the approval date.
+_REFORM_DATE_OAX = re.compile(
+    r"[ÚU]ltima\s+reforma\s*:\s*Decreto\b[^\n]{0,250}?\bpublicad[oa]\s+en\s+el\s+Peri[óo]dico"
+    r"\s+Oficial[^\n]{0,120}?\b(?:de\s+fecha|del)\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+del?\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -191,7 +203,11 @@ def published_on(text_: str) -> date | None:
             return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
         if t:
             return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
-        b = _REFORM_DATE_TAB.search(head) or _REFORM_DATE_NAY.search(head)
+        b = (
+            _REFORM_DATE_TAB.search(head)
+            or _REFORM_DATE_NAY.search(head)
+            or _REFORM_DATE_OAX.search(head)
+        )
         if b:
             return date(int(b.group(3)), _MONTHS[b.group(2).lower()], int(b.group(1)))
     except ValueError:

@@ -3323,6 +3323,71 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   reviews the site's terms of use and checks that no reform after 2021-04-05 is missing from the published file; lawyer
   review of the 10 cases.
 
+- ADR-121 (Accepted 2026-12-13, at the owner's message "Ahora tienes los códigos y constitución de Oaxaca"; the reading,
+  the preparation and the cases decided by Claude under the owner's delegation): Oaxaca's Constitution and five codes
+  are loaded from official files a person brought through the inbox, read from the PDFs' own text layer in an
+  `oaxaca` mode because Docling mixed lines of neighbouring articles.
+  Context: ADR-110 recorded that the Congress of Oaxaca does not answer automated requests and that the only reachable
+  copy of its Constitution (1998) is not law in force; an Oaxaca session saw federal law only. The owner downloaded
+  eight files from www.congresooaxaca.gob.mx into `data/corpus/inbox/`; the program downloaded nothing. Loaded: the
+  Constitution (last reform P.O. 2026-08-01), the Código Civil (2026-09-05), the Código Familiar (2026-09-26), the
+  Código Penal (2026-10-10), the Código de Procedimientos Civiles (2021-03-13) and the Código Fiscal Municipal
+  (2021-10-16; a state law governing municipal finances, the only fiscal code delivered). Not loaded: both Códigos de
+  Procedimientos Penales delivered (2006 with a 2015 reform, and one with a 2016 reform), superseded by the CNPP, as
+  for San Luis Potosí (ADR-112). Options for the text: (A) Docling, as for most PDFs; (B) the PDF's text layer
+  (`scripts/corpus/pdf_text_layer.py`, as for Chiapas and Veracruz, ADR-096/110); (C) B with an Oaxaca mode.
+  Measured, article by article (each text parsed, the page header removed, text compared): Docling put lines of one
+  article into another in the Código Familiar (26 articles, e.g. 200-201, 278, 290-291, 840-841: "Artículo 840.- El
+  testamento cerrado que carezca de alguna de las formalidades indicadas, Código.") and in the Código Penal (272-277),
+  and left the Congress' page header in the middle of sentences; the plain text layer kept the order but glued the page
+  header, every transitorio item and some cross-references ("... fijadas en el / Artículo 531. Si ...") into the wrong
+  paragraphs. Decision: C. `pdf_text_layer.py --source oaxaca` drops the page header where it is printed (the first
+  lines of every page), opens a paragraph at a capitalised numbered article heading, a transitorio item ("PRIMERO.-",
+  "Artículo Primero:"), the editor's note, a decree's "P.O. <date>." line, a lone "Derogado." and the text after a
+  whole reform note, and opens a mixed-case division ("Capítulo VI") only after a sentence end or a short heading line;
+  the default reading is unchanged (Chiapas and Veracruz byte-identical). Then the declared preparation `oaxaca`
+  (`app/ingestion/prep_mx.py`): transitorios headings normalised, one block per transcribed decree opened at its date
+  line (its own heading after the date is not repeated), two kinds of broken heading restored ("Artículo 280 Se
+  deroga." -> "Artículo 280.- Se deroga.", "Artículo l°.-" -> "Artículo 1°.-"). Against Docling, the result has the same
+  article text wherever Docling read correctly (Código Fiscal Municipal 203/203 and Procedimientos Civiles 1 003/1 003
+  identical) and the right order where it did not; the cost is that paragraphs inside one article are joined (text
+  complete, fewer párrafo units), as for Chiapas. Every text reads every article it prints, with no duplicate: CONST 155
+  articles, CC 2 983 (arts. 338, 2617 and 2669 are not printed in the official file; 1 139 repealed, the family
+  matters moved to the Código Familiar in 2021), CFAM 1 077, CP 575, CPC 1 004, CFM 203; no live article sits under a
+  repealed division. Loaded into the live generation with the same embedder, chunker version and thresholds: 8 906
+  chunks (CONST 1 251, CC 3 490, CFAM 1 158, CP 1 485, CPC 1 207, CFM 315), 0 over the window, all `inbox_only`,
+  labelled with their last reform's publication date. The watcher reads Oaxaca's header date ("Última reforma: Decreto
+  ..., publicado en el Periódico Oficial ... de fecha 1 de agosto del 2026": the publication, never the approval date);
+  no stored text's date changes. The citation grammar names the six laws with their state (`verify_ext`: state OAX,
+  and a kind CFM so "Código Fiscal Municipal" is never read as a state "Código Fiscal").
+  Evidence. Suite `evals/golden/golden_mx_states11_v1.jsonl` (12 ai-draft cases: homicide, lease, marriage age,
+  alimentos and divorce with San Luis Potosí's, Veracruz', Nuevo León's, Michoacán's and the CCF's same-subject
+  articles as distractors, concubinato, the governor's requirements, the claim, the prescription of a municipal tax
+  credit, "artículo 349" against Baja California Sur's art. 349, a cross-lingual case and a refusal): retrieval-only
+  `golden-20261213T154341Z-adr121-mx-states11-retrieval` recall 9/11, leakage 0; full
+  `golden-20261213T155055Z-adr121-mx-states11-full` (gemma4:26b): 10 of 11 answered, refusal accuracy 1/1, citation
+  precision 1.00, gold cited 7/10, regenerations 0, leakage 0. Misses: ge9-002 (lease, art. 2273) refused by the tau
+  gate with its gold at rank 1 (the short-unit pattern of ADR-022/097); ge9-001 (homicide) answered from the
+  qualified homicides, art. 285's one-line definition not retrieved, and the answer says no general definition was in
+  its fragments (faithful, incomplete); ge9-011 (cross-lingual marriage age) answered from the Constitution's art. 12,
+  which states the same rule (an alternative only a lawyer may credit). FOUND BY READING: ge9-005 (divorce) states the
+  definition of CFAM art. 118, which was in its context, but cites CC art. 117, the article on the divorce record:
+  a real, retrieved id that does not support its sentence. The validator proves provenance, not faithfulness (rag.md),
+  so it accepted the answer; this is the gap ADR-034/060 name, left as is and recorded for the lawyer. Regression,
+  retrieval-only: `golden_mx_states8_v1` (the only earlier suite with an Oaxaca session) against ADR-120's run
+  (`golden-20261213T155226Z-adr121-regress-golden_mx_states8_v1`), case by case ignoring version suffixes: only ge6-015
+  (an Oaxaca refusal) changes, now retrieving Oaxaca law and still refused by the gate; no other session can see the
+  new laws (the predicate). tau (`tau-20261213T155553Z`, probe set v3): AUC 0.905, at 0.58 covered answered 88.2 %,
+  absent refused 68.2 %, identical; 0.58 kept (record updated by hand); doctor 67/67; pytest 2 563 passed; tests
+  `tests/ingestion/test_oaxaca_adr121.py` (header and openers of the mode, the preparation, the parse, the header date,
+  the names).
+  Consequences: (+) an Oaxaca session stacks its own Constitution and codes; (-) all cases ai-draft; no electoral,
+  administrative-procedure or state fiscal law (not delivered); the Code of Civil Procedure is the 2021 compilation and
+  the Código Fiscal Municipal the 2021 one; a reform is seen only when a person brings the new file (the site does not
+  answer automation); paragraph boundaries inside an article are lost. Pending: a person reviews the site's terms of use
+  and the version dates; lawyer review of the 12 cases, ge9-005's wrong citation included; the missing laws through the
+  inbox.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

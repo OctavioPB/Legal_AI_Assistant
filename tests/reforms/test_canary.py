@@ -86,12 +86,15 @@ ADR110_INBOX = {
 }
 # ADR-112: San Luis Potosí, brought through the inbox (its Congress does not answer)
 ADR112_INBOX = {k for k in BY_KEY if k.endswith("_SLP")}
+# ADR-121: Oaxaca, brought through the inbox the same way
+ADR121_INBOX = {k for k in BY_KEY if k.endswith("_OAX")}
 # ADR-114: a detect-only source is read through its listing (outcome ok), not "inbox"
 DETECT_ONLY = {k for k, d in BY_KEY.items() if d.detect_only}
 INBOX_ONLY = (
     {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
     | ADR110_INBOX
     | ADR112_INBOX
+    | ADR121_INBOX
     | ADR095_INBOX
     | ADR096_INBOX
     | ADR097_INBOX
