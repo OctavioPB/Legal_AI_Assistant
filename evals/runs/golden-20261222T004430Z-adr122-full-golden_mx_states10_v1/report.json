@@ -1,0 +1,1001 @@
+{
+ "run_id": "golden-20261222T004430Z-adr122-full-golden_mx_states10_v1",
+ "ts": "20261222T004430Z",
+ "tag": "adr122-full-golden_mx_states10_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states10_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 10,
+ "n_by_category": {
+  "refusal_required": 1,
+  "cross_lingual": 1,
+  "statutory_lookup": 4,
+  "jurisdiction_isolation": 3,
+  "exact_identifier": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 10,
+   "recall_at_k": 0.8889,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.1111,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.1,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.2646,
+   "char_recall_at_k": 0.8889,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 4,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2309,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.4402,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 3,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.3393,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 1.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 8,
+    "n": 9,
+    "rate": 0.8889,
+    "lower": 0.5175,
+    "upper": 0.9972
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3085
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3085
+   },
+   "gate_refusal_on_refuse": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 1,
+    "n": 9,
+    "rate": 0.1111,
+    "lower": 0.0028,
+    "upper": 0.4825
+   },
+   "citation_precision": {
+    "k": 13,
+    "n": 13,
+    "rate": 1.0,
+    "lower": 0.7529,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "lower": 0.6306,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 1,
+    "n": 10,
+    "rate": 0.1,
+    "lower": 0.0025,
+    "upper": 0.445
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 8,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3694
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "citation_precision": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lower": 0.2924,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lower": 0.2924,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 10,
+  "latency": {
+   "retrieval_p50": 6.47,
+   "retrieval_p95": 9.48,
+   "total_p50": 33.31,
+   "total_p95": 64.81
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge8-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART443-v2021.04.05",
+    "MX-MICH-CCMICH-ART544-v2022.09r015906",
+    "MX-MICH-CCMICH-ART778-v2022.09r015906",
+    "MX-MICH-CFAMMICH-ART451-v2021.04.05",
+    "MX-MICH-CCMICH-ART636-v2022.09r015906"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART443-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.4689999999827705,
+   "total_s": 43.43800000002375,
+   "request_id": "2f103ae6-0da5-4b95-9b22-8a0086f69bf0",
+   "error": null,
+   "query": "¿Qué comprenden los alimentos según el Código Familiar de Michoacán?",
+   "answer": "Los alimentos comprenden la comida, el vestido, la habitación, la atención médica y la hospitalaria, así como los gastos de embarazo y parto. [cite: MX-MICH-CFAMMICH-ART443-v2021.04.05]  \nRespecto a los hijos, también incluyen los gastos para su educación y para proporcionarles oficio, arte o profesión adecuados a sus circunstancias personales. [cite: MX-MICH-CFAMMICH-ART443-v2021.04.05]  \nPara personas con discapacidad o en estado de interdicción, se considera lo necesario para su habilitación o rehabilitación y desarrollo. [cite: MX-MICH-CFAMMICH-ART443-v2021.04.05]  \nPara adultos mayores que carezcan de capacidad económica, se proporcionan alimentos integrándolos a la familia, incluyendo atención geriátrica. [cite: MX-MICH-CFAMMICH-ART443-v2021.04.05]",
+   "char_precision": 0.3236822568671121,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART443-v2021.04.05": [
+     "Artículo 443. Se reconoce a los alimentos como el derecho que tiene una persona, denominada acreedor alimentista, de recibir de otra, considerada deudor alimentario, lo siguiente:\n\nI. La comida, el vestido, la habitación, la atención médica, la hospitalaria y en su caso, los gastos de embarazo y parto;\n\nII. Respecto de los hijos además, los gastos para su educación y para proporcionarles oficio, arte o profesión adecuados a sus circunstancias personales; y,\n\nIII. Con relación a las personas con algún tipo de discapacidad o declarados en estado de interdicción, lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo; y, por lo que hace a los adultos mayores que carezcan de capacidad económica, además de todo lo necesario para su atención geriátrica, se procurará que los alimentos se les proporcionen, integrándolos a la familia."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART253-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART130-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART280-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART217-v2021.04.05",
+    "MX-MICH-CPCMICH-ART1181-P3-v2020.06.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART253-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART280-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 9.48399999999674,
+   "total_s": 64.81199999997625,
+   "request_id": "0fb670ba-11fe-416c-9dbe-1b3fc342d8fd",
+   "error": null,
+   "query": "En Michoacán, ¿qué efectos tiene el divorcio sobre el matrimonio?",
+   "answer": "El divorcio disuelve el matrimonio y capacita a los que fueron cónyuges para contraer nuevo matrimonio [cite: MX-MICH-CFAMMICH-ART253-v2021.04.05].\n\nNo obstante, si se comprueba que los cónyuges no cumplen con los supuestos exigidos, el divorcio así obtenido no producirá efectos, independientemente de las sanciones previstas en el Código Penal [cite: MX-MICH-CFAMMICH-ART280-v2021.04.05].",
+   "char_precision": 0.0752411575562701,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART253-v2021.04.05": [
+     "Artículo 253. El divorcio disuelve el matrimonio y capacita a los que fueron cónyuges para contraer nuevo matrimonio."
+    ],
+    "MX-MICH-CFAMMICH-ART280-v2021.04.05": [
+     "Artículo 280. Si se comprueba que los cónyuges no cumplen con los supuestos exigidos, el divorcio así obtenido no producirá efectos, independientemente de las sanciones previstas en el Código Penal."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART422-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART421-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART423-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART416-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART429-v2021.04.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART422-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART429-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.84399999998277,
+   "total_s": 40.21899999998277,
+   "request_id": "ffa50530-305c-4882-a6c6-a493c57ebd9f",
+   "error": null,
+   "query": "¿En qué casos se pierde la patria potestad en Michoacán?",
+   "answer": "La patria potestad se pierde en Michoacán bajo los siguientes supuestos:\n* Es privado de ese derecho mediante resolución judicial [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Es condenado dos o más veces por delitos graves [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Realice cualquier acción que, valorada por especialistas en la materia, atente contra la integridad, seguridad, desarrollo físico, psicológico, emocional o social del menor de edad [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Abandone o exponga al menor de edad, aun cuando no se comprometa su salud e integridad física y emocional [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Dejen de cumplir injustificadamente con su obligación alimentaria [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Cometan conductas de violencia familiar en contra de quien se ejerce la patria potestad [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Se genere alienación parental por uno de los cónyuges en contra del otro [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Quien o quienes teniendo el ejercicio de la patria potestad, dejen de convivir injustificadamente con sus hijos menores de edad [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* Se niegue injustificadamente el progenitor que ejerce la guarda y custodia material, a permitir la convivencia al otro progenitor [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* La adopción del menor de edad [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n* El que ejerza la patria potestad sea condenado mediante sentencia ejecutoriada por delito doloso, cometido contra la persona respecto de quien se ejerce o sus bienes [cite: MX-MICH-CFAMMICH-ART422-v2021.04.05].\n\n[análisis propio] Cabe precisar que, en los casos de adopción, corrupción de menores, abuso sexual o violencia familiar, no procederá la recuperación de la patria potestad [cite: MX-MICH-CFAMMICH-ART429-v2021.04.05].",
+   "char_precision": 0.6188630490956072,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART422-v2021.04.05": [
+     "Artículo 422. La patria potestad se pierde cuando:\n\nI. Es privado de ese derecho mediante resolución judicial;\n\nII. Es condenado dos o más veces por delitos graves;\n\nIII. Realice cualquier acción que, valorada por especialistas en la materia, atente contra la integridad, seguridad, desarrollo físico, psicológico, emocional o social del menor de edad;\n\nIV. Abandone o exponga al menor de edad, aun cuando no se comprometa su salud e integridad física y emocional.\n\nLa patria potestad se perderá aun cuando los abandonados o expósitos hubieren sido acogidos por alguna persona o depositados en establecimientos de beneficencia, a menos que el acogimiento o depósito sobrevenga por caso fortuito o fuerza mayor;\n\nV. Dejen de cumplir injustificadamente con su obligación alimentaria;\n\nVI. Cometan conductas de violencia familiar en contra de quien se ejerce la patria potestad;\n\nVII. Se genere alienación parental por uno de los cónyuges en contra del otro;\n\nVIII. Quien o quienes teniendo el ejercicio de la patria potestad, dejen de convivir injustificadamente con sus hijos menores de edad;\n\nIX. Se niegue injustificadamente el progenitor que ejerce la guarda y custodia material, a permitir la convivencia al otro progenitor;\n\nX. La adopción del menor de edad; y,\n\nXI. El que ejerza la patria potestad sea condenado mediante sentencia ejecutoriada por delito doloso, cometido contra la persona respecto de quien se ejerce o sus bienes."
+    ],
+    "MX-MICH-CFAMMICH-ART429-v2021.04.05": [
+     "Artículo 429. No procederá la recuperación de la patria potestad, cuando el menor de edad haya sido adoptado o cuando el motivo por el que se decretó la pérdida o suspensión del derecho, se hubiera fundado en la corrupción de menores, abuso sexual, violencia familiar u otra causa similar."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-004",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART307-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART311-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART310-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART313-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART10-v2021.04.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART307-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.313000000023749,
+   "total_s": 20.73399999999674,
+   "request_id": "c5eb7df2-9327-42dc-bfb6-ea8b8054a0fc",
+   "error": null,
+   "query": "¿Cómo define el Código Familiar de Michoacán el concubinato?",
+   "answer": "El concubinato es la unión de dos personas, siempre que sin impedimentos legales para contraer matrimonio [cite: MX-MICH-CFAMMICH-ART307-v2021.04.05]. Esta figura se genera cuando:\n* Hayan vivido en común, en forma constante y permanente por un periodo mínimo de dos años [cite: MX-MICH-CFAMMICH-ART307-v2021.04.05].\n* Hayan concebido un hijo en común [cite: MX-MICH-CFAMMICH-ART307-v2021.04.05].",
+   "char_precision": 0.23604060913705585,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART307-v2021.04.05": [
+     "Artículo 307. Concubinato es la unión de dos personas, siempre que sin impedimentos legales para contraer matrimonio, el cual se genera cuando:\n\nI. Hayan vivido en común, en forma constante y permanente por un periodo mínimo de dos años; o,\n\nII. Hayan concebido un hijo en común."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-005",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART133-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART130-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART77-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART129-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART127-v2021.04.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART133-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART77-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART129-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART127-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.422000000020489,
+   "total_s": 30.93800000002375,
+   "request_id": "a14aae41-f1aa-4563-8188-5e03c0984dfc",
+   "error": null,
+   "query": "¿Cuáles son los requisitos esenciales para contraer matrimonio en Michoacán?",
+   "answer": "Los requisitos esenciales para contraer matrimonio en Michoacán son: celebrarse ante el Oficial del Registro Civil, habiendo satisfecho las formalidades exigidas por el Código Familiar; que ambos contrayentes sean mayores de edad; expresar su voluntad de unirse en matrimonio; y que no se encuentren unidos en matrimonio ni obligados por una sociedad de convivencia. [cite: MX-MICH-CFAMMICH-ART133-v2021.04.05]\n\nAdemás, las personas que deseen contraer matrimonio deben presentar una solicitud al Oficial del Registro Civil, que incluya los nombres, apellidos, edad, ocupación, nacionalidad y domicilio de los pretendientes y sus progenitores, si son conocidos; declarar que no tienen impedimento legal para casarse; indicar, si aplica, el nombre de la persona con quien celebraron el anterior matrimonio, la causa de su disolución y la fecha; y expresar que es su voluntad unirse en matrimonio. [cite: MX-MICH-CFAMMICH-ART77-v2021.04.05]\n\nEl matrimonio debe celebrarse ante el Oficial del Registro Civil, cumpliendo con las formalidades establecidas en el Código Familiar. [cite: MX-MICH-CFAMMICH-ART129-v2021.04.05]\n\nEl matrimonio se define como la unión legítima de dos personas para realizar una comunidad de vida permanente, en la que se procuren respeto, igualdad y ayuda mutua. [cite: MX-MICH-CFAMMICH-ART127-v2021.04.05]",
+   "char_precision": 0.21375358166189112,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART133-v2021.04.05": [
+     "Artículo 133. Son requisitos esenciales para contraer matrimonio:\n\nI. Celebrarse ante el Oficial del Registro Civil, habiendo satisfecho las formalidades exigidas por este Código;\n\nII. Que ambos contrayentes sean mayores de edad;\n\nIII. Expresar su voluntad de unirse en matrimonio; y,\n\nIV. Que no se encuentre unido en matrimonio u obligado por una sociedad de convivencia."
+    ],
+    "MX-MICH-CFAMMICH-ART77-v2021.04.05": [
+     "Artículo 77. Las personas que pretendan contraer matrimonio presentarán solicitud al Oficial del Registro Civil, del domicilio de cualquiera de ellas, que exprese:\n\nI. Los nombres, apellidos, edad, ocupación, nacionalidad y domicilio, tanto de los pretendientes como de sus progenitores, si estos fueren conocidos;\n\nII. Que no tienen impedimento legal para casarse;\n\nIII. Cuando alguno de los pretensos o los dos hayan sido casados, se expresará también el nombre de la persona con quien celebró el anterior matrimonio, la causa de su disolución y la fecha de esta; y,\n\nIV. Que es su voluntad unirse en matrimonio.\n\nEste escrito deberá ser firmado por los solicitantes, y si alguno no pudiere o no supiere escribir, pondrá su huella dactilar y firmará a su ruego otra persona conocida, mayor de edad y vecina del lugar.\n\n(REFORMADO PRIMER PÁRRAFO [N. DE E. REPUBLICADO], P.O. 25 DE ABRIL DE 2016)"
+    ],
+    "MX-MICH-CFAMMICH-ART129-v2021.04.05": [
+     "Artículo 129. El matrimonio deberá celebrarse ante el Oficial del Registro Civil, con las formalidades que este Código exige."
+    ],
+    "MX-MICH-CFAMMICH-ART127-v2021.04.05": [
+     "Artículo 127. El matrimonio es la unión legítima de dos personas para realizar una comunidad de vida permanente, en la que se procuren respeto, igualdad y ayuda mutua."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-006",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART278-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART279-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART277-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART95-v2021.04.05",
+    "MX-MICH-CPCMICH-ART1181-P3-v2020.06.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART278-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.01600000000326,
+   "total_s": 63.68699999997625,
+   "request_id": "efe80ed5-213e-4a55-9bfe-ea1a9a621e10",
+   "error": null,
+   "query": "¿Cuándo procede el divorcio administrativo o ante notario en Michoacán?",
+   "answer": "El divorcio administrativo y el celebrado ante notario público, denominado divorcio notarial, proceden cuando entre los cónyuges concurren las siguientes circunstancias: [cite: MX-MICH-CFAMMICH-ART278-v2021.04.05]\n\n*   Que se haya liquidado la sociedad conyugal de bienes si contrajeron nupcias bajo ese régimen patrimonial, o se haya establecido el finiquito o liquidación ante el notario público que haya conocido del divorcio; [cite: MX-MICH-CFAMMICH-ART278-v2021.04.05]\n*   Que la mujer no esté embarazada; [cite: MX-MICH-CFAMMICH-ART278-v2021.04.05]\n*   Que no tengan hijos en común, o teniéndolos, sean mayores de edad y no necesiten alimentos; [cite: MX-MICH-CFAMMICH-ART278-v2021.04.05]\n*   Que ninguno de los cónyuges requiera de alimentos. [cite: MX-MICH-CFAMMICH-ART278-v2021.04.05]",
+   "char_precision": 0.19911504424778761,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART278-v2021.04.05": [
+     "Artículo 278. El divorcio administrativo y el celebrado ante notario público, divorcio notarial, proceden cuando entre los cónyuges concurran las siguientes circunstancias:\n\n(REFORMADA, P.O. 30 DE JUNIO DE 2020)\n\nI. Que se haya liquidado la sociedad conyugal de bienes si contrajeron nupcias bajo ese régimen patrimonial, o se haya establecido el finiquito o liquidación ante el notario público que haya conocido del divorcio;\n\nII. Que la mujer no esté embarazada;\n\nIII. Que no tengan hijos en común, o teniéndolos, sean mayores de edad y no necesiten alimentos; y,\n\nIV. Que ninguno de los cónyuges requiera de alimentos.\n\n(REFORMADO PRIMER PÁRRAFO, P.O. 30 DE JUNIO DE 2020)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-007",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART443-v2021.04.05",
+    "MX-MICH-CPMICH-ART181-CAPUT-v2023.03.30",
+    "MX-MICH-CCMICH-ART544-v2022.09r015906",
+    "MX-MICH-CPCMICH-ART777-v2020.06.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 8.53200000000652,
+   "total_s": 39.875,
+   "request_id": "aeae9ba8-8dce-46e6-8e3f-4197e6ee0ee7",
+   "error": null,
+   "query": "¿Qué características tiene la obligación alimentaria en Michoacán?",
+   "answer": "La obligación alimentaria tiene las siguientes características:\n* Es recíproca, puesto que el obligado a darla tiene a su vez el derecho de recibirla [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es personalísima, toda vez que se asigna a determinada persona en razón de un derecho adquirido y obliga también a otra persona específica a proporcionarla, salvo los casos que en materia de sucesiones prevé la ley [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es proporcional, debido a que los alimentos han de ser proporcionados conforme a la posibilidad del que los da y a la necesidad de quien los recibe [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es imprescriptible, en tanto que no se extingue, aunque el tiempo transcurra sin que se haya ejercido el derecho [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es irrenunciable, en tanto no puede ser objeto de renuncia [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es innegociable, es decir, no es objeto de transacción entre las partes [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es incompensable, ya que no es extinguible a partir de concesiones recíprocas [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es inembargable, pues legalmente está constituida como uno de los bienes no susceptibles de embargo [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es intransferible, en virtud de que surge de una relación familiar específica [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].",
+   "char_precision": 0.27480334940370466,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05": [
+     "Artículo 444. La obligación alimentaria tiene las siguientes características:\n\nI. Es recíproca, puesto que el obligado a darla tiene a su vez el derecho de recibirla;\n\nII. Es personalísima, toda vez que se asigna a determinada persona en razón de un derecho adquirido y obliga también a otra persona específica a proporcionarla, salvo los casos que en materia de sucesiones prevé la ley;\n\nIII. Es proporcional, debido a que los alimentos han de ser proporcionados conforme a la posibilidad del que los da y a la necesidad de quien los recibe;\n\nIV. Es imprescriptible, en tanto que no se extingue, aunque el tiempo transcurra sin que se haya ejercido el derecho;\n\nV. Es irrenunciable, en tanto no puede ser objeto de renuncia;\n\nVI. Es innegociable, es decir, no es objeto de transacción entre las partes;\n\nVII. Es incompensable, ya que no es extinguible a partir de concesiones recíprocas;\n\nVIII. Es inembargable, pues legalmente está constituida como uno de los bienes no susceptibles de embargo; y,\n\nIX. Es intransferible, en virtud de que surge de una relación familiar específica."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-008",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05",
+    "MX-MICH-CCMICH-ART884-v2022.09r015906",
+    "MX-MICH-CFAMMICH-TRANS13-PARR2-v2021.04.05",
+    "MX-MICH-CCMICH-ART772-v2022.09r015906",
+    "MX-MICH-CFAMMICH-TRANS3-PARR2-v2021.04.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.860000000044238,
+   "total_s": 33.31300000002375,
+   "request_id": "78483092-d471-4605-90e5-55a21bce65fe",
+   "error": null,
+   "query": "¿Qué dice el artículo 444 del Código Familiar para el Estado de Michoacán de Ocampo?",
+   "answer": "La obligación alimentaria tiene las siguientes características:\n* Es recíproca, puesto que el obligado a darla tiene a su vez el derecho de recibirla [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es personalísima, toda vez que se asigna a determinada persona en razón de un derecho adquirido y obliga también a otra persona específica a proporcionarla, salvo los casos que en materia de sucesiones prevé la ley [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es proporcional, debido a que los alimentos han de ser proporcionados conforme a la posibilidad del que los da y a la necesidad de quien los recibe [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es imprescriptible, en tanto que no se extingue, aunque el tiempo transcurra sin que se haya ejercido el derecho [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es irrenunciable, en tanto no puede ser objeto de renuncia [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es innegociable, es decir, no es objeto de transacción entre las partes [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es incompensable, ya que no es extinguible a partir de concesiones recíprocas [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es inembargable, pues legalmente está constituida como uno de los bienes no susceptibles de embargo [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].\n* Es intransferible, en virtud de que surge de una relación familiar específica [cite: MX-MICH-CFAMMICH-ART444-v2021.04.05].",
+   "char_precision": 0.4402439024390244,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CFAMMICH-ART444-v2021.04.05": [
+     "Artículo 444. La obligación alimentaria tiene las siguientes características:\n\nI. Es recíproca, puesto que el obligado a darla tiene a su vez el derecho de recibirla;\n\nII. Es personalísima, toda vez que se asigna a determinada persona en razón de un derecho adquirido y obliga también a otra persona específica a proporcionarla, salvo los casos que en materia de sucesiones prevé la ley;\n\nIII. Es proporcional, debido a que los alimentos han de ser proporcionados conforme a la posibilidad del que los da y a la necesidad de quien los recibe;\n\nIV. Es imprescriptible, en tanto que no se extingue, aunque el tiempo transcurra sin que se haya ejercido el derecho;\n\nV. Es irrenunciable, en tanto no puede ser objeto de renuncia;\n\nVI. Es innegociable, es decir, no es objeto de transacción entre las partes;\n\nVII. Es incompensable, ya que no es extinguible a partir de concesiones recíprocas;\n\nVIII. Es inembargable, pues legalmente está constituida como uno de los bienes no susceptibles de embargo; y,\n\nIX. Es intransferible, en virtud de que surge de una relación familiar específica."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-009",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART316-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART606-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART1140-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART485-v2021.04.05",
+    "MX-MICH-CFAMMICH-ART876-v2021.04.05"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.unsupported",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 1,
+   "retrieval_s": 5.89100000000326,
+   "total_s": 18.43699999997625,
+   "request_id": "f424045a-13a1-4f99-8155-416de125fdd9",
+   "error": null,
+   "query": "Under Michoacán family law, what does the right to receive support from a relative include?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge8-010",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-MICH-CFAMMICH-ART99-v2021.04.05",
+    "MX-FED-CCF-ART117-v2025.11.14r224727",
+    "MX-MICH-CPMICH-ART185-v2023.03.30",
+    "MX-MICH-CCMICH-ART1075-v2022.09r015906",
+    "MX-FED-CPF-ART280-v2026.11.13r182646"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 7.813000000023749,
+   "total_s": 7.813000000023749,
+   "request_id": "c4363c93-6524-4754-9096-48f7e8304fec",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Panteones del Municipio de Morelia para una exhumación?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 363.4
+}

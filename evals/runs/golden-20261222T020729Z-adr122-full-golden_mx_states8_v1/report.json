@@ -1,0 +1,1291 @@
+{
+ "run_id": "golden-20261222T020729Z-adr122-full-golden_mx_states8_v1",
+ "ts": "20261222T020729Z",
+ "tag": "adr122-full-golden_mx_states8_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states8_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 16,
+ "n_by_category": {
+  "refusal_required": 2,
+  "statutory_lookup": 1,
+  "exact_identifier": 1,
+  "cross_lingual": 1,
+  "jurisdiction_isolation": 11
+ },
+ "summary": {
+  "overall": {
+   "n": 16,
+   "recall_at_k": 0.9286,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 1.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.0,
+   "citation_precision": 1.0,
+   "gold_citation": 0.9286,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1403,
+   "char_recall_at_k": 0.9286,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1966,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.4928,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 11,
+    "recall_at_k": 0.9091,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.9091,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.113,
+    "char_recall_at_k": 0.9091,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 2,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0309,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 13,
+    "n": 14,
+    "rate": 0.9286,
+    "lower": 0.6613,
+    "upper": 0.9982
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "gate_refusal_on_refuse": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "refusal_accuracy": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 14,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2316
+   },
+   "citation_precision": {
+    "k": 21,
+    "n": 21,
+    "rate": 1.0,
+    "lower": 0.8389,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 13,
+    "n": 14,
+    "rate": 0.9286,
+    "lower": 0.6613,
+    "upper": 0.9982
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2059
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 14,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2316
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 10,
+     "n": 11,
+     "rate": 0.9091,
+     "lower": 0.5872,
+     "upper": 0.9977
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "citation_precision": {
+     "k": 18,
+     "n": 18,
+     "rate": 1.0,
+     "lower": 0.8147,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 10,
+     "n": 11,
+     "rate": 0.9091,
+     "lower": 0.5872,
+     "upper": 0.9977
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 11,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2849
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "refusal_accuracy": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 16,
+  "latency": {
+   "retrieval_p50": 5.64,
+   "retrieval_p95": 7.3,
+   "total_p50": 18.47,
+   "total_p95": 29.95
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge6-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NL-CPNL-ART308-v2026.12.03",
+    "MX-NL-CPNL-ART312-v2026.12.03",
+    "MX-NL-CPNL-ART314-v2026.12.03",
+    "MX-NL-CPNL-ART309-CAPUT-v2026.12.03",
+    "MX-NL-CPNL-ART309-FRACI-v2026.12.03"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-NL-CPNL-ART308-v2026.12.03"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.2960000000002765,
+   "total_s": 18.467999999999847,
+   "request_id": "3eac7f7b-39a4-4759-b0eb-b5116334db35",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Nuevo León el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que \"priva de la vida a otro\" [cite: MX-NL-CPNL-ART308-v2026.12.03].",
+   "char_precision": 0.07669021190716448,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-NL-CPNL-ART308-v2026.12.03": [
+     "ARTICULO 308.- COMETE EL DELITO DE HOMICIDIO EL QUE PRIVA DE LA VIDA A OTRO."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GTO-CPGTO-ART138-v2026.05.14",
+    "MX-GTO-CPGTO-ART140-v2026.05.14",
+    "MX-GTO-CPGTO-ART141-v2026.05.14",
+    "MX-GTO-CPGTO-ART139-v2026.05.14",
+    "MX-GTO-CPGTO-ART11-FRACI-v2026.05.14"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GTO-CPGTO-ART138-v2026.05.14"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.813000000000102,
+   "total_s": 20.42200000000048,
+   "request_id": "e68c8bd3-df57-4fc3-afe3-e88eed5fb105",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Guanajuato el homicidio?",
+   "answer": "Comete homicidio quien priva de la vida a otro [cite: MX-GTO-CPGTO-ART138-v2026.05.14].",
+   "char_precision": 0.11312217194570136,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GTO-CPGTO-ART138-v2026.05.14": [
+     "Artículo 138.- Comete homicidio quien priva de la vida a otro.\n\n(REFORMADO, P.O. 3 DE JUNIO DE 2011)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-BC-CPBC-ART126-v2026.11.13",
+    "MX-BC-CPBC-ART123-v2026.11.13",
+    "MX-BC-CPBC-ART152-v2026.11.13",
+    "MX-BC-CPBC-ART124-v2026.11.13",
+    "MX-BC-CPBC-ART156-v2026.11.13"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-BC-CPBC-ART123-v2026.11.13"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.780999999999949,
+   "total_s": 16.063000000000102,
+   "request_id": "1d8fb38d-b224-463e-a872-4227c4b22577",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Baja California el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-BC-CPBC-ART123-v2026.11.13].",
+   "char_precision": 0.07757009345794393,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-BC-CPBC-ART123-v2026.11.13": [
+     "ARTÍCULO 123.- Tipo.- Comete el delito de homicidio el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CPVER-ART128-v2026.11.27",
+    "MX-VER-CPVER-ART129-v2026.11.27",
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART130-v2026.11.27",
+    "MX-VER-CPVER-ART144-v2026.11.27"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CPVER-ART128-v2026.11.27"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 7.358999999999469,
+   "total_s": 18.28099999999995,
+   "request_id": "11dc492d-4581-4dff-9ed6-d3cff2521b6a",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Veracruz el delito de homicidio?",
+   "answer": "Comete el delito de homicidio quien priva de la vida a otra persona [cite: MX-VER-CPVER-ART128-v2026.11.27].",
+   "char_precision": 0.03093172387778197,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-VER-CPVER-ART128-v2026.11.27": [
+     "Artículo 128.-Comete el delito de homicidio quien priva de la vida a otra persona."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CPJAL-ART213-v2026.12.19",
+    "MX-JAL-CPJAL-ART223-v2026.12.19",
+    "MX-JAL-CPJAL-ART193-v2026.12.19",
+    "MX-JAL-CPJAL-ART232BIS-v2026.12.19",
+    "MX-JAL-CPJAL-ART186-v2026.12.19"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CPJAL-ART213-v2026.12.19",
+    "MX-JAL-CPJAL-ART223-v2026.12.19",
+    "MX-JAL-CPJAL-ART232BIS-v2026.12.19"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.421999999999571,
+   "total_s": 29.95299999999952,
+   "request_id": "d60c01e6-75d0-4bc0-8980-81ad0008c719",
+   "error": null,
+   "query": "¿Qué pena corresponde en Jalisco a quien prive de la vida a otra persona?",
+   "answer": "Se impondrán de doce a dieciocho años de prisión a la persona que prive de la vida a otra [cite: MX-JAL-CPJAL-ART213-v2026.12.19].\n\nExisten agravantes y tipos específicos según las circunstancias:\n* Si el homicidio es calificado, la sanción será de veinte a cuarenta años de prisión [cite: MX-JAL-CPJAL-ART213-v2026.12.19].\n* Si se comete contra personas que desarrollen funciones de seguridad pública, impartición o procuración de justicia, con motivo del cumplimiento de dichas funciones o por consecuencia del encargo, se impondrá de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la UMA [cite: MX-JAL-CPJAL-ART213-v2026.12.19].\n* Si se priva de la vida dolosamente a una persona con quien se tenga parentesco consanguíneo en línea recta o colateral hasta en cuarto grado, relación conyugal o de concubinato, o se trate de su adoptante o adoptado, tutor o pupilo, sabiendo el sujeto activo la existencia de esta relación, la pena es de veinticinco a cuarenta y cinco años de prisión [cite: MX-JAL-CPJAL-ART223-v2026.12.19].\n* En el caso de feminicidio, la pena es de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la UMA [cite: MX-JAL-CPJAL-ART232BIS-v2026.12.19].\n* La pena por feminicidio se agravará hasta en un tercio cuando la víctima sea mujer menor de edad, embarazada, o mujer con discapacidad [cite: MX-JAL-CPJAL-ART232BIS-v2026.12.19].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-JAL-CPJAL-ART213-v2026.12.19": [
+     "Artículo 213. Se impondrán de doce a dieciocho años de prisión a la persona que prive de la vida a otra. Pero, cuando el homicidio sea calificado, la sanción será de veinte a cuarenta años de prisión.\n\nCuando se cometa en contra personas que desarrollen funciones de seguridad pública, impartición o procuración de justicia, con motivo del cumplimiento de dichas funciones o por consecuencia del encargo, en este caso se impondrá de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la Unidad de Medida y Actualización."
+    ],
+    "MX-JAL-CPJAL-ART223-v2026.12.19": [
+     "Artículo 223. Se impondrán de veinticinco a cuarenta y cinco años de prisión al que dolosamente prive de la vida a la persona con quien tenga un parentesco consanguíneo en línea recta o colateral hasta en cuarto grado, o con quien tenga una relación conyugal o de concubinato, o se trate de su adoptante o adoptado, tutor o pupilo, sabiendo el sujeto activo del delito la existencia de esta relación."
+    ],
+    "MX-JAL-CPJAL-ART232BIS-v2026.12.19": [
+     "Artículo 232-Bis. Se impondrán de cuarenta a setenta años de prisión y multa de quinientos a mil veces el valor diario de la Unidad de Medida y Actualización, a la persona que cometa el delito de feminicidio.\n\nComete el delito de feminicidio quien prive de la vida a una mujer por razones de género. Se considera que existen razones de género cuando concurra alguna de las siguientes conductas o circunstancias:\n\nI. Cuando exista o haya existido entre el activo y la víctima una relación de parentesco por consanguinidad o afinidad, de matrimonio, concubinato, sociedad de convivencia, noviazgo, amistad o cualquier otra relación de hecho;\n\nII. Cuando exista o haya existido entre el activo y la víctima una relación laboral, docente o cualquiera otra que implique confianza, subordinación o superioridad;\n\nIII. Cuando el sujeto activo haya cometido actos de odio o misogenia contra la víctima;\n\nIV. Cuando el sujeto activo haya realizado actos de violencia familiar en contra de la víctima;\n\nV. Cuando de la escena del hecho se desprendan indicios de humillación o denigración de parte del sujeto activo hacia la víctima;\n\nVI. Cuando el sujeto activo haya infligido lesiones infamantes, degradantes o mutilaciones a la víctima, previas o posteriores a la privación de la vida;\n\nVII. Cuando la víctima presente signos de violencia sexual de cualquier tipo, infligidos por el o los autores del fenimicidio;\n\nVIII. Cuando el sujeto activo actúe por motivos de homofobia;\n\nIX. Cuando existan antecedentes de amenazas, acoso o lesiones del sujeto activo contra la víctima;\n\nX. Cuando el cuerpo de la víctima sea expuesto o arrojado en lugar público;\n\nXI. Cuando la víctima haya sido incomunicada, cualquiera que sea el tiempo previo a la privación de la vida; o\n\nXII. Cuando el sujeto activo actúe como prestador del servicio de transporte público o privado, cuente o no con autorización y registro correspondiente.\n\nLa pena se agravará hasta en un tercio cuando la víctima sea mujer menor de edad, embarazada, o mujer con discapacidad.\n\nEn caso de que no se acredite el feminicidio se aplicarán las reglas del homicidio o parricidio, según corresponda.\n\nAdemás de las sanciones descritas en el presente artículo, el sujeto activo perderá todos los derechos con relación a la víctima."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-MICH-CPMICH-ART117-v2023.03.30",
+    "MX-MICH-CPMICH-ART119-v2023.03.30",
+    "MX-MICH-CPMICH-ART125-v2023.03.30",
+    "MX-MICH-CPMICH-ART122-v2023.03.30",
+    "MX-MICH-CPMICH-ART133-v2023.03.30"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-MICH-CPMICH-ART117-v2023.03.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.655999999999949,
+   "total_s": 18.813000000000102,
+   "request_id": "4b7ed70b-c5ed-4433-9095-7720f2624c4a",
+   "error": null,
+   "query": "¿Qué pena corresponde en Michoacán al homicidio simple?",
+   "answer": "A quien prive de la vida a otra persona, se le impondrá de quince a treinta años de prisión [cite: MX-MICH-CPMICH-ART117-v2023.03.30].",
+   "char_precision": 0.3390222736476714,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-MICH-CPMICH-ART117-v2023.03.30": [
+     "Artículo 117. Homicidio simple\n\nA quien prive de la vida a otra persona, se le impondrá de quince a treinta años de prisión.\n\n(ADICIONADO, P.O. 22 DE ENERO DE 2021)\n\nSiempre que una mujer sea víctima de homicidio se aplicaraì (sic) la perspectiva de género en la conducción de investigaciones e integración de carpetas de investigación, servicios periciales y procesos judiciales, a fin de determinar el tipo penal aplicable al caso y, en su caso, el concurso de delitos; las omisiones o acciones de los servidores públicos que resulten contrarias a lo dispuesto en el presente párrafo constituirán un delito contra la administración de justicia y se sancionarán conforme a ese tipo penal contenido en este Código. Para aplicar la perspectiva de género se estará a lo dispuesto en los tratados internacionales de los que el Estado Mexicano sea parte, en la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia y en la Ley General en Materia de Desaparición Forzada de Personas, Desaparición Cometida por Particulares y del Sistema Nacional de Búsqueda de Personas, así como a las normas oficiales mexicanas en materia de violencia y protección a las mujeres."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART125-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART128-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART140-v2026.12.08",
+    "MX-CHIH-CPCHIH-ART141-v2026.12.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.5460000000002765,
+   "total_s": 19.390000000000327,
+   "request_id": "73c294c7-e723-4b4c-9b0b-4eee5ee13bc8",
+   "error": null,
+   "query": "¿Qué pena corresponde en Chihuahua a quien prive de la vida a otra persona?",
+   "answer": "A quien prive de la vida a otra persona se le impondrá una pena de doce a veinticinco años de prisión [cite: MX-CHIH-CPCHIH-ART123-v2026.12.08]. La pérdida de la vida se entenderá conforme a lo establecido en la Ley General de Salud [cite: MX-CHIH-CPCHIH-ART123-v2026.12.08].",
+   "char_precision": 0.12718407151564404,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CPCHIH-ART123-v2026.12.08": [
+     "Artículo 123.\n\nA quien prive de la vida a otra persona, se le impondrá de doce a veinticinco años de prisión. Se entenderá la pérdida de la vida en los términos de la Ley General de Salud.\n\n[Artículo reformado mediante Decreto No. LXV/RFCOD/0730/2018 II P.O. publicado en el P.O.E. No. 26 del 31 de marzo de 2018]"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CCCHIH-ART2349-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2298-v2024.08.24",
+    "MX-CHIH-CFCHIH-ART11-v2026.12.08"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART2298-v2024.08.24"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.655999999999949,
+   "total_s": 21.813000000000102,
+   "request_id": "1b98b81c-2d82-419d-ad92-d984fa83920c",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Chihuahua?",
+   "answer": "Hay arrendamiento cuando una persona, denominada arrendador, se obliga a conceder el uso o goce temporal de un bien y otra, llamada arrendatario, se obliga a pagar por ello un precio cierto y determinado [cite: MX-CHIH-CCCHIH-ART2296-v2024.08.24]. El contrato de arrendamiento debe otorgarse por escrito [cite: MX-CHIH-CCCHIH-ART2305-v2024.08.24].\n\nLa renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquier otra cosa equivalente, siempre que sea cierta y determinada [cite: MX-CHIH-CCCHIH-ART2298-v2024.08.24]. Si el precio se fija en moneda extranjera, se aplicarán las disposiciones de la Ley Monetaria [cite: MX-CHIH-CCCHIH-ART2298-v2024.08.24].",
+   "char_precision": 0.20817417876241406,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CCCHIH-ART2296-v2024.08.24": [
+     "ARTÍCULO 2296. Hay arrendamiento cuando una persona, llamada arrendador, se obliga a conceder el uso o goce temporal de un bien y la otra, llamada arrendatario, se obliga a pagar por ello un precio cierto y determinado.\n\nEl arrendamiento de bienes muebles no podrá exceder de cinco años.\n\nTratándose de fincas destinadas a habitación no podrá exceder de diez años y de veinte para las fincas destinadas al comercio o a la industria.\n\n[Artículo reformado mediante Decreto No. 432-00 III P.E. publicado en el P.O.E. No. 8 del 26 de enero del 2000]"
+    ],
+    "MX-CHIH-CCCHIH-ART2305-v2024.08.24": [
+     "ARTÍCULO 2305. El contrato de arrendamiento deberá otorgarse por escrito. [Artículo reformado mediante Decreto No. 432-00 III P.E. publicado en el P.O.E. No. 8 del 26 de enero del 2000]"
+    ],
+    "MX-CHIH-CCCHIH-ART2298-v2024.08.24": [
+     "ARTÍCULO 2298. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada.\n\nSi el precio se fijara en moneda extranjera, se observarán en lo conducente las disposiciones de la Ley Monetaria.\n\n[Artículo adicionado con un segundo párrafo mediante Decreto No. 588-03 VI P.E. publicado en el P.O.E. No. 35 del 30 de abril del 2003]"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-009",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CCVER-ART2331-v2025.10.08",
+    "MX-VER-CCVER-ART2339-v2025.10.08",
+    "MX-VER-CCVER-ART2332-v2025.10.08",
+    "MX-VER-CCVER-ART2418-v2025.10.08",
+    "MX-VER-CCVER-ART2419-v2025.10.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CCVER-ART2331-v2025.10.08",
+    "MX-VER-CCVER-ART2332-v2025.10.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.639999999999418,
+   "total_s": 18.139999999999418,
+   "request_id": "e7968c2f-65c0-41e7-8d3d-19ce8b52ec31",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Veracruz?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto [cite: MX-VER-CCVER-ART2331-v2025.10.08]. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada [cite: MX-VER-CCVER-ART2332-v2025.10.08].",
+   "char_precision": 0.1829652996845426,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-VER-CCVER-ART2331-v2025.10.08": [
+     "ARTICULO 2331\nHay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una a conceder el uso o goce temporal de una cosa y la otra a pagar por ese uso o goce un precio cierto. El arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio, y de veinte para las fincas destinadas al ejercicio de una industria."
+    ],
+    "MX-VER-CCVER-ART2332-v2025.10.08": [
+     "ARTICULO 2332\nLa renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24",
+    "MX-CHIH-CCCHIH-TRANS9-UNICO-DUP2-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART134-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART93-v2024.08.24",
+    "MX-CHIH-CCCHIH-ART144-v2024.08.24"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24",
+    "MX-CHIH-CCCHIH-TRANS9-UNICO-DUP2-v2024.08.24"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.188000000000102,
+   "total_s": 17.96900000000005,
+   "request_id": "288a2dc9-2329-40e7-95a1-1d4789abf1a4",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Chihuahua?",
+   "answer": "La edad mínima para contraer matrimonio son los dieciocho años de edad [cite: MX-CHIH-CCCHIH-ART136-v2024.08.24]. El legislador estableció la homologación de la edad para contraer matrimonio a los dieciocho años, sin régimen excepcional [cite: MX-CHIH-CCCHIH-TRANS9-UNICO-DUP2-v2024.08.24].",
+   "char_precision": 0.050928129462160875,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIH-CCCHIH-ART136-v2024.08.24": [
+     "ARTÍCULO 136. La edad mínima para contraer matrimonio son los dieciocho años de edad.\n\n[Artículo reformado mediante Decreto No. LXV/RFCOD/0459/2017 I P.O. publicado en el P.O.E. No. 102 del 23 de diciembre de 2017]"
+    ],
+    "MX-CHIH-CCCHIH-TRANS9-UNICO-DUP2-v2024.08.24": [
+     "ARTÍCULO ÚNICO.- El presente Decreto entrará en vigor de manera conjunta con el Decreto que homologa la edad para contraer matrimonio a los dieciocho años, sin régimen excepcional.\n\nD A D O en el Salón de Sesiones del Poder Legislativo, en la ciudad de Chihuahua, Chih., a los veintiocho días del mes de noviembre del año dos mil diecisiete.\n\nPRESIDENTA. DIP. DIANA KARINA VELÁZQUEZ RAMÍREZ. Rúbrica. SECRETARIA. DIP. CARMEN ROCÍO GONZÁLEZ ALONSO. Rúbrica. SECRETARIA. DIP. MARÍA ANTONIETA MENDOZA MENDOZA. Rúbrica.\n\nPor tanto mando se imprima, publique, circule y se le dé el debido cumplimiento.\n\nEn la Ciudad de Chihuahua, Palacio de Gobierno del Estado, a los veintidós días del mes de diciembre del año dos mil diecisiete.\n\nEL GOBERNADOR CONSTITUCIONAL DEL ESTADO. LIC. JAVIER CORRAL JURADO. Rúbrica. EL SECRETARIO GENERAL DE GOBIERNO. MTRO. SERGIO CÉSAR ALEJANDRO JÁUREGUI ROBLES. Rúbrica."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-011",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CCVER-ART86-v2025.10.08",
+    "MX-VER-CCVER-ART92-v2025.10.08",
+    "MX-VER-CCVER-ART320-v2025.10.08",
+    "MX-VER-CCVER-ART725-v2025.10.08",
+    "MX-VER-CCVER-ART577-v2025.10.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CCVER-ART86-v2025.10.08",
+    "MX-VER-CCVER-ART577-v2025.10.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.188000000000102,
+   "total_s": 16.10900000000038,
+   "request_id": "53a79d68-b273-42d3-9073-f52f7252ff65",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Veracruz?",
+   "answer": "No pueden contraer matrimonio el hombre y la mujer antes de cumplir dieciocho años [cite: MX-VER-CCVER-ART86-v2025.10.08]. La mayor edad comienza a los dieciocho años cumplidos [cite: MX-VER-CCVER-ART577-v2025.10.08].",
+   "char_precision": 0.03669222343921139,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-VER-CCVER-ART86-v2025.10.08": [
+     "ARTICULO 86\nNo pueden contraer matrimonio el hombre y la mujer antes de cumplir dieciocho años.\n\n(DEROGADO, G.O. 3 DE FEBRERO DE 2014)"
+    ],
+    "MX-VER-CCVER-ART577-v2025.10.08": [
+     "ARTICULO 577\nLa mayor edad comienza a los dieciocho años cumplidos."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-JAL-CEJAL-ART10-v2026.09.30",
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04",
+    "MX-JAL-CEJAL-ART11-v2026.09.30",
+    "MX-JAL-CONSTJAL-TRANS1-CUARTO-v2026.12.04",
+    "MX-JAL-CONSTJAL-ART42-v2026.12.04"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.3289999999997235,
+   "total_s": 28.532000000000153,
+   "request_id": "153f44fb-13ab-44b9-8ee4-869bc273839d",
+   "error": null,
+   "query": "¿Qué requisitos establece la Constitución de Jalisco para ser Gobernador?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado se requiere:\n* Tener ciudadanía mexicana por nacimiento, en pleno ejercicio de sus derechos [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* Tener cuando menos treinta años de edad el día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* Ser persona nacida en el Estado o avecindada cuando menos los dos años anteriores al día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No tener sentencia condenatoria que haya causado estado, por el delito de violencia política contra las mujeres por razón de género, abuso sexual infantil, violación, feminicidio o violencia familiar, así como, no ser deudor alimentario declarado judicialmente moroso o, en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No ser Magistrada o Magistrado del Tribunal Electoral del Estado, ni consejera o consejero del Instituto Electoral y de Participación Ciudadana del Estado, salvo que se separe definitivamente de sus funciones, cuando menos dos años antes del día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].\n* No ser servidora o servidor público federal, estatal o municipal, salvo que se separe temporal o definitivamente de sus funciones, cuando menos noventa días antes del día de la elección [cite: MX-JAL-CONSTJAL-ART37-v2026.12.04].",
+   "char_precision": 0.19661190965092404,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-JAL-CONSTJAL-ART37-v2026.12.04": [
+     "Artículo 37. Para ser Gobernadora o Gobernador del Estado se requiere:\n\nI. Tener ciudadanía mexicana por nacimiento, en pleno ejercicio de sus derechos;\nII. Tener cuando menos treinta años de edad el día de la elección;\n\nIII. Ser persona nacida en el Estado o avecindada cuando menos los dos años anteriores al día de la elección;\n\nIV. No tener sentencia condenatoria que haya causado estado, por el delito de violencia política contra las mujeres por razón de género, abuso sexual infantil, violación, feminicidio o violencia familiar, así como, no ser deudor alimentario declarado judicialmente moroso o, en caso de serlo, demostrar que ha pagado en su totalidad los adeudos alimenticios;\nV. No ser Magistrada o Magistrado del Tribunal Electoral del Estado, ni consejera o consejero del Instituto Electoral y de Participación Ciudadana del Estado, salvo que se separe definitivamente de sus funciones, cuando menos dos años antes del día de la elección; y\n\nVI. No ser servidora o servidor público federal, estatal o municipal, salvo que se separe temporal o definitivamente de sus funciones, cuando menos noventa días antes del día de la elección."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-013",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-NL-CONSTNL-ART118-v2026.07.06",
+    "MX-NL-CONSTNL-ART118-DUP2-v2026.07.06",
+    "MX-NL-CPCNL-ART118-v2022.06.10",
+    "MX-NL-CONSTNL-ART215-v2026.07.06",
+    "MX-NL-CENL-ART218-FRACI-v2026.12.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-NL-CONSTNL-ART118-v2026.07.06"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.514999999999418,
+   "total_s": 36.65599999999995,
+   "request_id": "c3885cce-c550-45f2-93f6-439d6aea7594",
+   "error": null,
+   "query": "¿Qué dice el artículo 118 de la Constitución Política del Estado Libre y Soberano de Nuevo León?",
+   "answer": "Para ser Gobernador del Estado se requiere lo siguiente:\n\n*   Ser ciudadano mexicano por nacimiento, en pleno goce de sus derechos, nativo del Estado o con residencia efectiva no menor de cinco años inmediatamente anteriores al día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   Tener cuando menos veintiocho años cumplidos al día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No pertenecer al estado eclesiástico ni ser ministro de algún culto [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No estar en servicio activo, en caso de pertenecer al Ejército, seis meses antes del día de la elección [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n*   No ser Secretario de una dependencia, Órgano Desconcentrado, Descentralizado o Paraestatal en la Federación o en la Entidad, Titular del Órgano Interno de Control Estatal, Senador o Diputado del Congreso de la Unión, Diputado del Congreso del Estado, Magistrado del Tribunal Superior de Justicia, del Tribunal de Justicia Administrativa, o del Tribunal Electoral, Consejero de la Judicatura del Estado, Consejero Electoral del Instituto Estatal Electoral y de Participación Ciudadana, Presidente de la Comisión Estatal de Derechos Humanos, Consejero del Instituto Estatal de Transparencia, Acceso a la Información y Protección de Datos Personales, Fiscal General del Estado, Fiscal Especializado en Combate a la Corrupción, Fiscal Especializado en Delitos Electorales o Presidente Municipal [cite: MX-NL-CONSTNL-ART118-v2026.07.06].\n\nLos servidores públicos mencionados en las fracciones anteriores, con excepción de los consejeros electorales y los magistrados electorales, podrán ser electos si se separan de su cargo cuando menos cien días naturales antes del día de la elección correspondiente [cite: MX-NL-CONSTNL-ART118-v2026.07.06].",
+   "char_precision": 0.49283042394014964,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-NL-CONSTNL-ART118-v2026.07.06": [
+     "Artículo 118.- Para ser Gobernador del Estado se requiere lo siguiente:\n\nI. Ser ciudadano mexicano por nacimiento, en pleno goce de sus derechos, nativo del Estado o con residencia efectiva no menor de cinco años inmediatamente anteriores al día de la elección.\n\nII. Tener cuando menos veintiocho años cumplidos al día de la elección.\n\nIII. No pertenecer al estado eclesiástico ni ser ministro de algún culto.\n\nIV. No estar en servicio activo, en caso de pertenecer al Ejército, seis meses antes del día de la elección.\n\nV. No ser Secretario de una dependencia, Órgano Desconcentrado, Descentralizado o Paraestatal en la Federación o en la Entidad, Titular del Órgano Interno de Control Estatal, Senador o Diputado del Congreso de la Unión, Diputado del Congreso del Estado, Magistrado del Tribunal Superior de Justicia, del Tribunal de Justicia Administrativa, o del Tribunal Electoral, Consejero de la Judicatura del Estado, Consejero Electoral del Instituto Estatal Electoral y de Participación Ciudadana, Presidente de la Comisión Estatal de Derechos Humanos, Consejero del Instituto Estatal de Transparencia, Acceso a la Información y Protección de Datos Personales, Fiscal General del Estado, Fiscal Especializado en Combate a la Corrupción, Fiscal Especializado en Delitos Electorales o Presidente Municipal.\n\nLos servidores públicos mencionados en las fracciones anteriores, con excepción de los consejeros electorales y los magistrados electorales, podrán ser electos si se separan de su cargo cuando menos cien días naturales antes del día de la elección correspondiente."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-014",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART129-v2026.11.27",
+    "MX-VER-CPVER-ART130-v2026.11.27",
+    "MX-VER-CPVER-ART128-v2026.11.27",
+    "MX-VER-CPVER-ART144-v2026.11.27"
+   ],
+   "gold_rank": 4,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CPVER-ART128-v2026.11.27"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.4210000000002765,
+   "total_s": 14.967999999999847,
+   "request_id": "d094dfe4-8210-4504-9990-618e48b1bfd1",
+   "error": null,
+   "query": "How does the Veracruz Penal Code define homicide?",
+   "answer": "Homicide is committed by anyone who \"priva de la vida a otra persona\" [cite: MX-VER-CPVER-ART128-v2026.11.27].",
+   "char_precision": 0.03093172387778197,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-VER-CPVER-ART128-v2026.11.27": [
+     "Artículo 128.-Comete el delito de homicidio quien priva de la vida a otra persona."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-015",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-OAX-CPOAX-ART386BIS-v2026.10.10",
+    "MX-OAX-CPOAX-ART171-v2026.10.10",
+    "MX-OAX-CPOAX-ART270-v2026.10.10",
+    "MX-OAX-CPOAX-ART452-v2026.10.10",
+    "MX-OAX-CPOAX-ART449-v2026.10.10"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 5.594000000000051,
+   "total_s": 5.594000000000051,
+   "request_id": "f6d547a1-adff-4e6a-bb00-0d3588ba6b76",
+   "error": null,
+   "query": "¿Qué límite de velocidad fija la Ley de Movilidad de Oaxaca en zonas escolares?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge6-016",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-SLP-CPSLP-ART359-v2026.12.01",
+    "MX-SLP-CONSTSLP-ART117-v2026.09.28",
+    "MX-SLP-CPCSLP-ART871-v2019.11.12",
+    "MX-SLP-CONSTSLP-ART73-v2026.09.28",
+    "MX-SLP-CONSTSLP-ART118-FRACVIII-v2026.09.28"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 3.04700000000048,
+   "total_s": 3.04700000000048,
+   "request_id": "07ee0dd5-5f3a-40dc-ac0e-bc6c872d346b",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Tránsito de San Luis Potosí para la licencia de motociclista?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 304.4
+}

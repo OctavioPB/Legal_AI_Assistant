@@ -1,0 +1,1129 @@
+{
+ "run_id": "golden-20261222T020217Z-adr122-full-golden_mx_states7_v1",
+ "ts": "20261222T020217Z",
+ "tag": "adr122-full-golden_mx_states7_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states7_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 13,
+ "n_by_category": {
+  "exact_identifier": 1,
+  "refusal_required": 2,
+  "jurisdiction_isolation": 5,
+  "statutory_lookup": 4,
+  "cross_lingual": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 13,
+   "recall_at_k": 0.8182,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.2308,
+   "gate_refusal_on_refuse": 0.5,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.1818,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1451,
+   "char_recall_at_k": 0.8182,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 4,
+    "recall_at_k": 0.75,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.25,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.068,
+    "char_recall_at_k": 0.75,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.7019,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 5,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.4,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1245,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 2,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.5,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 1.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 1.0,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 9,
+    "n": 11,
+    "rate": 0.8182,
+    "lower": 0.4822,
+    "upper": 0.9772
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "distractor_rate": {
+    "k": 3,
+    "n": 13,
+    "rate": 0.2308,
+    "lower": 0.0504,
+    "upper": 0.5381
+   },
+   "gate_refusal_on_refuse": {
+    "k": 1,
+    "n": 2,
+    "rate": 0.5,
+    "lower": 0.0126,
+    "upper": 0.9874
+   },
+   "refusal_accuracy": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "lower": 0.1581,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 2,
+    "n": 11,
+    "rate": 0.1818,
+    "lower": 0.0228,
+    "upper": 0.5178
+   },
+   "citation_precision": {
+    "k": 14,
+    "n": 14,
+    "rate": 1.0,
+    "lower": 0.7684,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "lower": 0.6637,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2471
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3363
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 3,
+     "n": 4,
+     "rate": 0.75,
+     "lower": 0.1941,
+     "upper": 0.9937
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25,
+     "lower": 0.0063,
+     "upper": 0.8059
+    },
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lower": 0.2924,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 3,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.7076
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "distractor_rate": {
+     "k": 2,
+     "n": 5,
+     "rate": 0.4,
+     "lower": 0.0527,
+     "upper": 0.8534
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "citation_precision": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lower": 0.6306,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "gate_refusal_on_refuse": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5,
+     "lower": 0.0126,
+     "upper": 0.9874
+    },
+    "refusal_accuracy": {
+     "k": 2,
+     "n": 2,
+     "rate": 1.0,
+     "lower": 0.1581,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.8419
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 13,
+  "latency": {
+   "retrieval_p50": 4.77,
+   "retrieval_p95": 4.94,
+   "total_p50": 22.77,
+   "total_p95": 40.75
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "gc1-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315",
+    "MX-CDMX-CPCDMX-ART42-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART239-v2026.08.21r021905",
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727",
+    "MX-FED-CCF-ART1916BIS-v2025.11.14r224727"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [
+    "MX-FED-CCF-ART1916-CAPUT-v2025.11.14r224727"
+   ],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.125,
+   "total_s": 22.625,
+   "request_id": "82484d64-aba7-40dc-925e-60a96be5c80f",
+   "error": null,
+   "query": "¿Cómo define el Código Civil de la Ciudad de México el daño moral?",
+   "answer": "Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspectos físicos, o bien en la consideración que de sí misma tienen los demás [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315].\n\nSe presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315].",
+   "char_precision": 0.23959994202058268,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315": [
+     "ARTICULO 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspectos físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\n(REFORMADO, D.O.F. 10 DE ENERO DE 1994)\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme al artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\n(REFORMADO, D.O.F. 31 DE DICIEMBRE DE 1982)\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\n(REFORMADO, D.O.F. 31 DE DICIEMBRE DE 1982)\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\n(DEROGADO ÚLTIMO PÁRRAFO POR EL ARTÍCULO SEGUNDO TRANSITORIO DE LA LEY DE RESPONSABILIDAD CIVIL PARA LA PROTECCIÓN DEL DERECHO A LA VIDA PRIVADA, EL HONOR Y LA PROPIA IMAGEN EN EL DISTRITO FEDERAL, G.O. 19 DE MAYO DE 2006)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CCCDMX-ART2398-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART2448F-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART2411-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART2406-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART2448C-v2026.08.20r015315"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CCCDMX-ART2398-v2026.08.20r015315"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.936999999999898,
+   "total_s": 17.71900000000005,
+   "request_id": "f53ea1c7-ccdc-4366-9268-8199ff610d00",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil para el Distrito Federal?",
+   "answer": "El arrendamiento es un contrato mediante el cual las partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-CDMX-CCCDMX-ART2398-v2026.08.20r015315].",
+   "char_precision": 0.1195745903995401,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CCCDMX-ART2398-v2026.08.20r015315": [
+     "ARTICULO 2398.- El arrendamiento es un contrato mediante el cual las partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce\n\nun precio cierto. El arrendamiento de inmuebles destinados a casa habitación no podrá ser menor a un año. El arrendamiento de inmuebles destinados al comercio o a la industria, no podrá exceder de veinte años."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CCCDMX-ART110-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART148-v2026.08.20r015315",
+    "MX-FED-CCF-ART148-v2025.11.14r224727",
+    "MX-FED-LMIGRA-ART150-v2026.01.15",
+    "MX-CDMX-CCCDMX-ART156-FRACI-v2026.08.20r015315"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [
+    "MX-FED-CCF-ART148-v2025.11.14r224727"
+   ],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CCCDMX-ART148-v2026.08.20r015315"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.155999999999949,
+   "total_s": 15.639999999999873,
+   "request_id": "a8b75029-8ff4-443b-965d-c356eb96e93c",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en la Ciudad de México?",
+   "answer": "Para contraer matrimonio es necesario que ambos contrayentes hayan cumplido 18 años de edad [cite: MX-CDMX-CCCDMX-ART148-v2026.08.20r015315].",
+   "char_precision": 0.03068540292515056,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CCCDMX-ART148-v2026.08.20r015315": [
+     "Artículo 148.- Para contraer matrimonio es necesario que ambos contrayentes hayan cumplido 18 años de edad."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CPCDMX-ART123-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART125-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART130-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART129-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART127-v2026.08.21r021905"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CPCDMX-ART123-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART129-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART127-v2026.08.21r021905"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.813000000000102,
+   "total_s": 22.766000000000076,
+   "request_id": "4e54c453-6d73-4d6c-9797-30a475ed5abc",
+   "error": null,
+   "query": "¿Qué pena impone el Código Penal de la Ciudad de México al que prive de la vida a otro?",
+   "answer": "Al que prive de la vida a otro se le impondrá de ocho a veinte años de prisión [cite: MX-CDMX-CPCDMX-ART123-v2026.08.21r021905].\n\nExisten otras modalidades con penas distintas:\n* Si la privación de la vida ocurre en riña, la pena es de cuatro a doce años de prisión si se trata del provocador, y de tres a siete años si se trata del provocado [cite: MX-CDMX-CPCDMX-ART129-v2026.08.21r021905].\n* Si la privación de la vida ocurre por la \"petición expresa, libre, reiterada, seria e inequívoca\" de la víctima, mediando razones humanitarias y que esta padezca una enfermedad incurable en fase terminal, la pena es de dos a cinco años de prisión [cite: MX-CDMX-CPCDMX-ART127-v2026.08.21r021905].",
+   "char_precision": 0.031116934163118243,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CPCDMX-ART123-v2026.08.21r021905": [
+     "ARTÍCULO 123.- Al que prive de la vida a otro, se le impondrá de ocho a veinte años de prisión."
+    ],
+    "MX-CDMX-CPCDMX-ART129-v2026.08.21r021905": [
+     "ARTÍCULO 129.- Al que prive de la vida a otro en riña se le impondrá de cuatro a doce años de prisión, si se tratare del provocador y de tres a siete años, si se tratare del provocado."
+    ],
+    "MX-CDMX-CPCDMX-ART127-v2026.08.21r021905": [
+     "ARTÍCULO 127.- Al que prive de la vida a otro, por la petición expresa, libre, reiterada, seria e inequívoca de éste, siempre que medien razones humanitarias y la víctima padeciere una enfermedad incurable en fase terminal, se le impondrá prisión de dos a cinco años.\n\nLos supuestos previstos en el párrafo anterior no integran los elementos del cuerpo del delito de homicidio, así como tampoco las conductas realizadas por el personal de salud correspondiente, para los efectos del cumplimiento de las disposiciones establecidas en la Ley de Voluntad Anticipada para el Distrito Federal.\n\nTampoco integran los elementos del cuerpo del delito previsto en el párrafo primero del presente artículo, las conductas realizadas conforme a las disposiciones establecidas en la Ley de Voluntad Anticipada para el Distrito Federal suscritas y realizadas por el solicitante o representante, en el Documento de Voluntad Anticipada o el Formato expedido por la Secretaría de Salud para los efectos legales a que haya lugar."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CPCDMX-ART220-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART237-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART224-APARTADOA-CAPUT-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART239-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART225-v2026.08.21r021905"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CPCDMX-ART220-v2026.08.21r021905",
+    "MX-CDMX-CPCDMX-ART225-v2026.08.21r021905"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.875,
+   "total_s": 36.577999999999975,
+   "request_id": "2079bea9-1b13-4e61-813a-9cf5c65a87fc",
+   "error": null,
+   "query": "¿Cómo define y sanciona el robo el Código Penal para el Distrito Federal?",
+   "answer": "El robo se configura cuando alguien, con ánimo de dominio y sin el consentimiento de quien legalmente pueda otorgarlo, se apodera de una cosa mueble ajena [cite: MX-CDMX-CPCDMX-ART220-v2026.08.21r021905]. Para determinar la cuantía del robo, se debe atender únicamente al valor de mercado que tenga la cosa en el momento del apoderamiento [cite: MX-CDMX-CPCDMX-ART220-v2026.08.21r021905].\n\nLas sanciones varían según el valor de lo robado y las circunstancias del hecho:\n\n*   Prisión de seis meses a dos años y sesenta a ciento cincuenta días multa, si el valor no excede de trescientas veces la Unidad de Cuenta de la Ciudad de México vigente o no es posible determinarlo [cite: MX-CDMX-CPCDMX-ART220-v2026.08.21r021905].\n*   Prisión de dos a cuatro años y de ciento cincuenta a cuatrocientos días multa, si el valor excede de trescientas pero no de setecientas cincuenta veces la Unidad de Cuenta de la Ciudad de México vigente [cite: MX-CDMX-CPCDMX-ART220-v2026.08.21r021905].\n*   Prisión de cuatro a diez años y de cuatrocientos a seiscientos días multa, si el valor excede de setecientas cincuenta veces la Unidad de Cuenta de la Ciudad de México vigente [cite: MX-CDMX-CPCDMX-ART220-v2026.08.21r021905].\n\nExisten agravantes que incrementan la pena de dos a ocho años de prisión cuando el robo se cometa con violencia física o moral, o cuando se ejerza violencia para darse a la fuga o defender lo robado [cite: MX-CDMX-CPCDMX-ART225-v2026.08.21r021905]. Asimismo, la pena aumenta si el hecho se realiza por una o más personas armadas, portando instrumentos peligrosos, u otro objeto de apariencia similar que produzca en la víctima coacción en su ánimo, o empleando arma blanca u otro instrumento punzo cortante o punzo penetrante [cite: MX-CDMX-CPCDMX-ART225-v2026.08.21r021905].",
+   "char_precision": 0.2016036655211913,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CPCDMX-ART220-v2026.08.21r021905": [
+     "ARTÍCULO 220.- Al que con ánimo de dominio y sin consentimiento de quien legalmente pueda otorgarlo, se apodere de una cosa mueble ajena, se le impondrán:\n\nI. Se deroga;\nII. Prisión de seis meses a dos años y sesenta a ciento cincuenta días multa, cuando el valor de lo robado no exceda de trescientas veces la Unidad de Cuenta de la Ciudad de México vigente o cuando no sea posible determinar el valor de lo robado;\nIII. Prisión de dos a cuatro años y de ciento cincuenta a cuatrocientos días multa, cuando el valor de lo robado exceda de trescientas pero no de setecientas cincuenta veces la Unidad de Cuenta de la Ciudad de México vigente, y\nIV. Prisión de cuatro a diez años y de cuatrocientos a seiscientos días multa, cuando el valor de lo robado exceda de setecientas cincuenta veces la Unidad de Cuenta de la Ciudad de México vigente.\n\nPara determinar la cuantía del robo, se atenderá únicamente al valor de mercado que tenga la cosa en el momento del apoderamiento, mismo valor que será considerado para efectos de la reparación integral del daño."
+    ],
+    "MX-CDMX-CPCDMX-ART225-v2026.08.21r021905": [
+     "ARTÍCULO 225.- Las penas previstas en los artículos anteriores, se incrementarán con prisión de dos a ocho años, cuando el robo se cometa:\n\nI. Con violencia física o moral, o cuando se ejerza violencia para darse a la fuga o defender lo robado;\nII. Por una o más personas armadas; portando instrumentos peligrosos u otro objeto de apariencia similar que produzca en la victima coacción en su ánimo, o bien, empleándose arma blanca u otro instrumento punzo cortante o punzo penetrante."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-006",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08",
+    "MX-CDMX-CONSTCDMX-ART3-v2026.10.08",
+    "MX-CDMX-CONSTCDMX-ART6-APARTADOA-v2026.10.08",
+    "MX-CDMX-CONSTCDMX-ART11-APARTADOB-v2026.10.08",
+    "MX-CDMX-CONSTCDMX-ART23-v2026.10.08"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08",
+    "MX-CDMX-CONSTCDMX-ART6-APARTADOA-v2026.10.08"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.813000000000102,
+   "total_s": 23.96900000000005,
+   "request_id": "0c07f7fe-e0f3-4fdf-bd6d-fdbe41f09a35",
+   "error": null,
+   "query": "¿Qué establece la Constitución Política de la Ciudad de México sobre el derecho a la vida digna?",
+   "answer": "Todas las personas tienen derecho a un mínimo vital para asegurar una vida digna en los términos de la Constitución [cite: MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08]. La vida digna contiene implícitamente el derecho a una muerte digna [cite: MX-CDMX-CONSTCDMX-ART6-APARTADOA-v2026.10.08].\n\nPara alcanzar este derecho, las autoridades deben adoptar las medidas necesarias para que, de manera progresiva, se erradiquen la pobreza y las desigualdades estructurales [cite: MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08]. Asimismo, se debe promover el desarrollo sustentable que permita una justa distribución de la riqueza y del ingreso entre personas, familias, grupos sociales y ámbitos territoriales [cite: MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08].",
+   "char_precision": 0.12042884417682478,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CONSTCDMX-ART9-APARTADOA-v2026.10.08": [
+     "A. Derecho a la vida digna\n\n1. Las autoridades adoptarán las medidas necesarias para que progresivamente, se erradiquen las desigualdades estructurales y la pobreza, y se promueva el desarrollo sustentable, que permita alcanzar una justa distribución de la riqueza y del ingreso entre personas, familias, grupos sociales y ámbitos territoriales.\n2. Todas las personas tienen derecho a un mínimo vital para asegurar una vida digna en los términos de esta Constitución.\n3. Las autoridades garantizarán progresivamente la vigencia de los derechos, hasta el máximo de los recursos públicos disponibles. Se asegurará la no discriminación, la igualdad sustantiva y la transparencia en el acceso a los programas y servicios sociales de carácter público. Su acceso y permanencia se establecerá en las leyes y normas respectivas."
+    ],
+    "MX-CDMX-CONSTCDMX-ART6-APARTADOA-v2026.10.08": [
+     "A. Derecho a la autodeterminación personal\n\n1. Toda persona tiene derecho a la autodeterminación y al libre desarrollo de una personalidad.\n2. Este derecho humano fundamental deberá posibilitar que todas las personas puedan ejercer plenamente sus capacidades para vivir con dignidad. La vida digna contiene implícitamente el derecho a una muerte digna."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-007",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CPCCDMX-ART1036-v2018.07.18r021714",
+    "MX-CDMX-CPCCDMX-ART1035-v2018.07.18r021714",
+    "MX-CDMX-CPCCDMX-ART1034-v2018.07.18r021714",
+    "MX-CDMX-CPCCDMX-ART1039-v2018.07.18r021714",
+    "MX-CDMX-CPCCDMX-ART1037-v2018.07.18r021714"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.765000000000327,
+   "total_s": 15.125,
+   "request_id": "ecc1b1d6-af30-48cd-a1cf-08ac3d238e55",
+   "error": null,
+   "query": "¿Qué debe expresar una demanda según el Código de Procedimientos Civiles para el Distrito Federal?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-008",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CETICACDMX-ART1-v2024.08.28",
+    "MX-CDMX-CETICACDMX-ART2-v2024.08.28",
+    "MX-CDMX-CETICACDMX-ART20-v2024.08.28",
+    "MX-CDMX-CETICACDMX-ART18-CAPUT-v2024.08.28",
+    "MX-CDMX-CETICACDMX-ART3-FRACXIII-v2024.08.28"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CETICACDMX-ART1-v2024.08.28"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.515000000000327,
+   "total_s": 32.5619999999999,
+   "request_id": "595ade50-ed9c-47af-85e4-a0940923d52b",
+   "error": null,
+   "query": "¿A quiénes obliga el Código de Ética de la Administración Pública de la Ciudad de México?",
+   "answer": "El presente Código de Ética es de observancia obligatoria para el personal que preste sus servicios en las dependencias, órganos desconcentrados y entidades de la Administración Pública y las alcaldías de la Ciudad de México [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].\n\nDicha obligatoriedad se extiende a las siguientes figuras:\n* Personal de estructura [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].\n* Personal de servicio social [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].\n* Personal de prácticas profesionales [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].\n* Personal de honorarios profesionales [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].\n* Personal de las empresas que prestan sus servicios en las mismas [cite: MX-CDMX-CETICACDMX-ART1-v2024.08.28].",
+   "char_precision": 0.1293202105745022,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CETICACDMX-ART1-v2024.08.28": [
+     "Artículo 1. Aplicación y obligatoriedad. El presente código es de observancia obligatoria para el personal que preste sus servicios en las dependencias, órganos desconcentrados y entidades de la Administración Pública y las alcaldías de la Ciudad de México, entendiéndose por éstos al personal de estructura, de servicio social, de prácticas profesionales, de honorarios profesionales y personal de las empresas que prestan sus servicios en las mismas, y su incumplimiento será objeto de denuncia, conforme a lo dispuesto en el artículo 23 del presente instrumento."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-009",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART16-v2026.08.20r015315",
+    "MX-CDMX-CPCDMX-TRANS17-SEGUNDO-v2026.08.21r021905",
+    "MX-CDMX-CCCDMX-TRANS57-SEGUNDO-v2026.08.20r015315",
+    "MX-CDMX-CCCDMX-ART766-v2026.08.20r015315"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.844000000000051,
+   "total_s": 26.51600000000053,
+   "request_id": "a7a4ab36-0384-4bf1-ae60-84f923156ad4",
+   "error": null,
+   "query": "¿Qué dice el artículo 1916 del Código Civil para el Distrito Federal?",
+   "answer": "Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspectos físicos, o bien en la consideración que de sí misma tienen los demás [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315]. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315].\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315]. Esta obligación de reparar el daño moral también recae en quien incurra en responsabilidad objetiva, así como en el Estado y sus servidores públicos [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315].\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y únicamente pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida [cite: MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315].",
+   "char_precision": 0.7019108280254777,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CCCDMX-ART1916-v2026.08.20r015315": [
+     "ARTICULO 1916.- Por daño moral se entiende la afectación que una persona sufre en sus sentimientos, afectos, creencias, decoro, honor, reputación, vida privada, configuración y aspectos físicos, o bien en la consideración que de sí misma tienen los demás. Se presumirá que hubo daño moral cuando se vulnere o menoscabe ilegítimamente la libertad o la integridad física o psíquica de las personas.\n\n(REFORMADO, D.O.F. 10 DE ENERO DE 1994)\n\nCuando un hecho u omisión ilícitos produzcan un daño moral, el responsable del mismo tendrá la obligación de repararlo mediante una indemnización en dinero, con independencia de que se haya causado daño material, tanto en responsabilidad contractual como extracontractual. Igual obligación de reparar el daño moral tendrá quien incurra en responsabilidad objetiva conforme al artículo 1913, así como el Estado y sus servidores públicos, conforme a los artículos 1927 y 1928, todos ellos del presente Código.\n\n(REFORMADO, D.O.F. 31 DE DICIEMBRE DE 1982)\n\nLa acción de reparación no es transmisible a terceros por acto entre vivos y sólo pasa a los herederos de la víctima cuando ésta haya intentado la acción en vida.\n\n(REFORMADO, D.O.F. 31 DE DICIEMBRE DE 1982)\n\nEl monto de la indemnización lo determinará el juez tomando en cuenta los derechos lesionados, el grado de responsabilidad, la situación económica del responsable, y la de la víctima, así como las demás circunstancias del caso.\n\n(DEROGADO ÚLTIMO PÁRRAFO POR EL ARTÍCULO SEGUNDO TRANSITORIO DE LA LEY DE RESPONSABILIDAD CIVIL PARA LA PROTECCIÓN DEL DERECHO A LA VIDA PRIVADA, EL HONOR Y LA PROPIA IMAGEN EN EL DISTRITO FEDERAL, G.O. 19 DE MAYO DE 2006)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-010",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-FED-LMIGRA-ART150-v2026.01.15",
+    "MX-CDMX-CCCDMX-ART110-v2026.08.20r015315",
+    "MX-FED-CPEUM-ART34-v2026.11r182619",
+    "MX-FED-LNAC-ART20-FRACII-v2012.04.23",
+    "MX-FED-CCF-ART148-v2025.11.14r224727"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [
+    "MX-FED-CCF-ART148-v2025.11.14r224727"
+   ],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 5.436999999999898,
+   "total_s": 5.436999999999898,
+   "request_id": "db398cb2-0b23-4ed1-999f-5b2de712fbe1",
+   "error": null,
+   "query": "What is the minimum age to marry in Mexico City?",
+   "answer": null,
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-011",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-CDMX-CFCDMX-ART287-FRACII-P1-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART480-FRACV-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART480-FRACX-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART475-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART256-APARTADOB-v2026.10.08r090025"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 1.75,
+   "total_s": 40.75,
+   "request_id": "f051b66a-406d-4553-bd2b-9f3f7d34b70e",
+   "error": null,
+   "query": "¿Qué multa establece el Reglamento de Tránsito de la Ciudad de México por no usar el cinturón de seguridad?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-012",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-CDMX-CFCDMX-ART164BIS-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-PARR1-FRACV-P1-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-CAPUT-P1-DUP5-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-CAPUT-P1-DUP4-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART480-FRACVIII-v2026.10.08r090025"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.438000000000102,
+   "total_s": 4.438000000000102,
+   "request_id": "2c6b0d21-c5d6-4f15-bca2-c31e43a4734f",
+   "error": null,
+   "query": "¿Qué sanción prevé la Ley de Cultura Cívica de la Ciudad de México por ingerir bebidas alcohólicas en la vía pública?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "gc1-013",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CDMX-CFCDMX-ART130-CAPUT-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART287-PARR1-PARR1-FRACI-DUP3-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART126-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART133-v2026.10.08r090025"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CDMX-CFCDMX-ART130-CAPUT-v2026.10.08r090025",
+    "MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 1.9839999999994689,
+   "total_s": 43.82799999999952,
+   "request_id": "4215fe03-95af-4a9d-8f29-3d5b08a929b6",
+   "error": null,
+   "query": "¿Cómo se calcula el impuesto predial en la Ciudad de México?",
+   "answer": "El Impuesto Predial se calculará por períodos bimestrales, aplicando al valor catastral la tarifa correspondiente [cite: MX-CDMX-CFCDMX-ART130-CAPUT-v2026.10.08r090025].\n\nLa base del impuesto será el valor catastral determinado por los contribuyentes mediante la determinación del valor de mercado del inmueble, el cual debe comprender las características e instalaciones particulares, incluyendo construcciones adheridas, elementos accesorios, obras complementarias o instalaciones especiales [cite: MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025]. Para ello, se debe realizar un avalúo por persona autorizada [cite: MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025].\n\nEn los casos de operaciones de compraventa y adquisición de nuevas construcciones, para determinar el valor de mercado se deberá considerar como base el valor comercial que resulte del avalúo presentado por el propio contribuyente para el pago del Impuesto sobre Adquisición de Inmuebles [cite: MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025].",
+   "char_precision": 0.022336140607835956,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CDMX-CFCDMX-ART130-CAPUT-v2026.10.08r090025": [
+     "ARTÍCULO 130.- El Impuesto Predial se calculará por períodos bimestrales, aplicando al valor catastral la tarifa a que se refiere este artículo:\n\nArtículo reformado G.O. CDMX 19/12/25",
+     "ARTÍCULO 130.- El Impuesto Predial se calculará por períodos bimestrales, aplicando al valor catastral la tarifa a que se refiere este artículo:\n\nArtículo reformado G.O. CDMX 19/12/25\n\nI. TARIFA.\n\nRANGO\nLÍMITE INFERIOR DE VALOR CATASTRAL DE UN INMUEBLE\nLÍMITE SUPERIOR DE VALOR CATASTRAL DE UN INMUEBLE\nCUOTA FIJA\nPORCENTAJE PARA APLICARSE SOBRE EL EXCEDENTE DEL LÍMITE INFERIOR\nA\n$0.12\n$235,095.02\n$231.00\n0.02080\nB\n$235,095.03\n$470,189.36\n$279.91\n0.03889\nC\n$470,189.37\n$940,380.47\n$371.35\n0.12149\nD\n$940,380.48\n$1,410,569.80\n$942.60\n0.14625\nE\n$1,410,569.81\n$1,880,760.95\n$1,630.26\n0.14723\nF\n$1,880,760.96\n$2,350,950.27\n$2,322.53\n0.16801\nG\n$2,350,950.28\n$2,821,139.60\n$3,112.51\n0.17052\nH\n$2,821,139.61\n$3,291,330.76\n$3,914.29\n0.18305\nI\n$3,291,330.77\n$3,761,520.09\n$4,774.98\n0.18814\nJ\n$3,761,520.10\n$4,231,711.25\n$5,659.60\n0.19034\nK\n$4,231,711.26\n$4,701,900.56\n$6,554.57\n0.19292\nL\n$4,701,900.57\n$5,172,089.90\n$7,461.67\n0.19490\nM\n$5,172,089.91\n$5,642,728.83\n$8,378.08\n0.20261\nN\n$5,642,728.84\n$16,928,184.61\n$9,331.65\n0.26334\nO\n$16,928,184.62\n$ 35,629,332.11\n$39,050.78\n0.26142\nP\n$35,629,332.12\nEn adelante\n$87,939.33\n0.30909\n\nCuotas reformadas G.O. CDMX 19/12/25\n\nEn el caso de que los inmuebles tengan un valor inferior a la cuota fija correspondiente al rango A, sólo se pagará el porcentaje a aplicar sobre el excedente del límite inferior correspondiente a dicho rango.\n\nII. Se deroga.\n\nIII. Tratándose de los inmuebles que a continuación se mencionan, los contribuyentes tendrán derecho a una reducción del impuesto a su cargo:\n1. Del 80% los dedicados en su totalidad a usos agrícolas, pecuario, forestal, de pastoreo controlado, ubicados en el suelo de conservación, para lo cual deberán presentar una constancia de dicho uso, emitida por la Secretaría del Medio Ambiente, durante el ejercicio fiscal vigente, y siempre que en Tesorería se\n\nencuentre registrado el uso que corresponda o en su defecto uso baldío, y\n\n2. Del 30% los ubicados en zonas en las que los Programas Territoriales o Parciales de la Ciudad de México determinen intensidades de uso, conforme a las cuales la proporción de las construcciones cuya edificación se autorice, resulte inferior a un 10% de la superficie total del terreno; siempre y cuando no los destine a fines lucrativos, para lo cual durante el ejercicio fiscal que corresponda deberá presentar ante la Administración Tributaria de que se trate, una constancia expedida por la Secretaría del Medio Ambiente con la que se acredite que el inmueble se ubica en este supuesto y manifestar bajo protesta de decir verdad que éste no se destina a fines de carácter lucrativo.\n3. Del 100% a los que se encuentren catalogados como inmuebles con valor patrimonial, en términos de la Ley de Desarrollo Urbano del Distrito Federal, aplicable siempre y cuando se realicen trabajos de restauración a los mismos.\n\nPara obtener la reducción referida en el párrafo anterior, los contribuyentes deberán:\n\na) Presentar el certificado provisional de restauración o, en su caso, la prórroga del mismo, emitidos por la Secretaría de Desarrollo Urbano y Vivienda; y\nb) Acreditar que el monto de la inversión en la restauración del inmueble es igual o mayor al monto que el contribuyente pagará por concepto del pago del impuesto predial, por el plazo que dure la restauración de dicho inmueble.\n\nEn inmuebles de uso mixto, para la aplicación de la reducción prevista en la fracción III de este artículo, se estará a lo siguiente:\n\na). Se aplicará a la parte proporcional del impuesto determinado que corresponda al valor de suelo y construcción del uso que sea objeto de dicha reducción, y\nb). Se deroga.\n\nLas reducciones no serán aplicables a aquellos bienes inmuebles en los que se encuentren instalados o fijados anuncios con publicidad exterior, en los términos de lo dispuesto por la normatividad de la materia, con excepción de aquellos que cuenten con anuncios denominativos."
+    ],
+    "MX-CDMX-CFCDMX-ART127-P1-v2026.10.08r090025": [
+     "ARTÍCULO 127.- La base del impuesto predial será el valor catastral determinado por los contribuyentes conforme a lo siguiente: A través de la determinación del valor de mercado del inmueble, que comprenda las características e instalaciones particulares de éste, incluyendo las construcciones a él adheridas, elementos accesorios, obras complementarias o instalaciones especiales, aún cuando un tercero tenga derecho sobre ellas, mediante la práctica de avalúo realizado por persona autorizada con base en lo establecido por el artículo 22 de este Código. La base del impuesto predial, determinada mediante el avalúo a que se refiere el párrafo anterior, será válida en términos del primer párrafo del artículo 132 de este Código, tomando como referencia la fecha de presentación del avalúo, por parte del contribuyente o la fecha en la cual la autoridad fiscal realizó la actualización correspondiente, para lo cual en cada uno de los años subsiguientes la misma autoridad deberá actualizarla aplicándole un incremento porcentual igual a aquél en que se incrementen para ese mismo año los valores unitarios a que se refiere el artículo 129 de este Código. Adicionalmente, en el caso de operaciones de compraventa y la adquisición de nuevas construcciones, para determinar el valor de mercado deberá considerarse como base el valor comercial que resulte del avalúo presentado por el propio contribuyente a que se refiere la fracción III del artículo 116 de este Código, para el pago del Impuesto sobre Adquisición de Inmuebles. En los casos no previstos en los párrafos anteriores, los contribuyentes podrán optar por determinar y declarar el valor catastral de sus inmuebles, aplicando a los mismos los valores unitarios a que se refiere el artículo 129 de este Código, así como la metodología establecida en este ordenamiento legal. Para determinar el valor catastral de los inmuebles sujetos al régimen de propiedad en condominio, se considerarán para cada local, departamento, casa o despacho del condominio, las especificaciones relativas a las áreas privativas como jaulas de tendido, cajones de estacionamiento, cuartos de servicio, bodegas y cualquier otro accesorio de carácter privativo; también se considerará la parte proporcional de las áreas comunes que les corresponde, como corredores, escaleras, patios, jardines, estacionamientos y demás instalaciones de carácter común, conforme al indiviso determinado en la escritura constitutiva del condominio o en la escritura individual de cada unidad condominal.\n\nAsimismo, tratándose de inmuebles sujetos al régimen de propiedad en condominio con uso distinto al habitacional, como plazas comerciales, hoteles, hospitales particulares u otros, se determinará como valor catastral, el que corresponda integralmente a todas las unidades de propiedad privativa, así como la parte proporcional de todas las áreas y bienes de uso común que les corresponda, que sean propiedad de un mismo condómino; lo anterior también será aplicable cuando en los términos de las disposiciones fiscales, el sujeto del impuesto, sea el poseedor del inmueble. La Secretaría, podrá emitir Reglas de Carácter General para facilitar la aplicación de lo previsto en este párrafo.",
+     "ARTÍCULO 127.- La base del impuesto predial será el valor catastral determinado por los contribuyentes conforme a lo siguiente: A través de la determinación del valor de mercado del inmueble, que comprenda las características e instalaciones particulares de éste, incluyendo las construcciones a él adheridas, elementos accesorios, obras complementarias o instalaciones especiales, aún cuando un tercero tenga derecho sobre ellas, mediante la práctica de avalúo realizado por persona autorizada con base en lo establecido por el artículo 22 de este Código. La base del impuesto predial, determinada mediante el avalúo a que se refiere el párrafo anterior, será válida en términos del primer párrafo del artículo 132 de este Código, tomando como referencia la fecha de presentación del avalúo, por parte del contribuyente o la fecha en la cual la autoridad fiscal realizó la actualización correspondiente, para lo cual en cada uno de los años subsiguientes la misma autoridad deberá actualizarla aplicándole un incremento porcentual igual a aquél en que se incrementen para ese mismo año los valores unitarios a que se refiere el artículo 129 de este Código. Adicionalmente, en el caso de operaciones de compraventa y la adquisición de nuevas construcciones, para determinar el valor de mercado deberá considerarse como base el valor comercial que resulte del avalúo presentado por el propio contribuyente a que se refiere la fracción III del artículo 116 de este Código, para el pago del Impuesto sobre Adquisición de Inmuebles. En los casos no previstos en los párrafos anteriores, los contribuyentes podrán optar por determinar y declarar el valor catastral de sus inmuebles, aplicando a los mismos los valores unitarios a que se refiere el artículo 129 de este Código, así como la metodología establecida en este ordenamiento legal. Para determinar el valor catastral de los inmuebles sujetos al régimen de propiedad en condominio, se considerarán para cada local, departamento, casa o despacho del condominio, las especificaciones relativas a las áreas privativas como jaulas de tendido, cajones de estacionamiento, cuartos de servicio, bodegas y cualquier otro accesorio de carácter privativo; también se considerará la parte proporcional de las áreas comunes que les corresponde, como corredores, escaleras, patios, jardines, estacionamientos y demás instalaciones de carácter común, conforme al indiviso determinado en la escritura constitutiva del condominio o en la escritura individual de cada unidad condominal.\n\nAsimismo, tratándose de inmuebles sujetos al régimen de propiedad en condominio con uso distinto al habitacional, como plazas comerciales, hoteles, hospitales particulares u otros, se determinará como valor catastral, el que corresponda integralmente a todas las unidades de propiedad privativa, así como la parte proporcional de todas las áreas y bienes de uso común que les corresponda, que sean propiedad de un mismo condómino; lo anterior también será aplicable cuando en los términos de las disposiciones fiscales, el sujeto del impuesto, sea el poseedor del inmueble. La Secretaría, podrá emitir Reglas de Carácter General para facilitar la aplicación de lo previsto en este párrafo.\n\nCon el objeto de facilitar el cumplimiento de las obligaciones de los contribuyentes, a que se refiere el párrafo quinto de este artículo, la autoridad podrá proporcionar en el formato oficial una propuesta de determinación del valor catastral y pago del impuesto correspondiente. En caso de que los contribuyentes acepten tales propuestas y que los datos catastrales contenidos en las mismas concuerden con la realidad, declararán como valor catastral del inmueble y como monto del impuesto a su cargo los determinados en el formato oficial, presentándolo en las oficinas autorizadas y, en caso contrario, podrán optar por la realización del avalúo a que se refiere el párrafo segundo de este artículo o realizar por su cuenta la aplicación de los valores unitarios indicados conforme a los datos catastrales correctos, solamente hasta en tanto dichos datos sean modificados por la autoridad fiscal en el padrón del impuesto predial a petición del contribuyente.\n\nPara la aplicación de los valores unitarios por cuenta del contribuyente a que se refiere el párrafo anterior y en cumplimiento a la obligación establecida en el artículo 56, inciso b) de este Código, éste deberá presentar un avalúo catastral o bien, solicitar un levantamiento físico a fin de actualizar los datos catastrales del inmueble.\n\nLa falta de recepción por parte de los contribuyentes de las propuestas señaladas, no relevará a los contribuyentes de la obligación de declarar y pagar el impuesto correspondiente, y en todo caso deberán acudir a las oficinas de la autoridad fiscal a presentar las declaraciones y pagos indicados, pudiendo solicitar que se les entregue la propuesta correspondiente."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 308.1
+}

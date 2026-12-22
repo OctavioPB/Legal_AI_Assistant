@@ -3388,6 +3388,55 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   and the version dates; lawyer review of the 12 cases, ge9-005's wrong citation included; the missing laws through the
   inbox.
 
+- ADR-122 (Accepted 2026-12-21, at the owner's choice "empiezo con la 1" (the τ-gate refusals of short units); the
+  option decided by Claude under the owner's delegation): The reranker scores the breadcrumb and the text, as the chunks
+  were embedded, and τ is 0.60 calibrated on that score. Closes ADR-022's option B.
+  Context: since ADR-097 every state suite lost cases to the τ gate with the gold already retrieved (rank 1-5): one-line
+  units such as a homicide definition ("Comete el delito de homicidio el que priva de la vida a otro") or a lease
+  definition score under 0.58 against a natural question, because the dense reranker compared the question with the bare
+  `text` while the vector was embedded from breadcrumb + text (rag.md). The breadcrumb names the law, the chapter
+  ("Del homicidio", "Del arrendamiento") and the article, which is what the question asks about. ADR-022 had measured
+  breadcrumb + text (option B) on 25 cases, found it fixed gd2-025 and changed the score scale, and left it off until τ
+  was recalibrated. Options: (A) leave it (one answer case in ten refused across the state suites); (B) lower τ alone
+  (rejected: it opens the gate to absent topics, ADR-036); (C) breadcrumb + text in the reranker
+  (`rerank_breadcrumb`) with τ recalibrated on the probe sets; (D) a different reranker (three lost already: ADR-014,
+  037 A, 047). Decision: C.
+  τ, probe set v3 (93 covered / 63 absent wordings): bare text `tau-20261213T155553Z` AUC 0.905, at 0.58 covered answered
+  87.1 %, absent refused 68.3 %; breadcrumb `tau-20261221T231435Z` AUC 0.921, at 0.58 92.5 % / 69.8 %, at 0.60 90.3 % /
+  77.8 %, gold at rank 1 for 53 of 93 covered wordings (44 before), top 5 77 = 77. Per topic (ADR-036): at 0.58 bare,
+  9 of 31 covered topics have a wording refused and 11 of 21 absent topics one that passes; breadcrumb at 0.60, 8 of 31
+  and 9 of 21. τ 0.60 chosen: it answers more covered wordings AND refuses more absent ones than today's operating point.
+  Retrieval-only, the 18 suites (245 answer cases with gold, 29 refusal cases; `golden-20261221T23*-bcgate-base-*` vs
+  `...-bcgate-bc60-*`, case by case ignoring version suffixes): gold found 203 -> 222; answer cases refused by the gate
+  24 -> 2; gold rank better in 65 cases, worse in 11; refusal cases passing the gate 12 -> 12 (gb1-015 and ge2-018 in,
+  gt-002 and gd2-020 out); leakage 0 in every suite. Lost gold: gc1-010 (cross-lingual Mexico City marriage age: CCF
+  art. 148 ranks first) and gd2-017 (its top 5 is Ley de Amparo suspension articles, legitimate competitors).
+  Full runs, gemma4:26b, the 18 suites (`golden-20261222T*-adr122-full-*`) against each suite's previous full run:
+  33 cases better, 7 worse (exact McNemar p = 4e-5); answer cases answered 208 -> 238 of 246; refusal cases refused
+  26 -> 23 of 28; citation precision 1.00 and leakage 0 in every suite; regenerations at most 0.10 per suite. The
+  state suites carry the gain: false refusal mx_states4 0.35 -> 0, mx_states5 0.45 -> 0, mx_states6 0.45 -> 0,
+  mx_states8 0.21 -> 0, mx_states9 0.22 -> 0, US states2 0.16 -> 0, US branches 0.12 -> 0. The 7 worse, read one by one:
+  gb1-015 (English question on the ISR rate, now gate-refused, gold rank 2 -> 4); ge8-009 (cross-lingual, refused by
+  the validator, was answered from the wrong article); gc1-007 (declined by the model, was answered from art. 980
+  instead of 255); gd2-025 (historical session, declined, same context rank); ge2-018 (Tijuana speed limits, written as
+  a refusal: answered from the Bando's 30 km/h school-zone rule, grounded but not the general limit the question asks,
+  the completeness risk of ADR-095's gs1-025); ge3-018 and gt-003 are stale evals, not errors: ge3-018 (homicide in
+  Veracruz, written as a refusal before ADR-110 loaded Veracruz's Penal Code) is answered from arts. 129-132 of that
+  code, and gt-003 (LFT art. 47 as of 2026-11-20, written as a refusal) is answered from the version whose header date
+  ADR-109 read (valid from 2026-05-14). Both left for a lawyer. A first branches and multi-issue full run errored
+  (Postgres stopped by a restart) and was repeated; the errored runs are kept as `...-adr122-errored-dbdown-...`.
+  Eval upkeep, found by the runs: ge3-019 (lease in San Luis Potosí, written as a refusal before ADR-112) re-pointed to
+  CCSLP art. 2227; 32 gold and distractor ids re-pointed through the lineage (all `unchanged`) to the versions the daily
+  watcher loaded since 2026-12-07 (California Labor Code 2026.12.14, Jalisco, Aguascalientes, US Code, Texas Penal
+  Code), whose old suffixes had made "gold cited" fall in golden_v2 and states_v1 although the same articles were
+  cited. Checks: pytest 2 563 passed (the τ provenance test now reads the label from `rerank_label`); ruff clean;
+  doctor 67/67.
+  Consequences: (+) about thirty answers per 250 cases that the gate refused with the right fragment in hand are now
+  given, with the same validator; the gate separates covered from absent topics better (AUC 0.905 -> 0.921); (−) a
+  few more answers to questions the corpus covers only in part (ge2-018), which the validator cannot see; English
+  questions over Spanish law score a little lower (gb1-015); every earlier τ comparison was on the bare-text score.
+  Pending: lawyer review of ge2-018, ge3-018 and gt-003; the cross-lingual cases (ADR-079).
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
