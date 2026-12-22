@@ -359,3 +359,33 @@ encabezados mal impresos se restauran («Artículo 280 Se deroga.» → «Artíc
 **No se cargaron.** Los dos Códigos de Procedimientos Penales entregados (el de 2006, última reforma 2015, y otro con
 reforma de 2016): los sustituye el Código Nacional de Procedimientos Penales. No se entregaron la ley electoral, el Código Fiscal del Estado ni la ley de
 procedimiento administrativo.
+
+## Automatización 2026-12-22: 22 leyes estatales más las sigue el vigilante (ADR-123)
+
+Cada ley se aceptó con dos pruebas: el archivo en su dirección oficial tiene los mismos bytes que el guardado (o la lista
+oficial lo enlaza como el más nuevo), y la lectura declarada (Docling o la capa de texto, más la preparación) da la
+suma de verificación de la versión en uso (`scripts/corpus/verify_prep.py`). Nada se bajó fuera de las reglas de
+siempre (robots.txt, una petición por archivo, User-Agent genérico).
+
+| Ley | Fuente oficial | Lectura |
+|---|---|---|
+| CC_COAH, CP_COAH | congresocoahuila.gob.mx/transparencia/03/Leyes_Coahuila/coa02.pdf, coa08_Nuevo_Codigo.pdf | Docling + `repealed-run` / `titled-articles` |
+| CPC_NL, CPA_NL | hcnl.gob.mx/trabajo_legislativo/leyes/pdf/ (nombres fijos) | Docling + `glued-articles` |
+| CPC_CHIH, CPF_CHIH | congresochihuahua2.gob.mx/biblioteca/codigos/archivosCodigos/62.pdf, 63.pdf | Docling + `glued-articles` |
+| CP_GRO, CE_GRO | congresogro.gob.mx/legislacion/{codigos,ordinarias}/ARCHI/… (nombres fijos; la ley electoral está en «leyes ordinarias») | Docling + `decree-notes`, `page-headers` |
+| CONST_GTO, CE_GTO | página de cada ley en congresogto.gob.mx; gana el id de S3 más alto con prefijo `CPELYSG_` / `LIPEEG_` (REF o FDE) | Docling (la ley electoral con `glued-articles`, `leading-notes`) |
+| CONST_CHIS, CC_CHIS, CPC_CHIS | congresochiapas.gob.mx/new/Info-Parlamentaria/LEY_0002, 0003, 0009.pdf | capa de texto del PDF (`reader="text_layer"`) |
+| CF_CHIS, CP_CHIS | …/LEY_0007.pdf, LEY_0012.pdf | Docling + `leading-notes` |
+| Veracruz (7) | legisver.gob.mx/Inicio.php?p=le (Constitución) y ?p=co (códigos); el nombre lleva la fecha ddmmaaaa y a veces un sufijo («F», «SCJN»): la lista ordena por esa fecha | capa de texto + `veracruz` |
+
+Solo detección: CPC_TAB (Tabasco, Procedimientos Civiles): la página de leyes sí lo enlaza (carpeta antigua `/wp/`),
+pero el Docling de hoy imprime el título del código en cada página y el texto guardado nunca lo tuvo; ninguna
+preparación declarada lo reproduce, así que el vigilante avisa si aparece otro archivo y una persona lo trae.
+
+Reformas encontradas al activar Veracruz y cargadas por el vigilante: Constitución y Código Penal del 17-12-2026.
+
+**No se automatizaron:** Jalisco (Constitución y Ley del Procedimiento Administrativo: el 2026-12-22 todas las páginas
+de la Biblioteca Virtual respondían con un error del servidor), Puebla (la página de la Constitución enlaza también las
+de 1825, 1861 y 2021, y la de códigos está paginada y mezclada con códigos de conducta: una lista daría avisos falsos),
+Michoacán (solo http), Colima, Quintana Roo, Sonora, Tijuana, León, Mérida, Yucatán (sus listas son servicios o
+nombres opacos), Ciudad de México (ADR-114), Oaxaca y San Luis Potosí (sus sitios no responden a lectura automática).

@@ -44,7 +44,7 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
-from app.ingestion import prep_mx, word
+from app.ingestion import pdf_text, prep_mx, word
 from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
@@ -544,7 +544,9 @@ class Watcher:
             return o
         kept.write_bytes(body)  # public law: the exact bytes ingested are kept, like raw/
         try:
-            if ext == "pdf":
+            if ext == "pdf" and d.reader != "docling":  # ADR-123: as the stored text was read
+                raw_text = pdf_text.text_layer(kept, d.reader.partition(":")[2])
+            elif ext == "pdf":
                 raw_text = self.parser.parse(kept).text
             elif ext in ("doc", "docx"):  # ADR-111 phase 3: read as the seeds were, by LibreOffice
                 raw_text = word.to_text(kept)

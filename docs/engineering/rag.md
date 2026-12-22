@@ -114,6 +114,8 @@
   unchanged.
 - ADR-113: the declared preparations live in `app/ingestion/prep_mx.py` and a source names them in `CorpusDoc.prep`; the watcher
   applies them after Docling (or, for Word, LibreOffice: `app/ingestion/word.py`), so a reform of a prepared law is read like its seed.
+- ADR-123: `CorpusDoc.reader = "text_layer"` makes the watcher read a PDF from its own text layer (`app/ingestion/pdf_text.py`,
+  as Chiapas and Veracruz were loaded); a listing ranks names with a day-month-year date (groups `d`, `m`, `y`).
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama

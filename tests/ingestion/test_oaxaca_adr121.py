@@ -3,7 +3,6 @@ the `oaxaca` preparation, the reform date of the header and the names of the law
 
 from __future__ import annotations
 
-import importlib.util
 from datetime import date
 from pathlib import Path
 from types import ModuleType
@@ -15,13 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _layer() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "pdf_text_layer", ROOT / "scripts" / "corpus" / "pdf_text_layer.py"
-    )
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    from app.ingestion import pdf_text  # ADR-123: the library the script and the watcher share
+
+    return pdf_text
 
 
 def test_the_page_header_is_recognised_and_only_ever_at_the_top_of_a_page() -> None:

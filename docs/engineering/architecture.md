@@ -3437,6 +3437,53 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   questions over Spanish law score a little lower (gb1-015); every earlier τ comparison was on the bare-text score.
   Pending: lawyer review of ge2-018, ge3-018 and gt-003; the cross-lingual cases (ADR-079).
 
+- ADR-123 (Accepted 2026-12-22, at the owner's request "sigue con la automatización de las leyes estatales"; decided by
+  Claude under the owner's delegation): 22 more state laws are followed by the daily watcher, which can now read a PDF
+  from its own text layer and rank file names that carry a day-month-year date; one more is watched by detection.
+  Context: after ADR-113/114, 97 of the 266 Mexican laws in the registry moved only when a person brought a file (11 of
+  them watched by detection). The freshness report (ADR-111) listed why. Three causes could be fixed in code or by
+  finding the source: (a) laws marked inbox-only only because their declared preparation did not exist in the
+  registry when they were loaded (Coahuila 2, Nuevo León 2, Chihuahua 2, Guerrero 2, Chiapas 2, Guanajuato 2);
+  (b) laws whose stored text was read from the PDF's own text layer, which the watcher could not do (Chiapas 3,
+  Veracruz 7, ADR-096/110); (c) Veracruz names each reform NAME + ddmmyyyy, which a numeric `order` ranks wrongly
+  (27112026 > 17122026). Options: (A) leave them manual; (B) fix each cause and accept a law only if its official file
+  is byte-identical to the stored one (or the listing names it as the newest) AND its declared reading reproduces the
+  checksum of the version in use (`scripts/corpus/verify_prep.py`), the ADR-113 acceptance test; (C) also automate
+  sources whose listing cannot rank versions (Puebla) or whose reading does not reproduce (rejected: a wrong reading
+  would enter as a reform the ADR-103 gate does not catch). Decision: B.
+  Built: `app/ingestion/pdf_text.py` (the text-layer reader, moved from the script, which is now its command line);
+  `CorpusDoc.reader` (`docling` default, `text_layer`, `text_layer:oaxaca`) used by the watcher and by
+  `verify_prep.py`; `listing._order` ranks groups `d`, `m`, `y` as a date (a two-digit year is 20yy). Sources found in
+  the official sites, each confirmed by sha256 against the stored raw file: Coahuila coa02.pdf (Civil) and
+  coa08_Nuevo_Codigo.pdf (Penal); Nuevo León's Civil Procedure and Administrative Justice files on hcnl.gob.mx; Chihuahua
+  archivosCodigos/62 and 63; Guerrero's Penal Code and its electoral law (found on the "leyes ordinarias" page);
+  Guanajuato's Constitution and electoral law (the newest S3 id on each law's page, prefixes CPELYSG_ and LIPEEG_);
+  Chiapas LEY_0002/0003/0009 (text layer) and LEY_0007/0012 (Docling + `leading-notes`); Veracruz's seven laws from its
+  two listing pages (Inicio.php?p=le, ?p=co). Evidence: `verify_prep.py` SAME for all 22 (12 through Docling, 10
+  through the text layer); the watcher's dry run "same file as the version in use" for 20 and "a different file is
+  available" for Veracruz's Constitution and Penal Code, whose reforms of 2026-12-17 the watcher then ingested
+  (CONST_VER 2026.12.17: 509 units unchanged, 9 amended, 2 added, 1 removed; CP_VER 2026.12.17: 910 unchanged, 3 amended,
+  5 added; vectors reused for unchanged text; neither held by ADR-103). 11 eval ids re-pointed through the lineage (all
+  `unchanged`). Retrieval-only, the four suites with sessions in those states (`golden-20261222T*-adr123-*` vs
+  `...-bcgate-bc60-*`): identical case by case ignoring version suffixes, except ge6-005, whose gold id now matches after
+  the re-pointing; leakage 0. Tests: `tests/reforms/test_reader_adr123.py` (the date ranks as a date, the held Veracruz
+  file is the newest when nothing newer is listed, every text-layer source has an https file, the watcher reads such a
+  source from the text layer and never calls Docling); the canary and discovery tests know the 22 followed laws.
+  Detect only: Tabasco's Code of Civil Procedure is on the laws page (under the older /wp/ folder), but today's Docling
+  prints the code's title on every page, which the stored text never had, and no declared preparation reproduces it:
+  the watcher reports a different file and a person brings it.
+  Not done (each recorded in MANIFEST.md): Jalisco's Constitution and administrative procedure law (every page of its
+  Biblioteca Virtual answered a server error on 2026-12-22); Puebla (its Constitution page also links the 1825, 1861
+  and 2021 texts and its codes page is paginated among codes of conduct: a listing would give false alerts); Michoacán
+  (http only, ADR-017); Colima, Quintana Roo, Sonora, Tijuana, León, Mérida and Yucatán (lists behind services or
+  opaque names); Mexico City (ADR-114); Oaxaca and San Luis Potosí (their sites do not answer automation).
+  Consequences: (+) the report goes from 169 to 191 of 266 Mexican laws followed by themselves, 75 manual of which 12
+  are watched by detection; two real Veracruz reforms were found and loaded the day the route was built; (−) a Docling
+  upgrade that changes how these PDFs are read would make the next reform's text differ from its seed's reading (the
+  same risk as every Docling source since ADR-113); Veracruz's names may change form (a layout failure is reported,
+  never a guess). Pending: a person reviews each site's terms of use; Jalisco when its site answers; Puebla by
+  detection if a per-law page with only the current file is found.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
