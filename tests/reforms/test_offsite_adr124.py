@@ -58,6 +58,7 @@ def test_an_http_answer_or_another_host_is_still_a_problem() -> None:
 def test_offsite_hosts_are_hosts_of_the_registry() -> None:
     hosts = {u.split("/")[2] for d in CORPUS for u in (d.source_url, d.listing_url) if u}
     assert hosts >= OFFSITE_HOSTS
+    assert "www.legisver.gob.mx" in OFFSITE_HOSTS
 
 
 def test_the_canary_turns_a_silent_offsite_host_into_offsite() -> None:

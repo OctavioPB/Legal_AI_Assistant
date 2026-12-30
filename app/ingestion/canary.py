@@ -62,6 +62,7 @@ OFFSITE_HOSTS = frozenset({
     "www.cbcs.gob.mx",
     "www.congreso-hidalgo.gob.mx",
     "www.congresogto.gob.mx",
+    "www.legisver.gob.mx",  # silent on its first GitHub run (2026-12-30), read locally that day
 })  # fmt: skip
 Kind = Literal["law", "index", "news"]
 NETWORK_NEWS: tuple[NewsSource, ...] = tuple(s for s in SOURCES if s.reader != "internal")

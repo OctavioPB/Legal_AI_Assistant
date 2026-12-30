@@ -3502,7 +3502,10 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   demo machine (ADR-029 B, rejected then for running GitHub's jobs on the machine with the database); (C) a closed,
   measured list of hosts whose SILENCE (no connection, no robots.txt) is reported as "offsite", listed and not a
   failure, while any HTTP status or a changed page from them is still a failure, and the demo machine's watcher keeps
-  checking them (a failure there reaches `doctor`, ADR-115). For (b): (A) make the 9 laws inbox-only; (B) declare the
+  checking them (a failure there reaches `doctor`, ADR-115). Veracruz's host (www.legisver.gob.mx, followed since
+  ADR-123, so never checked by the canary on master) was silent the same way on this branch's first GitHub run
+  (`52845353528`) while it answered from this PC and the local watcher read it that morning; it is the seventh host,
+  on one run's evidence. For (b): (A) make the 9 laws inbox-only; (B) declare the
   site's own page as the Referer of those files, as a browser following its link sends it. Decision: C and B.
   Built: `canary.OFFSITE_HOSTS` and `canary.offsite()` (outcome "offsite", "🌎 solo desde México"; the headline says
   how many sources GitHub could not reach); `CorpusDoc.referer` (None everywhere but the 9 Morelos laws:
@@ -3512,7 +3515,9 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   changed page or another host stay failures; the listed hosts are hosts of the registry; the canary marks a silent
   listed host; the 9 Morelos laws, and only they, carry the Referer, and the canary sends it; the fetcher sends a
   Referer only when asked; the watcher downloads with it); the live canary on the 50 laws from this PC: 43 ok, the
-  State of Mexico's 7 offsite (its host silent at that moment); full suite 2 574 passed.
+  State of Mexico's 7 offsite (its host silent at that moment); the canary on GitHub for this branch
+  (`52845353528`, before Veracruz was listed): 7 of 342 sources with problems, all Veracruz, and 43 offsite; full
+  suite 2 574 passed.
   Consequences: (+) the canary fails again only for something GitHub can actually see; Morelos is followed again;
   (−) a real outage of an offsite host is no longer seen by the canary, only by the watcher on the demo machine (when it
   is off, nothing sees it); a host is added to the list only with the same evidence (silent from GitHub on every run,
