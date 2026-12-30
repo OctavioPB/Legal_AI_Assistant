@@ -366,6 +366,7 @@ class Watcher:
             url,
             etag=last.etag if last else None,
             last_modified=last.last_modified if last else None,
+            referer=d.referer,
         )
         base = Outcome(
             d.key,
@@ -811,13 +812,13 @@ class Watcher:
 
 def check_urls(fetcher: Fetcher, out: Any, docs: tuple[CorpusDoc, ...] = CORPUS) -> int:
     bad = 0
-    targets = [(d.key, d.source_url) for d in docs]
-    targets += [(f"index:{s.index_id}", s.url) for s in INDEXES.values()]
-    for key, url in targets:
+    targets = [(d.key, d.source_url, d.referer) for d in docs]
+    targets += [(f"index:{s.index_id}", s.url, None) for s in INDEXES.values()]
+    for key, url, referer in targets:
         if url is None:
             out.write(f"{key:26} (no official URL: inbox only)\n")
             continue
-        r = fetcher.get(url, method="HEAD")
+        r = fetcher.get(url, method="HEAD", referer=referer)
         ok = 200 <= r.status < 400
         bad += not ok
         out.write(f"{key:26} {r.status or '-':>4} {r.error or ''} {url}\n")

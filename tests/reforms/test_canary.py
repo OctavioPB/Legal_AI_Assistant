@@ -237,7 +237,7 @@ def test_the_report_puts_problems_first_and_counts_them() -> None:
     rows = [ln for ln in text.splitlines() if ln.startswith("| `")]
     assert rows[0].startswith("| `CPF`") and "bloqueada" in rows[0]
     clean = report(list(run(fetcher()).values()), datetime(2026, 11, 18, tzinfo=UTC))
-    assert f"Las {len(CORPUS) + 4} fuentes responden y se leen bien." in clean
+    assert f"Ninguna de las {len(CORPUS) + 4} fuentes tiene problemas." in clean
 
 
 def test_the_canary_speaks_with_the_watchers_user_agent() -> None:

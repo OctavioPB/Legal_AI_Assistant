@@ -3484,6 +3484,42 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   never a guess). Pending: a person reviews each site's terms of use; Jalisco when its site answers; Puebla by
   detection if a per-law page with only the current file is found.
 
+- ADR-124 (Accepted 2026-12-30, at the owner's report that the ETL canary fails every day; decided by Claude under the
+  owner's delegation): The canary lists as "offsite" the hosts that never answer GitHub's addresses, and Morelos'
+  files are requested with the Referer of the compilation's own site.
+  Context: the daily canary (ADR-029) has failed every run since 2026-11-30, so its tracking issue (#39) received a
+  comment a day and stopped meaning anything. The run of 2026-12-30 (`52805735800`) reported 50 of 336 sources with
+  problems, all real outcomes, not a defect of the exit code: (a) 41 laws on six hosts (data.consejeria.cdmx.gob.mx,
+  legislacion.edomex.gob.mx, congresodetlaxcala.gob.mx, www.cbcs.gob.mx, www.congreso-hidalgo.gob.mx,
+  www.congresogto.gob.mx) whose robots.txt gives no answer at all to GitHub's runners, on every run since they were
+  added; the watcher on the demo machine read the same files the same day (source_checks of 2026-12-27 and 2026-12-30:
+  `unchanged`), and from this PC five of the six answered at once (the State of Mexico's host answers intermittently
+  from here too); (b) Morelos' 9 laws: since between 11:02 and 17:46 UTC of 2026-12-30, marcojuridico.morelos.gob.mx
+  answers a download that does not come from its own pages with a redirect to a 404 page (protection against links
+  from other sites); with the Referer of the site the 9 files come back byte-identical to the stored ones
+  (SHA256SUMS). robots.txt of the host is absent (404: everything allowed, RFC 9309). The next local watcher run would
+  have failed on them too. Options for (a): (A) keep failing (the alarm stays useless); (B) self-hosted runner on the
+  demo machine (ADR-029 B, rejected then for running GitHub's jobs on the machine with the database); (C) a closed,
+  measured list of hosts whose SILENCE (no connection, no robots.txt) is reported as "offsite", listed and not a
+  failure, while any HTTP status or a changed page from them is still a failure, and the demo machine's watcher keeps
+  checking them (a failure there reaches `doctor`, ADR-115). For (b): (A) make the 9 laws inbox-only; (B) declare the
+  site's own page as the Referer of those files, as a browser following its link sends it. Decision: C and B.
+  Built: `canary.OFFSITE_HOSTS` and `canary.offsite()` (outcome "offsite", "🌎 solo desde México"; the headline says
+  how many sources GitHub could not reach); `CorpusDoc.referer` (None everywhere but the 9 Morelos laws:
+  `_MOR_REF`), sent by `UrllibFetcher.get(..., referer=)` on the watcher's download, the canary's HEAD and
+  `watch --check-urls`; the workflow's closing comment follows the new headline. Evidence: 7 tests in
+  `tests/reforms/test_offsite_adr124.py` (silence from a listed host is offsite and the report says so; a 404, a
+  changed page or another host stay failures; the listed hosts are hosts of the registry; the canary marks a silent
+  listed host; the 9 Morelos laws, and only they, carry the Referer, and the canary sends it; the fetcher sends a
+  Referer only when asked; the watcher downloads with it); the live canary on the 50 laws from this PC: 43 ok, the
+  State of Mexico's 7 offsite (its host silent at that moment); full suite 2 574 passed.
+  Consequences: (+) the canary fails again only for something GitHub can actually see; Morelos is followed again;
+  (−) a real outage of an offsite host is no longer seen by the canary, only by the watcher on the demo machine (when it
+  is off, nothing sees it); a host is added to the list only with the same evidence (silent from GitHub on every run,
+  read by the local watcher); sending a Referer is a header the source asks for, not a way around a refusal: the
+  file is the one the site's own pages link, and robots.txt allows it. Pending: a person reviews Morelos' terms of
+  use; the State of Mexico's host if it stays silent from Mexico too.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

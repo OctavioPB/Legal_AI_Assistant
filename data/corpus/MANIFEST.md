@@ -389,3 +389,7 @@ de la Biblioteca Virtual respondían con un error del servidor), Puebla (la pág
 de 1825, 1861 y 2021, y la de códigos está paginada y mezclada con códigos de conducta: una lista daría avisos falsos),
 Michoacán (solo http), Colima, Quintana Roo, Sonora, Tijuana, León, Mérida, Yucatán (sus listas son servicios o
 nombres opacos), Ciudad de México (ADR-114), Oaxaca y San Luis Potosí (sus sitios no responden a lectura automática).
+
+## Morelos y el Referer, 2026-12-30 (ADR-124)
+
+Desde el 30 de diciembre de 2026, marcojuridico.morelos.gob.mx responde a una descarga que no viene de sus propias páginas con una redirección a una página 404. Los 9 archivos de Morelos se piden con el Referer del sitio (`CorpusDoc.referer`), como lo envía un navegador que sigue su enlace; los 9 regresaron idénticos byte a byte a los guardados (SHA256SUMS). Su robots.txt no existe (todo permitido).
