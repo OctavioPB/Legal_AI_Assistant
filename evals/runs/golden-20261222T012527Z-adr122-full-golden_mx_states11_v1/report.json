@@ -1,0 +1,1101 @@
+{
+ "run_id": "golden-20261222T012527Z-adr122-full-golden_mx_states11_v1",
+ "ts": "20261222T012527Z",
+ "tag": "adr122-full-golden_mx_states11_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states11_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 12,
+ "n_by_category": {
+  "cross_lingual": 1,
+  "jurisdiction_isolation": 5,
+  "exact_identifier": 1,
+  "statutory_lookup": 4,
+  "refusal_required": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 12,
+   "recall_at_k": 1.0,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.0,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.2201,
+   "char_recall_at_k": 1.0,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 4,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.3995,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0905,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 5,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1384,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.041,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "lower": 0.7151,
+    "upper": 1.0
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2646
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2646
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 11,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2849
+   },
+   "citation_precision": {
+    "k": 13,
+    "n": 13,
+    "rate": 1.0,
+    "lower": 0.7529,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 11,
+    "n": 11,
+    "rate": 1.0,
+    "lower": 0.7151,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2646
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 11,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2849
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "citation_precision": {
+     "k": 6,
+     "n": 6,
+     "rate": 1.0,
+     "lower": 0.5407,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 12,
+  "latency": {
+   "retrieval_p50": 5.19,
+   "retrieval_p95": 5.3,
+   "total_p50": 20.64,
+   "total_p95": 38.86
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge9-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPOAX-ART285-v2026.10.10",
+    "MX-OAX-CPOAX-ART292TER-v2026.10.10",
+    "MX-OAX-CPOAX-ART292BIS-v2026.10.10",
+    "MX-OAX-CPOAX-ART289-v2026.10.10",
+    "MX-OAX-CPOAX-ART305BIS-v2026.10.10"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPOAX-ART285-v2026.10.10"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.655999999999949,
+   "total_s": 20.6400000000001,
+   "request_id": "c95500fc-d748-49cf-b606-ae8ba2178a68",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Oaxaca el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-OAX-CPOAX-ART285-v2026.10.10].",
+   "char_precision": 0.01664112108605211,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CPOAX-ART285-v2026.10.10": [
+     "ARTÍCULO 285.- Comete el delito de homicidio el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CCOAX-ART2281-v2026.09.05",
+    "MX-OAX-CCOAX-ART2273-v2026.09.05",
+    "MX-OAX-CCOAX-ART2284-v2026.09.05",
+    "MX-OAX-CCOAX-ART2274-v2026.09.05",
+    "MX-OAX-CCOAX-ART2282-v2026.09.05"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CCOAX-ART2273-v2026.09.05",
+    "MX-OAX-CCOAX-ART2274-v2026.09.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.0779999999999745,
+   "total_s": 20.156999999999925,
+   "request_id": "5440210f-727d-4587-9401-6fbdd9a0542d",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Oaxaca?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-OAX-CCOAX-ART2273-v2026.09.05]. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada [cite: MX-OAX-CCOAX-ART2274-v2026.09.05].",
+   "char_precision": 0.12265861027190332,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CCOAX-ART2273-v2026.09.05": [
+     "Artículo 2273.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto."
+    ],
+    "MX-OAX-CCOAX-ART2274-v2026.09.05": [
+     "Artículo 2274.- La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART251-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART250BIS-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART223-v2026.09.26",
+    "MX-OAX-CCOAX-ART24-v2026.09.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.155999999999949,
+   "total_s": 16.483999999999924,
+   "request_id": "3b7be90a-9d29-4902-8430-ef005bf5b519",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Oaxaca?",
+   "answer": "Para contraer matrimonio es necesario que los contrayentes hayan cumplido dieciocho años de edad [cite: MX-OAX-CFAMOAX-ART13-v2026.09.26].",
+   "char_precision": 0.04845045831514622,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26": [
+     "Artículo 13.- Para contraer matrimonio es necesario que los contrayentes hayan cumplido dieciocho años de edad."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART163-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART165-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART154-v2026.09.26",
+    "MX-OAX-CPOAX-ART413-v2026.10.10"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.1870000000001255,
+   "total_s": 27.172000000000025,
+   "request_id": "08b9acc5-bc21-4326-b58b-7f959931dad3",
+   "error": null,
+   "query": "¿Qué comprenden los alimentos según el Código Familiar de Oaxaca?",
+   "answer": "Los alimentos comprenden la comida, el vestido, la habitación y la asistencia en caso de enfermedad, los gastos de embarazo y parto [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26]. Respecto de las niñas, niños o adolescentes, incluyen además los gastos necesarios para la educación del alimentario y para proporcionarle un oficio, arte o profesión honestos y adecuados a sus capacidades, potencialidades y circunstancias personales [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26]. También comprenden las atenciones a las necesidades psíquicas, afectiva y de sano esparcimiento y, en su caso, los gastos de funerales [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].\n\nPara las personas adultas mayores que carezcan de capacidad económica, además de todo lo necesario para su atención geriátrica, se procurará que los alimentos se les proporcionen, integrándolos a la familia [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26]. En el caso de personas con algún tipo de discapacidad o aquellas declaradas en estado de interdicción, comprenden lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].",
+   "char_precision": 0.3690388848129127,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26": [
+     "Artículo 155.- Los alimentos comprenden la comida, el vestido, la habitación y la asistencia en caso de enfermedad, los gastos de embarazo y parto. Respecto de las niñas, niños o adolescentes los alimentos comprenden, además, los gastos necesarios para la educación del alimentario y para proporcionarle un oficio, arte o profesión honestos y adecuados a sus capacidades, potencialidades y circunstancias personales. También comprenden las atenciones a las necesidades psíquicas, afectiva y de sano esparcimiento y en su caso, los gastos de funerales. Por lo que hace a las personas adultas mayores que carezcan de capacidad económica, además de todo lo necesario para su atención geriátrica, se procurará que los alimentos se les proporcionen, integrándolos a la familia. En relación a las personas con algún tipo de discapacidad o aquellas declaradas en estado de interdicción lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo. Las personas descendientes mayores de edad, que continúen con su formación académica tienen derecho a recibir alimentos, siempre que mantengan un interés real, sean constantes y diligentes. La obligación alimentaria no se extingue por interrupciones razonables entre niveles educativos y obedezcan a causas justificadas.\n\n(Artículo reformado mediante decreto número 1655, aprobado por la LXVI Legislatura del Estado el 18 de agosto del 2026 y publicado |en el Periódico Oficial número 39 Novena sección, de fecha 26 de septiembre del 2026)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART118-v2026.09.26",
+    "MX-OAX-CPCOAX-ART659-v2021.03.13",
+    "MX-OAX-CFAMOAX-ART137-v2026.09.26",
+    "MX-OAX-CCOAX-ART116-v2026.09.05",
+    "MX-OAX-CFAMOAX-ART133-v2026.09.26"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART118-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.1400000000001,
+   "total_s": 28.375,
+   "request_id": "43039b1a-534d-40e3-8fb2-23efcfb6667c",
+   "error": null,
+   "query": "En Oaxaca, ¿qué es el divorcio y cómo se clasifica?",
+   "answer": "El divorcio es la \"disolución del vínculo matrimonial decretado por una autoridad competente, en vida de los cónyuges\" [cite: MX-OAX-CFAMOAX-ART118-v2026.09.26]. Se clasifica en las siguientes modalidades:\n* incausado [cite: MX-OAX-CFAMOAX-ART118-v2026.09.26]\n* por mutuo consentimiento [cite: MX-OAX-CFAMOAX-ART118-v2026.09.26]\n* administrativo [cite: MX-OAX-CFAMOAX-ART118-v2026.09.26]",
+   "char_precision": 0.13505074160811867,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART118-v2026.09.26": [
+     "Artículo 118.- El divorcio es la disolución del vínculo matrimonial decretado por una autoridad competente, en vida de los cónyuges. El divorcio se clasifica en incausado, por mutuo consentimiento y administrativo. El divorcio incausado, podrá solicitarse por cualquiera de los cónyuges ante la autoridad judicial, para lo cual se manifestará la voluntad de no continuar con el matrimonio, sin necesidad de expresar alguna causa por la que se solicita y sin importar el tiempo que haya transcurrido desde su celebración"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-006",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART8-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART9-v2026.09.26",
+    "MX-OAX-CCOAX-ART115TER-v2026.09.05",
+    "MX-OAX-CFAMOAX-ART6-v2026.09.26"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.9370000000001255,
+   "total_s": 19.25,
+   "request_id": "efa800c6-b79a-466f-93e6-d9fb8a9b1973",
+   "error": null,
+   "query": "¿Cómo define el Código Familiar para el Estado de Oaxaca el concubinato?",
+   "answer": "El concubinato es la unión de hecho, realizada voluntariamente entre dos personas libres de vínculo matrimonial, que han vivido públicamente como cónyuges durante dos años o más o que, en su caso, han procreado uno o más hijos [cite: MX-OAX-CFAMOAX-ART7-v2026.09.26]. Si con una misma persona se establecen varias uniones de este tipo, en ninguna se reputará concubinato [cite: MX-OAX-CFAMOAX-ART7-v2026.09.26].",
+   "char_precision": 0.12479338842975207,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26": [
+     "Artículo 7.- El concubinato es la unión de hecho, realizada voluntariamente entre dos personas libres de vínculo matrimonial, que han vivido públicamente como cónyuges durante dos años o más o que, en su caso, han procreado uno o más hijos. Si con una misma persona se establecen varias uniones del tipo antes descrito, en ninguna se reputará concubinato. Quien haya actuado de buena fe podrá demandar del otro, una indemnización por daños y perjuicios."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-007",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART67-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART66-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART80-CAPUT-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART73-v2026.08.01"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.1879999999998745,
+   "total_s": 57.07899999999995,
+   "request_id": "145fd79a-1fb4-42c7-b336-2a141e4c32ef",
+   "error": null,
+   "query": "¿Qué requisitos establece la Constitución de Oaxaca para ser Gobernadora o Gobernador del Estado?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado se requiere:\n* Ser mexicana o mexicano por nacimiento y nativa o nativo del Estado o vecino con residencia efectiva no menor de tres años inmediatamente anteriores al día de los comicios [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01]. La vecindad no se pierde por ausencia en el desempeño de cargo público de elección popular o de otros cargos públicos [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Tener treinta años cumplidos el día de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No ser Presidenta o Presidente de la República, Secretaria o Secretario Estatal o Federal, Magistrada o Magistrado del Tribunal Superior de Justicia del Estado y Tribunales Especializados, integrantes del máximo órgano de dirección en los Órganos Constitucionales Autónomos o Fiscal General o Especial del Estado, ni Directora o Director de organismo descentralizado, empresa de participación estatal o fideicomiso público, a menos que se separe del cargo, en forma definitiva seis meses antes del día de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Las Magistradas y Magistrados del Tribunal Estatal Electoral de Oaxaca, Secretarios de Estudio y cuenta, o instructores, directores y contralor, así como las Consejeras y Consejeros de los Consejos Generales, Distritales o Municipales, Secretario Ejecutivo, Directores o personal profesional directivo y Contralor del Instituto Estatal Electoral y de Participación Ciudadana de Oaxaca, sólo pueden ser electas o electos, Gobernadora o Gobernador, si se separan de manera definitiva de sus cargos dos años antes del día de la elección en que participen [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No ser servidora o servidor público judicial de la Federación con jurisdicción en el Estado, a no ser que renuncie a su cargo ciento veinte días antes de la fecha de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No haber intervenido directa ni indirectamente en alguna asonada, motín o cuartelazo [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No tener parentesco de consanguinidad en los cuatro primeros grados, ni de afinidad en los dos primeros, con el Gobernador saliente [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Separarse del servicio activo con ciento veinte días de anticipación al día de la elección si se trata de miembros del Ejército Nacional, o de las fuerzas de seguridad pública del Estado [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Tener un modo honesto de vivir [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No haber sido condenada o condenado mediante resolución firme por delitos cometidos por razones de género; por violencia familiar; por delitos sexuales y no estar inscrito como persona deudora alimentaria morosa en cualquier registro oficial a menos que acredite estar al corriente del pago, cancele en su totalidad la deuda o bien, tramite el descuento pertinente ante las instancias que así correspondan [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].",
+   "char_precision": 0.7520084566596195,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01": [
+     "Artículo 68.- Para ser Gobernadora o Gobernador del Estado, se requiere: Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nI.- Ser mexicana o mexicano por nacimiento y nativa o nativo del Estado o vecino con residencia efectiva no menor de tres años inmediatamente anteriores al día de los comicios. La vecindad no se pierde por ausencia en el desempeño de cargo público de elección popular o de otros cargos públicos. Fracción I reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nII.- Tener treinta años cumplidos el día de la elección;\n\nIII.- No ser Presidenta o Presidente de la República, Secretaria o Secretario Estatal o Federal, Magistrada o Magistrado del Tribunal Superior de Justicia del Estado y Tribunales Especializados, integrantes del máximo órgano de dirección en los Órganos Constitucionales Autónomos o Fiscal General o Especial del Estado, ni Directora o Director de organismo descentralizado, empresa de participación estatal o fideicomiso público, a menos que se separe del cargo, en forma definitiva seis meses antes del día de la elección, conforme a lo señalado en la Constitución Política de los Estados Unidos Mexicanos, en esta Constitución y en las leyes de la materia; Las Magistradas y Magistrados del Tribunal Estatal Electoral de Oaxaca, Secretarios de Estudio y cuenta, o instructores, directores y contralor, así como las Consejeras y Consejeros de los Consejos Generales, Distritales o Municipales, Secretario Ejecutivo, Directores o personal profesional directivo y Contralor del Instituto Estatal Electoral y de Participación Ciudadana de Oaxaca, sólo pueden ser electas o electos, Gobernadora o Gobernador, si se separan de manera definitiva de sus cargos dos años antes del día de la elección en que participen. Fracción III reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nIV.- No ser servidora o servidor público judicial de la Federación con jurisdicción en el Estado, a no ser que renuncie a su cargo ciento veinte días antes de la fecha de la elección;\n\nV.- No haber intervenido directa ni indirectamente en alguna asonada, motín o cuartelazo;\n\nVI.- No tener parentesco de consanguinidad en los cuatro primeros grados, ni de afinidad en los dos primeros, con el Gobernador saliente;\n\nVII.- Separarse del servicio activo con ciento veinte días de anticipación al día de la elección si se trata de miembros del Ejército Nacional, o de las fuerzas de seguridad pública del Estado, y Fracción VII reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nVIII.- Tener un modo honesto de vivir.\n\nIX.- No haber sido condenada o condenado mediante resolución firme por delitos cometidos por razones de género; por violencia familiar; por delitos sexuales y no estar inscrito como persona deudora alimentaria morosa en cualquier registro oficial a menos que acredite estar al corriente del pago, cancele en su totalidad la deuda o bien, tramite el descuento pertinente ante las instancias que así correspondan, en términos de lo dispuesto en la ley de la materia.\n\n(Artículo reformado mediante decreto número 875, aprobado por la LXV Legislatura del Estado el 15 de febrero del 2023 y publicado en el Periódico Oficial Extra de fecha 20 de febrero del 2023)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-008",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPCOAX-ART257-v2021.03.13",
+    "MX-OAX-CPCOAX-ART425-v2021.03.13",
+    "MX-OAX-CPCOAX-ART709-v2021.03.13",
+    "MX-OAX-CPCOAX-ART935-v2021.03.13",
+    "MX-OAX-CPCOAX-ART134-v2021.03.13"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPCOAX-ART257-v2021.03.13",
+    "MX-OAX-CPCOAX-ART425-v2021.03.13"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.296000000000049,
+   "total_s": 31.733999999999924,
+   "request_id": "ee278bfc-9a6e-4845-a854-c32ab2f9525f",
+   "error": null,
+   "query": "¿Qué debe expresar la demanda con la que principia un juicio civil en Oaxaca?",
+   "answer": "La contienda judicial principiará con una demanda escrita en la que se deben expresar los siguientes elementos: [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El tribunal ante el que se promueve; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El nombre del actor y la casa que señale para oír notificaciones; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El nombre del demandado y su domicilio; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Las prestaciones que se reclamen con sus accesorios; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Los hechos en que el actor funde su petición, numerándolos y narrándolos sucintamente con claridad y precisión, de tal manera que el demandado pueda preparar su contestación y defensa; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Los fundamentos de derecho y la clase de acción, procurando citar los preceptos legales o principios jurídicos aplicables; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El valor de lo demandado. [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n\nAsimismo, con la demanda debe el actor presentar todos los documentos justificativos de su acción y anunciar las pruebas que se proponga rendir. [cite: MX-OAX-CPCOAX-ART257-v2021.03.13] En el caso de juicios sumarios, la demanda debe llenar los requisitos de los artículos 257 y 258, y si versa sobre arrendamiento de fincas urbanas para habitación, el actor deberá presentar el contrato escrito. [cite: MX-OAX-CPCOAX-ART425-v2021.03.13] [análisis propio]",
+   "char_precision": 0.3709604005461994,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CPCOAX-ART257-v2021.03.13": [
+     "Artículo 257.- La contienda judicial principiará con demanda escrita en la que se expresarán:\n\nI. El tribunal ante el que se promueve;\n\nII. El nombre del actor y la casa que señale para oír notificaciones;\n\nIII. El nombre del demandado y su domicilio;\n\nIV. Las prestaciones que se reclamen con sus accesorios;\n\nV. Los hechos en que el actor funde su petición, numerándolos y narrándolos sucintamente con claridad y precisión, de tal manera que el demandado pueda preparar su contestación y defensa;\n\nVI. Los fundamentos de derecho y la clase de acción, procurando citar los preceptos legales o principios jurídicos aplicables;\n\nVII. El valor de lo demandado. Precisamente con la demanda debe el actor presentar todos los documentos justificativos de su acción y, además, anunciar las pruebas que se proponga rendir."
+    ],
+    "MX-OAX-CPCOAX-ART425-v2021.03.13": [
+     "Artículo 425.- El juicio sumario se inicia con el escrito de demanda en que se deben llenar los requisitos a que se refieren los artículos 257 y 258 de este ordenamiento. Si la demanda versa sobre cuestiones derivadas del contrato de arrendamiento de fincas urbanas destinadas para habitación, el actor deberá presentar el contrato escrito. Con la copia del escrito de demanda, documentos y auto admisorio se correrá traslado a la persona o personas contra quienes se proponga emplazándolas para que la contesten dentro del plazo de cinco días."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-009",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFMOAX-ART18-v2021.10.16",
+    "MX-OAX-CFMOAX-ART11-v2021.10.16",
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r184508",
+    "MX-OAX-CFMOAX-ART17-v2021.10.16",
+    "MX-OAX-CONSTOAX-TRANS177-TERCERO-v2026.08.01"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFMOAX-ART18-v2021.10.16"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.2029999999999745,
+   "total_s": 38.858999999999924,
+   "request_id": "544862dd-ad1b-42c6-9159-73a8ff4dda21",
+   "error": null,
+   "query": "¿En cuánto tiempo prescribe un crédito fiscal municipal en Oaxaca?",
+   "answer": "El crédito fiscal se extingue por prescripción en el término de cinco años [cite: MX-OAX-CFMOAX-ART18-v2021.10.16]. El cómputo de este plazo inicia a partir de la fecha en que el pago del crédito fiscal fijado en cantidad líquida pudo ser legalmente exigido [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].\n\nEl plazo para que opere la prescripción se interrumpe por:\n* Cada gestión de cobro que el acreedor notifique o haga saber al deudor [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].\n* El reconocimiento expreso o tácito del deudor respecto de la existencia del crédito, siempre que se realice dentro del plazo señalado [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].\n* El levantamiento del acta en la que se haga constar las circunstancias de hecho por las que no fue posible la práctica de la diligencia, siempre que cumpla con las formalidades para las notificaciones fiscales [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].\n\nEl plazo para que se configure la prescripción, incluyendo cuando este se haya interrumpido, en ningún caso podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido [cite: MX-OAX-CFMOAX-ART18-v2021.10.16]. En dicho periodo no se computarán los lapsos en los que el plazo se encuentre suspendido por las causas previstas en la norma [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].",
+   "char_precision": 0.3503431811399582,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFMOAX-ART18-v2021.10.16": [
+     "Artículo 18. El crédito fiscal se extingue por prescripción en el término de cinco años. El cómputo del plazo de la prescripción, inicia a partir de la fecha en que el pago del crédito fiscal fijado en cantidad líquida pudo ser legalmente exigido. El término para que opere la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor, o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito, cuando uno u otro se realicen dentro del plazo que en este artículo se señala. De igual manera se interrumpe el plazo para que opere la prescripción con el levantamiento del acta en la que se haga constar las circunstancias de hecho por las que no fue posible la práctica de la diligencia, siempre y cuando cumplan con las formalidades que para la práctica de las notificaciones fiscales establece el propio Código. Se considera gestión de cobro cualquier actuación de la autoridad hecha saber al deudor en los términos establecidos en el presente Código dentro del procedimiento administrativo de ejecución, y en el caso de devolución de pago de lo indebido de los contribuyentes, cualquier solicitud debidamente presentada ante la Tesorería, en las que se solicite ésta. Se suspenderá el plazo para que se configure la prescripción cuando la autoridad se encuentre impedida para realizar gestiones de cobro en los términos de este artículo, debido a la suspensión del procedimiento administrativo de ejecución en términos de lo dispuesto en el artículo 114 de este Código, o cuando la resolución que determinó el crédito fiscal no sea ejecutable en los términos del referido artículo. Asimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal. El plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo. La prescripción, se podrá declarar de oficio por la autoridad, por acción o excepción ejercidas por el deudor."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-010",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPOAX-ART349-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS134-UNICO-v2026.10.10",
+    "MX-OAX-CPOAX-ART348-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS25-CIII-PARR3-v2026.10.10",
+    "MX-OAX-CPOAX-ART348BISB-v2026.10.10"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPOAX-ART349-v2026.10.10"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.219000000000051,
+   "total_s": 17.875,
+   "request_id": "ec2aed4c-bfd3-4726-9b85-310d808cce84",
+   "error": null,
+   "query": "¿Qué dice el artículo 349 del Código Penal para el Estado Libre y Soberano de Oaxaca?",
+   "answer": "Comete el delito de robo el que se apodera de una cosa ajena mueble, sin derecho y sin consentimiento de la persona que pueda disponer de ella con arreglo a la Ley [cite: MX-OAX-CPOAX-ART349-v2026.10.10].",
+   "char_precision": 0.09054325955734406,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CPOAX-ART349-v2026.10.10": [
+     "ARTÍCULO 349.- Comete el delito de robo: el que se apodera de una cosa ajena mueble, sin derecho y sin consentimiento de la persona que pueda disponer de ella con arreglo a la Ley."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-011",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART251-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART250BIS-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART223-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART252-v2026.09.26"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.188000000000102,
+   "total_s": 14.719000000000051,
+   "request_id": "0c91f2ca-85fa-4de0-8f0b-2144025f0b3a",
+   "error": null,
+   "query": "What is the minimum age to marry under Oaxaca family law?",
+   "answer": "To contract marriage, it is necessary that the contracting parties have reached eighteen years of age [cite: MX-OAX-CFAMOAX-ART13-v2026.09.26].",
+   "char_precision": 0.04097452934662237,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26": [
+     "Artículo 13.- Para contraer matrimonio es necesario que los contrayentes hayan cumplido dieciocho años de edad."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-012",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART34-v2026.08.01",
+    "MX-OAX-CFAMOAX-ART258-v2026.09.26",
+    "MX-OAX-CONSTOAX-ART101-FRACIII-v2026.08.01",
+    "MX-OAX-CCOAX-ART2925-v2026.09.05",
+    "MX-OAX-CONSTOAX-ART103-v2026.08.01"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.4220000000000255,
+   "total_s": 19.358999999999924,
+   "request_id": "b7cd4956-506a-43d2-ab6a-f36592f081c3",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Tránsito del Municipio de Oaxaca de Juárez para obtener una licencia de conducir?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 311.9
+}

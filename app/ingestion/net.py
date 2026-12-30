@@ -33,11 +33,13 @@ class Fetcher(Protocol):
         method: str = "GET",
         byte_range: tuple[int, int] | None = None,
         form: dict[str, str] | None = None,
+        referer: str | None = None,
     ) -> FetchResult: ...
 
 
 class UrllibFetcher:
-    """Plain HTTPS client: one request, no retries, no cookies, no header games."""
+    """Plain HTTPS client: one request, no retries, no cookies; a Referer only when the source
+    declares one (ADR-124)."""
 
     def __init__(self, user_agent: str, timeout_s: float, max_bytes: int) -> None:
         self.ua, self.timeout, self.max_bytes = user_agent, timeout_s, max_bytes
@@ -51,9 +53,12 @@ class UrllibFetcher:
         method: str = "GET",
         byte_range: tuple[int, int] | None = None,
         form: dict[str, str] | None = None,
+        referer: str | None = None,
     ) -> FetchResult:
         """`form`: POST these fields URL-encoded (a listing behind its page's own selector,
-        ADR-069); everything else about the request is the same."""
+        ADR-069); everything else about the request is the same. `referer`: the source's own
+        page that links the file (`CorpusDoc.referer`, ADR-124), sent as a browser following that
+        link would; never invented per request."""
         if urllib.parse.urlsplit(url).scheme != "https":
             return FetchResult(0, error="only https URLs are fetched")
         headers = {"User-Agent": self.ua, "Accept": "application/pdf, text/plain;q=0.9, */*;q=0.1"}
@@ -61,6 +66,8 @@ class UrllibFetcher:
             headers["If-None-Match"] = etag
         if last_modified:
             headers["If-Modified-Since"] = last_modified
+        if referer:
+            headers["Referer"] = referer
         if byte_range:
             headers["Range"] = f"bytes={byte_range[0]}-{byte_range[1]}"
         data = None

@@ -1,0 +1,1409 @@
+{
+ "run_id": "golden-20261222T014120Z-adr122-full-golden_mx_states3_v1",
+ "ts": "20261222T014120Z",
+ "tag": "adr122-full-golden_mx_states3_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states3_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 18,
+ "n_by_category": {
+  "exact_identifier": 1,
+  "jurisdiction_isolation": 10,
+  "cross_lingual": 1,
+  "statutory_lookup": 5,
+  "refusal_required": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 18,
+   "recall_at_k": 0.7647,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 0.0,
+   "false_refusal": 0.0,
+   "citation_precision": 1.0,
+   "gold_citation": 0.7647,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.0751,
+   "char_recall_at_k": 0.7647,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 5,
+    "recall_at_k": 0.8,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.8,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0401,
+    "char_recall_at_k": 0.8,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1277,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 10,
+    "recall_at_k": 0.7,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.7,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0925,
+    "char_recall_at_k": 0.7,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 0.0,
+    "false_refusal": null,
+    "citation_precision": 1.0,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0236,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 13,
+    "n": 17,
+    "rate": 0.7647,
+    "lower": 0.501,
+    "upper": 0.9319
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1853
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1853
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 17,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1951
+   },
+   "citation_precision": {
+    "k": 26,
+    "n": 26,
+    "rate": 1.0,
+    "lower": 0.8677,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 13,
+    "n": 17,
+    "rate": 0.7647,
+    "lower": 0.501,
+    "upper": 0.9319
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1853
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1853
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8,
+     "lower": 0.2836,
+     "upper": 0.9949
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "citation_precision": {
+     "k": 8,
+     "n": 8,
+     "rate": 1.0,
+     "lower": 0.6306,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8,
+     "lower": 0.2836,
+     "upper": 0.9949
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 7,
+     "n": 10,
+     "rate": 0.7,
+     "lower": 0.3475,
+     "upper": 0.9333
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 10,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3085
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 10,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3085
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 10,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3085
+    },
+    "citation_precision": {
+     "k": 13,
+     "n": 13,
+     "rate": 1.0,
+     "lower": 0.7529,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 7,
+     "n": 10,
+     "rate": 0.7,
+     "lower": 0.3475,
+     "upper": 0.9333
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 10,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3085
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 10,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.3085
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "false_refusal": null,
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 3,
+     "n": 3,
+     "rate": 1.0,
+     "lower": 0.2924,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 18,
+  "latency": {
+   "retrieval_p50": 5.03,
+   "retrieval_p95": 5.7,
+   "total_p50": 19.17,
+   "total_p95": 38.19
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge2-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COAH-CPCOAH-ART182-APARTADOA-v2026.11.06",
+    "MX-COAH-CPCOAH-ART182-CAPUT-v2026.11.06",
+    "MX-COAH-CPCOAH-ART200-v2026.11.06",
+    "MX-COAH-CPCOAH-ART186-v2026.11.06",
+    "MX-COAH-CPCOAH-ART187-v2026.11.06"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COAH-CPCOAH-ART182-APARTADOA-v2026.11.06"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 6.155999999999949,
+   "total_s": 21.108999999999924,
+   "request_id": "bd015b2f-eeee-48c5-b05f-0e38b9b2dbe1",
+   "error": null,
+   "query": "¿Qué pena corresponde en Coahuila al homicidio simple doloso?",
+   "answer": "Se impondrá de siete a dieciséis años de prisión y multa a quien dolosamente prive de la vida a otra persona [cite: MX-COAH-CPCOAH-ART182-APARTADOA-v2026.11.06]. En cualquier caso, se privará de los derechos sucesorios que pueda tener frente a la víctima, a quien haya cometido homicidio doloso contra aquélla, así como a quien lo haya determinado o participado en su comisión [cite: MX-COAH-CPCOAH-ART182-APARTADOA-v2026.11.06].",
+   "char_precision": 0.11409395973154363,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COAH-CPCOAH-ART182-APARTADOA-v2026.11.06": [
+     "A. (Homicidio simple doloso)\n\nSe impondrá de siete a dieciséis años de prisión y multa, a quien dolosamente prive de la vida a otra persona.\n\nEn cualquier caso, se privará de los derechos sucesorios que pueda tener frente a la víctima, a quien haya cometido homicidio doloso contra aquélla, así como a quien lo haya determinado o participado en su comisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SIN-CPSIN-ART133-v2026.11.30r030059",
+    "MX-SIN-CPSIN-ART139-v2026.11.30r030059",
+    "MX-SIN-CPSIN-ART150-v2026.11.30r030059",
+    "MX-SIN-CPSIN-ART146-v2026.11.30r030059",
+    "MX-SIN-CPSIN-ART144-v2026.11.30r030059"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SIN-CPSIN-ART133-v2026.11.30r030059"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 5.032000000000153,
+   "total_s": 17.20400000000018,
+   "request_id": "979c4d30-e119-4e52-991a-78fe77e5f0a7",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Sinaloa el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-SIN-CPSIN-ART133-v2026.11.30r030059].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-SIN-CPSIN-ART133-v2026.11.30r030059": [
+     "ARTÍCULO 133. Comete el delito de homicidio el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIS-CPCHIS-ART160-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART164-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART172-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART164BIS-CAPUT-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART475-v2026.10.28r021923"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIS-CPCHIS-ART160-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART164-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART164BIS-CAPUT-v2026.10.28r021923",
+    "MX-CHIS-CPCHIS-ART172-v2026.10.28r021923"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.217999999999847,
+   "total_s": 33.88999999999987,
+   "request_id": "0bf10ec1-a32e-4172-a686-d7c2bc312eda",
+   "error": null,
+   "query": "¿Qué pena corresponde en Chiapas a quien prive de la vida a otra persona?",
+   "answer": "Al que prive de la vida a otra persona se le impondrá prisión de quince a veinticinco años [cite: MX-CHIS-CPCHIS-ART160-v2026.10.28r021923]. Las mismas penas se impondrán a quien cause la muerte cerebral a otro [cite: MX-CHIS-CPCHIS-ART160-v2026.10.28r021923].\n\nExisten otras modalidades con sanciones distintas:\n* Si se priva de la vida a un ascendiente o descendiente consanguíneo en línea recta sin limitación de grado, hermano, adoptante o adoptado, cónyuge, concubina o concubinario u otra relación de pareja permanente, con conocimiento de esa relación, la pena es de treinta a sesenta años y pérdida de los derechos que tenga con respecto a la víctima, incluidos los de carácter sucesorio [cite: MX-CHIS-CPCHIS-ART164-v2026.10.28r021923].\n* En el caso de feminicidio, cuando se prive de la vida a una mujer por razones de género, la pena es de cincuenta y cinco a cien años de prisión, y multa de ochocientos a dos mil Unidades de Medida y Actualización [cite: MX-CHIS-CPCHIS-ART164BIS-CAPUT-v2026.10.28r021923].\n* Si el homicidio o la muerte cerebral se comete en estado de emoción violenta, la pena es de dos a ocho años de prisión [cite: MX-CHIS-CPCHIS-ART172-v2026.10.28r021923].",
+   "char_precision": 0.07455226988754686,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIS-CPCHIS-ART160-v2026.10.28r021923": [
+     "Artículo 160.- Al que prive de la vida a otra persona, se le impondrá prisión de quince a veinticinco años.\n\nLas mismas penas se impondrán a quien cause la muerte cerebral a otro."
+    ],
+    "MX-CHIS-CPCHIS-ART164-v2026.10.28r021923": [
+     "Artículo 164.- Al que prive de la vida a su ascendiente o descendiente consanguíneo en línea recta sin limitación de grado, hermano, adoptante o adoptado, cónyuge, concubina o concubinario u otra relación de pareja permanente, con conocimiento de esa relación, se le impondrá prisión de treinta a sesenta años y pérdida de los derechos que tenga con respecto a la víctima, incluidos los de carácter sucesorio. Si faltare el conocimiento de la relación, se aplicará la punibilidad prevista para el homicidio simple.\n\nEl juzgador tomará en cuenta para los efectos de la sanción las modalidades calificativas y atenuantes en que el homicidio se hubiere perpetrado.\n\n(SE ADICIONA MEDIANTE P.O. NÚM. 040 DE FECHA 14 DE MAYO DE 2025)"
+    ],
+    "MX-CHIS-CPCHIS-ART164BIS-CAPUT-v2026.10.28r021923": [
+     "Artículo 164 Bis.- Comete el delito de feminicidio quien prive de la vida a una mujer por razones de género, se le impondrán de cincuenta y cinco a cien años de prisión, y multa de ochocientos a dos mil Unidades de Medida y Actualización.\n\nSe considera que existen razones de género cuando ocurra alguna de las siguientes circunstancias:",
+     "Artículo 164 Bis.- Comete el delito de feminicidio quien prive de la vida a una mujer por razones de género, se le impondrán de cincuenta y cinco a cien años de prisión, y multa de ochocientos a dos mil Unidades de Medida y Actualización.\n\nSe considera que existen razones de género cuando ocurra alguna de las siguientes circunstancias:\n\nI. Exista o haya existido entre el sujeto activo y la víctima una relación sentimental, afectiva o de confianza, de parentesco por consanguinidad o afinidad, de matrimonio, concubinato, cuidados, cohabitación, sociedad de convivencia, noviazgo o cualquier otra relación de hecho o amistad.\nII. Exista o haya existido entre el sujeto activo y la víctima una relación laboral, docente, religiosa, institucional, de servicio, o cualquier otra que implique, de manera formal o de hecho, una relación de subordinación o superioridad.\n\nIII. La víctima presente signos de violencia sexual de cualquier tipo.\n\nIV. A la víctima se le haya infligido lesiones infamantes, degradantes, mutilaciones o ataques con ácido, sustancias químicas o corrosivas previas o posteriores a la privación de la vida o actos de necrofilia.\n\nV. Existan antecedentes o datos que establezcan que el sujeto activo ha cometido amenazas, acoso, lesiones o cualquier tipo de violencia contra la víctima, en el ámbito familiar, laboral, escolar, docente, comunitario, institucional, político, digital, mediático o cualquier otro en el que se desarrolle.\n\nVI. El cuerpo o restos de la víctima sean expuestos, arrojados, depositados, enterrados o incinerados en un espacio de uso o acceso público.\n\nVII. La víctima haya sido incomunicada o desaparecida, cualquiera que sea el tiempo previo a su fallecimiento.\n\nVIII. La víctima se haya encontrado en un estado de indefensión, entendiéndose éste como la situación de desprotección real o incapacidad que imposibilite o inhiba su defensa, como la edad; la discapacidad; la situación de embarazo; la dependencia por cuidados, formal o de hecho; las amenazas; la somnolencia o la alteración del estado de conciencia, voluntaria o involuntaria, causada por el consumo de alcohol, fármacos o drogas; por la dificultad de comunicación para recibir auxilio, por razón de la distancia a un lugar habitado o por que exista algún impedimento físico o material para solicitar el auxilio.\n\nIX. Que la privación de la vida sea motivada por prejuicios o estereotipos relacionados a la orientación sexual o expresión de género, o las características sexuales de la víctima.\n\nAdemás de las penas impuestas, quien cometa este delito, perderá la patria potestad, cuando tuviera derecho o la ejerciera respecto de quien la víctima tuviera la patria potestad. Así como también perderá todos los derechos en relación con la víctima incluidos los de carácter sucesorio.\n\nEl feminicidio se agravará y se aumentará de una mitad de su mínimo hasta una mitad de su máximo, cuando concurra cualquiera de las circunstancias siguientes:\n\n(REFORMA PUBLICADA MEDIANTE P.O. NÚM. 045 DE FECHA 18 DE JUNIO DEL 2025)\n\na) Sea cometido en contra de una niña, adolescente, adulta mayor, embarazada o bien la víctima cuente con algún tipo de discapacidad.\nb) Cuando sea cometido en el contexto del trabajo sexual o se haya ejercido algún acto de explotación sexual o trata de personas en agravio de la víctima.\nc) De igual manera cuando el delito sea cometido por dos o más personas.\nd) Cuando el delito sea cometido en presencia de una o más personas con quienes la víctima tuviere un vínculo de parentesco, afectivo o de confianza.\ne) Cuando el sujeto activo, con motivo de su cargo, encargo o relación de confianza, tenga la obligación o el deber de cuidado sobre la víctima.\nf) Cuando el sujeto activo se haya valido de su oficio como conductor de un vehículo de transporte de pasajeros o de turismo público o privado, o bien sea utilizado dicho medio previo o posterior para la comisión del delito.\n\n(EL 03 DE FEBRERO DE 2025, EL PLENO DE LA SUPREMA CORTE DE JUSTICIA DE LA NACIÓN, EN EL RESOLUTIVO SEGUNDO DE LA SENTENCIA DICTADA EN RELACIÓN A LA ACCIÓN DE INCONSTITUCIONALIDAD 66/2025, PROMOVIDA POR LA COMISIÓN NACIONAL DE LOS DERECHOS HUMANOS, DECLARÓ LA INVALIDEZ DE LA PORCION NORMATIVA TACHADA EN EL PRESENTE PÁRRAFO, LA CUAL ENTRO EN VIGENCIA EL DÍA 15 DE MAYO DE 2025, FECHA QUE FUE NOTIFICADA A ESTE PODER LEGISLATIVO).\n\nA los autores y participes del delito previsto en este artículo no se les concederá ningún beneficio de libertad anticipada en ejecución de sentencia.\n\nEn caso de que no se acredite el feminicidio, se aplicarán las reglas del homicidio.\n\nLas personas servidoras públicas que retarden, entorpezcan o por negligencia la procuración o administración de justicia por el delito de feminicidio, se sujetaran a lo previsto en el artículo 424 fracción XX del presente Código, y demás disposiciones legales aplicables.\n\nLas autoridades ministeriales y judiciales en materia penal deberán dar aviso sobre los casos de feminicidio a los órganos jurisdiccionales familiares y al Sistema para el Desarrollo Integral de la Familia del Estado de Chiapas (Sistema DIF Chiapas), a efecto de que determinen las medidas de protección correspondientes a la guarda, custodia y patria potestad, que garanticen el interés superior de la niñez de las hijas, hijos o adolescentes de la víctima."
+    ],
+    "MX-CHIS-CPCHIS-ART172-v2026.10.28r021923": [
+     "Artículo 172.- Al responsable del delito de lesiones, muerte cerebral o de homicidio en riña, se le impondrá hasta la mitad de la pena de prisión señalada para el delito simple si se tratara del provocador y hasta la tercera parte si se tratara del provocado.\n\nAl responsable de los delitos de homicidio o muerte cerebral en estado de emoción violenta se le impondrá de dos a ocho años de prisión.\n\nAl responsable del delito de lesiones en estado de emoción violenta, se le impondrán hasta las dos terceras partes de la sanción que corresponda según el tipo de las lesiones causadas.\n\n(ADICIÓN PUBLICADA MEDIANTE P.O. NUM. 156-5ª. SECCIÓN DE FECHA 24 DE DICIEMBRE DE 2014) (REFORMA PUBLICADA MEDIANTE P.O. NÚM. 040, DE FECHA 14 DE MAYO DE 2025)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SON-CPSON-ART252-v2026.11.25r022333",
+    "MX-SON-CPSON-ART263TER-v2026.11.25r022333",
+    "MX-SON-CPSON-ART253-v2026.11.25r022333",
+    "MX-SON-CPSON-ART257-v2026.11.25r022333",
+    "MX-SON-CPSON-ART258-v2026.11.25r022333"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SON-CPSON-ART252-v2026.11.25r022333"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.110000000000127,
+   "total_s": 20.202999999999975,
+   "request_id": "16219535-b201-44d8-b883-cc47dafc43a5",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Sonora el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-SON-CPSON-ART252-v2026.11.25r022333].",
+   "char_precision": 0.027818448023426062,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SON-CPSON-ART252-v2026.11.25r022333": [
+     "ARTICULO 252.- Comete el delito de homicidio el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAMPS-CPTAMPS-ART329-v2026.12.04",
+    "MX-TAMPS-CPTAMPS-ART336-v2026.12.04",
+    "MX-TAMPS-CPTAMPS-ART337-v2026.12.04",
+    "MX-TAMPS-CPTAMPS-ART335-v2026.12.04",
+    "MX-TAMPS-CPTAMPS-ART334-v2026.12.04"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TAMPS-CPTAMPS-ART329-v2026.12.04"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.875,
+   "total_s": 14.827999999999975,
+   "request_id": "6edded73-1bf3-41a1-9042-eca4008ed5bd",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Tamaulipas el homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-TAMPS-CPTAMPS-ART329-v2026.12.04].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-TAMPS-CPTAMPS-ART329-v2026.12.04": [
+     "ARTÍCULO 329.- Comete el delito de homicidio el que priva de la vida a otro."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COAH-CCCOAH-ART2847-v2023.06.27r090135",
+    "MX-COAH-CCCOAH-ART2901-v2023.06.27r090135",
+    "MX-COAH-CCCOAH-ART2835-v2023.06.27r090135",
+    "MX-COAH-CCCOAH-ART2900-v2023.06.27r090135",
+    "MX-COAH-CCCOAH-ART2844-v2023.06.27r090135"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COAH-CCCOAH-ART2835-v2023.06.27r090135"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.391000000000076,
+   "total_s": 16.547000000000025,
+   "request_id": "f7e59ba1-1580-4678-b84f-e95848d5a360",
+   "error": null,
+   "query": "¿Cuándo hay contrato de arrendamiento según el Código Civil de Coahuila?",
+   "answer": "El arrendamiento es el contrato por el cual las partes contratantes se obligan recíprocamente, una, llamada arrendador, a conceder el uso o goce temporal de un bien, y la otra, llamada arrendatario, a pagar por ese uso o goce un precio cierto [cite: MX-COAH-CCCOAH-ART2835-v2023.06.27r090135].",
+   "char_precision": 0.14136986301369864,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COAH-CCCOAH-ART2835-v2023.06.27r090135": [
+     "ARTÍCULO 2835. El arrendamiento es el contrato por el cual las partes contratantes se obligan recíprocamente, una, llamada arrendador, a conceder el uso o goce temporal de un bien, y la otra, llamada arrendatario, a pagar por ese uso o goce un precio cierto."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SIN-CCSIN-ART2280-v2022.03.11r020239",
+    "MX-SIN-CCSIN-ART2291-v2022.03.11r020239",
+    "MX-SIN-CCSIN-ART2343-v2022.03.11r020239",
+    "MX-SIN-CCSIN-ART2288-v2022.03.11r020239",
+    "MX-SIN-CCSIN-ART2377-v2022.03.11r020239"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SIN-CCSIN-ART2280-v2022.03.11r020239"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.157000000000153,
+   "total_s": 14.875,
+   "request_id": "07adaf64-7ed1-4de6-b4f3-016445685513",
+   "error": null,
+   "query": "¿Cuándo hay contrato de arrendamiento según el Código Civil de Sinaloa?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-SIN-CCSIN-ART2280-v2022.03.11r020239].",
+   "char_precision": 0.2119309262166405,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SIN-CCSIN-ART2280-v2022.03.11r020239": [
+     "ART. 2280. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las destinadas al comercio, y de veinte para las fincas destinadas para el ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CHIS-CCCHIS-ART2372-v2026.07.28r015358",
+    "MX-CHIS-CCCHIS-ART2381-v2026.07.28r015358",
+    "MX-CHIS-CCCHIS-ART2452-v2026.07.28r015358",
+    "MX-CHIS-CCCHIS-ART2422C-v2026.07.28r015358",
+    "MX-CHIS-CCCHIS-ART2434-v2026.07.28r015358"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CHIS-CCCHIS-ART2372-v2026.07.28r015358"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.375,
+   "total_s": 17.172000000000025,
+   "request_id": "1f2389d8-b377-4d47-84eb-4924b9da8694",
+   "error": null,
+   "query": "¿Cuándo hay contrato de arrendamiento según el Código Civil de Chiapas?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder al uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce, un precio cierto [cite: MX-CHIS-CCCHIS-ART2372-v2026.07.28r015358].",
+   "char_precision": 0.17940335104209235,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CHIS-CCCHIS-ART2372-v2026.07.28r015358": [
+     "ART. 2372.- HAY ARRENDAMIENTO CUANDO LAS DOS PARTES CONTRATANTES SE OBLIGAN RECIPROCAMENTE, UNA, A CONCEDER AL USO O GOCE TEMPORAL DE UNA COSA, Y LA OTRA, A PAGAR POR ESE USO O GOCE, UN PRECIO CIERTO.\n\n(REFORMADO, P.O. 4 DE AGOSTO DE 1993) EL ARRENDAMIENTO NO PUEDE EXCEDER DE DIEZ AÑOS PARA LAS FINCAS DESTINADAS A HABITACION Y DE VEINTE AÑOS PARA LAS FINCAS DESTINADAS AL COMERCIO O A LA INDUSTRIA.\n\n(REFORMADO, P.O. 4 DE AGOSTO DE 1993)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-009",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SON-CCSON-ART2664-v2021.05.14r020303",
+    "MX-SON-CCSON-ART2676-v2021.05.14r020303",
+    "MX-SON-CCSON-ART2665-v2021.05.14r020303",
+    "MX-SON-CPCSON-ART541-v2019.03.05",
+    "MX-SON-CCSON-ART2776-v2021.05.14r020303"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SON-CCSON-ART2664-v2021.05.14r020303"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.485000000000127,
+   "total_s": 20.28099999999995,
+   "request_id": "df1640f5-1eec-498d-923d-2249cf46204e",
+   "error": null,
+   "query": "¿Cuándo hay contrato de arrendamiento según el Código Civil de Sonora?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-SON-CCSON-ART2664-v2021.05.14r020303]. El contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa [cite: MX-SON-CCSON-ART2664-v2021.05.14r020303].",
+   "char_precision": 0.17589220684632192,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SON-CCSON-ART2664-v2021.05.14r020303": [
+     "ARTICULO 2664.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl contrato de arrendamiento sólo otorga al arrendatario un derecho personal, en relación con el uso o goce de la cosa, estando en consecuencia facultado para exigir la prestación respectiva al arrendatario, sin poder ejercer un poder jurídico directo e inmediato sobre la cosa."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TAMPS-CCTAMPS-ART1719-v2026.12.07",
+    "MX-TAMPS-CCTAMPS-ART1715-v2026.12.07",
+    "MX-TAMPS-CCTAMPS-ART1807-v2026.12.07",
+    "MX-TAMPS-CCTAMPS-ART1721-v2026.12.07",
+    "MX-TAMPS-CCTAMPS-ART1768-v2026.12.07"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TAMPS-CCTAMPS-ART1719-v2026.12.07"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.375,
+   "total_s": 15.844000000000051,
+   "request_id": "6ac311ee-6744-4206-af82-2346f39044a6",
+   "error": null,
+   "query": "¿Cuándo hay contrato de arrendamiento según el Código Civil de Tamaulipas?",
+   "answer": "El arrendamiento debe otorgarse por escrito [cite: MX-TAMPS-CCTAMPS-ART1719-v2026.12.07]. Su vigencia se inicia, salvo convenio en contrario, con la entrega del bien [cite: MX-TAMPS-CCTAMPS-ART1719-v2026.12.07].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-TAMPS-CCTAMPS-ART1719-v2026.12.07": [
+     "ARTÍCULO 1719.- El arrendamiento debe otorgarse por escrito y su vigencia se inicia, salvo convenio en contrario, con la entrega del bien."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-011",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SIN-CFAMSIN-ART43-v2026.09.04r021126",
+    "MX-SIN-CFAMSIN-ART57-v2026.09.04r021126",
+    "MX-SIN-CFAMSIN-ART312-v2026.09.04r021126",
+    "MX-SIN-CFAMSIN-ART48-v2026.09.04r021126",
+    "MX-SIN-CFAMSIN-ART1119-v2026.09.04r021126"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SIN-CFAMSIN-ART43-v2026.09.04r021126"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.438000000000102,
+   "total_s": 18.5,
+   "request_id": "0c90de7c-99ac-4699-ad14-b287c1162e93",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Sinaloa?",
+   "answer": "La edad mínima para contraer matrimonio es la de dieciocho años, de conformidad con la ley estatal [cite: MX-SIN-CFAMSIN-ART43-v2026.09.04r021126].",
+   "char_precision": 0.07006645478185496,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SIN-CFAMSIN-ART43-v2026.09.04r021126": [
+     "Artículo 43. La edad mínima para contraer matrimonio es la de dieciocho años, de conformidad Estado. (Ref. Según Decreto No. 613 de 26 de julio de 2016, publicado en el Periódico Oficial \"El Estado de Sinaloa\" No. 101 de 19 de agosto de 2016).\n\nvoluntaria y jurídica de dos personas, con igualdad de derechos, deberes y obligaciones, en la Extraordinaria de fecha 29 de junio de 2021). Cualquier condición contraria a estos fines, establecida por los cónyuges, se tendrá por no puesta."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-012",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COAH-CFAMCOAH-ART141-v2024.01.30",
+    "MX-COAH-CPCCOAH-ART1200-FRACVII-P5-v2019.10.18r021757",
+    "MX-COAH-CFAMCOAH-ART343-v2024.01.30",
+    "MX-COAH-CFAMCOAH-ART143-v2024.01.30",
+    "MX-COAH-CPFCOAH-ART185-v2019.10.18"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COAH-CFAMCOAH-ART141-v2024.01.30"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.266000000000076,
+   "total_s": 38.1880000000001,
+   "request_id": "b5ebd3a9-4d9c-4c38-8bea-c0f092871505",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Coahuila?",
+   "answer": "La edad mínima para contraer matrimonio es de dieciocho años de edad [cite: MX-COAH-CFAMCOAH-ART141-v2024.01.30]. El matrimonio de una persona menor de esa edad produce la nulidad de pleno derecho [cite: MX-COAH-CFAMCOAH-ART141-v2024.01.30].",
+   "char_precision": 0.024411382348692764,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COAH-CFAMCOAH-ART141-v2024.01.30": [
+     "Artículo 141. La edad mínima para contraer matrimonio será de dieciocho años de edad. El matrimonio de una persona menor de esa edad produce la nulidad de pleno derecho."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-013",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144",
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144",
+    "MX-SON-CFAMSON-ART111-v2026.01.26r021144",
+    "MX-SON-CPSON-ART230-v2026.11.25r022333",
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144",
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144",
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.1720000000000255,
+   "total_s": 23.483999999999924,
+   "request_id": "649a5ae0-ed28-4a7b-a8ce-c4920250c858",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Sonora?",
+   "answer": "Para contraer matrimonio se requiere haber cumplido dieciocho años [cite: MX-SON-CFAMSON-ART15-v2026.01.26r021144]. La edad para contraer matrimonio se aumentó a dieciocho años en ambos contrayentes [cite: MX-SON-CFAMSON-PARR16-v2026.01.26r021144].\n\nLa edad menor a dieciocho años en la mujer y en el varón constituye un impedimento para celebrar el contrato de matrimonio [cite: MX-SON-CFAMSON-ART22-v2026.01.26r021144]. No obstante, se regula la dispensa judicial de la edad por causas graves y justificadas cuando se trate de una mujer menor de catorce años o de un varón menor de dieciséis [cite: MX-SON-CFAMSON-PARR16-v2026.01.26r021144].",
+   "char_precision": 0.02359452374016895,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144": [
+     "Artículo 15.- Para contraer matrimonio se requiere haber cumplido dieciocho años."
+    ],
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144": [
+     "Atendiendo a los criterios de la Convención de Naciones Unidas sobre el \"Consentimiento para el Matrimonio, edad mínima para contraerlo y su registro\", de la que México es parte, se aumentó la edad para contraer matrimonio a dieciocho años en ambos contrayentes, porque ya no es la capacidad reproductiva la única exigencia para formar una familia, aunque se regula la dispensa judicial de la edad, por causas graves y justificadas, cuando se trate de una mujer menor de catorce años o de un varón menor de dieciséis."
+    ],
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144": [
+     "Artículo 22.- Son impedimentos para celebrar el contrato de matrimonio y pueden ser denunciados al Oficial del Registro Civil por cualquier persona:\n\nI.- La edad menor a dieciocho años en la mujer y en el varón.\n\nII.- Se deroga.\n\nIII.- El parentesco por consanguinidad legítima o natural, sin limitación de grado en línea recta, ascendente o descendente. En la línea colateral igual, el impedimento se extiende a los hermanos y medios hermanos;\nIV.- El parentesco por afinidad en línea recta, ascendente o descendente, sin limitación alguna, habido entre los contrayentes;\nV.- El parentesco civil existente o habido entre los contrayentes, así como entre los ascendientes y descendientes del padre o padres adoptivos;\n\nVI.- La fuerza o miedo graves. En caso de rapto, subsiste el impedimento entre el raptor y la raptada, mientras ésta no sea restituida a lugar seguro, donde libremente pueda manifestar su voluntad;\n\nVII.- La embriaguez habitual y el uso indebido y persistente de drogas; la impotencia incurable para la cópula o cualquier enfermedad incurable, que sea además contagiosa o hereditaria;\n\nVIII.- La incapacidad mental manifiesta o declarada judicialmente de alguno de los cónyuges que impida al sujeto conocer y dirigir su conducta;\n\nIX.- El matrimonio subsistente con persona distinta a aquélla con quien se pretende contraer;\n\nX.- La tutela vigente al momento de celebrar el matrimonio, entre el tutor y el pupilo menor;\n\nSi el matrimonio se celebrare en contravención de lo dispuesto en la primera parte de esta fracción, el Juez nombrará inmediatamente un tutor interino que reciba los bienes y los administre; y\n\nXI.- El atentado contra la vida de alguno de los casados para contraer matrimonio con el que quede libre.\n\nSe deroga.\n\nSe deroga."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-014",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-TIJ-BANDOTIJ-ART40-v2026.12",
+    "MX-TIJ-RJUSTTIJ-ART89-FRACI-v2026.12",
+    "MX-TIJ-BANDOTIJ-ART41-v2026.12",
+    "MX-TIJ-RJUSTTIJ-ART53-FRACI-v2026.12",
+    "MX-TIJ-BANDOTIJ-ART181-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TIJ-BANDOTIJ-ART40-v2026.12",
+    "MX-TIJ-BANDOTIJ-ART41-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 5.266000000000076,
+   "total_s": 25.40599999999995,
+   "request_id": "486f70a8-fe6b-4453-ad06-0bc41360a6bc",
+   "error": null,
+   "query": "¿Qué se considera falta o infracción según el Bando de Policía y Gobierno de Tijuana?",
+   "answer": "Constituye falta o infracción toda conducta antisocial que, sin constituir un delito, afecte la moral pública, la salud, la propiedad, la tranquilidad y la seguridad de las personas, ofenda las buenas costumbres u obstaculice la prevención del delito [cite: MX-TIJ-BANDOTIJ-ART40-v2026.12].\n\nAsimismo, se considera infracción toda acción u omisión que contravenga las disposiciones contenidas en el Bando, reglamentos, circulares y disposiciones administrativas que emita el Ayuntamiento en ejercicio de su actividad [cite: MX-TIJ-BANDOTIJ-ART41-v2026.12].\n\nTambién se considera infracción toda acción u omisión, ya sea individual o de grupo, realizada en un lugar público o privado, si sus efectos se manifiestan en la alteración o poniendo en peligro la vida, salud, libertad, seguridad, derechos, propiedades o posesiones de las personas [cite: MX-TIJ-BANDOTIJ-ART41-v2026.12].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-TIJ-BANDOTIJ-ART40-v2026.12": [
+     "ARTÍCULO 40.- Para los efectos de este Bando de Policía y Gobierno para el Municipio de Tijuana, Baja California, constituye falta o infracción toda conducta antisocial que, no constituyendo delito, afecte la moral pública, la salud, la propiedad, la tranquilidad y la seguridad de las personas, ofenda las buenas costumbres u obstaculice la prevención del delito."
+    ],
+    "MX-TIJ-BANDOTIJ-ART41-v2026.12": [
+     "ARTÍCULO 41.- Se considera infracción toda acción u omisión que contravenga las disposiciones contenidas en este Bando, reglamentos, circulares y disposiciones administrativas que emita el Ayuntamiento en ejercicio de su actividad, así como toda acción u omisión individual o de grupo, realizada en un lugar público o privado, si sus efectos se manifiestan en lugar público o privado, si sus efectos se manifiestan en la alteración o en poniendo en peligro la vida, salud, libertad, seguridad, derechos, propiedades o posesiones de las personas."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-015",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-LEON-RJUSTLEON-ART2-v2026.12",
+    "MX-LEON-RJUSTLEON-ART30-v2026.12",
+    "MX-LEON-RJUSTLEON-ART34-v2026.12",
+    "MX-LEON-RJUSTLEON-ART4-v2026.12",
+    "MX-LEON-RPOLLEON-ART162-FRACC-P1-v2026.12r182910"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-LEON-RJUSTLEON-ART2-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.219000000000051,
+   "total_s": 42.577999999999975,
+   "request_id": "e3ef93f0-cf93-47e3-b742-66995a000025",
+   "error": null,
+   "query": "¿Qué son las infracciones en materia de justicia cívica en el municipio de León?",
+   "answer": "Se entienden por infracciones en materia de justicia cívica a las faltas administrativas en materia de policía y las infracciones en materia de vialidad que, conforme al Reglamento de Policía y Vialidad del Municipio de León, Guanajuato son competencia del juzgado cívico [cite: MX-LEON-RJUSTLEON-ART2-v2026.12].",
+   "char_precision": 0.08228195282501372,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-LEON-RJUSTLEON-ART2-v2026.12": [
+     "Artículo 2. Para los efectos del presente reglamento, se entiende por:\n\nI. Infracciones en materia de justicia cívica: Las faltas administrativas en materia de policía y las infracciones en materia de vialidad que, conforme al Reglamento de Policía y Vialidad del Municipio de León, Guanajuato son competencia del juzgado cívico;\nII. Justicia cívica: Conjunto de acciones realizadas por las autoridades, a fin de preservar la cultura de la paz y legalidad;\nIII. Municipio: El Municipio de León, Guanajuato;\nIV. H. Ayuntamiento: El Honorable Ayuntamiento del Municipio de León, Guanajuato.\n\nPrincipios"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-016",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SON-CFSON-ART1-v2025.12.12r021358",
+    "MX-SON-CFSON-ART4-v2025.12.12r021358",
+    "MX-SON-CFSON-ART41TER-v2025.12.12r021358",
+    "MX-SON-CFSON-ART41DECIES-v2025.12.12r021358",
+    "MX-SON-CFSON-ART94-v2025.12.12r021358"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SON-CFSON-ART1-v2025.12.12r021358"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.704000000000178,
+   "total_s": 23.688000000000102,
+   "request_id": "a3e43190-9618-4fc6-b86b-757790325044",
+   "error": null,
+   "query": "¿Qué establece el artículo 1 del Código Fiscal del Estado de Sonora?",
+   "answer": "Las personas físicas y las morales están obligadas a contribuir para los gastos públicos conforme a las leyes fiscales respectivas [cite: MX-SON-CFSON-ART1-v2025.12.12r021358]. Sólo cuando así lo dispongan las leyes aplicables, podrá afectarse una contribución u otro ingreso a un gasto público específico u otro fin especial o específico [cite: MX-SON-CFSON-ART1-v2025.12.12r021358].\n\nEl Estado de Sonora queda obligado a pagar contribuciones únicamente cuando las leyes lo señalen expresamente [cite: MX-SON-CFSON-ART1-v2025.12.12r021358].\n\nLas personas que de conformidad con las leyes fiscales no están obligadas a pagar contribuciones, únicamente tendrán las otras obligaciones que establezcan en forma expresa las propias leyes [cite: MX-SON-CFSON-ART1-v2025.12.12r021358].",
+   "char_precision": 0.12770382695507487,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SON-CFSON-ART1-v2025.12.12r021358": [
+     "ARTÍCULO 1º. - Las personas físicas y las morales están obligadas a contribuir para los gastos públicos conforme a las leyes fiscales respectivas. Sólo cuando así lo dispongan las leyes aplicables, podrá afectarse una contribución u otro ingreso a un gasto público específico u otro fin especial o específico.\n\nEl Estado de Sonora queda obligado a pagar contribuciones únicamente cuando las leyes lo señalen expresamente.\n\nLas personas que de conformidad con las leyes fiscales no están obligadas a pagar contribuciones, únicamente tendrán las otras obligaciones que establezcan en forma expresa las propias leyes."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-017",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144",
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144",
+    "MX-SON-CPSON-ART230-v2026.11.25r022333",
+    "MX-SON-CFAMSON-ART111-v2026.01.26r021144",
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144",
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144",
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.2970000000000255,
+   "total_s": 19.172000000000025,
+   "request_id": "40f95de3-dd3a-404d-936d-a45309750f62",
+   "error": null,
+   "query": "What is the minimum age to marry in Sonora?",
+   "answer": "To contract marriage, it is required to have reached eighteen years of age [cite: MX-SON-CFAMSON-ART15-v2026.01.26r021144]. Being under eighteen years of age in both women and men is considered an impediment to celebrating the marriage contract [cite: MX-SON-CFAMSON-ART22-v2026.01.26r021144].\n\nHowever, judicial dispensation of age is regulated for serious and justified causes when it involves a woman under fourteen years of age or a male under sixteen [cite: MX-SON-CFAMSON-PARR16-v2026.01.26r021144].",
+   "char_precision": 0.02359452374016895,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SON-CFAMSON-ART15-v2026.01.26r021144": [
+     "Artículo 15.- Para contraer matrimonio se requiere haber cumplido dieciocho años."
+    ],
+    "MX-SON-CFAMSON-ART22-v2026.01.26r021144": [
+     "Artículo 22.- Son impedimentos para celebrar el contrato de matrimonio y pueden ser denunciados al Oficial del Registro Civil por cualquier persona:\n\nI.- La edad menor a dieciocho años en la mujer y en el varón.\n\nII.- Se deroga.\n\nIII.- El parentesco por consanguinidad legítima o natural, sin limitación de grado en línea recta, ascendente o descendente. En la línea colateral igual, el impedimento se extiende a los hermanos y medios hermanos;\nIV.- El parentesco por afinidad en línea recta, ascendente o descendente, sin limitación alguna, habido entre los contrayentes;\nV.- El parentesco civil existente o habido entre los contrayentes, así como entre los ascendientes y descendientes del padre o padres adoptivos;\n\nVI.- La fuerza o miedo graves. En caso de rapto, subsiste el impedimento entre el raptor y la raptada, mientras ésta no sea restituida a lugar seguro, donde libremente pueda manifestar su voluntad;\n\nVII.- La embriaguez habitual y el uso indebido y persistente de drogas; la impotencia incurable para la cópula o cualquier enfermedad incurable, que sea además contagiosa o hereditaria;\n\nVIII.- La incapacidad mental manifiesta o declarada judicialmente de alguno de los cónyuges que impida al sujeto conocer y dirigir su conducta;\n\nIX.- El matrimonio subsistente con persona distinta a aquélla con quien se pretende contraer;\n\nX.- La tutela vigente al momento de celebrar el matrimonio, entre el tutor y el pupilo menor;\n\nSi el matrimonio se celebrare en contravención de lo dispuesto en la primera parte de esta fracción, el Juez nombrará inmediatamente un tutor interino que reciba los bienes y los administre; y\n\nXI.- El atentado contra la vida de alguno de los casados para contraer matrimonio con el que quede libre.\n\nSe deroga.\n\nSe deroga."
+    ],
+    "MX-SON-CFAMSON-PARR16-v2026.01.26r021144": [
+     "Atendiendo a los criterios de la Convención de Naciones Unidas sobre el \"Consentimiento para el Matrimonio, edad mínima para contraerlo y su registro\", de la que México es parte, se aumentó la edad para contraer matrimonio a dieciocho años en ambos contrayentes, porque ya no es la capacidad reproductiva la única exigencia para formar una familia, aunque se regula la dispensa judicial de la edad, por causas graves y justificadas, cuando se trate de una mujer menor de catorce años o de un varón menor de dieciséis."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge2-018",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-TIJ-BANDOTIJ-ART167-FRACI-v2026.12",
+    "MX-TIJ-REDIFTIJ-ART120-FRACI-v2026.12",
+    "MX-TIJ-REDIFTIJ-ART92-v2026.12",
+    "MX-TIJ-BANDOTIJ-ART64-v2026.12",
+    "MX-TIJ-REDIFTIJ-ART146-v2026.12"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-TIJ-BANDOTIJ-ART167-FRACI-v2026.12"
+   ],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.530999999999949,
+   "total_s": 17.389999999999873,
+   "request_id": "b2fee264-5f73-486c-8260-83ff8ae4c9f3",
+   "error": null,
+   "query": "¿Cuál es el límite de velocidad para vehículos en las calles de Tijuana?",
+   "answer": "La velocidad máxima permitida en las calles donde se encuentre ubicada una escuela será de 30 kilómetros por hora [cite: MX-TIJ-BANDOTIJ-ART167-FRACI-v2026.12].",
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {
+    "MX-TIJ-BANDOTIJ-ART167-FRACI-v2026.12": [
+     "I.- En cuanto al estado del vehículo:\n\na. Mantener el silenciador en buenas condiciones, prohibiéndose el uso de válvulas de escape que permitan la emisión de sonido sobre 70 decibeles.\nb. Mantener los vehículos en buen estado mecánico a fin de que las emanaciones no contaminen el aire.\n3. II.- En cuanto al uso del vehículo.\na. No estacionarse, cualquiera que sea la hora, en lugares donde se impida la realización del aseo de las calles. En tal caso, será retirado el vehículo a un estacionamiento a costa del propietario o poseedor.\n\nb. La velocidad máxima permitida en las calles donde se encuentre ubicada una escuela será de 30 kilómetros por hora.\nc. Usar claxon solamente en caso estrictamente necesario.\nd. No asear el vehículo en la vía pública.",
+     "ARTÍCULO 167.- Los vecinos y habitantes del municipio, propietarios o poseedores de vehículos de propulsión mecánica o motriz, sin perjuicio de las disposiciones de tránsito estatales y municipales, deberán cumplir con lo siguiente.\n\nI.- En cuanto al estado del vehículo:\n\na. Mantener el silenciador en buenas condiciones, prohibiéndose el uso de válvulas de escape que permitan la emisión de sonido sobre 70 decibeles.\nb. Mantener los vehículos en buen estado mecánico a fin de que las emanaciones no contaminen el aire.\n3. II.- En cuanto al uso del vehículo.\na. No estacionarse, cualquiera que sea la hora, en lugares donde se impida la realización del aseo de las calles. En tal caso, será retirado el vehículo a un estacionamiento a costa del propietario o poseedor.\n\nb. La velocidad máxima permitida en las calles donde se encuentre ubicada una escuela será de 30 kilómetros por hora.\nc. Usar claxon solamente en caso estrictamente necesario.\nd. No asear el vehículo en la vía pública."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 400.5
+}

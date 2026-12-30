@@ -1,0 +1,1394 @@
+{
+ "run_id": "golden-20261222T014807Z-adr122-full-golden_mx_states4_v1",
+ "ts": "20261222T014807Z",
+ "tag": "adr122-full-golden_mx_states4_v1",
+ "commit": "70ff5d5",
+ "dirty": true,
+ "suite": "golden_mx_states4_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.6,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": true,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 19,
+ "n_by_category": {
+  "refusal_required": 1,
+  "jurisdiction_isolation": 16,
+  "exact_identifier": 1,
+  "cross_lingual": 1
+ },
+ "summary": {
+  "overall": {
+   "n": 19,
+   "recall_at_k": 1.0,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 0.0,
+   "false_refusal": 0.0,
+   "citation_precision": 1.0,
+   "gold_citation": 1.0,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1251,
+   "char_recall_at_k": 1.0,
+   "errors": 0
+  },
+  "by_category": {
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0722,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 16,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.134,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 0.0,
+    "false_refusal": null,
+    "citation_precision": 1.0,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0353,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 18,
+    "n": 18,
+    "rate": 1.0,
+    "lower": 0.8147,
+    "upper": 1.0
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1765
+   },
+   "distractor_rate": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1765
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "false_refusal": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1853
+   },
+   "citation_precision": {
+    "k": 33,
+    "n": 33,
+    "rate": 1.0,
+    "lower": 0.8942,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 18,
+    "n": 18,
+    "rate": 1.0,
+    "lower": 0.8147,
+    "upper": 1.0
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1765
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.1765
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0,
+     "lower": 0.7941,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 16,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2059
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 16,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2059
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 16,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2059
+    },
+    "citation_precision": {
+     "k": 26,
+     "n": 26,
+     "rate": 1.0,
+     "lower": 0.8677,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 16,
+     "n": 16,
+     "rate": 1.0,
+     "lower": 0.7941,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 16,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2059
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 16,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.2059
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "false_refusal": null,
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 19,
+  "latency": {
+   "retrieval_p50": 4.64,
+   "retrieval_p95": 5.34,
+   "total_p50": 17.83,
+   "total_p95": 35.14
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge3-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-DGO-CPDGO-ART135-v2026.06.07r022034",
+    "MX-DGO-CPDGO-ART138-v2026.06.07r022034",
+    "MX-DGO-CPDGO-ART136-v2026.06.07r022034",
+    "MX-DGO-CPDGO-ART151-v2026.06.07r022034",
+    "MX-DGO-CPDGO-ART133-v2026.06.07r022034"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-DGO-CPDGO-ART135-v2026.06.07r022034"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.719000000000051,
+   "total_s": 16.985000000000127,
+   "request_id": "e03fabd7-3272-4155-8faa-565f53d9598c",
+   "error": null,
+   "query": "¿Qué pena corresponde en Durango a quien prive de la vida a otra persona?",
+   "answer": "A quien prive de la vida a otra persona se le impondrá una pena de doce a veinte años de prisión y una multa de ochocientas sesenta a mil cuatrocientas cuarenta veces la Unidad de Medida y Actualización [cite: MX-DGO-CPDGO-ART135-v2026.06.07r022034].",
+   "char_precision": 0.10717131474103586,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-DGO-CPDGO-ART135-v2026.06.07r022034": [
+     "ARTÍCULO 135.\n\nA quien prive de la vida a otra persona, se le impondrá de doce a veinte años de prisión y multa de ochocientas sesenta a mil cuatrocientas cuarenta veces la Unidad de Medida y Actualización. ARTICULO REFORMADO POR DEC. 59, P.O. 19 DE 5 DE MARZO DE 2017."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QROO-CPQROO-ART86-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART88-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART87-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART90-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART107BIS-v2026.10.14r022318"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-QROO-CPQROO-ART86-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART87-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART90-v2026.10.14r022318",
+    "MX-QROO-CPQROO-ART88-v2026.10.14r022318"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.5779999999999745,
+   "total_s": 34.84299999999985,
+   "request_id": "7d507f71-ec57-42dc-bcf7-133c24fe2aa6",
+   "error": null,
+   "query": "¿Qué pena tiene en Quintana Roo quien prive de la vida a otro?",
+   "answer": "Al que prive de la vida a otro se le impondrá de diez a veinticinco años de prisión y de setecientos cincuenta a mil quinientos días multa [cite: MX-QROO-CPQROO-ART86-v2026.10.14r022318]. Además de la sanción, el sujeto activo perderá todos los derechos con relación a la víctima, incluido los de carácter sucesorio [cite: MX-QROO-CPQROO-ART86-v2026.10.14r022318]. También perderá los derechos con relación a las hijas e hijos de la víctima, incluyendo la pérdida de la patria potestad, tutela, guarda y custodia, régimen de visitas y convivencias, aunque subsistirá la obligación de ministrar alimentos [cite: MX-QROO-CPQROO-ART86-v2026.10.14r022318].\n\nExisten agravantes o modalidades específicas según las circunstancias:\n* Si es en riña y el sujeto tiene el carácter de provocador, la pena es de ocho a quince años de prisión y de setecientos a mil días multa [cite: MX-QROO-CPQROO-ART87-v2026.10.14r022318].\n* Si es en riña y se trata del provocado, la pena es de cinco a diez años de prisión y de quinientos a setecientos cincuenta días multa [cite: MX-QROO-CPQROO-ART87-v2026.10.14r022318].\n* Si se actúa en estado de emoción violenta por una ofensa grave a los sentimientos afectivos o al honor (bajo circunstancias excusables), la pena es de dos a ocho años de prisión [cite: MX-QROO-CPQROO-ART90-v2026.10.14r022318].\n* Si es por móviles de piedad mediante súplicas notorias y reiteradas de la víctima ante la inutilidad de auxilio, se impondrá la misma pena de dos a ocho años de prisión [cite: MX-QROO-CPQROO-ART90-v2026.10.14r022318].\n* Si es doloso contra ascendiente, descendiente en línea recta, cónyuge, concubino/a, hermano/a, adoptante, adoptado/a o con conocimiento del parentesco, la pena es de veinte a cuarenta años de prisión y de mil doscientos a dos mil quinientos días multa [cite: MX-QROO-CPQROO-ART88-v2026.10.14r022318].",
+   "char_precision": 0.24692588899966766,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-QROO-CPQROO-ART86-v2026.10.14r022318": [
+     "ARTICULO 86.- Al que prive de la vida a otro se le impondrá de diez a veinticinco años de prisión y de setecientos cincuenta a mil quinientos días multa.\n\nAdemás de la sanción anterior, el sujeto activo perderá todos los derechos con relación a la víctima, incluido los de carácter sucesorio. En su caso, también perderá todo derechos con relación a las hijas e hijos de la víctima, incluyendo la perdida de la patria potestad, tutela, guarda y custodia, régimen de visitas y convivencias, no obstante lo cual, subsistirá la obligación de ministrar alimentos, en los términos que corresponda, garantizando el interés superior de la niñez en términos de la Ley de la materia.\n\nPárrafo adicionado POE 09-10-2024 Artículo reformado POE 30-06-2010"
+    ],
+    "MX-QROO-CPQROO-ART87-v2026.10.14r022318": [
+     "ARTICULO 87.- Al que prive de la vida a otro en riña se le impondrá de ocho a quince años de prisión y de setecientos a mil días multa, si tiene el carácter de provocador y de cinco a diez años de prisión y de quinientos a setecientos cincuenta días multa si se trata del provocado.\n\nArtículo reformado POE 30-06-2010"
+    ],
+    "MX-QROO-CPQROO-ART90-v2026.10.14r022318": [
+     "ARTICULO 90.- Al que prive de la vida a otro, encontrándose en estado de emoción violenta, motivado por alguna ofensa grave a sus sentimientos afectivos o al honor de sus padres, hijos, cónyuge o al suyo propio que las circunstancias hicieren excusables, se le impondrá de dos a ocho años de prisión.\n\nNo podrá alegarse estado de emoción violenta, cuando se cometa contra el cónyuge, la cónyuge, la concubina, el concubinario o la persona con la que tenga o haya tenido alguna relación de hecho.\n\nPárrafo adicionado POE 30-11-2010\n\nLa misma pena se impondrá:\n\nI.- Al que prive de la vida a otro por móviles de piedad mediante súplicas notorias y reiteradas de la víctima, ante la inutilidad de todo auxilio para salvar su vida.\n\nII.- DEROGADO."
+    ],
+    "MX-QROO-CPQROO-ART88-v2026.10.14r022318": [
+     "ARTICULO 88.- Al que dolosamente prive de la vida a cualquier ascendiente o descendiente en línea recta, cónyuge, concubino o concubina, hermano o hermana, adoptante, adoptado u adoptada con conocimiento de ese parentesco o relación se le impondrá de veinte a cuarenta años de prisión y de mil doscientos a dos mil quinientos días multa.\n\nPárrafo reformado POE 04-07-2017\n\nPárrafo derogado POE 06-04-2021 Artículo reformado POE 30-06-2010"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COL-CPCOL-ART120-v2026.10.10r022002",
+    "MX-COL-CPCOL-ART121-v2026.10.10r022002",
+    "MX-COL-CPCOL-ART122-FRACI-v2026.10.10r022002",
+    "MX-COL-CPCOL-ART137-v2026.10.10r022002",
+    "MX-COL-CPCOL-ART134-v2026.10.10r022002"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COL-CPCOL-ART120-v2026.10.10r022002"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.719000000000051,
+   "total_s": 19.25,
+   "request_id": "60443b16-d810-4ec0-bb62-6882105bf6ad",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Colima el delito de homicidio?",
+   "answer": "Comete el delito de homicidio el que priva de la vida a otro [cite: MX-COL-CPCOL-ART120-v2026.10.10r022002].",
+   "char_precision": 0.019980970504281638,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COL-CPCOL-ART120-v2026.10.10r022002": [
+     "ARTÍCULO 120. Comete el delito de homicidio el que priva de la vida a otro. (DECRETO 133, SUPL. 3, P.O. 73, 22 NOVIEMBRE 2016)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CAMP-CPCAMP-ART131-v2026.10.06r021634",
+    "MX-CAMP-CPCAMP-ART134-v2026.10.06r021634",
+    "MX-CAMP-CPCAMP-ART145-v2026.10.06r021634",
+    "MX-CAMP-CPCAMP-ART148-v2026.10.06r021634",
+    "MX-CAMP-CPCAMP-ART147-v2026.10.06r021634"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CAMP-CPCAMP-ART131-v2026.10.06r021634"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.266000000000076,
+   "total_s": 18.063000000000102,
+   "request_id": "13221a68-35ed-4e77-9cb9-b3cffc602412",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Campeche el delito de homicidio?",
+   "answer": "Comete el delito de homicidio quien prive de la vida a otra persona [cite: MX-CAMP-CPCAMP-ART131-v2026.10.06r021634]. Se entenderá como pérdida de la vida lo dispuesto por la Ley General de Salud [cite: MX-CAMP-CPCAMP-ART131-v2026.10.06r021634].",
+   "char_precision": 0.11314536799707067,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CAMP-CPCAMP-ART131-v2026.10.06r021634": [
+     "ARTÍCULO 131.- Comete el delito de homicidio quien prive de la vida a otra persona. Se entenderá como pérdida de la vida lo dispuesto por la Ley General de Salud. Al responsable de homicidio doloso que no tenga señalada una sanción específica en este Capítulo se le impondrán de diez a veinte años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GRO-CPGRO-ART130-v2026.10.23r022142",
+    "MX-GRO-CPGRO-ART132-v2026.10.23r022142",
+    "MX-GRO-CPGRO-ART133-v2026.10.23r022142",
+    "MX-GRO-CPGRO-ART134-v2026.10.23r022142",
+    "MX-GRO-CPGRO-ART217-v2026.10.23r022142"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GRO-CPGRO-ART130-v2026.10.23r022142"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.641000000000076,
+   "total_s": 19.71900000000005,
+   "request_id": "a5bf8cfa-ae4f-41ff-9d1a-e63afec4fdc1",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio simple en Guerrero?",
+   "answer": "A quien prive de la vida a otra persona, se le impondrán de ocho a veinte años de prisión [cite: MX-GRO-CPGRO-ART130-v2026.10.23r022142].",
+   "char_precision": 0.07937540663630449,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GRO-CPGRO-ART130-v2026.10.23r022142": [
+     "Artículo 130. Homicidio simple\n\nA quien prive de la vida a otra persona, se le impondrán de ocho a veinte años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-006",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-PUE-CPPUE-ART316-v2026.07.28r182721",
+    "MX-PUE-CPPUE-ART84-v2026.07.28r182721",
+    "MX-PUE-CPPUE-ART85BIS-v2026.07.28r182721",
+    "MX-PUE-CPPUE-ART86-v2026.07.28r182721",
+    "MX-PUE-CPPUE-ART331-v2026.07.28r182721"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-PUE-CPPUE-ART316-v2026.07.28r182721"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.061999999999898,
+   "total_s": 15.436999999999898,
+   "request_id": "5bd37132-bd44-401f-83d1-2b59a7b4b383",
+   "error": null,
+   "query": "¿Qué pena corresponde en Puebla al homicidio simple intencional?",
+   "answer": "Al responsable de cualquier homicidio simple intencional y que no tenga señalada una sanción especial en el Código Penal, se le impondrán de trece a veinte años de prisión [cite: MX-PUE-CPPUE-ART316-v2026.07.28r182721].",
+   "char_precision": 0.08625592417061612,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-PUE-CPPUE-ART316-v2026.07.28r182721": [
+     "Artículo 316\n\nAl responsable de cualquier homicidio simple intencional y que no tenga señalada una sanción especial en este Código, se le impondrán de trece a veinte años de prisión."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-007",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-DGO-CCDGO-ART2279-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART2280-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART2287-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART2281-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART569-v2026.11.15r123254"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-DGO-CCDGO-ART2279-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART2280-v2026.11.15r123254"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.063000000000102,
+   "total_s": 16.59400000000005,
+   "request_id": "bf3184ba-f872-4035-88b1-867870d0dbe3",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Durango?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente una, a conceder el uso o goce temporal de una cosa, y la otra a pagar por ese uso o goce un precio cierto [cite: MX-DGO-CCDGO-ART2279-v2026.11.15r123254]. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada [cite: MX-DGO-CCDGO-ART2280-v2026.11.15r123254].",
+   "char_precision": 0.38134810710988,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-DGO-CCDGO-ART2279-v2026.11.15r123254": [
+     "ARTÍCULO 2279. Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente una, a conceder el uso o goce temporal de una cosa, y la otra a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio y de veinte para las finas (sic) destinadas al ejercicio de una industria."
+    ],
+    "MX-DGO-CCDGO-ART2280-v2026.11.15r123254": [
+     "ARTÍCULO 2280. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-008",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-QROO-CCQROO-ART2676-v2026.10.14r020157",
+    "MX-QROO-CCQROO-ART2682-v2026.10.14r020157",
+    "MX-QROO-CCQROO-ART2684-v2026.10.14r020157",
+    "MX-QROO-CCQROO-ART2719-v2026.10.14r020157",
+    "MX-QROO-CCQROO-ART2679-v2026.10.14r020157"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-QROO-CCQROO-ART2676-v2026.10.14r020157",
+    "MX-QROO-CCQROO-ART2682-v2026.10.14r020157"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.233999999999924,
+   "total_s": 17.71900000000005,
+   "request_id": "92bcebb5-5f5b-4b89-b8c9-5d3dd4693c22",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Quintana Roo?",
+   "answer": "El arrendamiento es el contrato por el cual una persona concede temporalmente a otra el uso y en ocasiones también el goce de un bien, a cambio de un precio cierto, en dinero o en especie, que el arrendatario pagará al arrendador periódicamente y mientras dura ese uso o ese goce [cite: MX-QROO-CCQROO-ART2676-v2026.10.14r020157]. El arrendamiento debe otorgarse por escrito y su vigencia se inicia, salvo convenio en contrario, con la entrega del bien [cite: MX-QROO-CCQROO-ART2682-v2026.10.14r020157].",
+   "char_precision": 0.31408227848101267,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-QROO-CCQROO-ART2676-v2026.10.14r020157": [
+     "Artículo 2676.- El arrendamiento es el contrato por el cual una persona concede temporalmente a otra el uso y en ocasiones también el goce de un bien, a cambio de un precio cierto, en dinero o en especie, que el arrendatario pagará al arrendador periódicamente y mientras dura ese uso o ese goce.\n\nEl arrendamiento de bienes muebles no puede exceder de cinco años; de diez el de fincas destinadas a habitación o a fines agrícolas o ganaderos; de quince el de fincas destinadas al comercio o a despachos, oficinas o consultorios de profesionales, y de veinte el de inmuebles destinados al ejercicio de una industria.\n\nTodos estos plazos pueden ser renovados por períodos que en ningún caso excedan, en cada renovación, de los límites fijados a cada uno de los mencionados tipos de arrendamiento."
+    ],
+    "MX-QROO-CCQROO-ART2682-v2026.10.14r020157": [
+     "Artículo 2682.- El arrendamiento debe otorgarse por escrito y su vigencia se inicia, salvo convenio en contrario, con la entrega del bien."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-009",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COL-CCCOL-ART2296-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART2298-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART2290-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART2296BIS-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.8279999999999745,
+   "total_s": 17.702999999999975,
+   "request_id": "f7d7a5f9-41ed-4ecf-b841-b8f820486972",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Colima?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-COL-CCCOL-ART2288-v2025.05.17r181123].",
+   "char_precision": 0.09406055003466605,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123": [
+     "ART. 2288.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio y de veinte para las fincas destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-010",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-CAMP-CCCAMP-ART2305-v2026.12.08r090408",
+    "MX-CAMP-CCCAMP-ART2297-v2026.12.08r090408",
+    "MX-CAMP-CCCAMP-ART2298-v2026.12.08r090408",
+    "MX-CAMP-CFCAMP-ART12-v2025.12.29",
+    "MX-CAMP-CCCAMP-ART2307-v2026.12.08r090408"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-CAMP-CCCAMP-ART2297-v2026.12.08r090408",
+    "MX-CAMP-CCCAMP-ART2298-v2026.12.08r090408"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.094000000000051,
+   "total_s": 16.90599999999995,
+   "request_id": "a4557d31-ad91-41cf-b41c-78b00f825887",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Campeche?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-CAMP-CCCAMP-ART2297-v2026.12.08r090408]. La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada [cite: MX-CAMP-CCCAMP-ART2298-v2026.12.08r090408].",
+   "char_precision": 0.08963963963963964,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-CAMP-CCCAMP-ART2297-v2026.12.08r090408": [
+     "Art. 2297.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto."
+    ],
+    "MX-CAMP-CCCAMP-ART2298-v2026.12.08r090408": [
+     "Art. 2298.- La renta o precio del arrendamiento puede consistir en una suma de dinero o en cualquiera otra cosa equivalente, con tal que sea cierta y determinada."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-011",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GRO-CCGRO-ART2328-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART2331-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART2388-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART2330-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART2329-v2026.04.07r015639"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GRO-CCGRO-ART2328-v2026.04.07r015639"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.063000000000102,
+   "total_s": 15.030999999999949,
+   "request_id": "22d44543-2999-47ca-9326-6e0abfa8fb74",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Guerrero?",
+   "answer": "El arrendamiento es el contrato por el cual una persona, denominada arrendador, concede a otra, llamada arrendatario, el uso o goce temporal de un bien a cambio de un precio cierto [cite: MX-GRO-CCGRO-ART2328-v2026.04.07r015639].",
+   "char_precision": 0.09491525423728814,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GRO-CCGRO-ART2328-v2026.04.07r015639": [
+     "Artículo 2328.- El arrendamiento será el contrato por el cual una persona, llamada arrendador, conceda a otra, llamada arrendatario, el uso o goce temporal de un bien a cambio de un precio cierto."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-012",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-PUE-CCPUE-ART2261-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART2271-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART2264-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART2270-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART2289-v2026.07.28r020037"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-PUE-CCPUE-ART2261-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART2289-v2026.07.28r020037"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.625,
+   "total_s": 17.84400000000005,
+   "request_id": "eaee2c47-4f28-4b6b-9308-9355878ea66d",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Puebla?",
+   "answer": "El arrendamiento es el contrato por el cual una persona, denominada arrendador, concede a otra, llamada arrendatario, el uso o goce de un bien por un tiempo determinado mediante un precio cierto [cite: MX-PUE-CCPUE-ART2261-v2026.07.28r020037]. Este contrato otorga al arrendatario un derecho personal de usar y gozar del bien arrendado [cite: MX-PUE-CCPUE-ART2289-v2026.07.28r020037].",
+   "char_precision": 0.20992761116856257,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-PUE-CCPUE-ART2261-v2026.07.28r020037": [
+     "Artículo 2261\n\nArrendamiento es el contrato por el cual una persona, llamada arrendador, concede a la otra llamada arrendatario, el uso o goce de un bien por tiempo determinado mediante un precio cierto."
+    ],
+    "MX-PUE-CCPUE-ART2289-v2026.07.28r020037": [
+     "Artículo 2289\n\nEl contrato de arrendamiento otorga al arrendatario un derecho personal de usar y gozar del bien arrendado."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-013",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COL-CCCOL-ART148-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART156-v2025.05.17r181123",
+    "MX-COL-CCCOL-LPRIMERO-TQUINTO-CII-PARR1-v2025.05.17r181123",
+    "MX-COL-CPCCOL-ART428TER1-v2021.07.17r182523",
+    "MX-COL-CCCOL-ART97-v2025.05.17r181123"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COL-CCCOL-ART148-v2025.05.17r181123"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.1720000000000255,
+   "total_s": 18.016000000000076,
+   "request_id": "3ff9280a-47c0-4990-ab22-c52fa60ca98f",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Colima?",
+   "answer": "Para contraer matrimonio, cada uno de los contratantes necesita haber cumplido dieciocho años [cite: MX-COL-CCCOL-ART148-v2025.05.17r181123]. Por ningún motivo podrá dispensarse este requisito [cite: MX-COL-CCCOL-ART148-v2025.05.17r181123].",
+   "char_precision": 0.042184154175588864,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COL-CCCOL-ART148-v2025.05.17r181123": [
+     "ART. 148.- Para contraer matrimonio, cada uno de los contratantes necesitan haber cumplido dieciocho años, por ningún motivo podrá dispensarse este requisito.\n\nCódigo Civil para el Estado de Colima"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-014",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-GRO-CCGRO-ART412-v2026.04.07r015639",
+    "MX-GRO-CCGRO-LSEGUNDO-PARR7-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART417-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART35-v2026.04.07r015639",
+    "MX-GRO-CCGRO-ART486-v2026.04.07r015639"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-GRO-CCGRO-ART412-v2026.04.07r015639",
+    "MX-GRO-CCGRO-LSEGUNDO-PARR7-v2026.04.07r015639"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.0779999999999745,
+   "total_s": 17.827999999999975,
+   "request_id": "7e947e2c-6589-48bf-923e-b12fa3239eeb",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Guerrero?",
+   "answer": "Podrán contraer matrimonio dos personas que hayan cumplido dieciocho años de edad [cite: MX-GRO-CCGRO-ART412-v2026.04.07r015639]. Se mantienen los dieciocho años cumplidos como edad mínima para contraer nupcias, permitiéndose una dispensa de edad sólo en casos de gravedad [cite: MX-GRO-CCGRO-LSEGUNDO-PARR7-v2026.04.07r015639].",
+   "char_precision": 0.05311857436600411,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-GRO-CCGRO-ART412-v2026.04.07r015639": [
+     "Artículo 412.- Podrán contraer matrimonio dos personas, que hayan cumplido dieciocho años edad.\n\n(DEROGADO, P.O. No. 37 DE FECHA MARTES 09 DE MAYO DE 2017)"
+    ],
+    "MX-GRO-CCGRO-LSEGUNDO-PARR7-v2026.04.07r015639": [
+     "Se hace explícito que para contraer nupcias es más importante la aptitud psíquica, frente al compromiso de vida que esa relación implica, que la capacidad fisiológica para engendrar; por eso se mantienen los dieciocho años cumplidos como edad mínima para contraer nupcias, permitiéndose una dispensa de edad sólo en casos de gravedad."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-015",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-PUE-CCPUE-ART300-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART299-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART579-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART39-v2026.07.28r020037",
+    "MX-PUE-CCPUE-TRANS6-SEGUNDO-v2026.07.28r020037"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-PUE-CCPUE-ART300-v2026.07.28r020037",
+    "MX-PUE-CCPUE-ART39-v2026.07.28r020037"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.733999999999924,
+   "total_s": 17.702999999999975,
+   "request_id": "2392eb30-2211-48d2-bf75-a0a0492ecf84",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Puebla?",
+   "answer": "No pueden contraer matrimonio las personas antes de cumplir dieciocho años de edad [cite: MX-PUE-CCPUE-ART300-v2026.07.28r020037]. La mayor edad comienza a los dieciocho años cumplidos [cite: MX-PUE-CCPUE-ART39-v2026.07.28r020037].",
+   "char_precision": 0.02982349360925137,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-PUE-CCPUE-ART300-v2026.07.28r020037": [
+     "Artículo 300\n\nNo pueden contraer matrimonio las personas, antes de cumplir dieciocho años de edad."
+    ],
+    "MX-PUE-CCPUE-ART39-v2026.07.28r020037": [
+     "Artículo 39\n\nLa mayor edad comienza a los dieciocho años cumplidos."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-016",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART288-v2025.05.17r181123",
+    "MX-COL-CCCOL-ART10-P10-v2025.05.17r181123",
+    "MX-COL-CECOL-ART288BIS-v2026.06.27r181831",
+    "MX-COL-CCCOL-ART2298-v2025.05.17r181123"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 5.344000000000051,
+   "total_s": 48.266000000000076,
+   "request_id": "8188f25d-0484-4944-90ec-e891d0e256a2",
+   "error": null,
+   "query": "¿Qué dice el artículo 2288 del Código Civil para el Estado de Colima?",
+   "answer": "El arrendamiento ocurre cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-COL-CCCOL-ART2288-v2025.05.17r181123].\n\nRespecto a la duración, el arrendamiento tiene las siguientes limitaciones:\n* No puede exceder de diez años para las fincas destinadas a habitación [cite: MX-COL-CCCOL-ART2288-v2025.05.17r181123].\n* No puede exceder de quince años para las fincas destinadas al comercio [cite: MX-COL-CCCOL-ART2288-v2025.05.17r181123].\n* No puede exceder de veinte años para las fincas destinadas al ejercicio de una industria [cite: MX-COL-CCCOL-ART2288-v2025.05.17r181123].",
+   "char_precision": 0.07215032795603617,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-COL-CCCOL-ART2288-v2025.05.17r181123": [
+     "ART. 2288.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio y de veinte para las fincas destinadas al ejercicio de una industria."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-017",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-DGO-CONSTDGO-ART16-v2026.11.26",
+    "MX-DGO-CCDGO-ART143-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART356-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART150BIS-v2026.11.15r123254",
+    "MX-DGO-CCDGO-ART151-v2026.11.15r123254"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-DGO-CCDGO-ART143-v2026.11.15r123254"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.375,
+   "total_s": 18.014999999999873,
+   "request_id": "181ad128-4d2e-48a2-ad09-a7994b0d9a4e",
+   "error": null,
+   "query": "What is the minimum age to marry in Durango?",
+   "answer": "To contract marriage, the parties must prove they have reached 18 years of age [cite: MX-DGO-CCDGO-ART143-v2026.11.15r123254].",
+   "char_precision": 0.03532419242389031,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-DGO-CCDGO-ART143-v2026.11.15r123254": [
+     "ARTÍCULO 143. Para contraer matrimonio, los contrayentes deben acreditar haber cumplido 18 años. REFORMADO POR DEC. 81 P.O. 17 DEL 26 DE FEBRERO DE 2017"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-018",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-VER-CPVER-ART129-v2026.11.27",
+    "MX-VER-CPVER-ART130-v2026.11.27",
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART145-v2026.11.27",
+    "MX-VER-CPVER-ART132-v2026.11.27"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-VER-CPVER-ART129-v2026.11.27",
+    "MX-VER-CPVER-ART130-v2026.11.27",
+    "MX-VER-CPVER-ART131-v2026.11.27",
+    "MX-VER-CPVER-ART132-v2026.11.27",
+    "MX-VER-CPVER-ART145-v2026.11.27"
+   ],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 5.860000000000127,
+   "total_s": 35.141000000000076,
+   "request_id": "2631b2c5-594e-4b0e-a39f-884c7da3f481",
+   "error": null,
+   "query": "¿Qué pena corresponde al homicidio en Veracruz?",
+   "answer": "Las sanciones para el homicidio en el Estado de Veracruz varían según la modalidad del delito:\n\n*   Para el homicidio doloso que no tenga una sanción especial, la pena es de \"diez a veinte años de prisión y multa hasta de cien días de salario\" [cite: MX-VER-CPVER-ART129-v2026.11.27].\n*   En el caso de homicidio calificado, la sanción es de \"veinte a setenta años de prisión y multa hasta de mil días de salario\" [cite: MX-VER-CPVER-ART130-v2026.11.27].\n*   Si en el homicidio calificado se actualizan cuatro o más de las circunstancias agravantes del artículo 144, la pena será de \"treinta años a prisión vitalicia\" [cite: MX-VER-CPVER-ART130-v2026.11.27].\n*   Si intervienen dos o más sujetos y no se identifica quiénes son los homicidas, la pena es de \"diez a catorce años de prisión\" si el delito es simple [cite: MX-VER-CPVER-ART131-v2026.11.27].\n*   Si el homicidio es calificado y participan dos o más sujetos sin que se conozca la identidad de los autores, la sanción es de \"quince a treinta años de prisión y multa, en ambos casos, hasta de quinientos días de salario\" [cite: MX-VER-CPVER-ART131-v2026.11.27].\n*   A quien prive de la vida a su ascendiente o descendiente consanguíneo en línea recta, hermano, cónyuge, concubina o concubinario, adoptante o adoptado, sabiendo esa relación, se le impondrán de \"diez a setenta años de prisión y multa hasta de quinientos días de salario\" [cite: MX-VER-CPVER-ART132-v2026.11.27].\n*   Si en el homicidio contra parientes mencionados anteriormente se actualizan cuatro o más de las agravantes del artículo 144, la pena es de \"treinta años a prisión vitalicia\" [cite: MX-VER-CPVER-ART132-v2026.11.27].\n\n[análisis propio] Las penas pueden incrementarse hasta en cinco años de prisión y cien días de salario si el delito se comete en un lugar concurrido por personas ajenas que pudieran resultar heridas o muertas [cite: MX-VER-CPVER-ART145-v2026.11.27].",
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {
+    "MX-VER-CPVER-ART129-v2026.11.27": [
+     "Artículo 129.-Al responsable de homicidio doloso que no tenga señalada una sanción especial en este código se le impondrán de diez a veinte años de prisión y multa hasta de cien días de salario.\n\n(REFORMADO, G.O. 15 DE AGOSTO DE 2008)"
+    ],
+    "MX-VER-CPVER-ART130-v2026.11.27": [
+     "Artículo 130.- Al responsable de homicidio calificado se le impondrán de veinte a setenta años de prisión y multa hasta de mil días de salario; si además en la comisión del homicidio se actualizaran cuatro o más de las circunstancias agravantes señaladas en el artículo 144 de este Código, se le impondrían de treinta años a prisión vitalicia."
+    ],
+    "MX-VER-CPVER-ART131-v2026.11.27": [
+     "Artículo 131.-Cuando en la comisión de un homicidio intervengan dos o más sujetos y no constare quién o quiénes son los homicidas, a todos se les impondrán de diez a catorce años de prisión si el delito fuere simple; pero si se tratare de homicidio calificado, la sanción será de quince a treinta años de prisión y multa, en ambos casos, hasta de quinientos días de salario.\n\n(REFORMADO, G.O. 15 DE AGOSTO DE 2008)"
+    ],
+    "MX-VER-CPVER-ART132-v2026.11.27": [
+     "Artículo 132.- A quien prive de la vida a su ascendiente o descendiente consanguíneo en línea recta, hermano, cónyuge, concubina o concubinario, adoptante o adoptado, sabiendo esa relación, se le impondrán de diez a setenta años de prisión y multa hasta de quinientos días de salario; si además en la comisión del homicidio se actualizan cuatro o más de las circunstancias agravantes señaladas en el\n\nartículo 144 de este Código, se le impondrán de treinta años a prisión vitalicia."
+    ],
+    "MX-VER-CPVER-ART145-v2026.11.27": [
+     "Artículo 145.-Cuando los delitos de homicidio o lesiones se cometan en lugar concurrido por personas ajenas a los hechos y que pudieren resultar heridas o muertas, se aumentarán las sanciones correspondientes hasta en cinco años la prisión y la multa hasta en cien días de salario."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge3-019",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-SLP-CCSLP-ART2227-v2026.11.19",
+    "MX-SLP-CCSLP-ART2235-v2026.11.19",
+    "MX-SLP-CCSLP-ART2228-v2026.11.19",
+    "MX-SLP-CCSLP-ART2237-v2026.11.19",
+    "MX-SLP-CCSLP-ART2238-v2026.11.19"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-SLP-CCSLP-ART2227-v2026.11.19",
+    "MX-SLP-CCSLP-ART2235-v2026.11.19"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.6720000000000255,
+   "total_s": 16.46900000000005,
+   "request_id": "d118beec-1246-4544-822c-f839cbc4fd07",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de San Luis Potosí?",
+   "answer": "Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto [cite: MX-SLP-CCSLP-ART2227-v2026.11.19]. El arrendamiento debe otorgarse \"precisamente por escrito\", independientemente de la renta que se haya estipulado [cite: MX-SLP-CCSLP-ART2235-v2026.11.19].",
+   "char_precision": 0.18266978922716628,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-SLP-CCSLP-ART2227-v2026.11.19": [
+     "ART. 2227.- Hay arrendamiento cuando las dos partes contratantes se obligan recíprocamente, una, a conceder el uso o goce temporal de una cosa, y la otra, a pagar por ese uso o goce un precio cierto.\n\nEl arrendamiento no puede exceder de diez años para las fincas destinadas a habitación, de quince para las fincas destinadas al comercio y de veinte para las fincas destinadas al ejercicio de una industria o a la agricultura.\n\n(REFORMADO, P.O. 9 DE DICIEMBRE DE 1971)"
+    ],
+    "MX-SLP-CCSLP-ART2235-v2026.11.19": [
+     "ART. 2235.- El arrendamiento, sea cual fuere la renta estipulada, deberá otorgarse precisamente por escrito.\n\n(REFORMADO, P.O. 14 DE MAYO DE 2020)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 397.7
+}

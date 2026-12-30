@@ -413,7 +413,7 @@ def test_jurisdiction_helper_is_still_consistent(admin_engine: Engine) -> None:
 
 def test_tau_is_refused_at_boot_if_it_was_calibrated_for_another_model(tmp_path) -> None:  # type: ignore[no-untyped-def]
     """Regression: a re-pulled bge-m3 (new digest) or a different reranker kept the old tau silently."""
-    from app.main import TAU_PATH, check_tau_provenance, load_tau
+    from app.main import TAU_PATH, check_tau_provenance, load_tau, rerank_label
 
     rec = tmp_path / "retrieval.yaml"
     rec.write_text(
@@ -433,5 +433,7 @@ def test_tau_is_refused_at_boot_if_it_was_calibrated_for_another_model(tmp_path)
             check_tau_provenance(Settings(), path=rec, **{**ok, key: other})
     # an explicit tau (environment) is the operator's choice and is not compared
     check_tau_provenance(Settings(refusal_tau=0.5), path=rec, **{**ok, "reranker": "x"})
-    # the committed record names the stack the demo actually runs
-    check_tau_provenance(Settings(), path=TAU_PATH, **ok)
+    # the committed record names the stack the demo actually runs (ADR-122: breadcrumb + text)
+    live = rerank_label("bge-m3-dense-cosine", Settings())
+    assert live == "bge-m3-dense-cosine+breadcrumb"
+    check_tau_provenance(Settings(), path=TAU_PATH, **{**ok, "reranker": live})

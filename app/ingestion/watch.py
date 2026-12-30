@@ -44,7 +44,7 @@ from typing import Any
 from sqlalchemy import Connection, Engine, create_engine, text
 
 from app.db.session import PUBLIC_CORPUS_TENANT_ID, tenant_transaction
-from app.ingestion import prep_mx, word
+from app.ingestion import pdf_text, prep_mx, word
 from app.ingestion.chunker import Chunker
 from app.ingestion.corpus import BY_KEY, CORPUS, CorpusDoc
 from app.ingestion.discover import record_index, watched_sources
@@ -170,6 +170,18 @@ _REFORM_DATE_NAY = re.compile(
 )
 
 
+# Oaxaca (ADR-121): "Última reforma: Decreto número 1596, aprobado por la LXVI Legislatura del
+# Estado el 14 de julio del 2026, publicado en el Periódico Oficial número 31 Décima primera
+# sección, de fecha 1 de agosto del 2026." The date after "publicado", never the approval date.
+_REFORM_DATE_OAX = re.compile(
+    r"[ÚU]ltima\s+reforma\s*:\s*Decreto\b[^\n]{0,250}?\bpublicad[oa]\s+en\s+el\s+Peri[óo]dico"
+    r"\s+Oficial[^\n]{0,120}?\b(?:de\s+fecha|del)\s+(\d{1,2})\s+de\s+("
+    + "|".join(_MONTHS)
+    + r")\s+del?\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def published_on(text_: str) -> date | None:
     """The last reform's publication date from the header of the official text (first pages only):
     'Última reforma publicada DD-MM-YYYY' (DOF), the same with the month in words (state codes), or
@@ -191,7 +203,11 @@ def published_on(text_: str) -> date | None:
             return date(int(t.group(3)), _MONTHS[t.group(2).lower()], int(t.group(1)))
         if t:
             return date(int(t.group(6)), int(t.group(5)), int(t.group(4)))
-        b = _REFORM_DATE_TAB.search(head) or _REFORM_DATE_NAY.search(head)
+        b = (
+            _REFORM_DATE_TAB.search(head)
+            or _REFORM_DATE_NAY.search(head)
+            or _REFORM_DATE_OAX.search(head)
+        )
         if b:
             return date(int(b.group(3)), _MONTHS[b.group(2).lower()], int(b.group(1)))
     except ValueError:
@@ -350,6 +366,7 @@ class Watcher:
             url,
             etag=last.etag if last else None,
             last_modified=last.last_modified if last else None,
+            referer=d.referer,
         )
         base = Outcome(
             d.key,
@@ -528,7 +545,9 @@ class Watcher:
             return o
         kept.write_bytes(body)  # public law: the exact bytes ingested are kept, like raw/
         try:
-            if ext == "pdf":
+            if ext == "pdf" and d.reader != "docling":  # ADR-123: as the stored text was read
+                raw_text = pdf_text.text_layer(kept, d.reader.partition(":")[2])
+            elif ext == "pdf":
                 raw_text = self.parser.parse(kept).text
             elif ext in ("doc", "docx"):  # ADR-111 phase 3: read as the seeds were, by LibreOffice
                 raw_text = word.to_text(kept)
@@ -793,13 +812,13 @@ class Watcher:
 
 def check_urls(fetcher: Fetcher, out: Any, docs: tuple[CorpusDoc, ...] = CORPUS) -> int:
     bad = 0
-    targets = [(d.key, d.source_url) for d in docs]
-    targets += [(f"index:{s.index_id}", s.url) for s in INDEXES.values()]
-    for key, url in targets:
+    targets = [(d.key, d.source_url, d.referer) for d in docs]
+    targets += [(f"index:{s.index_id}", s.url, None) for s in INDEXES.values()]
+    for key, url, referer in targets:
         if url is None:
             out.write(f"{key:26} (no official URL: inbox only)\n")
             continue
-        r = fetcher.get(url, method="HEAD")
+        r = fetcher.get(url, method="HEAD", referer=referer)
         ok = 200 <= r.status < 400
         bad += not ok
         out.write(f"{key:26} {r.status or '-':>4} {r.error or ''} {url}\n")

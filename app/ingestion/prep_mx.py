@@ -16,6 +16,7 @@
     uv run python -I scripts/corpus/prep_mx_state_text.py veracruz <in.txt> <out.txt>
     uv run python -I scripts/corpus/prep_mx_state_text.py glued-articles <in.txt> <out.txt>
     uv run python -I scripts/corpus/prep_mx_state_text.py michoacan <in.txt> <out.txt>
+    uv run python -I scripts/corpus/prep_mx_state_text.py oaxaca <in.txt> <out.txt>
 
 Each rule is specific to how one official source prints its text, is listed in
 data/corpus/MANIFEST.md next to the file it applies to, and only ever removes front matter or
@@ -803,6 +804,70 @@ def michoacan(lines: list[str]) -> tuple[list[str], int]:
     return out, changed
 
 
+# oaxaca (ADR-121): the Congress of Oaxaca, read from the PDF's text layer in its own mode
+# (scripts/corpus/pdf_text_layer.py --source oaxaca, which drops the page header). Transitorios
+# headings come as "ARTICULOS TRANSITORIOS", "TRANSITORIOS:" or "T R A N S I T O R I O S"; after the
+# editor's note ("N. DE E. A CONTINUACION SE TRANSCRIBEN LOS ARTICULOS TRANSITORIOS ...") each
+# decree starts at its "P.O. 31 DE DICIEMBRE DE 1949." line and only some print a heading of their
+# own, after that line: the block opens at the date line and the decree's own heading, when it
+# follows before any item, is not repeated. A few repealed headings lose their period ("Artículo
+# 280 Se deroga.", "Artículo 270 Derogado.") and one numeral is printed as a letter
+# ("Artículo l°.-").
+_OAX_TRANS = re.compile(
+    r"^\s*(?:ART[ÍI]CULOS\s+TRANSITORIOS|TRANSITORIOS?|T R A N S I T O R I O(?: S)?)\s*:?\s*$"
+)
+_OAX_EDITOR = re.compile(
+    r"^N\.\s?DE\s?E\.\s+A\s+CONTINUACI[ÓO]N,?\s+SE\s+TRANSCRIBEN\s+(?:[ÚU]NICAMENTE\s+)?LOS\s+"
+    r"ART[ÍI]CULOS\s+TRANSITORIOS",
+    re.IGNORECASE,
+)
+_OAX_DECREE_DATE = re.compile(
+    r"^P\.\s?O\.\s+(?:EXTRA\s+)?(?:DEL?\s+)?\d{1,2}\s+(?:DE\s+)?[A-ZÁÉÍÓÚ]+\s+DE(?:L)?\s+\d{4}\.?\s*$",
+    re.IGNORECASE,
+)
+_OAX_ITEM = re.compile(
+    r"^(?:(?:ART[ÍI]CULO|Art[íi]culo)\s+)?(?:[ÚU]NICO|PRIMERO|[ÚU]nico|Primero|\d)", re.IGNORECASE
+)
+_OAX_REPEALED = re.compile(r"^(Art[íi]culo \d+)(?= (?:Se deroga|Derogado)\.?\s*$)")
+# "CAPITULO I De las acciones Artículo l°.- El ejercicio ...": its own line, with a numeral
+_OAX_LETTER_ONE = re.compile(r"^(?:(?P<pre>.*\S)\s+)?Art[íi]culo l°\.-")
+
+
+def oaxaca(lines: list[str]) -> tuple[list[str], int]:
+    """Transitorios headings, one block per transcribed decree, two kinds of broken heading."""
+    out: list[str] = []
+    changed = 0
+    editor = False
+    fresh = False  # a block opened at a decree's date line, with no item yet
+    for ln in lines:
+        s = ln.strip()
+        if _OAX_TRANS.match(s):
+            if editor and fresh:  # the decree's own heading after its date line
+                changed += 1
+                continue
+            changed += s != "TRANSITORIOS"
+            out.append("TRANSITORIOS")
+            fresh = editor
+            continue
+        if _OAX_EDITOR.match(s):
+            editor = True
+        elif editor and _OAX_DECREE_DATE.match(s):
+            out += ["TRANSITORIOS", ""]
+            changed += 1
+            fresh = True
+        elif fresh and _OAX_ITEM.match(s):
+            fresh = False
+        new = _OAX_REPEALED.sub(r"\1.-", ln)
+        m = _OAX_LETTER_ONE.match(new)
+        if m:
+            if m["pre"]:
+                out += [m["pre"], ""]
+            new = "Artículo 1°.-" + new[m.end() :]
+        changed += new != ln
+        out.append(new)
+    return out, changed
+
+
 RULES = {
     "bare-articles": bare_articles,
     "yucatan": yucatan,
@@ -822,6 +887,7 @@ RULES = {
     "glued-articles": glued_articles,
     "slp": slp,
     "michoacan": michoacan,
+    "oaxaca": oaxaca,
 }
 
 
@@ -866,6 +932,7 @@ def main(argv: list[str] | None = None) -> int:
         "glued-articles": "glued article headings put on their own line",
         "slp": "accents composed and broken headings restored",
         "michoacan": "transitorios headings added or a plural heading restored",
+        "oaxaca": "transitorios headings added, dropped or restored, or broken headings fixed",
     }[a.rule]
     sys.stderr.write(f"{a.src.name}: {n} {what}\n")
     return 0

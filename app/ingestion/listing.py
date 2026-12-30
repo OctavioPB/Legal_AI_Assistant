@@ -65,6 +65,17 @@ def listed_links(page: bytes, base_url: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def _order(m: re.Match[str]) -> int:
+    """The rank of a matching link: its ``order`` group, or (ADR-123) a date written day, month,
+    year in groups ``d``, ``m``, ``y`` ("CODIGOPENAL17122026" -> 20261217); a two-digit year is
+    20yy. No group: 0."""
+    g = m.groupdict()
+    if g.get("y") and g.get("m") and g.get("d"):
+        y = int(g["y"])
+        return (2000 + y if y < 100 else y) * 10000 + int(g["m"]) * 100 + int(g["d"])
+    return int(g.get("order") or 0)
+
+
 def newest_listed(page: bytes, base_url: str, pattern: str) -> str | None:
     """The matching https link with the highest ``order`` group; ties break by the URL itself.
     A pattern with no ``order`` group (a law with one file on its page, Tamaulipas) ranks them
@@ -75,7 +86,7 @@ def newest_listed(page: bytes, base_url: str, pattern: str) -> str | None:
         m = rx.search(url)
         if m is None or urllib.parse.urlsplit(url).scheme != "https":
             continue
-        key = (int(m.groupdict().get("order") or 0), url)
+        key = (_order(m), url)
         if best is None or key > best:
             best = key
     return best[1] if best else None

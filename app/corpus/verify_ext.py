@@ -56,6 +56,8 @@ _STATES = {
     "BC": r"baja\s+california(?!\s+sur)",
     "MICH": r"michoacan(?:\s+de\s+ocampo)?",
     "CHIH": r"chihuahua",
+    # ADR-121
+    "OAX": r"oaxaca",
 }
 _NAMED_ELSEWHERE = frozenset({"CC_NL", "CC_BC", "CC_MICH", "CC_GTO", "CC_JAL"})
 _KINDS = {
@@ -67,6 +69,8 @@ _KINDS = {
     "CP": r"codigo\s+penal",
     "CPC": r"codigo\s+(?:de\s+procedimientos\s+civiles|procesal\s+civil)",
     "CF": r"codigo\s+(?:fiscal|financiero)",
+    # ADR-121: Oaxaca's municipal fiscal code (a state law; "codigo fiscal" alone never matches it)
+    "CFM": r"codigo\s+fiscal\s+municipal",
     "CE": r"(?:codigo\s+electoral|ley\s+electoral(?:\s+y\s+de\s+partidos\s+politicos)?|(?:ley|codigo)\s+(?:numero\s+\d+\s+)?de\s+instituciones"
     r"\s+y\s+(?:procedimientos|procesos)\s+electorales)",
     "CPA": r"(?:(?:codigo|ley(?:\s+estatal)?)\s+de(?:l)?\s+(?:actos\s+y\s+)?procedimientos?\s+(?:contencioso\s+)?administrativos?"

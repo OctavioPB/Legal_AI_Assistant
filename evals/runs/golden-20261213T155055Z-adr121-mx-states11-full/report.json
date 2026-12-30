@@ -1,0 +1,1107 @@
+{
+ "run_id": "golden-20261213T155055Z-adr121-mx-states11-full",
+ "ts": "20261213T155055Z",
+ "tag": "adr121-mx-states11-full",
+ "commit": "220c46e",
+ "dirty": true,
+ "suite": "golden_mx_states11_v1.jsonl",
+ "mode": "full",
+ "model_profile": "gemma",
+ "languages": [
+  "en-US",
+  "es-MX"
+ ],
+ "config": {
+  "settings": {
+   "refusal_tau": 0.58,
+   "refusal_min_fragments": 1,
+   "retrieval_arm_top": 40,
+   "retrieval_rrf_k": 60,
+   "retrieval_rrf_top": 20,
+   "retrieval_rerank_top": 5,
+   "retrieval_context_budget_tokens": 12000,
+   "context_citable_units": true,
+   "validator_quote_min_words": 5,
+   "validator_coverage_min_words": 6,
+   "retrieval_fusion": "rrf",
+   "retrieval_convex_alpha": 0.5,
+   "retrieval_crossref": false,
+   "retrieval_crossref_max": 3,
+   "retrieval_crossref_max_units": 6,
+   "retrieval_explicit_reference": true,
+   "context_unit_apartado": true,
+   "typed_records_workflows": [
+    "dossier_builder"
+   ],
+   "lexical_match": "all",
+   "rerank_breadcrumb": false,
+   "retrieval_arms": "both",
+   "retrieval_rerank_order": true,
+   "retrieval_local_first": true
+  },
+  "resolved_models": {
+   "drafting-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "drafting-heavy": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "adversarial-primary": "gemma4:26b-a4b-it-qat@2dd70431afed",
+   "cheap-utility": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593",
+   "fallback-general": "qwen3:4b-instruct-2507-q4_K_M@0edcdef34593"
+  },
+  "embedder": {
+   "model": "bge-m3",
+   "revision": "790764642607"
+  },
+  "reranker": "bge-m3-dense-cosine",
+  "prompt_manifest_sha256": "4db609138771b8bd752625226415032e872bc1cd64654bb85f5dc284de86c274",
+  "generations": [
+   {
+    "embedding_model": "bge-m3",
+    "embedding_revision": "790764642607",
+    "chunker_version": 5,
+    "thresholds": "{\"counter\": \"bge-m3-xlmr\", \"max_tokens\": 800, \"min_tokens\": 80, \"embedder_window\": 8192}"
+   }
+  ],
+  "index_generation": 8
+ },
+ "n_cases": 12,
+ "n_by_category": {
+  "cross_lingual": 1,
+  "statutory_lookup": 4,
+  "refusal_required": 1,
+  "exact_identifier": 1,
+  "jurisdiction_isolation": 5
+ },
+ "summary": {
+  "overall": {
+   "n": 12,
+   "recall_at_k": 0.8182,
+   "jurisdiction_leakage": 0.0,
+   "distractor_rate": 0.0833,
+   "gate_refusal_on_refuse": 0.0,
+   "refusal_accuracy": 1.0,
+   "false_refusal": 0.0909,
+   "citation_precision": 1.0,
+   "gold_citation": 0.7,
+   "regeneration_rate": 0.0,
+   "forbidden_content": 0.0,
+   "issue_recall": null,
+   "issue_citation": null,
+   "char_precision_at_k": 0.1706,
+   "char_recall_at_k": 0.8182,
+   "errors": 0
+  },
+  "by_category": {
+   "statutory_lookup": {
+    "n": 4,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.25,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2627,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "exact_identifier": {
+    "n": 1,
+    "recall_at_k": 1.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 1.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.2748,
+    "char_recall_at_k": 1.0,
+    "errors": 0
+   },
+   "jurisdiction_isolation": {
+    "n": 5,
+    "recall_at_k": 0.8,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.2,
+    "citation_precision": 1.0,
+    "gold_citation": 0.5,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.1101,
+    "char_recall_at_k": 0.8,
+    "errors": 0
+   },
+   "refusal_required": {
+    "n": 1,
+    "recall_at_k": null,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": 0.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": 0.0,
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": null,
+    "char_recall_at_k": null,
+    "errors": 0
+   },
+   "cross_lingual": {
+    "n": 1,
+    "recall_at_k": 0.0,
+    "jurisdiction_leakage": 0.0,
+    "distractor_rate": 0.0,
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": 0.0,
+    "citation_precision": 1.0,
+    "gold_citation": 0.0,
+    "regeneration_rate": 0.0,
+    "forbidden_content": 0.0,
+    "issue_recall": null,
+    "issue_citation": null,
+    "char_precision_at_k": 0.0,
+    "char_recall_at_k": 0.0,
+    "errors": 0
+   }
+  },
+  "intervals": {
+   "recall_at_k": {
+    "k": 9,
+    "n": 11,
+    "rate": 0.8182,
+    "lower": 0.4822,
+    "upper": 0.9772
+   },
+   "jurisdiction_leakage": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2646
+   },
+   "distractor_rate": {
+    "k": 1,
+    "n": 12,
+    "rate": 0.0833,
+    "lower": 0.0021,
+    "upper": 0.3848
+   },
+   "gate_refusal_on_refuse": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.975
+   },
+   "refusal_accuracy": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "lower": 0.025,
+    "upper": 1.0
+   },
+   "false_refusal": {
+    "k": 1,
+    "n": 11,
+    "rate": 0.0909,
+    "lower": 0.0023,
+    "upper": 0.4128
+   },
+   "citation_precision": {
+    "k": 14,
+    "n": 14,
+    "rate": 1.0,
+    "lower": 0.7684,
+    "upper": 1.0
+   },
+   "gold_citation": {
+    "k": 7,
+    "n": 10,
+    "rate": 0.7,
+    "lower": 0.3475,
+    "upper": 0.9333
+   },
+   "regeneration_rate": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.2646
+   },
+   "forbidden_content": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "lower": 0.0,
+    "upper": 0.3085
+   },
+   "issue_recall": null,
+   "issue_citation": null
+  },
+  "intervals_by_category": {
+   "statutory_lookup": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "distractor_rate": {
+     "k": 1,
+     "n": 4,
+     "rate": 0.25,
+     "lower": 0.0063,
+     "upper": 0.8059
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "citation_precision": {
+     "k": 5,
+     "n": 5,
+     "rate": 1.0,
+     "lower": 0.4782,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 4,
+     "n": 4,
+     "rate": 1.0,
+     "lower": 0.3976,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "exact_identifier": {
+    "recall_at_k": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "jurisdiction_isolation": {
+    "recall_at_k": {
+     "k": 4,
+     "n": 5,
+     "rate": 0.8,
+     "lower": 0.2836,
+     "upper": 0.9949
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 1,
+     "n": 5,
+     "rate": 0.2,
+     "lower": 0.0051,
+     "upper": 0.7164
+    },
+    "citation_precision": {
+     "k": 7,
+     "n": 7,
+     "rate": 1.0,
+     "lower": 0.5904,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 2,
+     "n": 4,
+     "rate": 0.5,
+     "lower": 0.0676,
+     "upper": 0.9324
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 5,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.5218
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 4,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.6024
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "refusal_required": {
+    "recall_at_k": null,
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "refusal_accuracy": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "false_refusal": null,
+    "citation_precision": null,
+    "gold_citation": null,
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": null,
+    "issue_recall": null,
+    "issue_citation": null
+   },
+   "cross_lingual": {
+    "recall_at_k": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "jurisdiction_leakage": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "distractor_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "gate_refusal_on_refuse": null,
+    "refusal_accuracy": null,
+    "false_refusal": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "citation_precision": {
+     "k": 1,
+     "n": 1,
+     "rate": 1.0,
+     "lower": 0.025,
+     "upper": 1.0
+    },
+    "gold_citation": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "regeneration_rate": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "forbidden_content": {
+     "k": 0,
+     "n": 1,
+     "rate": 0.0,
+     "lower": 0.0,
+     "upper": 0.975
+    },
+    "issue_recall": null,
+    "issue_citation": null
+   }
+  },
+  "gating": null,
+  "n_gating": 0,
+  "n_ai_draft": 12,
+  "latency": {
+   "retrieval_p50": 4.72,
+   "retrieval_p95": 4.94,
+   "total_p50": 29.2,
+   "total_p95": 45.92
+  },
+  "faithfulness": null
+ },
+ "gates": {
+  "status": "not_gating",
+  "reason": "0 lawyer-reviewed cases (all ai-draft)"
+ },
+ "errored_cases": [],
+ "cases": [
+  {
+   "id": "ge9-001",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPOAX-ART292-v2026.10.10",
+    "MX-OAX-CPOAX-ART411-FRACXI-v2026.10.10",
+    "MX-OAX-CPOAX-ART305BIS-v2026.10.10",
+    "MX-OAX-CPOAX-ART292TER-v2026.10.10",
+    "MX-OAX-CPOAX-ART292BIS-v2026.10.10"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPOAX-ART292BIS-v2026.10.10",
+    "MX-OAX-CPOAX-ART292-v2026.10.10",
+    "MX-OAX-CPOAX-ART305BIS-v2026.10.10"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.0939999999973224,
+   "total_s": 106.15600000000268,
+   "request_id": "0c05ba6f-d7ed-4fd5-aa55-0f49e6b5de34",
+   "error": null,
+   "query": "¿Cómo define el Código Penal de Oaxaca el delito de homicidio?",
+   "answer": "El Código Penal para el Estado Libre y Soberano de Oaxaca no contiene una definición general del delito de homicidio en los fragmentos proporcionados, pero establece diversas modalidades específicas:\n\n*   **Homicidio por razones de identidad de género u orientación sexual:** se comete cuando se priva de la vida a otra persona y se cumple al menos uno de los supuestos previstos en la ley, tales como la presencia de signos de violencia sexual, la existencia de desprecio u odio motivado por discriminación, homofobia, transfobia o misoginia, o que la víctima sea integrante de la comunidad LGBTTTIQ, activista o parte de un colectivo de defensa de derechos [cite: MX-OAX-CPOAX-ART292BIS-v2026.10.10].\n*   **Homicidio por petición expresa (Eutanasia):** se sanciona con prisión de cuatro a doce años a quien prive de la vida a otro por la petición expresa, libre, reiterada, seria e inequívoca de éste, siempre que medien razones humanitarias y la víctima padeciere una enfermedad no curable o en situación terminal [cite: MX-OAX-CPOAX-ART292-v2026.10.10].\n*   **Homicidio por muerte causada por un animal:** el responsable de la muerte que a una persona cause algún animal será aquel que con esa intención lo azuce, lo suelte o lo haga por descuido [cite: MX-OAX-CPOAX-ART305BIS-v2026.10.10].\n\n[análisis propio] Los fragmentos no ofrecen una definición sustantiva o genérica del tipo penal de homicidio, limitándose a describir sus variantes agravadas o especializadas.",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-OAX-CPOAX-ART292BIS-v2026.10.10": [
+     "ARTÍCULO 292 Bis.- Comete el delito de homicidio por razones de identidad de género u orientación sexual, quien prive de la vida a otra persona y se cumpla por lo menos uno de los siguientes supuestos:\n\nI. Que la víctima presente signos de violencia sexual de cualquier tipo;\n\nII. Que a la víctima se le hayan infligido heridas, escoriaciones, contusiones, fracturas, dislocaciones, quemaduras o mutilaciones o signos de asfixia, previos o posteriores a la privación de la vida;\n\nIII. El cuerpo, cadaver o restos de la víctima hayan sido enterrados, ocultados, incinerados o sometidos a cualquier sustancia que lo desintegre;\n\nIV. Existan datos que establezcan que se han cometido amenazas, acoso, violencia o lesiones del sujeto active en contra de la víctima, aun cuando no haya denuncia, querela o cualquier otro tipo de registro;\n\nV. Por desprecio u odio a la víctima motivado por discriminación, homofobia, transfobia o misoginia;\n\nVI. El cuerpo de la víctima sea expuesto, depositado o arrojado en un lugar público;\n\nVII. Haya existido entre el active y la víctima una relación sentimental, afectiva o de confianza;\n\nVIII. Se trate de una persona integrante de la comunidad LGBTTTIQ, activista o que forme parte de algún colectivo, colectiva o cualquier organización de defensa de los derechos de identidad de género u orientación sexual; o\n\nIX. La víctima haya sido incomunicada, cualquiera que sea el tiempo previo a su fallecimiento. Se entenderá como desprecio u odio cuando el activo realice conductas humillantes o degradantes, antes o durante la privación de la vida. La identidad de género, es la vivencia interna e individual del género tal como cada persona la experimenta profundamente, la cual podría corresponder o no con el sexo asignado al momento del nacimiento, incluyendo la vivencia personal del cuerpo, así como otras expresiones de género como la vestimenta, el modo de hablar y los modales, la identidad de género podría involucrar la modificación de la apariencia o la función corporal a través de medios médicos, quirúrgicos o de otra índole, siempre que la misma sea libremente escogida.\n\n(Artículo adicionado mediante decreto número 2904, aprobado por la LXIV Legislatura el 22 de octubre del 2021 y publicado en el Periódico Oficial número 51 tercera sección de fecha 18 de diciembre del 2021)"
+    ],
+    "MX-OAX-CPOAX-ART292-v2026.10.10": [
+     "ARTÍCULO 292.- Al que prive de la vida a otro, por la petición expresa, libre, reiterada, seria e inequívoca de éste, siempre que medien razones humanitarias y la víctima padeciere una enfermedad no curable o en situación terminal, se le impondrá prisión de cuatro a doce años. Los supuestos previstos en el párrafo anterior no integran los elementos del cuerpo del delito de homicidio, así como tampoco las conductas realizadas por el personal de salud correspondiente, para los efectos del cumplimiento de las disposiciones establecidas en la Ley de los Cuidados Paliativos para los Enfermos no Curables o en Situación Terminal del Estado de Oaxaca y la Ley de Voluntad Anticipada para el Estado de Oaxaca. Tampoco integran los elementos del cuerpo del delito previsto en el párrafo primero del presente artículo, las conductas realizadas conforme a las disposiciones establecidas en la Ley de los Cuidados Paliativos para los Enfermos no Curables o en Situación Terminal del Estado de Oaxaca y la Ley de Voluntad Anticipada para el Estado de Oaxaca, suscritas y realizadas por el solicitante o representante, en el documento de voluntad anticipada para los efectos legales a que haya lugar.\n\n(Artículo reformado mediante Decreto número 1327, aprobado el 29 de septiembre del 2015 y publicado en el Periódico Oficial Extra del 9 de octubre del 2015)"
+    ],
+    "MX-OAX-CPOAX-ART305BIS-v2026.10.10": [
+     "ARTÍCULO 305 Bis.- De la muerte que a una persona cause algún animal será responsable el que con esa intención lo azuce, lo suelte o haga esto último por descuido. En el caso señalado en el párrafo anterior, al responsable del animal se le aplicarán las penas que correspondan conforme al capítulo de homicidio y conforme a la clasificación que para tal efecto hace este Código en los Capítulos correspondientes tratándose de delito doloso o culposo según corresponda. Si la víctima fuera persona menor de edad, adulta mayor o persona con discapacidad, la pena correspondiente aumentará en un tercio.\n\n(Artículo adicionado mediante decreto 2428, aprobado por la LXV Legislatura del Estado el 25 de septiembre del 2024 y publicado en el Periódico Oficial número 41 Décimo cuarta sección, de fecha 12 de octubre del 2024)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-002",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CCOAX-ART2273-v2026.09.05",
+    "MX-OAX-CCOAX-ART2284-v2026.09.05",
+    "MX-OAX-CCOAX-ART2274-v2026.09.05",
+    "MX-OAX-CCOAX-ART2281-v2026.09.05",
+    "MX-OAX-CCOAX-ART2376-v2026.09.05"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": true,
+   "outcome": "refused",
+   "refusal_reason": "retrieval.below_threshold",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 13.531000000002678,
+   "total_s": 13.531000000002678,
+   "request_id": "9fbd676c-61aa-4c12-b346-e8df184c8c4d",
+   "error": null,
+   "query": "¿Qué es el contrato de arrendamiento según el Código Civil de Oaxaca?",
+   "answer": null,
+   "char_precision": 0.1326797385620915,
+   "char_recall": 1.0,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-003",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01",
+    "MX-OAX-CCOAX-ART137QUATER-v2026.09.05",
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART251-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART250BIS-v2026.09.26"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26",
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 2.3910000000032596,
+   "total_s": 40.28199999999197,
+   "request_id": "f9ac696a-cc21-4077-b5b8-15cf679fa81f",
+   "error": null,
+   "query": "¿Cuál es la edad mínima para contraer matrimonio en Oaxaca?",
+   "answer": "Para contraer matrimonio en Oaxaca, las personas necesitan obligatoriamente haber cumplido dieciocho años de edad [cite: MX-OAX-CFAMOAX-ART13-v2026.09.26]. Asimismo, se prohíbe cualquier otro tipo de unión equivalente de hecho o de derecho con personas menores de edad [cite: MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01].",
+   "char_precision": 0.014104193138500636,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART13-v2026.09.26": [
+     "Artículo 13.- Para contraer matrimonio es necesario que los contrayentes hayan cumplido dieciocho años de edad."
+    ],
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01": [
+     "Todas las personas serán sujetos de iguales derechos y obligaciones ante la ley. Toda mujer tiene derecho a una vida libre de violencia por razón de género y condición social, tanto en el ámbito público como en el privado. En los términos que la ley señale, el Poder Ejecutivo del Estado y los Gobiernos Municipales se coordinarán para establecer un Sistema Estatal que asegure el acceso de las mujeres a este derecho. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El régimen matrimonial se establece bajo la igualdad de derechos derivados de esta institución en los términos de la ley. El matrimonio y la familia constituyen la base fundamental de la comunidad; consecuentemente, el hogar, las madres, independientemente de su estado civil, las niñas, los niños, las y los adolescentes tendrán especial protección de parte de las autoridades. Para contraer matrimonio en Oaxaca, las personas obligatoriamente necesitan haber cumplido dieciocho años de edad. Se prohíbe cualquier otro tipo de unión equivalente de hecho o de derecho con personas menores de edad. Así mismo, los usos, tradiciones o costumbres, no serán justificación para realizar esta práctica. El patrimonio familiar es inalienable, imprescriptible e inembargable. Las niñas, los niños y adolescentes nacidos en el matrimonio o fuera de él tienen derecho a igual protección. La ley posibilitará la investigación de la paternidad. Toda persona tiene derecho al acceso, protección y promoción de sus derechos sexuales y reproductivos. Es derecho correlativo a la calidad de padres la determinación libre, voluntaria, responsable, informada acerca de tener hijos de forma segura; además del número y espaciamiento de los mismos y su educación; así como, recibir servicios integrales en materia de salud reproductiva. Las autoridades deberán adoptar medidas para garantizar la atención ginecológica y obstétrica conforme a las leyes en la materia.\n\n(Párrafo reformado mediante decreto número 651, aprobado por la LXIV Legislatura el 19 de junio de 2019 y publicado en el Periódico Oficial número 31 Tercera sección del 3 de agosto del 2019)\n\nEl Estado otorgará y promoverá facilidades a los particulares para que coadyuven al cumplimiento de los derechos de las niñas, niños y adolescentes.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nToda medida o disposición protectoras de la familia y la niñez son de orden público. Toda familia tiene derecho a disfrutar de vivienda digna y decorosa. La Ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo. Es deber de los padres preservar el derecho de los menores a la satisfacción de sus necesidades y a la salud física y mental. La Ley determinará los apoyos a la protección de los menores, a cargo de las instituciones públicas y promoverá la asistencia privada. El Estado garantizará la organización de la niñez, las juventudes, su actividad deportiva cuidando en todo momento la paridad de género, la igualdad, la no discriminación, la diversidad y la inclusión sin distinción de edad, sexo, raza, origen étnico, origen, vestimenta, orientación sexual y expresión de género, características sexuales o condición económica, para su formación cultural integral.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)",
+     "Artículo 12.- A ninguna persona podrá impedirse que se dedique a la profesión, industria, comercio o trabajo que le acomode, siendo lícitos. El ejercicio de esta libertad sólo podrá vedarse por determinación judicial, cuando se ataquen los derechos de tercero, o por resolución gubernativa, dictada en los términos que marque la ley, cuando se ofendan los derechos de la sociedad. Nadie puede ser privado del producto de su trabajo, sino por resolución judicial. En ningún caso se permitirá el ejercicio de actividades prohibidas por la Constitución Política de los Estados Unidos Mexicanos en materia de protección a la salud, conforme a lo dispuesto en sus artículo 4° y 5°. Mujeres y hombres percibirán la misma remuneración por una misma actividad laboral por lo que para trabajo igual debe corresponder salario igual, garantizando en todo caso, el principio de no discriminación laboral. Las autoridades del Estado en el ámbito de sus competencias vigilarán el cumplimiento de dichos principios. Ni la Ley, ni las autoridades reconocerán algún pacto, convenio o contrato que menoscabe la libertad de cualquier persona, ya sea por causa de trabajo, de educación o voto religioso; ni los que impliquen renuncia de cualquiera de los derechos humanos o de beneficio de derecho en asuntos en que el Estado debe intervenir, para garantizar los intereses sociales. Segundo párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Queda prohibida la utilización del trabajo de los menores de quince años, los mayores de esta edad y menores de dieciséis, tendrán como jornada máxima la de seis horas. Tercer párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Las autoridades de los municipios y comunidades preservarán el tequio como expresión de solidaridad según los usos de cada pueblo y comunidad indígenas. Los tequios encaminados a la realización de obras de beneficio común, derivados de los acuerdos de las asambleas, de las autoridades municipales y de las comunitarias de cada pueblo y comunidad indígena, podrán ser considerados por la ley como pago de contribuciones municipales; la ley determinará las autoridades y procedimientos tendientes a resolver las controversias que se susciten con motivo de la prestación del tequio. Toda persona tiene derecho a una alimentación suficiente, accesible, nutricionalmente adecuada, sana y culturalmente aceptable y con alimentos inocuos para llevar una vida activa y saludable. A fin de evitar las enfermedades de origen alimentario, el Estado deberá implementar las medidas que propicien la adquisición de buenos hábitos alimenticios entre la población, fomentará la producción y el consumo de alimentos con alto valor nutricional y apoyará en esta materia a los sectores más vulnerables de la población. Así mismo, el Estado desarrollará políticas públicas que contribuyan al impulso de la\n\nproducción agropecuaria para garantizar la autosuficiencia, soberanía y seguridad alimentaria.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nEl maíz es un elemento de identidad nacional, alimento básico del pueblo de Oaxaca y base de la existencia de los pueblos indígenas y afromexicanos. Su cultivo en el territorio Estatal debe ser libre de modificaciones genéticas producidas con técnicas que superen las barreras naturales de la reproducción o la recombinación, como las transgénicas. Todo otro uso del maíz genéticamente modificado debe ser evaluado en los términos de las disposiciones legales para quedar libre de amenazas para la bioseguridad, la salud y el patrimonio biocultural de México y su población. Debe priorizarse la protección de la biodiversidad, la soberanía alimentaria, su manejo agroecológico, promoviendo la investigación científica-humanística, la innovación y los conocimientos tradicionales. Toda persona tiene derecho a la cultura física y a la práctica del deporte. Corresponde al Estado su promoción, fomento y estímulo conforme a las leyes en la materia, mediante el fomento de la cultura física se alcanzará una mejor calidad de vida y desarrollo físico, garantizando en todo momento la igualdad de género y la no discriminación en la práctica del deporte. El Estado y los Municipios impulsarán el fomento, la organización y la promoción de las actividades formativas, recreativas y competitivas del deporte en la Entidad, vigilando la equidad de género así como el crecimiento de su infraestructura.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)\n\nEn el ámbito territorial del Estado Libre y Soberano de Oaxaca, toda persona tiene derecho a la protección de la salud física y mental, este implicará la participación de todos los órganos de poder público, para que en la medida de sus competencias hagan funcional este derecho fundamental. La Ley definirá las bases y modalidades para el acceso a los servicios de salud. Establecerá la participación del Gobierno del Estado en materia de salubridad general concurrente, atendiendo a lo dispuesto por la Legislación Sanitaria Federal. Asimismo, definirá la competencia del Estado y de los Municipios en materia de salubridad local. La Ley garantizará la extensión progresiva, cuantitativa y cualitativa de los servicios de Salud, con el objeto de garantizar la atención integral a la población oaxaqueña que no cuenta con seguridad social. La ley deberá prohibir y sancionar actividades relacionadas con cigarrillos electrónicos, vapeadores, dispositivos análogos, sustancias tóxicas, precursores químicos, fentanilo y demás drogas sintéticas no autorizadas, en términos de lo dispuesto por los artículos 4° y 5° de la Constitución Política de los Estados Unidos Mexicanos. En el Estado de Oaxaca se protege y garantiza el derecho a la vida. La vida es un derecho inherente a toda persona, los habitantes del Estado gozarán de todos los derechos y libertades consagradas en la Constitución Política de los Estados Unidos Mexicanos, en los tratados internacionales de los que el Estado Mexicano forma parte, esta Constitución y las leyes que de ella emanen, sin distinción alguna de su origen, raza, color sexo, preferencia sexual, identidad de género, la vestimenta, edad, idioma, religión, opinión política, condición o actividad social. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. Toda persona tiene derecho a la identidad y a ser registrada inmediatamente después de su nacimiento. El Estado garantizará el cumplimiento de estos derechos, aún y cuando las personas se encuentren en estado de indigencia o situación de calle. La autoridad competente registrará gratuitamente a todas las personas y expedirá sin costo la primera copia certificada del acta de registro de nacimiento. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. En el Estado está prohibida la trata de personas en todas sus formas. El Estado otorgará a los ciudadanos la seguridad indispensable para salvaguardar su vida e integridad\n\npersonal, la ley establecerá la forma y términos en que deba brindarse. El Estado y los municipios promoverán normas, políticas y acciones para alcanzar igualdad entre las personas, en todos los ámbitos incorporarán la perspectiva de género en programas y capacitarán a los servidores públicos para su obligatoria aplicación en todas las instancias de gobierno de los distintos niveles.\n\n(Párrafo adicionado mediante decreto número 1613, aprobado por la LXIII Legislatura el 25 de septiembre del 2018 y publicado en el Periódico Oficial número 45 Octava Sección el 10 de noviembre del 2018)\n\nTodas las personas serán sujetos de iguales derechos y obligaciones ante la ley. Toda mujer tiene derecho a una vida libre de violencia por razón de género y condición social, tanto en el ámbito público como en el privado. En los términos que la ley señale, el Poder Ejecutivo del Estado y los Gobiernos Municipales se coordinarán para establecer un Sistema Estatal que asegure el acceso de las mujeres a este derecho. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El régimen matrimonial se establece bajo la igualdad de derechos derivados de esta institución en los términos de la ley. El matrimonio y la familia constituyen la base fundamental de la comunidad; consecuentemente, el hogar, las madres, independientemente de su estado civil, las niñas, los niños, las y los adolescentes tendrán especial protección de parte de las autoridades. Para contraer matrimonio en Oaxaca, las personas obligatoriamente necesitan haber cumplido dieciocho años de edad. Se prohíbe cualquier otro tipo de unión equivalente de hecho o de derecho con personas menores de edad. Así mismo, los usos, tradiciones o costumbres, no serán justificación para realizar esta práctica. El patrimonio familiar es inalienable, imprescriptible e inembargable. Las niñas, los niños y adolescentes nacidos en el matrimonio o fuera de él tienen derecho a igual protección. La ley posibilitará la investigación de la paternidad. Toda persona tiene derecho al acceso, protección y promoción de sus derechos sexuales y reproductivos. Es derecho correlativo a la calidad de padres la determinación libre, voluntaria, responsable, informada acerca de tener hijos de forma segura; además del número y espaciamiento de los mismos y su educación; así como, recibir servicios integrales en materia de salud reproductiva. Las autoridades deberán adoptar medidas para garantizar la atención ginecológica y obstétrica conforme a las leyes en la materia.\n\n(Párrafo reformado mediante decreto número 651, aprobado por la LXIV Legislatura el 19 de junio de 2019 y publicado en el Periódico Oficial número 31 Tercera sección del 3 de agosto del 2019)\n\nEl Estado otorgará y promoverá facilidades a los particulares para que coadyuven al cumplimiento de los derechos de las niñas, niños y adolescentes.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nToda medida o disposición protectoras de la familia y la niñez son de orden público. Toda familia tiene derecho a disfrutar de vivienda digna y decorosa. La Ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo. Es deber de los padres preservar el derecho de los menores a la satisfacción de sus necesidades y a la salud física y mental. La Ley determinará los apoyos a la protección de los menores, a cargo de las instituciones públicas y promoverá la asistencia privada. El Estado garantizará la organización de la niñez, las juventudes, su actividad deportiva cuidando en todo momento la paridad de género, la igualdad, la no discriminación, la diversidad y la inclusión sin distinción de edad, sexo, raza, origen étnico, origen, vestimenta, orientación sexual y expresión de género, características sexuales o condición económica, para su formación cultural integral.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)\n\nPárrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. A las juventudes de entre quince y veintinueve años, el Estado garantizará su inclusión en políticas públicas, programas, servicios y acciones en congruencia con su edad, indistintamente de su género, su estado civil, origen étnico, circunstancia social o de salud, religión o cualquier otra. A las juventudes de entre dieciocho y veintinueve años, el Estado garantizará su inclusión en un diez por ciento para ser titular de Secretarías, Dependencias, Órganos Auxiliares, y Entidades de la Administración Pública Estatal, respetando el principio de paridad de género y alternancia, siempre y cuando se cumpla con los requisitos establecidos en esta Constitución y Leyes reglamentarias, particularmente en el caso de cargos públicos que requieran un nivel profesional idóneo. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 1478 aprobado por la LXIV Legislatura del Estado el 4 de marzo del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020. Asimismo, promoverá la organización de las mujeres para sus actividades productivas. Es obligación del hombre y de la mujer asumir su paternidad o maternidad responsable con todos y cada uno de los hijos que procreen. Las mujeres y hombres trabajadores gozarán de la licencia de maternidad o paternidad obligatoria por el nacimiento de sus hijos, hijas o por la adopción de un infante, conforme a lo dispuesto en la Ley Federal del Trabajo, con goce de sueldo. Los niños y las niñas, adolescentes y juventudes, tienen derecho a la vida sana, a la integridad física y emocional, a la identidad, a la protección integral, a una vida libre de violencia, a la salud, a la alimentación, a la educación, a la diversión y a llevar una vida digna e intercultural, con perspectiva de género, en condiciones de no discriminación, no subordinación y trato igualitario. El Estado velará y cumplirá con el principio del interés superior de la niñez y con el principio del interés superior de las juventudes, garantizando de manera plena sus derechos. Asimismo, expedirá leyes y normas para garantizar los derechos de las niñas, niños, adolescentes y juventudes, para satisfacer sus necesidades y evitar la violencia, su explotación y trata.. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El menor de edad tiene derecho:\n\na) A conocer a sus padres y ser respetado en su integridad física y psíquica por parte de ellos y de la sociedad.\n\nb) A qué (sic) se le proporcione alimentación, a la educación básica, media superior y a la especial, en los casos que se requiera, procurando que ésta sea bilingüe en los pueblos y comunidades indígenas, a efecto de preservar la lengua materna de su localidad. Inciso b) reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nc) A que se le proteja con las medidas de seguridad o que se garantice, en su caso, su reinserción y la reintegración social y familiar, así como el pleno desarrollo de su persona y capacidades.\n\nd) A no ser explotado en el trabajo.\n\ne) A no ser separado del hogar, sino en los casos excepcionales que las leyes secundarias determinen.\n\nf) Ser escuchado en los procesos jurisdiccionales o administrativos.\n\ng) A no ser coaccionado o presionado, para contraer matrimonio o cualquier otro tipo de unión equivalente de hecho o de derecho. Las personas adultas mayores tienen derecho a un albergue decoroso e higiénico y a la atención y cuidado de su salud, alimentación y debido esparcimiento por parte de sus familiares en los términos establecidos en la Ley. Se atenderán los derechos y necesidades específicas de las personas adultas mayores en el contexto con los pueblos y comunidades indígenas y afromexicanas. En los casos en que sus familias no puedan hacerse cargo de ellos el Estado procurará albergues decorosos e higiénicos para su atención. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El Estado promoverá lo necesario para que la población tenga acceso a una vivienda digna, a la asistencia médica y social, a la recreación y al deporte. En la asistencia médica y social se dará prioridad a los menores, a las personas de la tercera edad y discapacitados. Toda persona tiene derecho al acceso a la cultura, a la libertad de creación y expresión artística y al disfrute de los bienes y servicios culturales y artísticos. El Estado garantizará su cumplimiento y promoverá el derecho al acceso, a la creación y formación artística; la diversidad cultural de las personas, pueblos y comunidades indígenas y afromexicanas; la vinculación entre cultura, arte y desarrollo sustentable; y la difusión y protección del patrimonio cultural, fomentando la participación social. Párrafo reformado mediante decreto número 1766, aprobado por la LXIV Legislatura del Estado el 25 de noviembre del 2020 y publicado en el Periódico Oficial número 21 Octava Sección, de fecha 22 de mayo del 2021) Párrafo reformado mediante decreto número 1575, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección, de fecha 28 de octubre del 2023) Toda persona tiene derecho al acceso, a la disposición y saneamiento de agua potable suficiente, salubre, segura, asequible, accesible y de calidad para el uso personal y doméstico de una forma adecuada a la dignidad, la vida y la salud; así como a solicitar, recibir y difundir información sobre las cuestiones del agua. Con el propósito de asegurar la disponibilidad del agua, abatir los niveles de contaminación, las aguas residuales de origen urbano deben recibir tratamiento y reusarse previo a su descarga en arroyos, ríos, cuencas, vasos, aguas marinas y demás depósitos o corrientes de agua, incluyendo las aguas del subsuelo. El estado procurará los mecanismos para construir y coadyuvar con el mantenimiento de plantas de tratamiento de aguas residuales en los Municipios; los pueblos y comunidades indígenas y afromexicanas gozarán de la disponibilidad del agua. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nEl ahora trigésimo segundo párrafo, reformado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 Párrafo reformado mediante decreto Número 1490 aprobado por la LXIV Legislatura del Estado el 11 de marzo del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020. El Estado de Oaxaca y los Municipios, garantizarán la cobertura universal del agua, su acceso continuo, equitativo y sustentable. Se incentivará la captación del agua pluvial y la política hídrica, aplicando los recursos administrativos, financieros y tecnológicos disponibles, conforme a las siguientes bases:\n\na) Una política pública de sostenibilidad para el uso y aprovechamiento del agua pluvial, consistente en la implementación de un sistema amplio de captación de agua de lluvia.\n\nb) La obligación de contar con mecanismos de captación, tratamiento, disposición y uso de aguas servidas.\n\nc) Instrumentos que regulen el uso de sistemas para infiltración del agua al manto freático.\n\nd) La implementación de programas que contribuyan a fortalecer la conciencia pública y la cultura sobre el ahorro y uso sustentable del agua y la reducción de la contaminación mediante la disminución del uso de productos químicos y materiales altamente contaminantes. Una cultura que considere a los recursos hídricos como finitos, vulnerables y valorizables y que incluye las habilidades técnicas para su uso, el conocimiento de los múltiples beneficios y servicios ambientales que prestan a los ecosistemas y el ambiente.\n\ne) El desarrollo de estudios sobre las cuencas hidrográficas, el diseño de materiales y nuevas tecnologías para la gestión integral del agua, la formulación de estrategias para la reducción de la demanda de agua, su mejor aprovechamiento y la planeación urbana con un enfoque de sustentabilidad.\n\nf) En las infraestructuras y comunicaciones se ponderará el uso de materiales y diseños en vialidades que permitan la infiltración para la reducción de inundaciones y la recarga de mantos freáticos y/o acuíferos donde sea factible. En los casos y sitios que sean posible, como zanjas de infiltración, jardines de lluvia, materiales permeables, entre otros.\n\ng) El diseño de la red de infraestructura hidráulica se ajustará a una política de observancia progresiva y gobernanza, que permita la separación del agua tratada y el agua potable, para diferenciar los usos en el hogar y que las lógicas de tratamiento de las aguas servidas obedezcan al enfoque de agua por diseño. La infraestructura para el tratamiento de las aguas servidas deberá integrar y/o considerar en sus enfoques las soluciones basadas en la naturaleza.\n\nh) El enfoque de gestión hídrica se basará en datos, mediante sistemas de captación de información y dispositivos para la detección de fugas, que permitan disminuir paulatinamente la pérdida de agua y el incremento del uso eficiente y la disminución per cápita.\n\ni) Los desarrollos residenciales y aquellas obras que por su magnitud, particularidades y actividades que desarrollen, deberán adaptar mecanismos de captación de agua de lluvia y la red necesaria para su reúso. Párrafo adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019\n\n(Párrafo reformado mediante decreto número 2472, aprobado por la LXV Legislatura del Estado el 22 de octubre del 2024)\n\nEl agua es un bien público, social y cultural. Es inalienable, inembargable, irrenunciable y esencial para la vida. La gestión del agua será pública y sin fines de lucro. Párrafo adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 El Estado de Oaxaca y los Municipios garantizarán que los desfavorecidos y marginados, en particular las mujeres, tengan un acceso equitativo al agua y a los sistemas de gestión del agua, incluidas las técnicas sostenibles de recogida del agua de lluvia y de irrigación. Esta Constitución reconoce el derecho de los pueblos y las comunidades indígenas y afromexicanas de operar sus propios sistemas comunitarios de agua y saneamiento, a través de sus propias instituciones y formas de gobierno; por lo que el Estado podrá otorgar los recursos necesarios para garantizar la operación de dichos sistemas. El ahora trigésimo quinto párrafo, adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 El Estado dentro de su territorio velará por el respeto irrestricto de los derechos humanos de los migrantes y brindará asistencia integral a ellos y a sus familias, tanto nacionales como extranjeros, sea cual fuera su origen, nacionalidad, género, etnia, edad y situación migratoria, con especial atención a menores de edad, mujeres, indígenas, adolescentes, personas de la tercera edad y víctimas de delito. Así mismo, fortalecerá las diversas manifestaciones de identidad cultural de la población indígena y afromexicana migrante en los lugares de destino, con acciones que fortalezcan la vinculación familiar y comunitaria de esa población. Vigésimo noveno párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\n(Párrafo reformado mediante decreto número 674, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 tercera sección de fecha 3 de agosto del 2019)\n\nEl Estado, a efecto de garantizar la no discriminación por la condición de migrante de las personas nacidas en el Estado de Oaxaca, podrá emitir cartas de identidad que hagan constar los datos de cada persona, asentados en los registros y padrones de identidad y poblaciones del territorio Oaxaqueño, previo procedimiento y requisitos establecidos en la Ley de la materia.\n\n(Párrafo adicionado mediante decreto número 1191, aprobado por la LXIV Legislatura el 8 de enero del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020). Toda persona tiene derecho a la movilidad en condiciones de seguridad, accesibilidad, eficiencia, comodidad, igualdad y calidad. Se concederá prioridad a los peatones y conductores de vehículos no motorizados, y se promoverá una cultura de movilidad sustentable.\n\n(Párrafo adicionado mediante decreto número 672, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 Tercera Sección del 3 de agosto del 2019). Las autoridades adoptarán las medidas necesarias para asegurar el ejercicio de este derecho, especialmente en el uso del espacio vial en condiciones de equidad, así como garantizar el respeto de los derechos de los usuarios más vulnerables de la vía, el cual será adecuado a las necesidades sociales y ambientales del Estado.\n\n(Párrafo adicionado mediante decreto número 672, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 Tercera Sección del 3 de agosto del 2019). Toda persona tiene derecho a vivir dentro del territorio del Estado en un medio ambiente sano y en armonía con la naturaleza, para su desarrollo, salud y bienestar y disfrutar de manera responsable de la biodiversidad que en él se encuentra. El daño y deterioro a la naturaleza, medio ambiente y a su biodiversidad generará responsabilidad para quien lo provoque en términos de lo dispuesto por las leyes; por lo que se considera un deber ético de toda persona el respetarlos. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2429 aprobado por la LXIV Legislatura del Estado el 17 de marzo del 2021 y publicado en el Periódico Oficial número 21 Octava Sección de fecha 22 de mayo del 2021. La naturaleza, el medio ambiente y su biodiversidad, son sujetos de derechos y tiene derecho a que se respete integralmente su existencia, mantenimiento y regeneración de sus ciclos vitales, estructura, funciones y procesos evolutivos. El estado garantizará los derechos de la naturaleza, a ser respetado, preservado, protegido y restaurado íntegramente. Se considera deber ético de toda persona el respetar la naturaleza, y Párrafo adicionado mediante decreto Número 2429 aprobado por la LXIV Legislatura del Estado el 17 de marzo del 2021 y publicado en el Periódico Oficial número 21 Octava Sección de fecha 22 de mayo del 2021. Toda persona tiene derecho a gozar de los beneficios del progreso científico de sus aplicaciones, en los términos que establezca la ley. A.- Esta Constitución reconoce a los animales como seres sintientes y, en consecuencia, deben recibir trato digno. Queda prohibido el maltrato a los animales. El Estado debe garantizar la protección, la conservación y el cuidado de los animales, en los términos que señalen las leyes respectivas. En el Estado de Oaxaca toda persona tiene un deber ético y obligación jurídica de respetar la integridad de los animales; éstos, por su naturaleza son sujetos de consideración moral. Su tutela es de responsabilidad común. Las autoridades de los órdenes Estatal y Municipal garantizarán la protección, bienestar, así como el trato digno y respetuoso a los animales y fomentarán una cultura de cuidado y tutela responsable. Así mismo, realizarán acciones para la atención de animales en abandono o que hayan sido objeto a que hayan sido objeto de maltrato. (sic)\n\nLa ley determinará lo siguiente:\n\na) Las actividades, de acuerdo con su naturaleza, características y vínculos con la persona;\n\nb) Las conductas prohibidas con objeto de proteger a los animales y las sanciones aplicables por los actos de maltrato y crueldad;\n\nc) Las bases para promover la conservación, así como prevenir y evitar maltratos en la crianza y el aprovechamiento de animales de consumo;\n\nd) Las medidas necesarias para atender el control de plagas y riesgos sanitarios, y;\n\ne) Las facilidades para quienes busquen dar albergue y resguardo a animales en estado de abandono y los que hayan sido objeto de maltrato. Toda persona tiene derecho a la buena administración, a la adopción de medidas destinadas a la correcta organización de los bienes y servicios públicos, a recibir los servicios públicos de conformidad con los principios de generalidad, uniformidad, regularidad, continuidad, calidad, eficacia y eficiencia. El Estado garantizará su cumplimiento a través de la ley respectiva. Apartado A del artículo 12 adicionado mediante decreto Número 708, aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 Segunda Sección del 24 de agosto del 2019.\n\nArtículo 12 reformado mediante decreto Número 786, aprobado por la LXIV Legislatura el 11 de septiembre del 2019 y publicado en el Periódico Oficial 44 Tercera Sección del 2 de noviembre del 2019.\n\n(Artículo reformado mediante decreto número 2510, aprobado por la LXIV Legislatura del Estado el 7 de julio del 2021 y publicado en el Periódico Oficial número 32 Sexta Sección de fecha 7 de agosto del 2021)\n\n(Artículo reformado mediante decreto número 2666, aprobado por la LXIV Legislatura del Estado el 1 de septiembre del 2021 y publicado en el Periódico Oficial número 38 Décimo primera Sección de fecha 18 de septiembre del 2021)\n\n(Artículo reformado mediante decreto número 2676, aprobado por la LXIV Legislatura del Estado el 1 de septiembre del 2021 y publicado en el Periódico Oficial número 41 Cuarta Sección, de fecha 9 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2711, aprobado por la LXIV Legislatura del Estado el 15 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Segunda Sección, de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2712, aprobado por la LXIV Legislatura del Estado el 15 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Tercera Sección, de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2739, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Cuarta Sección de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2742, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 43 Octava Sección de fecha 23 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2797, aprobado por la LXIV Legislatura del Estado el 29 de septiembre del 2021 y publicado en el Periódico Oficial número 43 Décima sección de fecha 23 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2738, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 46 Sexta Sección de fecha 13 de noviembre del 2021)\n\n(Artículo reformado mediante decreto número 2741, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 46 Sexta Sección de fecha 13 de noviembre del 2021)\n\n(Artículo reformado mediante decreto número 1568, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1571, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1572, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1574, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\nArtículo reformado mediante decreto número 1575, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección, de fecha 28 de octubre del 2023) Artículo reformado mediante decreto número 774, aprobado por la LXVI Legislatura del Estado el 23 de septiembre del 2025 y publicado en el Periódico Oficial número 40 Novena Sección, de fecha 4 de octubre del 2025)\n\n(Artículo reformado mediante decreto número 894, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 895, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 896, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 1396, aprobado por la LXVI Legislatura del Estado el 24 de febrero del 2026 y publicado en el Periódico Oficial número 12 Décimo Cuarta sección, de fecha 21 de marzo de 2026)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-004",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART163-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26",
+    "MX-OAX-CPOAX-ART413-v2026.10.10",
+    "MX-OAX-CFAMOAX-ART688-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART691-v2026.09.26"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.75,
+   "total_s": 29.203000000008615,
+   "request_id": "8440dd3e-9213-4bd5-8b15-7aacc3fd9827",
+   "error": null,
+   "query": "¿Qué comprenden los alimentos según el Código Familiar de Oaxaca?",
+   "answer": "Los alimentos comprenden la comida, el vestido, la habitación y la asistencia en caso de enfermedad, así como los gastos de embarazo y parto [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].\n\nRespecto de las niñas, niños o adolescentes, la prestación incluye:\n* Los gastos necesarios para la educación del alimentario y para proporcionarle un oficio, arte o profesión honestos y adecuados a sus capacidades, potencialidades y circunstancias personales [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].\n* Las atenciones a las necesidades psíquicas, afectiva y de sano esparcimiento [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].\n* Los gastos de funerales, en su caso [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].\n\nPara las personas con algún tipo de discapacidad o aquellas declaradas en estado de interdicción, comprenden lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26]. En el caso de las personas adultas mayores que carezcan de capacidad económica, además de todo lo necesario para su atención geriátrica, se procurará que se les integre a la familia [cite: MX-OAX-CFAMOAX-ART155-v2026.09.26].",
+   "char_precision": 0.28147733631785116,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART155-v2026.09.26": [
+     "Artículo 155.- Los alimentos comprenden la comida, el vestido, la habitación y la asistencia en caso de enfermedad, los gastos de embarazo y parto. Respecto de las niñas, niños o adolescentes los alimentos comprenden, además, los gastos necesarios para la educación del alimentario y para proporcionarle un oficio, arte o profesión honestos y adecuados a sus capacidades, potencialidades y circunstancias personales. También comprenden las atenciones a las necesidades psíquicas, afectiva y de sano esparcimiento y en su caso, los gastos de funerales. Por lo que hace a las personas adultas mayores que carezcan de capacidad económica, además de todo lo necesario para su atención geriátrica, se procurará que los alimentos se les proporcionen, integrándolos a la familia. En relación a las personas con algún tipo de discapacidad o aquellas declaradas en estado de interdicción lo necesario para lograr, en lo posible, su habilitación o rehabilitación y su desarrollo. Las personas descendientes mayores de edad, que continúen con su formación académica tienen derecho a recibir alimentos, siempre que mantengan un interés real, sean constantes y diligentes. La obligación alimentaria no se extingue por interrupciones razonables entre niveles educativos y obedezcan a causas justificadas.\n\n(Artículo reformado mediante decreto número 1655, aprobado por la LXVI Legislatura del Estado el 18 de agosto del 2026 y publicado |en el Periódico Oficial número 39 Novena sección, de fecha 26 de septiembre del 2026)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-005",
+   "category": "jurisdiction_isolation",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART137-v2026.09.26",
+    "MX-OAX-CPCOAX-ART664DUODECIES-FRACIII-P2-v2021.03.13",
+    "MX-OAX-CFAMOAX-ART118-v2026.09.26",
+    "MX-OAX-CCOAX-ART117-v2026.09.05",
+    "MX-OAX-CONSTOAX-ART125BIS-v2026.08.01"
+   ],
+   "gold_rank": 3,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CCOAX-ART117-v2026.09.05"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.921999999991385,
+   "total_s": 27.671999999991385,
+   "request_id": "d3702ac9-ae6a-4769-a54c-a00691cc14da",
+   "error": null,
+   "query": "En Oaxaca, ¿qué es el divorcio y cómo se clasifica?",
+   "answer": "El divorcio es la disolución del vínculo matrimonial decretado por una autoridad competente, en vida de los cónyuges [cite: MX-OAX-CCOAX-ART117-v2026.09.05].\n\nSe clasifica en:\n* incausado [cite: MX-OAX-CCOAX-ART117-v2026.09.05].\n* por mutuo consentimiento [cite: MX-OAX-CCOAX-ART117-v2026.09.05].\n* administrativo [cite: MX-OAX-CCOAX-ART117-v2026.09.05].",
+   "char_precision": 0.12240566037735849,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CCOAX-ART117-v2026.09.05": [
+     "Artículo 117.- El acta de divorcio expresará lo siguiente:\n\nI. Tratándose de divorcios decretados mediante sentencia judicial, expresará el nombre, apellido, edad, ocupación, domicilio, lugar de nacimiento y nacionalidad de los divorciados, la fecha y lugar en que se celebró el matrimonio y la parte resolutiva de la sentencia que haya decretado el divorcio.\n\nII. Tratándose de divorcio administrativo el acta expresará:\n\na) Fecha de la solicitud.\n\nb) Lugar y fecha en que se efectuó el matrimonio que mediante esta vía se disuelve.\n\nc) Expresión bajo protesta de decir verdad de que no existen hijos en el matrimonio.\n\nd) Para el caso de tener hijos, acreditar que son mayores de edad y no son acreedores alimentarios.\n\ne) Acreditar que la cónyuge no está embarazada.\n\nIII. Con independencia de los datos señalados en la fracción anterior, en el divorcio entre una persona mexicana con una extranjera, deberán expresar:\n\na) Número de Identificación oficial del extranjero interesado expedido por la Secretaría de Gobernación, o bien, número de certificado de su legal estancia en el país, expedido por la Secretaría de Relaciones Exteriores.\n\nb) Manifestación de la calidad migratoria que les permite realizar el divorcio administrativo.\n\n(Artículo reformado mediante decreto número 591, aprobado por la LXIII Legislatura el 15 de abril del 2017 y publicado en el Periódico Oficial Extra del 12 de mayo del 2017)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-006",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CFAMOAX-ART8-v2026.09.26",
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26",
+    "MX-OAX-CCOAX-TRANS82-UNICO-v2026.09.05",
+    "MX-OAX-CCOAX-ART115TER-v2026.09.05",
+    "MX-OAX-CFAMOAX-ART9-v2026.09.26"
+   ],
+   "gold_rank": 2,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.922000000005937,
+   "total_s": 19.125,
+   "request_id": "a1959eb7-255e-4928-aa59-c9eedbd65cff",
+   "error": null,
+   "query": "¿Cómo define el Código Familiar para el Estado de Oaxaca el concubinato?",
+   "answer": "El concubinato es la unión de hecho, realizada voluntariamente entre dos personas libres de vínculo matrimonial, que han vivido públicamente como cónyuges durante dos años o más o que, en su caso, han procreado uno o más hijos [cite: MX-OAX-CFAMOAX-ART7-v2026.09.26]. Si con una misma persona se establecen varias uniones de este tipo, en ninguna se reputará concubinato [cite: MX-OAX-CFAMOAX-ART7-v2026.09.26].",
+   "char_precision": 0.13006029285099052,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFAMOAX-ART7-v2026.09.26": [
+     "Artículo 7.- El concubinato es la unión de hecho, realizada voluntariamente entre dos personas libres de vínculo matrimonial, que han vivido públicamente como cónyuges durante dos años o más o que, en su caso, han procreado uno o más hijos. Si con una misma persona se establecen varias uniones del tipo antes descrito, en ninguna se reputará concubinato. Quien haya actuado de buena fe podrá demandar del otro, una indemnización por daños y perjuicios."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-007",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART66-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART83-v2026.08.01",
+    "MX-OAX-CONSTOAX-TRANS170-CUARTO-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART35-v2026.08.01"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.062000000005355,
+   "total_s": 45.92200000000594,
+   "request_id": "d777abfb-c485-44cb-bb87-d68a5e71814e",
+   "error": null,
+   "query": "¿Qué requisitos establece la Constitución de Oaxaca para ser Gobernadora o Gobernador del Estado?",
+   "answer": "Para ser Gobernadora o Gobernador del Estado de Oaxaca se requiere: [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01]\n\n* Ser mexicana o mexicano por nacimiento y nativa o nativo del Estado o vecino con residencia efectiva no menor de tres años inmediatamente anteriores al día de los comicios [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Tener treinta años cumplidos el día de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No ser Presidenta o Presidente de la República, Secretaria o Secretario Estatal o Federal, Magistrada o Magistrado del Tribunal Superior de Justicia del Estado y Tribunales Especializados, integrantes del máximo órgano de dirección en los Órganos Constitucionales Autónomos o Fiscal General o Especial del Estado, ni Directora o Director de organismo descentralizado, empresa de participación estatal o fideicomiso público, a menos que se separe del cargo, en forma definitiva seis meses antes del día de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Las Magistradas y Magistrados del Tribunal Estatal Electoral de Oaxaca, Secretarios de Estudio y cuenta, o instructores, directores y contralor, así como las Consejeras y Consejeros de los Consejos Generales, Distritales o Municipales, Secretario Ejecutivo, Directores o personal profesional directivo y Contralor del Instituto Estatal Electoral y de Participación Ciudadana de Oaxaca, sólo pueden ser electas o electos, Gobernadora o Gobernador, si se separan de manera definitiva de sus cargos dos años antes del día de la elección en que participen [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No ser servidora o servidor público judicial de la Federación con jurisdicción en el Estado, a no ser que renuncie a su cargo ciento veinte días antes de la fecha de la elección [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No haber intervenido directa ni indirectamente en alguna asonada, motín o cuartelazo [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No tener parentesco de consanguinidad en los cuatro primeros grados, ni de afinidad en los dos primeros, con el Gobernador saliente [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Separarse del servicio activo con ciento veinte días de anticipación al día de la elección si se trata de miembros del Ejército Nacional, o de las fuerzas de seguridad pública del Estado [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* Tener un modo honesto de vivir [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].\n* No haber sido condenada o condenado mediante resolución firme por delitos cometidos por razones de género; por violencia familiar; por delitos sexuales y no estar inscrito como persona deudora alimentaria morosa en cualquier registro oficial a menos que acredite estar al corriente del pago, cancele en su totalidad la deuda o bien, tramite el descuento pertinente ante las instancias que así correspondan [cite: MX-OAX-CONSTOAX-ART68-v2026.08.01].",
+   "char_precision": 0.41302833255921967,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01": [
+     "Artículo 68.- Para ser Gobernadora o Gobernador del Estado, se requiere: Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nI.- Ser mexicana o mexicano por nacimiento y nativa o nativo del Estado o vecino con residencia efectiva no menor de tres años inmediatamente anteriores al día de los comicios. La vecindad no se pierde por ausencia en el desempeño de cargo público de elección popular o de otros cargos públicos. Fracción I reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nII.- Tener treinta años cumplidos el día de la elección;\n\nIII.- No ser Presidenta o Presidente de la República, Secretaria o Secretario Estatal o Federal, Magistrada o Magistrado del Tribunal Superior de Justicia del Estado y Tribunales Especializados, integrantes del máximo órgano de dirección en los Órganos Constitucionales Autónomos o Fiscal General o Especial del Estado, ni Directora o Director de organismo descentralizado, empresa de participación estatal o fideicomiso público, a menos que se separe del cargo, en forma definitiva seis meses antes del día de la elección, conforme a lo señalado en la Constitución Política de los Estados Unidos Mexicanos, en esta Constitución y en las leyes de la materia; Las Magistradas y Magistrados del Tribunal Estatal Electoral de Oaxaca, Secretarios de Estudio y cuenta, o instructores, directores y contralor, así como las Consejeras y Consejeros de los Consejos Generales, Distritales o Municipales, Secretario Ejecutivo, Directores o personal profesional directivo y Contralor del Instituto Estatal Electoral y de Participación Ciudadana de Oaxaca, sólo pueden ser electas o electos, Gobernadora o Gobernador, si se separan de manera definitiva de sus cargos dos años antes del día de la elección en que participen. Fracción III reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nIV.- No ser servidora o servidor público judicial de la Federación con jurisdicción en el Estado, a no ser que renuncie a su cargo ciento veinte días antes de la fecha de la elección;\n\nV.- No haber intervenido directa ni indirectamente en alguna asonada, motín o cuartelazo;\n\nVI.- No tener parentesco de consanguinidad en los cuatro primeros grados, ni de afinidad en los dos primeros, con el Gobernador saliente;\n\nVII.- Separarse del servicio activo con ciento veinte días de anticipación al día de la elección si se trata de miembros del Ejército Nacional, o de las fuerzas de seguridad pública del Estado, y Fracción VII reformada mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nVIII.- Tener un modo honesto de vivir.\n\nIX.- No haber sido condenada o condenado mediante resolución firme por delitos cometidos por razones de género; por violencia familiar; por delitos sexuales y no estar inscrito como persona deudora alimentaria morosa en cualquier registro oficial a menos que acredite estar al corriente del pago, cancele en su totalidad la deuda o bien, tramite el descuento pertinente ante las instancias que así correspondan, en términos de lo dispuesto en la ley de la materia.\n\n(Artículo reformado mediante decreto número 875, aprobado por la LXV Legislatura del Estado el 15 de febrero del 2023 y publicado en el Periódico Oficial Extra de fecha 20 de febrero del 2023)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-008",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPCOAX-ART257-v2021.03.13",
+    "MX-OAX-CPCOAX-ART434-v2021.03.13",
+    "MX-OAX-CPCOAX-ART425-v2021.03.13",
+    "MX-OAX-CPCOAX-ART709-v2021.03.13",
+    "MX-OAX-CPCOAX-ART935-v2021.03.13"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPCOAX-ART257-v2021.03.13",
+    "MX-OAX-CPCOAX-ART935-v2021.03.13"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.717999999993481,
+   "total_s": 31.0,
+   "request_id": "69062137-45da-42dc-acdb-649fd6289b90",
+   "error": null,
+   "query": "¿Qué debe expresar la demanda con la que principia un juicio civil en Oaxaca?",
+   "answer": "La contienda judicial principia con una demanda escrita en la que se deben expresar los siguientes elementos: [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El tribunal ante el que se promueve; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El nombre del actor y la casa que señale para oír notificaciones; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El nombre del demandado y su domicilio; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Las prestaciones que se reclamen con sus accesorios; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Los hechos en que el actor funde su petición, numerándolos y narrándolos sucintamente con claridad y precisión, de tal manera que el demandado pueda preparar su contestación y defensa; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* Los fundamentos de derecho y la clase de acción, procurando citar los preceptos legales o principios jurídicos aplicables; [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n* El valor de lo demandado. [cite: MX-OAX-CPCOAX-ART257-v2021.03.13]\n\nAsimismo, con la demanda debe el actor presentar todos los documentos justificativos de su acción y anunciar las pruebas que se proponga rendir. [cite: MX-OAX-CPCOAX-ART257-v2021.03.13] En el caso de que la demanda se funde en documentos, estos deberán presentarse desde luego. [cite: MX-OAX-CPCOAX-ART935-v2021.03.13]",
+   "char_precision": 0.19190016482222746,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CPCOAX-ART257-v2021.03.13": [
+     "Artículo 257.- La contienda judicial principiará con demanda escrita en la que se expresarán:\n\nI. El tribunal ante el que se promueve;\n\nII. El nombre del actor y la casa que señale para oír notificaciones;\n\nIII. El nombre del demandado y su domicilio;\n\nIV. Las prestaciones que se reclamen con sus accesorios;\n\nV. Los hechos en que el actor funde su petición, numerándolos y narrándolos sucintamente con claridad y precisión, de tal manera que el demandado pueda preparar su contestación y defensa;\n\nVI. Los fundamentos de derecho y la clase de acción, procurando citar los preceptos legales o principios jurídicos aplicables;\n\nVII. El valor de lo demandado. Precisamente con la demanda debe el actor presentar todos los documentos justificativos de su acción y, además, anunciar las pruebas que se proponga rendir."
+    ],
+    "MX-OAX-CPCOAX-ART935-v2021.03.13": [
+     "Artículo 935.- La demanda podrá formularse por escrito o verbalmente y bastará que se expresen los hechos que la motivan, el interés de la reclamación y lo que se pida del demandado, para que se le dé curso. Si se funda en documentos, deberán desde luego presentarse."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-009",
+   "category": "statutory_lookup",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-FED-CFF-TRANS29-SEGUNDO-FRACX-v2026.04.09r184508",
+    "MX-FED-CFF-ART146-v2026.04.09r184508",
+    "MX-OAX-CONSTOAX-TRANS177-CUARTO-v2026.08.01",
+    "MX-OAX-CONSTOAX-TRANS177-TERCERO-v2026.08.01",
+    "MX-OAX-CFMOAX-ART18-v2021.10.16"
+   ],
+   "gold_rank": 5,
+   "leaked": [],
+   "distractors_in_top": [
+    "MX-FED-CFF-ART146-v2026.04.09r184508"
+   ],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CFMOAX-ART18-v2021.10.16"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.342999999993481,
+   "total_s": 27.437000000005355,
+   "request_id": "58773dc6-45e2-42b0-821c-56f77cfb1ff0",
+   "error": null,
+   "query": "¿En cuánto tiempo prescribe un crédito fiscal municipal en Oaxaca?",
+   "answer": "El crédito fiscal se extingue por prescripción en el término de cinco años [cite: MX-OAX-CFMOAX-ART18-v2021.10.16]. El cómputo de este plazo inicia a partir de la fecha en que el pago del crédito fiscal fijado en cantidad líquida pudo ser legalmente exigido [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].\n\nEl plazo para que se configure la prescripción, incluyendo los periodos en los que se haya interrumpido, no podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido [cite: MX-OAX-CFMOAX-ART18-v2021.10.16].",
+   "char_precision": 0.3157611619150081,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CFMOAX-ART18-v2021.10.16": [
+     "Artículo 18. El crédito fiscal se extingue por prescripción en el término de cinco años. El cómputo del plazo de la prescripción, inicia a partir de la fecha en que el pago del crédito fiscal fijado en cantidad líquida pudo ser legalmente exigido. El término para que opere la prescripción se interrumpe con cada gestión de cobro que el acreedor notifique o haga saber al deudor, o por el reconocimiento expreso o tácito de éste respecto de la existencia del crédito, cuando uno u otro se realicen dentro del plazo que en este artículo se señala. De igual manera se interrumpe el plazo para que opere la prescripción con el levantamiento del acta en la que se haga constar las circunstancias de hecho por las que no fue posible la práctica de la diligencia, siempre y cuando cumplan con las formalidades que para la práctica de las notificaciones fiscales establece el propio Código. Se considera gestión de cobro cualquier actuación de la autoridad hecha saber al deudor en los términos establecidos en el presente Código dentro del procedimiento administrativo de ejecución, y en el caso de devolución de pago de lo indebido de los contribuyentes, cualquier solicitud debidamente presentada ante la Tesorería, en las que se solicite ésta. Se suspenderá el plazo para que se configure la prescripción cuando la autoridad se encuentre impedida para realizar gestiones de cobro en los términos de este artículo, debido a la suspensión del procedimiento administrativo de ejecución en términos de lo dispuesto en el artículo 114 de este Código, o cuando la resolución que determinó el crédito fiscal no sea ejecutable en los términos del referido artículo. Asimismo, se suspenderá el plazo a que se refiere este artículo cuando el contribuyente hubiera desocupado su domicilio fiscal sin haber presentado el aviso de cambio correspondiente o cuando hubiere señalado de manera incorrecta su domicilio fiscal. El plazo para que se configure la prescripción, en ningún caso, incluyendo cuando este se haya interrumpido, podrá exceder de diez años contados a partir de que el crédito fiscal pudo ser legalmente exigido. En dicho plazo no se computarán los periodos en los que se encontraba suspendido por las causas previstas en este artículo. La prescripción, se podrá declarar de oficio por la autoridad, por acción o excepción ejercidas por el deudor."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-010",
+   "category": "exact_identifier",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CPOAX-ART349-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS134-UNICO-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS30-UNICO-DUP2-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS37-UNICO-v2026.10.10",
+    "MX-OAX-CPOAX-TRANS67-UNICO-DUP2-v2026.10.10"
+   ],
+   "gold_rank": 1,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CPOAX-ART349-v2026.10.10"
+   ],
+   "invalid_cited": [],
+   "cited_gold": true,
+   "regenerations": 0,
+   "retrieval_s": 4.937999999994645,
+   "total_s": 16.015999999988708,
+   "request_id": "f542b433-01f6-49f1-8111-84960f2cd8ae",
+   "error": null,
+   "query": "¿Qué dice el artículo 349 del Código Penal para el Estado Libre y Soberano de Oaxaca?",
+   "answer": "Comete el delito de robo: el que se apodera de una cosa ajena mueble, sin derecho y sin consentimiento de la persona que pueda disponer de ella con arreglo a la Ley [cite: MX-OAX-CPOAX-ART349-v2026.10.10].",
+   "char_precision": 0.2748091603053435,
+   "char_recall": 1.0,
+   "cited_texts": {
+    "MX-OAX-CPOAX-ART349-v2026.10.10": [
+     "ARTÍCULO 349.- Comete el delito de robo: el que se apodera de una cosa ajena mueble, sin derecho y sin consentimiento de la persona que pueda disponer de ella con arreglo a la Ley."
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-011",
+   "category": "cross_lingual",
+   "gating": false,
+   "expected": "answer",
+   "has_gold": true,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01",
+    "MX-OAX-CCOAX-ART137QUATER-v2026.09.05",
+    "MX-OAX-CFAMOAX-ART251-v2026.09.26",
+    "MX-OAX-CPOAX-ART202QUATER-v2026.10.10",
+    "MX-OAX-CFAMOAX-ART250BIS-v2026.09.26"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "answered",
+   "refusal_reason": null,
+   "cited": [
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01"
+   ],
+   "invalid_cited": [],
+   "cited_gold": false,
+   "regenerations": 0,
+   "retrieval_s": 4.014999999999418,
+   "total_s": 41.04700000000594,
+   "request_id": "bdb806bf-ec0a-4d11-891f-dd18a0a92b2c",
+   "error": null,
+   "query": "What is the minimum age to marry under Oaxaca family law?",
+   "answer": "To marry in Oaxaca, persons must have completed eighteen years of age [cite: MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01]. Any other type of union, whether equivalent in fact or in law, with minors is prohibited [cite: MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01].",
+   "char_precision": 0.0,
+   "char_recall": 0.0,
+   "cited_texts": {
+    "MX-OAX-CONSTOAX-ART12-CAPUT-P4-v2026.08.01": [
+     "Todas las personas serán sujetos de iguales derechos y obligaciones ante la ley. Toda mujer tiene derecho a una vida libre de violencia por razón de género y condición social, tanto en el ámbito público como en el privado. En los términos que la ley señale, el Poder Ejecutivo del Estado y los Gobiernos Municipales se coordinarán para establecer un Sistema Estatal que asegure el acceso de las mujeres a este derecho. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El régimen matrimonial se establece bajo la igualdad de derechos derivados de esta institución en los términos de la ley. El matrimonio y la familia constituyen la base fundamental de la comunidad; consecuentemente, el hogar, las madres, independientemente de su estado civil, las niñas, los niños, las y los adolescentes tendrán especial protección de parte de las autoridades. Para contraer matrimonio en Oaxaca, las personas obligatoriamente necesitan haber cumplido dieciocho años de edad. Se prohíbe cualquier otro tipo de unión equivalente de hecho o de derecho con personas menores de edad. Así mismo, los usos, tradiciones o costumbres, no serán justificación para realizar esta práctica. El patrimonio familiar es inalienable, imprescriptible e inembargable. Las niñas, los niños y adolescentes nacidos en el matrimonio o fuera de él tienen derecho a igual protección. La ley posibilitará la investigación de la paternidad. Toda persona tiene derecho al acceso, protección y promoción de sus derechos sexuales y reproductivos. Es derecho correlativo a la calidad de padres la determinación libre, voluntaria, responsable, informada acerca de tener hijos de forma segura; además del número y espaciamiento de los mismos y su educación; así como, recibir servicios integrales en materia de salud reproductiva. Las autoridades deberán adoptar medidas para garantizar la atención ginecológica y obstétrica conforme a las leyes en la materia.\n\n(Párrafo reformado mediante decreto número 651, aprobado por la LXIV Legislatura el 19 de junio de 2019 y publicado en el Periódico Oficial número 31 Tercera sección del 3 de agosto del 2019)\n\nEl Estado otorgará y promoverá facilidades a los particulares para que coadyuven al cumplimiento de los derechos de las niñas, niños y adolescentes.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nToda medida o disposición protectoras de la familia y la niñez son de orden público. Toda familia tiene derecho a disfrutar de vivienda digna y decorosa. La Ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo. Es deber de los padres preservar el derecho de los menores a la satisfacción de sus necesidades y a la salud física y mental. La Ley determinará los apoyos a la protección de los menores, a cargo de las instituciones públicas y promoverá la asistencia privada. El Estado garantizará la organización de la niñez, las juventudes, su actividad deportiva cuidando en todo momento la paridad de género, la igualdad, la no discriminación, la diversidad y la inclusión sin distinción de edad, sexo, raza, origen étnico, origen, vestimenta, orientación sexual y expresión de género, características sexuales o condición económica, para su formación cultural integral.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)",
+     "Artículo 12.- A ninguna persona podrá impedirse que se dedique a la profesión, industria, comercio o trabajo que le acomode, siendo lícitos. El ejercicio de esta libertad sólo podrá vedarse por determinación judicial, cuando se ataquen los derechos de tercero, o por resolución gubernativa, dictada en los términos que marque la ley, cuando se ofendan los derechos de la sociedad. Nadie puede ser privado del producto de su trabajo, sino por resolución judicial. En ningún caso se permitirá el ejercicio de actividades prohibidas por la Constitución Política de los Estados Unidos Mexicanos en materia de protección a la salud, conforme a lo dispuesto en sus artículo 4° y 5°. Mujeres y hombres percibirán la misma remuneración por una misma actividad laboral por lo que para trabajo igual debe corresponder salario igual, garantizando en todo caso, el principio de no discriminación laboral. Las autoridades del Estado en el ámbito de sus competencias vigilarán el cumplimiento de dichos principios. Ni la Ley, ni las autoridades reconocerán algún pacto, convenio o contrato que menoscabe la libertad de cualquier persona, ya sea por causa de trabajo, de educación o voto religioso; ni los que impliquen renuncia de cualquiera de los derechos humanos o de beneficio de derecho en asuntos en que el Estado debe intervenir, para garantizar los intereses sociales. Segundo párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Queda prohibida la utilización del trabajo de los menores de quince años, los mayores de esta edad y menores de dieciséis, tendrán como jornada máxima la de seis horas. Tercer párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Las autoridades de los municipios y comunidades preservarán el tequio como expresión de solidaridad según los usos de cada pueblo y comunidad indígenas. Los tequios encaminados a la realización de obras de beneficio común, derivados de los acuerdos de las asambleas, de las autoridades municipales y de las comunitarias de cada pueblo y comunidad indígena, podrán ser considerados por la ley como pago de contribuciones municipales; la ley determinará las autoridades y procedimientos tendientes a resolver las controversias que se susciten con motivo de la prestación del tequio. Toda persona tiene derecho a una alimentación suficiente, accesible, nutricionalmente adecuada, sana y culturalmente aceptable y con alimentos inocuos para llevar una vida activa y saludable. A fin de evitar las enfermedades de origen alimentario, el Estado deberá implementar las medidas que propicien la adquisición de buenos hábitos alimenticios entre la población, fomentará la producción y el consumo de alimentos con alto valor nutricional y apoyará en esta materia a los sectores más vulnerables de la población. Así mismo, el Estado desarrollará políticas públicas que contribuyan al impulso de la\n\nproducción agropecuaria para garantizar la autosuficiencia, soberanía y seguridad alimentaria.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nEl maíz es un elemento de identidad nacional, alimento básico del pueblo de Oaxaca y base de la existencia de los pueblos indígenas y afromexicanos. Su cultivo en el territorio Estatal debe ser libre de modificaciones genéticas producidas con técnicas que superen las barreras naturales de la reproducción o la recombinación, como las transgénicas. Todo otro uso del maíz genéticamente modificado debe ser evaluado en los términos de las disposiciones legales para quedar libre de amenazas para la bioseguridad, la salud y el patrimonio biocultural de México y su población. Debe priorizarse la protección de la biodiversidad, la soberanía alimentaria, su manejo agroecológico, promoviendo la investigación científica-humanística, la innovación y los conocimientos tradicionales. Toda persona tiene derecho a la cultura física y a la práctica del deporte. Corresponde al Estado su promoción, fomento y estímulo conforme a las leyes en la materia, mediante el fomento de la cultura física se alcanzará una mejor calidad de vida y desarrollo físico, garantizando en todo momento la igualdad de género y la no discriminación en la práctica del deporte. El Estado y los Municipios impulsarán el fomento, la organización y la promoción de las actividades formativas, recreativas y competitivas del deporte en la Entidad, vigilando la equidad de género así como el crecimiento de su infraestructura.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)\n\nEn el ámbito territorial del Estado Libre y Soberano de Oaxaca, toda persona tiene derecho a la protección de la salud física y mental, este implicará la participación de todos los órganos de poder público, para que en la medida de sus competencias hagan funcional este derecho fundamental. La Ley definirá las bases y modalidades para el acceso a los servicios de salud. Establecerá la participación del Gobierno del Estado en materia de salubridad general concurrente, atendiendo a lo dispuesto por la Legislación Sanitaria Federal. Asimismo, definirá la competencia del Estado y de los Municipios en materia de salubridad local. La Ley garantizará la extensión progresiva, cuantitativa y cualitativa de los servicios de Salud, con el objeto de garantizar la atención integral a la población oaxaqueña que no cuenta con seguridad social. La ley deberá prohibir y sancionar actividades relacionadas con cigarrillos electrónicos, vapeadores, dispositivos análogos, sustancias tóxicas, precursores químicos, fentanilo y demás drogas sintéticas no autorizadas, en términos de lo dispuesto por los artículos 4° y 5° de la Constitución Política de los Estados Unidos Mexicanos. En el Estado de Oaxaca se protege y garantiza el derecho a la vida. La vida es un derecho inherente a toda persona, los habitantes del Estado gozarán de todos los derechos y libertades consagradas en la Constitución Política de los Estados Unidos Mexicanos, en los tratados internacionales de los que el Estado Mexicano forma parte, esta Constitución y las leyes que de ella emanen, sin distinción alguna de su origen, raza, color sexo, preferencia sexual, identidad de género, la vestimenta, edad, idioma, religión, opinión política, condición o actividad social. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. Toda persona tiene derecho a la identidad y a ser registrada inmediatamente después de su nacimiento. El Estado garantizará el cumplimiento de estos derechos, aún y cuando las personas se encuentren en estado de indigencia o situación de calle. La autoridad competente registrará gratuitamente a todas las personas y expedirá sin costo la primera copia certificada del acta de registro de nacimiento. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. En el Estado está prohibida la trata de personas en todas sus formas. El Estado otorgará a los ciudadanos la seguridad indispensable para salvaguardar su vida e integridad\n\npersonal, la ley establecerá la forma y términos en que deba brindarse. El Estado y los municipios promoverán normas, políticas y acciones para alcanzar igualdad entre las personas, en todos los ámbitos incorporarán la perspectiva de género en programas y capacitarán a los servidores públicos para su obligatoria aplicación en todas las instancias de gobierno de los distintos niveles.\n\n(Párrafo adicionado mediante decreto número 1613, aprobado por la LXIII Legislatura el 25 de septiembre del 2018 y publicado en el Periódico Oficial número 45 Octava Sección el 10 de noviembre del 2018)\n\nTodas las personas serán sujetos de iguales derechos y obligaciones ante la ley. Toda mujer tiene derecho a una vida libre de violencia por razón de género y condición social, tanto en el ámbito público como en el privado. En los términos que la ley señale, el Poder Ejecutivo del Estado y los Gobiernos Municipales se coordinarán para establecer un Sistema Estatal que asegure el acceso de las mujeres a este derecho. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El régimen matrimonial se establece bajo la igualdad de derechos derivados de esta institución en los términos de la ley. El matrimonio y la familia constituyen la base fundamental de la comunidad; consecuentemente, el hogar, las madres, independientemente de su estado civil, las niñas, los niños, las y los adolescentes tendrán especial protección de parte de las autoridades. Para contraer matrimonio en Oaxaca, las personas obligatoriamente necesitan haber cumplido dieciocho años de edad. Se prohíbe cualquier otro tipo de unión equivalente de hecho o de derecho con personas menores de edad. Así mismo, los usos, tradiciones o costumbres, no serán justificación para realizar esta práctica. El patrimonio familiar es inalienable, imprescriptible e inembargable. Las niñas, los niños y adolescentes nacidos en el matrimonio o fuera de él tienen derecho a igual protección. La ley posibilitará la investigación de la paternidad. Toda persona tiene derecho al acceso, protección y promoción de sus derechos sexuales y reproductivos. Es derecho correlativo a la calidad de padres la determinación libre, voluntaria, responsable, informada acerca de tener hijos de forma segura; además del número y espaciamiento de los mismos y su educación; así como, recibir servicios integrales en materia de salud reproductiva. Las autoridades deberán adoptar medidas para garantizar la atención ginecológica y obstétrica conforme a las leyes en la materia.\n\n(Párrafo reformado mediante decreto número 651, aprobado por la LXIV Legislatura el 19 de junio de 2019 y publicado en el Periódico Oficial número 31 Tercera sección del 3 de agosto del 2019)\n\nEl Estado otorgará y promoverá facilidades a los particulares para que coadyuven al cumplimiento de los derechos de las niñas, niños y adolescentes.\n\n(Párrafo adicionado mediante decreto número 1369, aprobado por la LXIII Legislatura el 6 de febrero de 2018 y publicado en el Periódico Oficial extra del 23 de marzo del 2018)\n\nToda medida o disposición protectoras de la familia y la niñez son de orden público. Toda familia tiene derecho a disfrutar de vivienda digna y decorosa. La Ley establecerá los instrumentos y apoyos necesarios a fin de alcanzar tal objetivo. Es deber de los padres preservar el derecho de los menores a la satisfacción de sus necesidades y a la salud física y mental. La Ley determinará los apoyos a la protección de los menores, a cargo de las instituciones públicas y promoverá la asistencia privada. El Estado garantizará la organización de la niñez, las juventudes, su actividad deportiva cuidando en todo momento la paridad de género, la igualdad, la no discriminación, la diversidad y la inclusión sin distinción de edad, sexo, raza, origen étnico, origen, vestimenta, orientación sexual y expresión de género, características sexuales o condición económica, para su formación cultural integral.\n\n(Párrafo reformado mediante decreto número 751, aprobado por la LXIV Legislatura el 7 de agosto de 2019 y publicado en el Periódico Oficial 35 quinta sección del 31 de agosto del 2019)\n\nPárrafo reformado mediante decreto Número 2296, aprobado por la LXV Legislatura del Estado el 13 de junio del 2024 y publicado en el Periódico Oficial número 27 Décimo primera sección del 6 de julio del 2024. A las juventudes de entre quince y veintinueve años, el Estado garantizará su inclusión en políticas públicas, programas, servicios y acciones en congruencia con su edad, indistintamente de su género, su estado civil, origen étnico, circunstancia social o de salud, religión o cualquier otra. A las juventudes de entre dieciocho y veintinueve años, el Estado garantizará su inclusión en un diez por ciento para ser titular de Secretarías, Dependencias, Órganos Auxiliares, y Entidades de la Administración Pública Estatal, respetando el principio de paridad de género y alternancia, siempre y cuando se cumpla con los requisitos establecidos en esta Constitución y Leyes reglamentarias, particularmente en el caso de cargos públicos que requieran un nivel profesional idóneo. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 1478 aprobado por la LXIV Legislatura del Estado el 4 de marzo del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020. Asimismo, promoverá la organización de las mujeres para sus actividades productivas. Es obligación del hombre y de la mujer asumir su paternidad o maternidad responsable con todos y cada uno de los hijos que procreen. Las mujeres y hombres trabajadores gozarán de la licencia de maternidad o paternidad obligatoria por el nacimiento de sus hijos, hijas o por la adopción de un infante, conforme a lo dispuesto en la Ley Federal del Trabajo, con goce de sueldo. Los niños y las niñas, adolescentes y juventudes, tienen derecho a la vida sana, a la integridad física y emocional, a la identidad, a la protección integral, a una vida libre de violencia, a la salud, a la alimentación, a la educación, a la diversión y a llevar una vida digna e intercultural, con perspectiva de género, en condiciones de no discriminación, no subordinación y trato igualitario. El Estado velará y cumplirá con el principio del interés superior de la niñez y con el principio del interés superior de las juventudes, garantizando de manera plena sus derechos. Asimismo, expedirá leyes y normas para garantizar los derechos de las niñas, niños, adolescentes y juventudes, para satisfacer sus necesidades y evitar la violencia, su explotación y trata.. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El menor de edad tiene derecho:\n\na) A conocer a sus padres y ser respetado en su integridad física y psíquica por parte de ellos y de la sociedad.\n\nb) A qué (sic) se le proporcione alimentación, a la educación básica, media superior y a la especial, en los casos que se requiera, procurando que ésta sea bilingüe en los pueblos y comunidades indígenas, a efecto de preservar la lengua materna de su localidad. Inciso b) reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nc) A que se le proteja con las medidas de seguridad o que se garantice, en su caso, su reinserción y la reintegración social y familiar, así como el pleno desarrollo de su persona y capacidades.\n\nd) A no ser explotado en el trabajo.\n\ne) A no ser separado del hogar, sino en los casos excepcionales que las leyes secundarias determinen.\n\nf) Ser escuchado en los procesos jurisdiccionales o administrativos.\n\ng) A no ser coaccionado o presionado, para contraer matrimonio o cualquier otro tipo de unión equivalente de hecho o de derecho. Las personas adultas mayores tienen derecho a un albergue decoroso e higiénico y a la atención y cuidado de su salud, alimentación y debido esparcimiento por parte de sus familiares en los términos establecidos en la Ley. Se atenderán los derechos y necesidades específicas de las personas adultas mayores en el contexto con los pueblos y comunidades indígenas y afromexicanas. En los casos en que sus familias no puedan hacerse cargo de ellos el Estado procurará albergues decorosos e higiénicos para su atención. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. El Estado promoverá lo necesario para que la población tenga acceso a una vivienda digna, a la asistencia médica y social, a la recreación y al deporte. En la asistencia médica y social se dará prioridad a los menores, a las personas de la tercera edad y discapacitados. Toda persona tiene derecho al acceso a la cultura, a la libertad de creación y expresión artística y al disfrute de los bienes y servicios culturales y artísticos. El Estado garantizará su cumplimiento y promoverá el derecho al acceso, a la creación y formación artística; la diversidad cultural de las personas, pueblos y comunidades indígenas y afromexicanas; la vinculación entre cultura, arte y desarrollo sustentable; y la difusión y protección del patrimonio cultural, fomentando la participación social. Párrafo reformado mediante decreto número 1766, aprobado por la LXIV Legislatura del Estado el 25 de noviembre del 2020 y publicado en el Periódico Oficial número 21 Octava Sección, de fecha 22 de mayo del 2021) Párrafo reformado mediante decreto número 1575, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección, de fecha 28 de octubre del 2023) Toda persona tiene derecho al acceso, a la disposición y saneamiento de agua potable suficiente, salubre, segura, asequible, accesible y de calidad para el uso personal y doméstico de una forma adecuada a la dignidad, la vida y la salud; así como a solicitar, recibir y difundir información sobre las cuestiones del agua. Con el propósito de asegurar la disponibilidad del agua, abatir los niveles de contaminación, las aguas residuales de origen urbano deben recibir tratamiento y reusarse previo a su descarga en arroyos, ríos, cuencas, vasos, aguas marinas y demás depósitos o corrientes de agua, incluyendo las aguas del subsuelo. El estado procurará los mecanismos para construir y coadyuvar con el mantenimiento de plantas de tratamiento de aguas residuales en los Municipios; los pueblos y comunidades indígenas y afromexicanas gozarán de la disponibilidad del agua. Párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\nEl ahora trigésimo segundo párrafo, reformado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 Párrafo reformado mediante decreto Número 1490 aprobado por la LXIV Legislatura del Estado el 11 de marzo del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020. El Estado de Oaxaca y los Municipios, garantizarán la cobertura universal del agua, su acceso continuo, equitativo y sustentable. Se incentivará la captación del agua pluvial y la política hídrica, aplicando los recursos administrativos, financieros y tecnológicos disponibles, conforme a las siguientes bases:\n\na) Una política pública de sostenibilidad para el uso y aprovechamiento del agua pluvial, consistente en la implementación de un sistema amplio de captación de agua de lluvia.\n\nb) La obligación de contar con mecanismos de captación, tratamiento, disposición y uso de aguas servidas.\n\nc) Instrumentos que regulen el uso de sistemas para infiltración del agua al manto freático.\n\nd) La implementación de programas que contribuyan a fortalecer la conciencia pública y la cultura sobre el ahorro y uso sustentable del agua y la reducción de la contaminación mediante la disminución del uso de productos químicos y materiales altamente contaminantes. Una cultura que considere a los recursos hídricos como finitos, vulnerables y valorizables y que incluye las habilidades técnicas para su uso, el conocimiento de los múltiples beneficios y servicios ambientales que prestan a los ecosistemas y el ambiente.\n\ne) El desarrollo de estudios sobre las cuencas hidrográficas, el diseño de materiales y nuevas tecnologías para la gestión integral del agua, la formulación de estrategias para la reducción de la demanda de agua, su mejor aprovechamiento y la planeación urbana con un enfoque de sustentabilidad.\n\nf) En las infraestructuras y comunicaciones se ponderará el uso de materiales y diseños en vialidades que permitan la infiltración para la reducción de inundaciones y la recarga de mantos freáticos y/o acuíferos donde sea factible. En los casos y sitios que sean posible, como zanjas de infiltración, jardines de lluvia, materiales permeables, entre otros.\n\ng) El diseño de la red de infraestructura hidráulica se ajustará a una política de observancia progresiva y gobernanza, que permita la separación del agua tratada y el agua potable, para diferenciar los usos en el hogar y que las lógicas de tratamiento de las aguas servidas obedezcan al enfoque de agua por diseño. La infraestructura para el tratamiento de las aguas servidas deberá integrar y/o considerar en sus enfoques las soluciones basadas en la naturaleza.\n\nh) El enfoque de gestión hídrica se basará en datos, mediante sistemas de captación de información y dispositivos para la detección de fugas, que permitan disminuir paulatinamente la pérdida de agua y el incremento del uso eficiente y la disminución per cápita.\n\ni) Los desarrollos residenciales y aquellas obras que por su magnitud, particularidades y actividades que desarrollen, deberán adaptar mecanismos de captación de agua de lluvia y la red necesaria para su reúso. Párrafo adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019\n\n(Párrafo reformado mediante decreto número 2472, aprobado por la LXV Legislatura del Estado el 22 de octubre del 2024)\n\nEl agua es un bien público, social y cultural. Es inalienable, inembargable, irrenunciable y esencial para la vida. La gestión del agua será pública y sin fines de lucro. Párrafo adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 El Estado de Oaxaca y los Municipios garantizarán que los desfavorecidos y marginados, en particular las mujeres, tengan un acceso equitativo al agua y a los sistemas de gestión del agua, incluidas las técnicas sostenibles de recogida del agua de lluvia y de irrigación. Esta Constitución reconoce el derecho de los pueblos y las comunidades indígenas y afromexicanas de operar sus propios sistemas comunitarios de agua y saneamiento, a través de sus propias instituciones y formas de gobierno; por lo que el Estado podrá otorgar los recursos necesarios para garantizar la operación de dichos sistemas. El ahora trigésimo quinto párrafo, adicionado mediante decreto Número 710 aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 segunda sección de fecha 24 de agosto del 2019 El Estado dentro de su territorio velará por el respeto irrestricto de los derechos humanos de los migrantes y brindará asistencia integral a ellos y a sus familias, tanto nacionales como extranjeros, sea cual fuera su origen, nacionalidad, género, etnia, edad y situación migratoria, con especial atención a menores de edad, mujeres, indígenas, adolescentes, personas de la tercera edad y víctimas de delito. Así mismo, fortalecerá las diversas manifestaciones de identidad cultural de la población indígena y afromexicana migrante en los lugares de destino, con acciones que fortalezcan la vinculación familiar y comunitaria de esa población. Vigésimo noveno párrafo adicionado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015.\n\n(Párrafo reformado mediante decreto número 674, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 tercera sección de fecha 3 de agosto del 2019)\n\nEl Estado, a efecto de garantizar la no discriminación por la condición de migrante de las personas nacidas en el Estado de Oaxaca, podrá emitir cartas de identidad que hagan constar los datos de cada persona, asentados en los registros y padrones de identidad y poblaciones del territorio Oaxaqueño, previo procedimiento y requisitos establecidos en la Ley de la materia.\n\n(Párrafo adicionado mediante decreto número 1191, aprobado por la LXIV Legislatura el 8 de enero del 2020 y publicado en el Periódico Oficial número 19 Décimo Segunda Sección del 9 de mayo del 2020). Toda persona tiene derecho a la movilidad en condiciones de seguridad, accesibilidad, eficiencia, comodidad, igualdad y calidad. Se concederá prioridad a los peatones y conductores de vehículos no motorizados, y se promoverá una cultura de movilidad sustentable.\n\n(Párrafo adicionado mediante decreto número 672, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 Tercera Sección del 3 de agosto del 2019). Las autoridades adoptarán las medidas necesarias para asegurar el ejercicio de este derecho, especialmente en el uso del espacio vial en condiciones de equidad, así como garantizar el respeto de los derechos de los usuarios más vulnerables de la vía, el cual será adecuado a las necesidades sociales y ambientales del Estado.\n\n(Párrafo adicionado mediante decreto número 672, aprobado por la LXIV Legislatura el 19 de junio del 2019 y publicado en el Periódico Oficial número 31 Tercera Sección del 3 de agosto del 2019). Toda persona tiene derecho a vivir dentro del territorio del Estado en un medio ambiente sano y en armonía con la naturaleza, para su desarrollo, salud y bienestar y disfrutar de manera responsable de la biodiversidad que en él se encuentra. El daño y deterioro a la naturaleza, medio ambiente y a su biodiversidad generará responsabilidad para quien lo provoque en términos de lo dispuesto por las leyes; por lo que se considera un deber ético de toda persona el respetarlos. Párrafo reformado mediante decreto Número 1263 aprobado el 30 de junio del 2015 y publicado en el Periódico Oficial Extra del 30 de junio del 2015. Párrafo reformado mediante decreto Número 2429 aprobado por la LXIV Legislatura del Estado el 17 de marzo del 2021 y publicado en el Periódico Oficial número 21 Octava Sección de fecha 22 de mayo del 2021. La naturaleza, el medio ambiente y su biodiversidad, son sujetos de derechos y tiene derecho a que se respete integralmente su existencia, mantenimiento y regeneración de sus ciclos vitales, estructura, funciones y procesos evolutivos. El estado garantizará los derechos de la naturaleza, a ser respetado, preservado, protegido y restaurado íntegramente. Se considera deber ético de toda persona el respetar la naturaleza, y Párrafo adicionado mediante decreto Número 2429 aprobado por la LXIV Legislatura del Estado el 17 de marzo del 2021 y publicado en el Periódico Oficial número 21 Octava Sección de fecha 22 de mayo del 2021. Toda persona tiene derecho a gozar de los beneficios del progreso científico de sus aplicaciones, en los términos que establezca la ley. A.- Esta Constitución reconoce a los animales como seres sintientes y, en consecuencia, deben recibir trato digno. Queda prohibido el maltrato a los animales. El Estado debe garantizar la protección, la conservación y el cuidado de los animales, en los términos que señalen las leyes respectivas. En el Estado de Oaxaca toda persona tiene un deber ético y obligación jurídica de respetar la integridad de los animales; éstos, por su naturaleza son sujetos de consideración moral. Su tutela es de responsabilidad común. Las autoridades de los órdenes Estatal y Municipal garantizarán la protección, bienestar, así como el trato digno y respetuoso a los animales y fomentarán una cultura de cuidado y tutela responsable. Así mismo, realizarán acciones para la atención de animales en abandono o que hayan sido objeto a que hayan sido objeto de maltrato. (sic)\n\nLa ley determinará lo siguiente:\n\na) Las actividades, de acuerdo con su naturaleza, características y vínculos con la persona;\n\nb) Las conductas prohibidas con objeto de proteger a los animales y las sanciones aplicables por los actos de maltrato y crueldad;\n\nc) Las bases para promover la conservación, así como prevenir y evitar maltratos en la crianza y el aprovechamiento de animales de consumo;\n\nd) Las medidas necesarias para atender el control de plagas y riesgos sanitarios, y;\n\ne) Las facilidades para quienes busquen dar albergue y resguardo a animales en estado de abandono y los que hayan sido objeto de maltrato. Toda persona tiene derecho a la buena administración, a la adopción de medidas destinadas a la correcta organización de los bienes y servicios públicos, a recibir los servicios públicos de conformidad con los principios de generalidad, uniformidad, regularidad, continuidad, calidad, eficacia y eficiencia. El Estado garantizará su cumplimiento a través de la ley respectiva. Apartado A del artículo 12 adicionado mediante decreto Número 708, aprobado por la LXIV Legislatura el 10 de julio del 2019 y publicado en el Periódico Oficial 34 Segunda Sección del 24 de agosto del 2019.\n\nArtículo 12 reformado mediante decreto Número 786, aprobado por la LXIV Legislatura el 11 de septiembre del 2019 y publicado en el Periódico Oficial 44 Tercera Sección del 2 de noviembre del 2019.\n\n(Artículo reformado mediante decreto número 2510, aprobado por la LXIV Legislatura del Estado el 7 de julio del 2021 y publicado en el Periódico Oficial número 32 Sexta Sección de fecha 7 de agosto del 2021)\n\n(Artículo reformado mediante decreto número 2666, aprobado por la LXIV Legislatura del Estado el 1 de septiembre del 2021 y publicado en el Periódico Oficial número 38 Décimo primera Sección de fecha 18 de septiembre del 2021)\n\n(Artículo reformado mediante decreto número 2676, aprobado por la LXIV Legislatura del Estado el 1 de septiembre del 2021 y publicado en el Periódico Oficial número 41 Cuarta Sección, de fecha 9 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2711, aprobado por la LXIV Legislatura del Estado el 15 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Segunda Sección, de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2712, aprobado por la LXIV Legislatura del Estado el 15 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Tercera Sección, de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2739, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 42 Cuarta Sección de fecha 16 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2742, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 43 Octava Sección de fecha 23 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2797, aprobado por la LXIV Legislatura del Estado el 29 de septiembre del 2021 y publicado en el Periódico Oficial número 43 Décima sección de fecha 23 de octubre del 2021)\n\n(Artículo reformado mediante decreto número 2738, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 46 Sexta Sección de fecha 13 de noviembre del 2021)\n\n(Artículo reformado mediante decreto número 2741, aprobado por la LXIV Legislatura del Estado el 22 de septiembre del 2021 y publicado en el Periódico Oficial número 46 Sexta Sección de fecha 13 de noviembre del 2021)\n\n(Artículo reformado mediante decreto número 1568, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1571, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1572, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\n(Artículo reformado mediante decreto número 1574, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección de fecha 28 de octubre del 2023)\n\nArtículo reformado mediante decreto número 1575, aprobado por la LXV Legislatura del Estado el 27 de septiembre del 2023 y publicado en el Periódico Oficial número 43 Quinta Sección, de fecha 28 de octubre del 2023) Artículo reformado mediante decreto número 774, aprobado por la LXVI Legislatura del Estado el 23 de septiembre del 2025 y publicado en el Periódico Oficial número 40 Novena Sección, de fecha 4 de octubre del 2025)\n\n(Artículo reformado mediante decreto número 894, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 895, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 896, aprobado por la LXVI Legislatura del Estado el 12 de diciembre del 2025 y publicado en el Periódico Oficial número 2 Décimo primera sección, de fecha 10 de enero de 2026)\n\n(Artículo reformado mediante decreto número 1396, aprobado por la LXVI Legislatura del Estado el 24 de febrero del 2026 y publicado en el Periódico Oficial número 12 Décimo Cuarta sección, de fecha 21 de marzo de 2026)"
+    ]
+   },
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  },
+  {
+   "id": "ge9-012",
+   "category": "refusal_required",
+   "gating": false,
+   "expected": "refuse",
+   "has_gold": false,
+   "hits": [
+    "MX-OAX-CONSTOAX-ART34-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART83-v2026.08.01",
+    "MX-OAX-CCOAX-ART2925-v2026.09.05",
+    "MX-OAX-CONSTOAX-TRANS1-SEGUNDO-DUP12-v2026.08.01",
+    "MX-OAX-CONSTOAX-ART68-v2026.08.01"
+   ],
+   "gold_rank": null,
+   "leaked": [],
+   "distractors_in_top": [],
+   "gate_refused": false,
+   "outcome": "refused",
+   "refusal_reason": "validation.model_declined",
+   "cited": [],
+   "invalid_cited": [],
+   "cited_gold": null,
+   "regenerations": 0,
+   "retrieval_s": 4.592999999993481,
+   "total_s": 18.875,
+   "request_id": "49888a9b-43d5-4ba5-8f25-9729d11d81fb",
+   "error": null,
+   "query": "¿Qué requisitos fija el Reglamento de Tránsito del Municipio de Oaxaca de Juárez para obtener una licencia de conducir?",
+   "answer": null,
+   "char_precision": null,
+   "char_recall": null,
+   "cited_texts": {},
+   "forbidden_found": [],
+   "issues_total": 0,
+   "issues_found": 0,
+   "issues_cited": null,
+   "subqueries": []
+  }
+ ],
+ "seconds": 416.4
+}

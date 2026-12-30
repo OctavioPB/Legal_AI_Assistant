@@ -1,0 +1,4759 @@
+{
+ "run_id": "tau-20261221T231435Z",
+ "embedder": {
+  "model": "bge-m3",
+  "revision": "790764642607"
+ },
+ "reranker": "bge-m3-dense-cosine+breadcrumb",
+ "auc": 0.9211,
+ "probes": "tau_probes_v3.json",
+ "probes_authored_by": "ai-draft",
+ "n_covered": 93,
+ "n_absent": 63,
+ "pick": {
+  "tau": 0.65,
+  "absent_refused": 0.9523809523809523,
+  "covered_answered": 0.5698924731182796
+ },
+ "min_fragments": [
+  {
+   "m": 1,
+   "auc": 0.9213,
+   "pick": {
+    "tau": 0.65,
+    "absent_refused": 0.9523809523809523,
+    "covered_answered": 0.5698924731182796
+   },
+   "at_current_tau": {
+    "tau": 0.58,
+    "covered_answered": 0.9247,
+    "absent_refused": 0.6984
+   }
+  },
+  {
+   "m": 2,
+   "auc": 0.9001,
+   "pick": {
+    "tau": 0.635,
+    "absent_refused": 0.9523809523809523,
+    "covered_answered": 0.5053763440860215
+   },
+   "at_current_tau": {
+    "tau": 0.58,
+    "covered_answered": 0.8602,
+    "absent_refused": 0.7619
+   }
+  },
+  {
+   "m": 3,
+   "auc": 0.8961,
+   "pick": {
+    "tau": 0.615,
+    "absent_refused": 0.9523809523809523,
+    "covered_answered": 0.5376344086021505
+   },
+   "at_current_tau": {
+    "tau": 0.58,
+    "covered_answered": 0.7957,
+    "absent_refused": 0.7937
+   }
+  }
+ ],
+ "certified": {
+  "tau": 0.58,
+  "confidence": 0.9,
+  "absent_let_through": {
+   "topics": 21,
+   "violated": 9,
+   "upper_bound": 0.5905
+  },
+  "covered_refused": {
+   "topics": 31,
+   "violated": 6,
+   "upper_bound": 0.315
+  }
+ },
+ "corpus_generation": 8,
+ "results": [
+  {
+   "kind": "covered",
+   "topic": "rescisión sin responsabilidad del patrón",
+   "session": "fed",
+   "wording": "causas de rescisión de la relación de trabajo sin responsabilidad para el patrón",
+   "best": 0.7797539191468283,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART47-CAPUT-v2026.11r182832",
+     0.78
+    ],
+    [
+     "MX-FED-LFT-ART51-v2026.11r182832",
+     0.768
+    ],
+    [
+     "MX-FED-LFT-ART291M-v2026.11r182832",
+     0.696
+    ]
+   ],
+   "scores": [
+    0.7798,
+    0.7683,
+    0.6964,
+    0.6838,
+    0.6632
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "rescisión sin responsabilidad del patrón",
+   "session": "fed",
+   "wording": "¿cuándo puede el patrón despedir a un trabajador sin pagarle indemnización?",
+   "best": 0.662974202486883,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXII-v2026.11r182619",
+     0.663
+    ],
+    [
+     "MX-FED-LFT-ART46-v2026.11r182832",
+     0.633
+    ],
+    [
+     "MX-FED-LFT-ART49-v2026.11r182832",
+     0.631
+    ]
+   ],
+   "scores": [
+    0.663,
+    0.633,
+    0.6315,
+    0.6291,
+    0.6156
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "rescisión sin responsabilidad del patrón",
+   "session": "fed",
+   "wording": "grounds for terminating an employee without liability for the employer",
+   "best": 0.6536202159918284,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART51-v2026.11r182832",
+     0.654
+    ],
+    [
+     "MX-FED-LFT-ART47-CAPUT-v2026.11r182832",
+     0.648
+    ],
+    [
+     "MX-FED-LFT-ART291M-v2026.11r182832",
+     0.628
+    ]
+   ],
+   "scores": [
+    0.6536,
+    0.6483,
+    0.6278,
+    0.626,
+    0.6109
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "indemnización por despido injustificado",
+   "session": "fed",
+   "wording": "indemnización de tres meses de salario por despido injustificado",
+   "best": 0.6296210751675743,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXII-v2026.11r182619",
+     0.63
+    ],
+    [
+     "MX-FED-LFT-ART48-v2026.11r182832",
+     0.628
+    ],
+    [
+     "MX-FED-LFT-ART341-v2026.11r182832",
+     0.565
+    ]
+   ],
+   "scores": [
+    0.6296,
+    0.6285,
+    0.5653,
+    0.5623,
+    0.5614
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "indemnización por despido injustificado",
+   "session": "fed",
+   "wording": "me despidieron sin causa, ¿qué me corresponde?",
+   "best": 0.637441668086659,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART51-v2026.11r182832",
+     0.637
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXII-v2026.11r182619",
+     0.633
+    ],
+    [
+     "MX-FED-LFT-ART291M-v2026.11r182832",
+     0.599
+    ]
+   ],
+   "scores": [
+    0.6374,
+    0.6334,
+    0.5992,
+    0.5963,
+    0.5914
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "indemnización por despido injustificado",
+   "session": "fed",
+   "wording": "severance pay after a wrongful dismissal in Mexico",
+   "best": 0.6236968825969685,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXII-v2026.11r182619",
+     0.624
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXI-v2026.11r182619",
+     0.584
+    ],
+    [
+     "MX-FED-LFT-ART341-v2026.11r182832",
+     0.579
+    ]
+   ],
+   "scores": [
+    0.6237,
+    0.5843,
+    0.5788,
+    0.5731,
+    0.5702
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "jornada máxima de trabajo",
+   "session": "fed",
+   "wording": "duración máxima de la jornada diurna de trabajo",
+   "best": 0.7010555854454061,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART59-v2026.11r182832",
+     0.701
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOB-FRACI-v2026.11r182619",
+     0.692
+    ],
+    [
+     "MX-FED-LFT-ART61-v2026.11r182832",
+     0.692
+    ]
+   ],
+   "scores": [
+    0.7011,
+    0.6921,
+    0.6918,
+    0.6846,
+    0.6324
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "jornada máxima de trabajo",
+   "session": "fed",
+   "wording": "¿cuántas horas puedo trabajar al día?",
+   "best": 0.6774200482105465,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART61-v2026.11r182832",
+     0.677
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOB-FRACI-v2026.11r182619",
+     0.662
+    ],
+    [
+     "MX-FED-LFT-ART177-v2026.11r182832",
+     0.646
+    ]
+   ],
+   "scores": [
+    0.6774,
+    0.6619,
+    0.6464,
+    0.6402,
+    0.6397
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "jornada máxima de trabajo",
+   "session": "fed",
+   "wording": "maximum daily working hours",
+   "best": 0.6907979290695972,
+   "gold_rank": 5,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOB-FRACI-v2026.11r182619",
+     0.691
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACII-v2026.11r182619",
+     0.637
+    ],
+    [
+     "MX-FED-LFT-ART59-v2026.11r182832",
+     0.636
+    ]
+   ],
+   "scores": [
+    0.6908,
+    0.6372,
+    0.6362,
+    0.6316,
+    0.6315
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "vacaciones anuales",
+   "session": "fed",
+   "wording": "días de vacaciones que corresponden al trabajador por año de servicio",
+   "best": 0.7061048925735691,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART76-v2026.11r182832",
+     0.706
+    ],
+    [
+     "MX-FED-LFT-ART77-v2026.11r182832",
+     0.698
+    ],
+    [
+     "MX-FED-LFT-ART199-v2026.11r182832",
+     0.68
+    ]
+   ],
+   "scores": [
+    0.7061,
+    0.6976,
+    0.6799,
+    0.6701,
+    0.6584
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "vacaciones anuales",
+   "session": "fed",
+   "wording": "¿cuántos días de vacaciones me tocan al cumplir un año?",
+   "best": 0.7248012728663455,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART76-v2026.11r182832",
+     0.725
+    ],
+    [
+     "MX-FED-LFT-ART78-v2026.11r182832",
+     0.68
+    ],
+    [
+     "MX-FED-LFT-ART199-v2026.11r182832",
+     0.675
+    ]
+   ],
+   "scores": [
+    0.7248,
+    0.6798,
+    0.6748,
+    0.6685,
+    0.6631
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "vacaciones anuales",
+   "session": "fed",
+   "wording": "annual paid vacation days for employees",
+   "best": 0.6698097493902082,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART76-v2026.11r182832",
+     0.67
+    ],
+    [
+     "MX-FED-LFT-ART199-v2026.11r182832",
+     0.657
+    ],
+    [
+     "MX-FED-LFT-ART233-v2026.11r182832",
+     0.639
+    ]
+   ],
+   "scores": [
+    0.6698,
+    0.6569,
+    0.6393,
+    0.6257,
+    0.6223
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "aguinaldo",
+   "session": "fed",
+   "wording": "el aguinaldo anual equivalente a quince días de salario",
+   "best": 0.6665528332638251,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART87-v2026.11r182832",
+     0.667
+    ],
+    [
+     "MX-FED-LFT-ART502-v2026.11r182832",
+     0.511
+    ],
+    [
+     "MX-FED-LFT-ART495-v2026.11r182832",
+     0.506
+    ]
+   ],
+   "scores": [
+    0.6666,
+    0.5109,
+    0.506,
+    0.5042,
+    0.502
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "aguinaldo",
+   "session": "fed",
+   "wording": "¿cuándo se paga el aguinaldo y de cuánto es?",
+   "best": 0.712118019314695,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART87-v2026.11r182832",
+     0.712
+    ],
+    [
+     "MX-FED-LFT-ART235-v2026.11r182832",
+     0.533
+    ],
+    [
+     "MX-FED-LFT-ART334BIS-v2026.11r182832",
+     0.529
+    ]
+   ],
+   "scores": [
+    0.7121,
+    0.5325,
+    0.5286,
+    0.528,
+    0.5186
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "aguinaldo",
+   "session": "fed",
+   "wording": "year-end bonus owed to workers",
+   "best": 0.6242036906571058,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART87-v2026.11r182832",
+     0.624
+    ],
+    [
+     "MX-FED-LFT-ART113-v2026.11r182832",
+     0.593
+    ],
+    [
+     "MX-FED-LFT-ART436-v2026.11r182832",
+     0.571
+    ]
+   ],
+   "scores": [
+    0.6242,
+    0.5925,
+    0.5708,
+    0.5578,
+    0.5532
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "huelga",
+   "session": "fed",
+   "wording": "definición de huelga suspensión temporal del trabajo",
+   "best": 0.694102764116631,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART440-v2026.11r182832",
+     0.694
+    ],
+    [
+     "MX-FED-LFT-ART447-v2026.11r182832",
+     0.659
+    ],
+    [
+     "MX-FED-LFT-ART443-v2026.11r182832",
+     0.595
+    ]
+   ],
+   "scores": [
+    0.6941,
+    0.6588,
+    0.5953,
+    0.592,
+    0.5913
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "huelga",
+   "session": "fed",
+   "wording": "¿qué es una huelga y quién puede declararla?",
+   "best": 0.68842091618721,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART929-v2026.11r182832",
+     0.688
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXVIII-v2026.11r182619",
+     0.652
+    ],
+    [
+     "MX-FED-LFT-ART445-v2026.11r182832",
+     0.651
+    ]
+   ],
+   "scores": [
+    0.6884,
+    0.6524,
+    0.6507,
+    0.6458,
+    0.637
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "huelga",
+   "session": "fed",
+   "wording": "right to strike and its legal definition",
+   "best": 0.5784934248537371,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOB-FRACX-v2026.11r182619",
+     0.578
+    ],
+    [
+     "MX-FED-LFT-ART374-v2026.11r182832",
+     0.565
+    ],
+    [
+     "MX-FED-LFT-ART449-v2026.11r182832",
+     0.56
+    ]
+   ],
+   "scores": [
+    0.5785,
+    0.5645,
+    0.5604,
+    0.5568,
+    0.5543
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "trabajo de menores",
+   "session": "fed",
+   "wording": "prohibición de utilizar el trabajo de menores de quince años",
+   "best": 0.7356305828890405,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART175-v2026.11r182832",
+     0.736
+    ],
+    [
+     "MX-FED-LFT-ART22BIS-v2026.11r182832",
+     0.714
+    ],
+    [
+     "MX-FED-LFT-ART178-v2026.11r182832",
+     0.682
+    ]
+   ],
+   "scores": [
+    0.7356,
+    0.7137,
+    0.6818,
+    0.6681,
+    0.6612
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "trabajo de menores",
+   "session": "fed",
+   "wording": "¿a qué edad puede trabajar un adolescente?",
+   "best": 0.7031577510249477,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART331BIS-v2026.11r182832",
+     0.703
+    ],
+    [
+     "MX-FED-LFT-ART988-v2026.11r182832",
+     0.682
+    ],
+    [
+     "MX-FED-LFT-ART22BIS-v2026.11r182832",
+     0.672
+    ]
+   ],
+   "scores": [
+    0.7032,
+    0.6824,
+    0.6721,
+    0.6586,
+    0.6571
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "trabajo de menores",
+   "session": "fed",
+   "wording": "minimum age for employment",
+   "best": 0.6663608993611135,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART174-v2026.11r182832",
+     0.666
+    ],
+    [
+     "MX-FED-LFT-ART988-v2026.11r182832",
+     0.652
+    ],
+    [
+     "MX-FED-LFT-ART22-v2026.11r182832",
+     0.645
+    ]
+   ],
+   "scores": [
+    0.6664,
+    0.6519,
+    0.645,
+    0.6378,
+    0.6343
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "libertad de expresión",
+   "session": "fed",
+   "wording": "la manifestación de las ideas no será objeto de inquisición judicial",
+   "best": 0.6096441266976872,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART6-CAPUT-v2026.11r182619",
+     0.61
+    ],
+    [
+     "MX-FED-CPEUM-ART7-v2026.11r182619",
+     0.497
+    ],
+    [
+     "MX-FED-LGIPE-ART471-INCB-DUP2-v2026.06.02",
+     0.473
+    ]
+   ],
+   "scores": [
+    0.6096,
+    0.4967,
+    0.4735,
+    0.4722,
+    0.4652
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "libertad de expresión",
+   "session": "fed",
+   "wording": "¿la Constitución protege la libertad de expresión?",
+   "best": 0.6197661526693805,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART7-v2026.11r182619",
+     0.62
+    ],
+    [
+     "MX-FED-CPEUM-ART6-CAPUT-v2026.11r182619",
+     0.594
+    ],
+    [
+     "MX-FED-CPEUM-ART136-P1-v2026.11r182619",
+     0.529
+    ]
+   ],
+   "scores": [
+    0.6198,
+    0.5938,
+    0.5291,
+    0.5253,
+    0.5248
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "libertad de expresión",
+   "session": "fed",
+   "wording": "constitutional protection of freedom of speech",
+   "best": 0.5761544050268143,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART7-v2026.11r182619",
+     0.576
+    ],
+    [
+     "MX-FED-CPEUM-ART6-CAPUT-v2026.11r182619",
+     0.563
+    ],
+    [
+     "MX-FED-LGIPE-ART163-v2026.06.02",
+     0.552
+    ]
+   ],
+   "scores": [
+    0.5762,
+    0.5633,
+    0.5516,
+    0.5364,
+    0.5361
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "principio pro persona y derechos humanos",
+   "session": "fed",
+   "wording": "todas las personas gozarán de los derechos humanos reconocidos en la Constitución",
+   "best": 0.6416087214506475,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART1-v2026.11r182619",
+     0.642
+    ],
+    [
+     "MX-FED-CPEUM-ART4-P2-v2026.11r182619",
+     0.639
+    ],
+    [
+     "MX-FED-CPEUM-ART3-FRACV-v2026.11r182619",
+     0.594
+    ]
+   ],
+   "scores": [
+    0.6416,
+    0.6395,
+    0.5941,
+    0.569,
+    0.5605
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "principio pro persona y derechos humanos",
+   "session": "fed",
+   "wording": "¿qué es el principio pro persona?",
+   "best": 0.5012348853626128,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART10-v2025.11.28r185617",
+     0.501
+    ],
+    [
+     "MX-FED-CNPP-ART13-v2025.11.28r185617",
+     0.489
+    ],
+    [
+     "MX-FED-CNPP-ART12-v2025.11.28r185617",
+     0.48
+    ]
+   ],
+   "scores": [
+    0.5012,
+    0.4888,
+    0.4796,
+    0.4795,
+    0.475
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "principio pro persona y derechos humanos",
+   "session": "fed",
+   "wording": "human rights recognized in the Mexican Constitution",
+   "best": 0.700709738537362,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART1-v2026.11r182619",
+     0.701
+    ],
+    [
+     "MX-FED-CPEUM-ART35-CAPUT-v2026.11r182619",
+     0.657
+    ],
+    [
+     "MX-FED-CPEUM-ART2-APARTADOA-CAPUT-v2026.11r182619",
+     0.643
+    ]
+   ],
+   "scores": [
+    0.7007,
+    0.6568,
+    0.643,
+    0.6397,
+    0.6306
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prisión preventiva",
+   "session": "fed",
+   "wording": "prisión preventiva oficiosa por delitos graves",
+   "best": 0.6410274776383517,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART167-FRACXVII-v2025.11.28r185617",
+     0.641
+    ],
+    [
+     "MX-FED-CPF-ART55-v2026.11.13r182646",
+     0.616
+    ],
+    [
+     "MX-FED-CNPP-ART167-CAPUT-v2025.11.28r185617",
+     0.606
+    ]
+   ],
+   "scores": [
+    0.641,
+    0.6164,
+    0.6058,
+    0.5902,
+    0.5813
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prisión preventiva",
+   "session": "fed",
+   "wording": "¿cuándo puede un juez ordenar prisión preventiva?",
+   "best": 0.671011943560651,
+   "gold_rank": 4,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART165-v2025.11.28r185617",
+     0.671
+    ],
+    [
+     "MX-FED-CNPP-ART166-v2025.11.28r185617",
+     0.667
+    ],
+    [
+     "MX-FED-CNPP-ART167-CAPUT-v2025.11.28r185617",
+     0.661
+    ]
+   ],
+   "scores": [
+    0.671,
+    0.6666,
+    0.6607,
+    0.6496,
+    0.6453
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prisión preventiva",
+   "session": "fed",
+   "wording": "pretrial detention requirements",
+   "best": 0.6029231975533914,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART19-P1-v2026.11r182619",
+     0.603
+    ],
+    [
+     "MX-FED-CNPP-ART166-v2025.11.28r185617",
+     0.6
+    ],
+    [
+     "MX-FED-CNPP-ART150-v2025.11.28r185617",
+     0.598
+    ]
+   ],
+   "scores": [
+    0.6029,
+    0.5998,
+    0.5977,
+    0.594,
+    0.5804
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "derechos del imputado",
+   "session": "fed",
+   "wording": "derechos de toda persona imputada presunción de inocencia",
+   "best": 0.6819476916280641,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART13-v2025.11.28r185617",
+     0.682
+    ],
+    [
+     "MX-FED-CPEUM-ART20-APARTADOB-CAPUT-v2026.11r182619",
+     0.672
+    ],
+    [
+     "MX-FED-CNPP-ART113-CAPUT-v2025.11.28r185617",
+     0.64
+    ]
+   ],
+   "scores": [
+    0.6819,
+    0.6718,
+    0.6401,
+    0.5997,
+    0.5893
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "derechos del imputado",
+   "session": "fed",
+   "wording": "¿qué derechos tengo si me acusan de un delito?",
+   "best": 0.6443417018707761,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART152-v2025.11.28r185617",
+     0.644
+    ],
+    [
+     "MX-FED-CPEUM-ART20-APARTADOC-v2026.11r182619",
+     0.622
+    ],
+    [
+     "MX-FED-CPEUM-ART20-APARTADOB-FRACIII-v2026.11r182619",
+     0.615
+    ]
+   ],
+   "scores": [
+    0.6443,
+    0.6219,
+    0.6155,
+    0.6141,
+    0.6138
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "derechos del imputado",
+   "session": "fed",
+   "wording": "rights of the accused and presumption of innocence",
+   "best": 0.6410355529122059,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPP-ART13-v2025.11.28r185617",
+     0.641
+    ],
+    [
+     "MX-FED-CNPP-ART113-CAPUT-v2025.11.28r185617",
+     0.631
+    ],
+    [
+     "MX-FED-CPEUM-ART20-APARTADOB-FRACI-v2026.11r182619",
+     0.614
+    ]
+   ],
+   "scores": [
+    0.641,
+    0.6311,
+    0.6137,
+    0.6012,
+    0.5848
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "expropiación",
+   "session": "fed",
+   "wording": "expropiación por causa de utilidad pública y mediante indemnización",
+   "best": 0.6815395617761023,
+   "gold_rank": 4,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART1043-v2025.11.14r224727",
+     0.682
+    ],
+    [
+     "MX-FED-CCF-ART2410-v2025.11.14r224727",
+     0.648
+    ],
+    [
+     "MX-FED-CCF-ART580-v2025.11.14r224727",
+     0.642
+    ]
+   ],
+   "scores": [
+    0.6815,
+    0.6482,
+    0.6422,
+    0.6321,
+    0.6226
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "expropiación",
+   "session": "fed",
+   "wording": "¿puede el Estado quitarme mi terreno?",
+   "best": 0.5704455141011302,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART910-v2025.11.14r224727",
+     0.57
+    ],
+    [
+     "MX-FED-CPEUM-ART27-PARR1-FRACVIII-INCC-v2026.11r182619",
+     0.558
+    ],
+    [
+     "MX-FED-CCF-ART2746-v2025.11.14r224727",
+     0.558
+    ]
+   ],
+   "scores": [
+    0.5704,
+    0.5579,
+    0.5576,
+    0.5527,
+    0.5508
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "expropiación",
+   "session": "fed",
+   "wording": "expropriation for public use with compensation",
+   "best": 0.6272230814346502,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART27-PARR1-FRACVI-v2026.11r182619",
+     0.627
+    ],
+    [
+     "MX-FED-CCF-ART836-v2025.11.14r224727",
+     0.607
+    ],
+    [
+     "MX-FED-CCF-ART1043-v2025.11.14r224727",
+     0.604
+    ]
+   ],
+   "scores": [
+    0.6272,
+    0.6071,
+    0.6043,
+    0.5781,
+    0.5774
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva",
+   "session": "fed",
+   "wording": "prescripción positiva de bienes inmuebles por posesión",
+   "best": 0.739520059196695,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART1136-v2025.11.14r224727",
+     0.74
+    ],
+    [
+     "MX-FED-CCF-ART1152-v2025.11.14r224727",
+     0.694
+    ],
+    [
+     "MX-FED-CCF-ART1156-v2025.11.14r224727",
+     0.693
+    ]
+   ],
+   "scores": [
+    0.7395,
+    0.6945,
+    0.6931,
+    0.6929,
+    0.6873
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva",
+   "session": "fed",
+   "wording": "¿en cuánto tiempo puedo adquirir un inmueble por posesión?",
+   "best": 0.7042646695457553,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART1154-v2025.11.14r224727",
+     0.704
+    ],
+    [
+     "MX-FED-CCF-ART1152-v2025.11.14r224727",
+     0.674
+    ],
+    [
+     "MX-FED-CCF-ART3055-v2025.11.14r224727",
+     0.641
+    ]
+   ],
+   "scores": [
+    0.7043,
+    0.6735,
+    0.6413,
+    0.6045,
+    0.6014
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva",
+   "session": "fed",
+   "wording": "adverse possession of real property",
+   "best": 0.5842363522520858,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LGTOC-ART373-v2024.03.26",
+     0.584
+    ],
+    [
+     "MX-FED-CPF-ART380-v2026.11.13r182646",
+     0.582
+    ],
+    [
+     "MX-FED-CPF-ART390BIS-v2026.11.13r182646",
+     0.577
+    ]
+   ],
+   "scores": [
+    0.5842,
+    0.5819,
+    0.5774,
+    0.5736,
+    0.5728
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "compraventa",
+   "session": "fed",
+   "wording": "el contrato de compraventa obliga a transferir la propiedad de una cosa por un precio cierto",
+   "best": 0.6982221063062657,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2248-v2025.11.14r224727",
+     0.698
+    ],
+    [
+     "MX-FED-CCF-ART2250-v2025.11.14r224727",
+     0.619
+    ],
+    [
+     "MX-FED-CCF-ART2316-v2025.11.14r224727",
+     0.613
+    ]
+   ],
+   "scores": [
+    0.6982,
+    0.6186,
+    0.6129,
+    0.61,
+    0.608
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "compraventa",
+   "session": "fed",
+   "wording": "¿qué es un contrato de compraventa?",
+   "best": 0.6152109780616377,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART176-v2025.11.14r224727",
+     0.615
+    ],
+    [
+     "MX-FED-CCF-ART2248-v2025.11.14r224727",
+     0.613
+    ],
+    [
+     "MX-FED-CCOM-ART373-v2025.11.14r181615",
+     0.608
+    ]
+   ],
+   "scores": [
+    0.6152,
+    0.6132,
+    0.6082,
+    0.5981,
+    0.5965
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "compraventa",
+   "session": "fed",
+   "wording": "sales contract elements price and object",
+   "best": 0.6012745933037512,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2250-v2025.11.14r224727",
+     0.601
+    ],
+    [
+     "MX-FED-CCF-ART1825-v2025.11.14r224727",
+     0.584
+    ],
+    [
+     "MX-FED-CCF-ART2251-v2025.11.14r224727",
+     0.569
+    ]
+   ],
+   "scores": [
+    0.6013,
+    0.5842,
+    0.5691,
+    0.5557,
+    0.5532
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "arrendamiento",
+   "session": "fed",
+   "wording": "contrato de arrendamiento obligaciones del arrendador y arrendatario",
+   "best": 0.7477782110144248,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2425-v2025.11.14r224727",
+     0.748
+    ],
+    [
+     "MX-FED-CCF-ART2412-v2025.11.14r224727",
+     0.72
+    ],
+    [
+     "MX-FED-LGTOC-ART412-v2024.03.26",
+     0.712
+    ]
+   ],
+   "scores": [
+    0.7478,
+    0.7202,
+    0.7118,
+    0.7053,
+    0.6961
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "arrendamiento",
+   "session": "fed",
+   "wording": "¿qué obligaciones tiene el inquilino?",
+   "best": 0.669402233748128,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2425-v2025.11.14r224727",
+     0.669
+    ],
+    [
+     "MX-FED-CCF-ART2448B-v2025.11.14r224727",
+     0.64
+    ],
+    [
+     "MX-FED-CCF-ART2412-v2025.11.14r224727",
+     0.64
+    ]
+   ],
+   "scores": [
+    0.6694,
+    0.6398,
+    0.6396,
+    0.626,
+    0.6215
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "arrendamiento",
+   "session": "fed",
+   "wording": "lease agreement obligations of landlord and tenant",
+   "best": 0.6696460641367563,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2425-v2025.11.14r224727",
+     0.67
+    ],
+    [
+     "MX-FED-CCF-ART2412-v2025.11.14r224727",
+     0.653
+    ],
+    [
+     "MX-FED-CCF-ART2475-v2025.11.14r224727",
+     0.645
+    ]
+   ],
+   "scores": [
+    0.6696,
+    0.653,
+    0.6451,
+    0.642,
+    0.632
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "homicidio",
+   "session": "fed",
+   "wording": "homicidio calificado penalidad prisión",
+   "best": 0.6979343208782256,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART320-v2026.11.13r182646",
+     0.698
+    ],
+    [
+     "MX-FED-CPF-ART307-v2026.11.13r182646",
+     0.641
+    ],
+    [
+     "MX-FED-CPF-ART308-v2026.11.13r182646",
+     0.627
+    ]
+   ],
+   "scores": [
+    0.6979,
+    0.6413,
+    0.6271,
+    0.6075,
+    0.5935
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "homicidio",
+   "session": "fed",
+   "wording": "¿cuántos años de cárcel tiene el homicidio?",
+   "best": 0.6876870793202623,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART308-v2026.11.13r182646",
+     0.688
+    ],
+    [
+     "MX-FED-CPF-ART307-v2026.11.13r182646",
+     0.683
+    ],
+    [
+     "MX-FED-CPF-ART320-v2026.11.13r182646",
+     0.672
+    ]
+   ],
+   "scores": [
+    0.6877,
+    0.6834,
+    0.6719,
+    0.611,
+    0.6025
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "homicidio",
+   "session": "fed",
+   "wording": "penalty for aggravated homicide",
+   "best": 0.6034105787031043,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART307-v2026.11.13r182646",
+     0.603
+    ],
+    [
+     "MX-FED-CPF-ART320-v2026.11.13r182646",
+     0.599
+    ],
+    [
+     "MX-FED-CPF-ART308-v2026.11.13r182646",
+     0.584
+    ]
+   ],
+   "scores": [
+    0.6034,
+    0.5989,
+    0.5837,
+    0.5728,
+    0.569
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "robo",
+   "session": "fed",
+   "wording": "delito de robo se impondrá pena según el valor de lo robado",
+   "best": 0.7167836789963574,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART371-v2026.11.13r182646",
+     0.717
+    ],
+    [
+     "MX-FED-CPF-ART372-v2026.11.13r182646",
+     0.692
+    ],
+    [
+     "MX-FED-CPF-ART369-v2026.11.13r182646",
+     0.691
+    ]
+   ],
+   "scores": [
+    0.7168,
+    0.6921,
+    0.6913,
+    0.6871,
+    0.6776
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "robo",
+   "session": "fed",
+   "wording": "¿qué castigo tiene el robo?",
+   "best": 0.6232747390257578,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART368BIS-v2026.11.13r182646",
+     0.623
+    ],
+    [
+     "MX-FED-CPF-ART372-v2026.11.13r182646",
+     0.607
+    ],
+    [
+     "MX-FED-CPF-ART370-v2026.11.13r182646",
+     0.606
+    ]
+   ],
+   "scores": [
+    0.6233,
+    0.607,
+    0.6055,
+    0.6024,
+    0.6017
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "robo",
+   "session": "fed",
+   "wording": "theft penalties depending on value",
+   "best": 0.6600740099550976,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART370-v2026.11.13r182646",
+     0.66
+    ],
+    [
+     "MX-FED-CPF-ART371-v2026.11.13r182646",
+     0.646
+    ],
+    [
+     "MX-FED-CFF-ART115-v2026.04.09r184508",
+     0.644
+    ]
+   ],
+   "scores": [
+    0.6601,
+    0.6459,
+    0.6443,
+    0.6442,
+    0.644
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "legítima defensa",
+   "session": "fed",
+   "wording": "causas de exclusión del delito legítima defensa",
+   "best": 0.6421031710798533,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART16-v2026.11.13r182646",
+     0.642
+    ],
+    [
+     "MX-FED-CPF-ART15-CAPUT-v2026.11.13r182646",
+     0.56
+    ],
+    [
+     "MX-FED-CPF-ART15-FRACIV-v2026.11.13r182646",
+     0.551
+    ]
+   ],
+   "scores": [
+    0.6421,
+    0.5604,
+    0.5507,
+    0.5397,
+    0.5358
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "legítima defensa",
+   "session": "fed",
+   "wording": "¿cuándo no hay delito por defenderse?",
+   "best": 0.603191231782362,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART15-FRACIV-v2026.11.13r182646",
+     0.603
+    ],
+    [
+     "MX-FED-CFF-ART70A-FRACVI-v2026.04.09r184508",
+     0.566
+    ],
+    [
+     "MX-FED-CPF-ART15-FRACV-v2026.11.13r182646",
+     0.549
+    ]
+   ],
+   "scores": [
+    0.6032,
+    0.5664,
+    0.5488,
+    0.5482,
+    0.5464
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "legítima defensa",
+   "session": "fed",
+   "wording": "self-defense as an exclusion of criminal liability",
+   "best": 0.58417124768061,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART15-FRACIV-v2026.11.13r182646",
+     0.584
+    ],
+    [
+     "MX-FED-CPF-ART15-FRACII-v2026.11.13r182646",
+     0.571
+    ],
+    [
+     "MX-FED-CPF-ART15-FRACI-v2026.11.13r182646",
+     0.562
+    ]
+   ],
+   "scores": [
+    0.5842,
+    0.5713,
+    0.5617,
+    0.5395,
+    0.5394
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "fraude",
+   "session": "fed",
+   "wording": "delito de fraude engaño o aprovechamiento del error",
+   "best": 0.6471819068506033,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART386-v2026.11.13r182646",
+     0.647
+    ],
+    [
+     "MX-FED-CPF-ART387-FRACVIII-v2026.11.13r182646",
+     0.643
+    ],
+    [
+     "MX-FED-CPF-ART388-v2026.11.13r182646",
+     0.621
+    ]
+   ],
+   "scores": [
+    0.6472,
+    0.6427,
+    0.6211,
+    0.6162,
+    0.6109
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "fraude",
+   "session": "fed",
+   "wording": "¿qué pena tiene estafar a alguien?",
+   "best": 0.6517455466495449,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART386-v2026.11.13r182646",
+     0.652
+    ],
+    [
+     "MX-FED-CPF-ART382-v2026.11.13r182646",
+     0.604
+    ],
+    [
+     "MX-FED-CPF-ART237-v2026.11.13r182646",
+     0.601
+    ]
+   ],
+   "scores": [
+    0.6517,
+    0.6037,
+    0.6014,
+    0.6004,
+    0.5978
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "fraude",
+   "session": "fed",
+   "wording": "fraud offense definition and penalty",
+   "best": 0.6721345922379331,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART386-v2026.11.13r182646",
+     0.672
+    ],
+    [
+     "MX-FED-CPF-ART389-v2026.11.13r182646",
+     0.621
+    ],
+    [
+     "MX-FED-CPF-ART389BIS-v2026.11.13r182646",
+     0.604
+    ]
+   ],
+   "scores": [
+    0.6721,
+    0.6213,
+    0.6042,
+    0.5946,
+    0.5921
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva en Nuevo León",
+   "session": "nl",
+   "wording": "prescripción adquisitiva de buena fe de bienes inmuebles",
+   "best": 0.6135738662845285,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART1149-v2026.01.16r181535",
+     0.614
+    ],
+    [
+     "MX-NL-CCNL-ART1150-v2026.01.16r181535",
+     0.594
+    ],
+    [
+     "MX-NL-CCNL-ART1133-v2026.01.16r181535",
+     0.583
+    ]
+   ],
+   "scores": [
+    0.6136,
+    0.5937,
+    0.583,
+    0.5671,
+    0.566
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva en Nuevo León",
+   "session": "nl",
+   "wording": "¿cómo se adquiere un inmueble por posesión en Nuevo León?",
+   "best": 0.6876723897715546,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART795-v2026.01.16r181535",
+     0.688
+    ],
+    [
+     "MX-NL-CCNL-ART1151-v2026.01.16r181535",
+     0.678
+    ],
+    [
+     "MX-NL-CCNL-ART2916-v2026.01.16r181535",
+     0.66
+    ]
+   ],
+   "scores": [
+    0.6877,
+    0.6776,
+    0.6598,
+    0.6486,
+    0.6449
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "prescripción adquisitiva en Nuevo León",
+   "session": "nl",
+   "wording": "how to acquire real property by possession in Nuevo León",
+   "best": 0.6549793863569437,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART795-v2026.01.16r181535",
+     0.655
+    ],
+    [
+     "MX-NL-CFNL-ART15-FRACVII-v2023.01.13",
+     0.636
+    ],
+    [
+     "MX-NL-CPCNL-ART551-v2022.06.10",
+     0.634
+    ]
+   ],
+   "scores": [
+    0.655,
+    0.6359,
+    0.6342,
+    0.6288,
+    0.6231
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "matrimonio en Nuevo León",
+   "session": "nl",
+   "wording": "requisitos para contraer matrimonio",
+   "best": 0.6661907991888865,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART148-v2026.01.16r181535",
+     0.666
+    ],
+    [
+     "MX-NL-CCNL-ART156-v2026.01.16r181535",
+     0.66
+    ],
+    [
+     "MX-NL-CCNL-ART147-v2026.01.16r181535",
+     0.613
+    ]
+   ],
+   "scores": [
+    0.6662,
+    0.6603,
+    0.6132,
+    0.6081,
+    0.6057
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "matrimonio en Nuevo León",
+   "session": "nl",
+   "wording": "¿qué se necesita para casarse?",
+   "best": 0.6100245552339019,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART148-v2026.01.16r181535",
+     0.61
+    ],
+    [
+     "MX-NL-CCNL-ART156-v2026.01.16r181535",
+     0.603
+    ],
+    [
+     "MX-NL-CCNL-ART147-v2026.01.16r181535",
+     0.589
+    ]
+   ],
+   "scores": [
+    0.61,
+    0.6026,
+    0.5887,
+    0.4087,
+    0.3767
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "matrimonio en Nuevo León",
+   "session": "nl",
+   "wording": "requirements to get married",
+   "best": 0.6475654159077222,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART148-v2026.01.16r181535",
+     0.648
+    ],
+    [
+     "MX-NL-CCNL-ART156-v2026.01.16r181535",
+     0.64
+    ],
+    [
+     "MX-NL-CCNL-ART146-v2026.01.16r181535",
+     0.606
+    ]
+   ],
+   "scores": [
+    0.6476,
+    0.6402,
+    0.606,
+    0.6037,
+    0.6017
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "justicia cívica Monterrey",
+   "session": "mty",
+   "wording": "faltas administrativas y sanciones del reglamento de justicia cívica",
+   "best": 0.7178059421006558,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-MTY-RJCMTY-ART14-v2026.11",
+     0.718
+    ],
+    [
+     "MX-MTY-RJCMTY-ART13-v2026.11",
+     0.675
+    ],
+    [
+     "MX-MTY-RJCMTY-ART6-v2026.11",
+     0.662
+    ]
+   ],
+   "scores": [
+    0.7178,
+    0.6745,
+    0.6617,
+    0.6571,
+    0.655
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "justicia cívica Monterrey",
+   "session": "mty",
+   "wording": "¿qué pasa si cometo una falta administrativa en Monterrey?",
+   "best": 0.7018774881320914,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-MTY-RJCMTY-ART13-v2026.11",
+     0.702
+    ],
+    [
+     "MX-MTY-RJCMTY-ART14-v2026.11",
+     0.69
+    ],
+    [
+     "MX-MTY-RJCMTY-ART3-FRACV-v2026.11",
+     0.663
+    ]
+   ],
+   "scores": [
+    0.7019,
+    0.6903,
+    0.6627,
+    0.6608,
+    0.6602
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "justicia cívica Monterrey",
+   "session": "mty",
+   "wording": "civic justice administrative offenses in Monterrey",
+   "best": 0.6377306744227437,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-MTY-RJCMTY-ART14-v2026.11",
+     0.638
+    ],
+    [
+     "MX-MTY-RJCMTY-ART5-v2026.11",
+     0.632
+    ],
+    [
+     "MX-MTY-RJCMTY-ART4-v2026.11",
+     0.631
+    ]
+   ],
+   "scores": [
+    0.6377,
+    0.6318,
+    0.6306,
+    0.628,
+    0.6263
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "administración pública municipal",
+   "session": "mty",
+   "wording": "atribuciones de las secretarías de la administración pública municipal",
+   "best": 0.6698945540967838,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-MTY-RAPMTY-ART21-v2026.11",
+     0.67
+    ],
+    [
+     "MX-MTY-RAPMTY-ART19-CAPUT-v2026.11",
+     0.652
+    ],
+    [
+     "MX-MTY-RAPMTY-ART40-FRACXIII-v2026.11",
+     0.65
+    ]
+   ],
+   "scores": [
+    0.6699,
+    0.6522,
+    0.6502,
+    0.6484,
+    0.6483
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "administración pública municipal",
+   "session": "mty",
+   "wording": "¿qué hace la Secretaría de Seguridad municipal?",
+   "best": 0.6801674317561387,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-MTY-RAPMTY-ART54-v2026.11",
+     0.68
+    ],
+    [
+     "MX-MTY-RAPMTY-ART64-FRACV-v2026.11",
+     0.614
+    ],
+    [
+     "MX-MTY-RAPMTY-ART66-v2026.11",
+     0.612
+    ]
+   ],
+   "scores": [
+    0.6802,
+    0.6139,
+    0.6116,
+    0.6046,
+    0.601
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "administración pública municipal",
+   "session": "mty",
+   "wording": "powers of the municipal government departments",
+   "best": 0.6264650359313721,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CONSTNL-ART181-FRACIX-v2026.07.06",
+     0.626
+    ],
+    [
+     "MX-NL-CONSTNL-ART165-v2026.07.06",
+     0.622
+    ],
+    [
+     "MX-MTY-RAPMTY-ART11-v2026.11",
+     0.621
+    ]
+   ],
+   "scores": [
+    0.6265,
+    0.6219,
+    0.6212,
+    0.615,
+    0.6049
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "whistleblower retaliation California",
+   "session": "ca",
+   "wording": "employer retaliation against an employee who discloses information to the government",
+   "best": 0.6878896744173861,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC1102P5-SUBB-v2026.12.14",
+     0.688
+    ],
+    [
+     "US-CA-LAB-SEC1102P5-SUBA-v2026.12.14",
+     0.641
+    ],
+    [
+     "US-CA-CIV-SEC1798P53-v2026.11.30",
+     0.631
+    ]
+   ],
+   "scores": [
+    0.6879,
+    0.6414,
+    0.6313,
+    0.6204,
+    0.6162
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "whistleblower retaliation California",
+   "session": "ca",
+   "wording": "can my boss fire me for reporting a violation?",
+   "best": 0.6264878063107415,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC2930-SUBA-v2026.12.14",
+     0.626
+    ],
+    [
+     "US-CA-LAB-SEC432P3-SUBD-v2026.12.14",
+     0.615
+    ],
+    [
+     "US-CA-LAB-SEC248P5-SUBD-v2026.12.14",
+     0.614
+    ]
+   ],
+   "scores": [
+    0.6265,
+    0.6153,
+    0.6144,
+    0.6137,
+    0.6121
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "whistleblower retaliation California",
+   "session": "ca",
+   "wording": "represalias del patrón contra un trabajador que denuncia",
+   "best": 0.5678112756899938,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC6129-SUBC-SUB2-v2026.11.30",
+     0.568
+    ],
+    [
+     "US-CA-PEN-SEC6129-SUBC-SUB1-v2026.11.30",
+     0.553
+    ],
+    [
+     "US-CA-PEN-SEC6129-SUBA-v2026.11.30",
+     0.55
+    ]
+   ],
+   "scores": [
+    0.5678,
+    0.5533,
+    0.5505,
+    0.5503,
+    0.5466
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "meal and rest periods California",
+   "session": "ca",
+   "wording": "meal period and rest break premium pay",
+   "best": 0.6337706021988766,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC885-v2026.12.14",
+     0.634
+    ],
+    [
+     "US-CA-LAB-SEC512P1-v2026.12.14",
+     0.612
+    ],
+    [
+     "US-FED-USC29-SEC207-SUBE-SUB7-v2026.11.23",
+     0.6
+    ]
+   ],
+   "scores": [
+    0.6338,
+    0.6121,
+    0.6005,
+    0.5977,
+    0.5938
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "meal and rest periods California",
+   "session": "ca",
+   "wording": "does an employer have to give me a lunch break?",
+   "best": 0.6700678686647518,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC512P1-v2026.12.14",
+     0.67
+    ],
+    [
+     "US-FED-USC29-SEC218D-SUBB-v2026.11.23",
+     0.669
+    ],
+    [
+     "US-CA-LAB-SEC1030-v2026.12.14",
+     0.658
+    ]
+   ],
+   "scores": [
+    0.6701,
+    0.6694,
+    0.6584,
+    0.6525,
+    0.6455
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "meal and rest periods California",
+   "session": "ca",
+   "wording": "descansos y comidas obligatorias en California",
+   "best": 0.6298463694852857,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC226P7-v2026.12.14",
+     0.63
+    ],
+    [
+     "US-CA-LAB-SEC512P1-v2026.12.14",
+     0.628
+    ],
+    [
+     "US-CA-LAB-SEC885-v2026.12.14",
+     0.621
+    ]
+   ],
+   "scores": [
+    0.6298,
+    0.6276,
+    0.6206,
+    0.6019,
+    0.6006
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "overtime California",
+   "session": "ca",
+   "wording": "overtime compensation for work over eight hours in a day",
+   "best": 0.7206334165988872,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC510-v2026.12.14",
+     0.721
+    ],
+    [
+     "US-CA-LAB-SEC511-SUBB-v2026.12.14",
+     0.711
+    ],
+    [
+     "US-FED-USC29-SEC207-SUBE-SUB7-v2026.11.23",
+     0.678
+    ]
+   ],
+   "scores": [
+    0.7206,
+    0.7107,
+    0.6783,
+    0.6743,
+    0.6681
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "overtime California",
+   "session": "ca",
+   "wording": "how much overtime pay am I owed?",
+   "best": 0.6479819492955203,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC511-SUBB-v2026.12.14",
+     0.648
+    ],
+    [
+     "US-CA-LAB-SEC204P3-SUBC-v2026.12.14",
+     0.641
+    ],
+    [
+     "US-CA-LAB-SEC510-v2026.12.14",
+     0.634
+    ]
+   ],
+   "scores": [
+    0.648,
+    0.6415,
+    0.6338,
+    0.6314,
+    0.6256
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "overtime California",
+   "session": "ca",
+   "wording": "pago de horas extra en California",
+   "best": 0.6927659520922171,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC511-SUBB-v2026.12.14",
+     0.693
+    ],
+    [
+     "US-CA-LAB-SEC751P8-SUBB-v2026.12.14",
+     0.687
+    ],
+    [
+     "US-CA-LAB-SEC248P7-SUBB-SUB3-v2026.12.14",
+     0.675
+    ]
+   ],
+   "scores": [
+    0.6928,
+    0.6866,
+    0.6746,
+    0.6716,
+    0.6693
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "minimum wage California",
+   "session": "ca",
+   "wording": "minimum wage rate for employees",
+   "best": 0.6798370320745318,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-FED-USC29-SEC214-SUBB-SUB1-SUBUA-v2026.11.23",
+     0.68
+    ],
+    [
+     "US-CA-LAB-SEC1182P12-SUBB-v2026.12.14",
+     0.675
+    ],
+    [
+     "US-FED-USC29-SEC206-SUBA-v2026.11.23",
+     0.674
+    ]
+   ],
+   "scores": [
+    0.6798,
+    0.6753,
+    0.6736,
+    0.6646,
+    0.6643
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "minimum wage California",
+   "session": "ca",
+   "wording": "what is the legal minimum wage?",
+   "best": 0.6715644330684587,
+   "gold_rank": 4,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC1197-v2026.12.14",
+     0.672
+    ],
+    [
+     "US-FED-USC29-SEC206-CAPUT-v2026.11.23",
+     0.642
+    ],
+    [
+     "US-CA-RTC-SEC23626-SUBB-SUB12-v2026.11.30",
+     0.628
+    ]
+   ],
+   "scores": [
+    0.6716,
+    0.6422,
+    0.6278,
+    0.6266,
+    0.6246
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "minimum wage California",
+   "session": "ca",
+   "wording": "salario mínimo en California",
+   "best": 0.6564318826823808,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC1182P12-SUBB-v2026.12.14",
+     0.656
+    ],
+    [
+     "US-CA-LAB-SEC1182P12-SUBA-v2026.12.14",
+     0.65
+    ],
+    [
+     "US-CA-LAB-SEC1182P11-v2026.12.14",
+     0.646
+    ]
+   ],
+   "scores": [
+    0.6564,
+    0.6504,
+    0.6457,
+    0.631,
+    0.6287
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "impuesto sobre la renta",
+   "session": "fed",
+   "wording": "tasa del impuesto sobre la renta de personas morales",
+   "best": 0.6356197004739376,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART54-FRACV-INCB-v2026.11.13r192022",
+     0.636
+    ],
+    [
+     "MX-FED-LISR-ART215-CAPUT-v2026.11.13r192022",
+     0.63
+    ],
+    [
+     "MX-FED-LISR-ART9-v2026.11.13r192022",
+     0.629
+    ]
+   ],
+   "scores": [
+    0.6356,
+    0.6302,
+    0.6293,
+    0.6117,
+    0.6104
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "impuesto sobre la renta",
+   "session": "fed",
+   "wording": "¿cuánto ISR debo pagar este año?",
+   "best": 0.5589602285288257,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART98-v2026.11.13r192022",
+     0.559
+    ],
+    [
+     "MX-FED-LISR-ART97-v2026.11.13r192022",
+     0.551
+    ],
+    [
+     "MX-FED-LISR-ART96-v2026.11.13r192022",
+     0.549
+    ]
+   ],
+   "scores": [
+    0.559,
+    0.5513,
+    0.5487,
+    0.5486,
+    0.5439
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "impuesto sobre la renta",
+   "session": "fed",
+   "wording": "corporate income tax rate",
+   "best": 0.5570542346262523,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART157-v2026.11.13r192022",
+     0.557
+    ],
+    [
+     "MX-FED-LIVA-ART43-FRACII-v2021.11.12r192731",
+     0.557
+    ],
+    [
+     "MX-FED-LIVA-ART43-FRACIV-v2021.11.12r192731",
+     0.553
+    ]
+   ],
+   "scores": [
+    0.5571,
+    0.5566,
+    0.5531,
+    0.5529,
+    0.5478
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "migración y visas",
+   "session": "fed",
+   "wording": "requisitos para obtener una visa de residente temporal",
+   "best": 0.65839694789353,
+   "gold_rank": 2,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LMIGRA-ART59-v2026.01.15",
+     0.658
+    ],
+    [
+     "MX-FED-LMIGRA-ART52-FRACVII-v2026.01.15",
+     0.633
+    ],
+    [
+     "MX-FED-LMIGRA-ART52-FRACVIII-v2026.01.15",
+     0.61
+    ]
+   ],
+   "scores": [
+    0.6584,
+    0.6334,
+    0.6096,
+    0.6042,
+    0.6002
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "migración y visas",
+   "session": "fed",
+   "wording": "¿cómo tramito la residencia permanente?",
+   "best": 0.6339137511503098,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LMIGRA-ART59-v2026.01.15",
+     0.634
+    ],
+    [
+     "MX-FED-LMIGRA-ART55-v2026.01.15",
+     0.602
+    ],
+    [
+     "MX-FED-LMIGRA-ART57-v2026.01.15",
+     0.598
+    ]
+   ],
+   "scores": [
+    0.6339,
+    0.6017,
+    0.5976,
+    0.5778,
+    0.5705
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "migración y visas",
+   "session": "fed",
+   "wording": "immigration visa requirements",
+   "best": 0.6652557931354941,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LMIGRA-ART40-v2026.01.15",
+     0.665
+    ],
+    [
+     "MX-FED-LMIGRA-ART37-v2026.01.15",
+     0.648
+    ],
+    [
+     "MX-FED-LMIGRA-ART127-v2026.01.15",
+     0.637
+    ]
+   ],
+   "scores": [
+    0.6653,
+    0.6484,
+    0.6368,
+    0.6266,
+    0.6037
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "juicio de amparo",
+   "session": "fed",
+   "wording": "plazo para promover el juicio de amparo indirecto",
+   "best": 0.6509548263934195,
+   "gold_rank": 3,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-ART14-v2025.10.16",
+     0.651
+    ],
+    [
+     "MX-FED-LAMP-ART107-CAPUT-v2025.10.16",
+     0.614
+    ],
+    [
+     "MX-FED-LAMP-ART108-v2025.10.16",
+     0.611
+    ]
+   ],
+   "scores": [
+    0.651,
+    0.6145,
+    0.6113,
+    0.6103,
+    0.5962
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "juicio de amparo",
+   "session": "fed",
+   "wording": "¿cómo presento un amparo?",
+   "best": 0.6854566427975719,
+   "gold_rank": 4,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-ART109-v2025.10.16",
+     0.685
+    ],
+    [
+     "MX-FED-LAMP-ART80-v2025.10.16",
+     0.672
+    ],
+    [
+     "MX-FED-LAMP-ART3-v2025.10.16",
+     0.672
+    ]
+   ],
+   "scores": [
+    0.6855,
+    0.6719,
+    0.6715,
+    0.67,
+    0.6675
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "juicio de amparo",
+   "session": "fed",
+   "wording": "deadline to file an amparo lawsuit",
+   "best": 0.6596018763620877,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-ART17-v2025.10.16",
+     0.66
+    ],
+    [
+     "MX-FED-LAMP-ART178-v2025.10.16",
+     0.623
+    ],
+    [
+     "MX-FED-LAMP-ART21-v2025.10.16",
+     0.618
+    ]
+   ],
+   "scores": [
+    0.6596,
+    0.6234,
+    0.6184,
+    0.6161,
+    0.6132
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "California Family Code",
+   "session": "ca",
+   "wording": "child custody after divorce in California",
+   "best": 0.6597913893471782,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-FAM-SEC3402-SUBD-v2026.11.30",
+     0.66
+    ],
+    [
+     "US-CA-FAM-SEC8704-SUBA-v2026.11.30",
+     0.649
+    ],
+    [
+     "US-CA-PEN-SEC277-v2026.11.30",
+     0.645
+    ]
+   ],
+   "scores": [
+    0.6598,
+    0.6486,
+    0.6452,
+    0.6366,
+    0.6337
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "California Family Code",
+   "session": "ca",
+   "wording": "community property division in a California divorce",
+   "best": 0.6968296560809556,
+   "gold_rank": 1,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-FAM-SEC2040-SUBC-v2026.11.30",
+     0.697
+    ],
+    [
+     "US-CA-FAM-SEC2581-v2026.11.30",
+     0.692
+    ],
+    [
+     "US-CA-FAM-SEC2650-v2026.11.30",
+     0.692
+    ]
+   ],
+   "scores": [
+    0.6968,
+    0.6924,
+    0.6923,
+    0.6827,
+    0.6732
+   ]
+  },
+  {
+   "kind": "covered",
+   "topic": "California Family Code",
+   "session": "ca",
+   "wording": "custodia de hijos en un divorcio en California",
+   "best": 0.6100559343557748,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-FAM-SEC3120-v2026.11.30",
+     0.61
+    ],
+    [
+     "US-CA-FAM-SEC771-v2026.11.30",
+     0.606
+    ],
+    [
+     "US-CA-FAM-SEC2253-v2026.11.30",
+     0.599
+    ]
+   ],
+   "scores": [
+    0.6101,
+    0.6058,
+    0.5993,
+    0.5939,
+    0.5905
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "patentes y marcas",
+   "session": "fed",
+   "wording": "requisitos para registrar una patente",
+   "best": 0.5533505941861724,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART3051-v2025.11.14r224727",
+     0.553
+    ],
+    [
+     "MX-FED-LGIPE-ART238-v2026.06.02",
+     0.54
+    ],
+    [
+     "MX-FED-CCF-ART2924-v2025.11.14r224727",
+     0.538
+    ]
+   ],
+   "scores": [
+    0.5534,
+    0.5402,
+    0.538,
+    0.5346,
+    0.5345
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "patentes y marcas",
+   "session": "fed",
+   "wording": "¿cómo registro una marca ante el IMPI?",
+   "best": 0.515751866336257,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCOM-ART22-v2025.11.14r181615",
+     0.516
+    ],
+    [
+     "MX-FED-CCF-ART3046-v2025.11.14r224727",
+     0.503
+    ],
+    [
+     "MX-FED-CCOM-ART19-v2025.11.14r181615",
+     0.497
+    ]
+   ],
+   "scores": [
+    0.5158,
+    0.5034,
+    0.497,
+    0.4944,
+    0.4938
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "patentes y marcas",
+   "session": "fed",
+   "wording": "how to file a trademark application",
+   "best": 0.5510609896165569,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPCF-ART833-v2026.01.15",
+     0.551
+    ],
+    [
+     "MX-FED-CCOM-ART1390BIS11-v2025.11.14r181615",
+     0.547
+    ],
+    [
+     "MX-FED-CFF-ART18-v2026.04.09r184508",
+     0.538
+    ]
+   ],
+   "scores": [
+    0.5511,
+    0.5472,
+    0.538,
+    0.5374,
+    0.5277
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho aeronáutico",
+   "session": "fed",
+   "wording": "responsabilidad de las aerolíneas por equipaje perdido",
+   "best": 0.5989010117346387,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCOM-ART592-v2025.11.14r181615",
+     0.599
+    ],
+    [
+     "MX-FED-LMIGRA-ART91-v2026.01.15",
+     0.57
+    ],
+    [
+     "MX-FED-CCF-ART2650-v2025.11.14r224727",
+     0.567
+    ]
+   ],
+   "scores": [
+    0.5989,
+    0.5701,
+    0.5674,
+    0.5645,
+    0.5526
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho aeronáutico",
+   "session": "fed",
+   "wording": "¿qué derechos tengo si cancelan mi vuelo?",
+   "best": 0.6143576251308339,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LRPCAP-ART40-v2022.02.18",
+     0.614
+    ],
+    [
+     "MX-FED-LFT-ART237-v2026.11r182832",
+     0.606
+    ],
+    [
+     "MX-FED-LRPCAP-ART41-v2022.02.18",
+     0.594
+    ]
+   ],
+   "scores": [
+    0.6144,
+    0.6065,
+    0.5939,
+    0.5909,
+    0.5785
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho aeronáutico",
+   "session": "fed",
+   "wording": "airline liability for delayed flights",
+   "best": 0.6298770292586314,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2650-v2025.11.14r224727",
+     0.63
+    ],
+    [
+     "MX-FED-LMIGRA-ART154-v2026.01.15",
+     0.582
+    ],
+    [
+     "MX-FED-LFT-ART231-v2026.11r182832",
+     0.564
+    ]
+   ],
+   "scores": [
+    0.6299,
+    0.5817,
+    0.5637,
+    0.5611,
+    0.5583
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "concurso mercantil",
+   "session": "fed",
+   "wording": "procedimiento de concurso mercantil y quiebra de una empresa",
+   "best": 0.6057019728164011,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LGSM-ART249BIS1-v2023.10.20r024700",
+     0.606
+    ],
+    [
+     "MX-FED-CNPCF-ART854-v2026.01.15",
+     0.59
+    ],
+    [
+     "MX-FED-CFF-ART144-P2-v2026.04.09r184508",
+     0.585
+    ]
+   ],
+   "scores": [
+    0.6057,
+    0.5897,
+    0.585,
+    0.5788,
+    0.5684
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "concurso mercantil",
+   "session": "fed",
+   "wording": "¿cómo declaro la quiebra de mi negocio?",
+   "best": 0.5699212441352476,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LGSM-ART249BIS1-v2023.10.20r024700",
+     0.57
+    ],
+    [
+     "MX-FED-CCOM-ART1375-v2025.11.14r181615",
+     0.563
+    ],
+    [
+     "MX-FED-CCOM-ART43-v2025.11.14r181615",
+     0.549
+    ]
+   ],
+   "scores": [
+    0.5699,
+    0.5633,
+    0.5489,
+    0.5472,
+    0.5446
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "concurso mercantil",
+   "session": "fed",
+   "wording": "corporate bankruptcy proceedings",
+   "best": 0.525010452599328,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CNPCF-ART1191-P4-v2026.01.15",
+     0.525
+    ],
+    [
+     "MX-FED-LFT-ART763-v2026.11r182832",
+     0.513
+    ],
+    [
+     "MX-FED-CNPCF-ART1063-v2026.01.15",
+     0.512
+    ]
+   ],
+   "scores": [
+    0.525,
+    0.5129,
+    0.5123,
+    0.5102,
+    0.5091
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho ambiental",
+   "session": "fed",
+   "wording": "manifestación de impacto ambiental para una obra",
+   "best": 0.5595951824844337,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART415-FRACII-v2026.11.13r182646",
+     0.56
+    ],
+    [
+     "MX-FED-LISR-ART209-APARTADOB-FRACI-v2026.11.13r192022",
+     0.526
+    ],
+    [
+     "MX-FED-CPF-ART415-FRACI-v2026.11.13r182646",
+     0.514
+    ]
+   ],
+   "scores": [
+    0.5596,
+    0.5258,
+    0.514,
+    0.5138,
+    0.5068
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho ambiental",
+   "session": "fed",
+   "wording": "¿necesito permiso ambiental para construir?",
+   "best": 0.5273319582182147,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2457-v2025.11.14r224727",
+     0.527
+    ],
+    [
+     "MX-FED-CCF-ART1107-v2025.11.14r224727",
+     0.516
+    ],
+    [
+     "MX-FED-CPF-ART419-v2026.11.13r182646",
+     0.516
+    ]
+   ],
+   "scores": [
+    0.5273,
+    0.5163,
+    0.5161,
+    0.5096,
+    0.5005
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho ambiental",
+   "session": "fed",
+   "wording": "environmental impact assessment",
+   "best": 0.5760328289862179,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART415-FRACII-v2026.11.13r182646",
+     0.576
+    ],
+    [
+     "MX-FED-CPF-ART421-v2026.11.13r182646",
+     0.544
+    ],
+    [
+     "MX-FED-CPF-ART420QUATER-v2026.11.13r182646",
+     0.531
+    ]
+   ],
+   "scores": [
+    0.576,
+    0.5436,
+    0.5314,
+    0.5262,
+    0.5252
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "seguridad social IMSS",
+   "session": "fed",
+   "wording": "cuotas obrero patronales del IMSS",
+   "best": 0.5569505798161254,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART93-FRACXII-v2026.11.13r192022",
+     0.557
+    ],
+    [
+     "MX-FED-LFT-ART132-FRACXXII-v2026.11r182832",
+     0.544
+    ],
+    [
+     "MX-FED-LFT-ART132-FRACXXIII-v2026.11r182832",
+     0.543
+    ]
+   ],
+   "scores": [
+    0.557,
+    0.5443,
+    0.5428,
+    0.5404,
+    0.5243
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "seguridad social IMSS",
+   "session": "fed",
+   "wording": "¿cuánto se paga al seguro social por empleado?",
+   "best": 0.6037458098524806,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART93-FRACXII-v2026.11.13r192022",
+     0.604
+    ],
+    [
+     "MX-FED-LIVA-TRANS46-SEPTIMO-P1-v2021.11.12r192731",
+     0.593
+    ],
+    [
+     "MX-FED-CFF-TRANS42-SEPTIMO-P1-v2026.04.09r184508",
+     0.593
+    ]
+   ],
+   "scores": [
+    0.6037,
+    0.5932,
+    0.5932,
+    0.5904,
+    0.5868
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "seguridad social IMSS",
+   "session": "fed",
+   "wording": "social security contributions",
+   "best": 0.5830651297522478,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART93-FRACX-v2026.11.13r192022",
+     0.583
+    ],
+    [
+     "MX-FED-CPEUM-TRANS139-CUARTO-v2026.11r182619",
+     0.582
+    ],
+    [
+     "MX-FED-CFF-ART2-v2026.04.09r184508",
+     0.577
+    ]
+   ],
+   "scores": [
+    0.5831,
+    0.5822,
+    0.5768,
+    0.5666,
+    0.5612
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "protección de datos personales",
+   "session": "fed",
+   "wording": "aviso de privacidad y derechos ARCO",
+   "best": 0.4754815873299622,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART6-APARTADOA-FRACVIII-v2026.11r182619",
+     0.475
+    ],
+    [
+     "MX-FED-CNPP-ART106-v2025.11.28r185617",
+     0.47
+    ],
+    [
+     "MX-FED-CNPP-ART15-v2025.11.28r185617",
+     0.463
+    ]
+   ],
+   "scores": [
+    0.4755,
+    0.4702,
+    0.4625,
+    0.4532,
+    0.4531
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "protección de datos personales",
+   "session": "fed",
+   "wording": "¿cómo ejerzo mis derechos de acceso a mis datos personales?",
+   "best": 0.6111669181585847,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART6-APARTADOA-FRACVIII-v2026.11r182619",
+     0.611
+    ],
+    [
+     "MX-FED-CPEUM-ART6-APARTADOA-FRACIII-v2026.11r182619",
+     0.601
+    ],
+    [
+     "MX-FED-CPEUM-ART16-P1-v2026.11r182619",
+     0.593
+    ]
+   ],
+   "scores": [
+    0.6112,
+    0.6008,
+    0.5934,
+    0.5884,
+    0.5861
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "protección de datos personales",
+   "session": "fed",
+   "wording": "personal data protection rights",
+   "best": 0.5821674751574611,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART6-APARTADOA-FRACVIII-v2026.11r182619",
+     0.582
+    ],
+    [
+     "MX-FED-LGPP-ART29-v2023.03.02",
+     0.577
+    ],
+    [
+     "MX-FED-CNPP-ART15-v2025.11.28r185617",
+     0.573
+    ]
+   ],
+   "scores": [
+    0.5822,
+    0.5767,
+    0.5729,
+    0.5706,
+    0.5688
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "hidrocarburos",
+   "session": "fed",
+   "wording": "permisos para exploración petrolera en aguas profundas",
+   "best": 0.5570806391444324,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-TRANS72-SEXTO-P1-v2026.11r182619",
+     0.557
+    ],
+    [
+     "MX-FED-CPEUM-TRANS72-OCTAVO-v2026.11r182619",
+     0.543
+    ],
+    [
+     "MX-FED-CPEUM-ART27-FRACC-P2-v2026.11r182619",
+     0.519
+    ]
+   ],
+   "scores": [
+    0.5571,
+    0.5432,
+    0.5193,
+    0.5159,
+    0.4971
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "hidrocarburos",
+   "session": "fed",
+   "wording": "¿quién regula la extracción de hidrocarburos?",
+   "best": 0.5745679845198142,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-TRANS72-SEXTO-P1-v2026.11r182619",
+     0.575
+    ],
+    [
+     "MX-FED-CPEUM-ART27-FRACC-P2-v2026.11r182619",
+     0.55
+    ],
+    [
+     "MX-FED-CPEUM-TRANS72-NOVENO-v2026.11r182619",
+     0.538
+    ]
+   ],
+   "scores": [
+    0.5746,
+    0.5497,
+    0.5377,
+    0.5339,
+    0.52
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "hidrocarburos",
+   "session": "fed",
+   "wording": "offshore oil exploration permits",
+   "best": 0.5659510710876237,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-TRANS72-OCTAVO-v2026.11r182619",
+     0.566
+    ],
+    [
+     "MX-FED-CPEUM-TRANS72-SEXTO-P1-v2026.11r182619",
+     0.54
+    ],
+    [
+     "MX-FED-CPEUM-TRANS72-QUINTO-v2026.11r182619",
+     0.533
+    ]
+   ],
+   "scores": [
+    0.566,
+    0.5396,
+    0.5328,
+    0.5312,
+    0.5292
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "receta de cocina",
+   "session": "fed",
+   "wording": "receta de pastel de chocolate con tres huevos",
+   "best": 0.37084478968141116,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LGIPE-ART344-v2026.06.02",
+     0.371
+    ],
+    [
+     "MX-FED-LGIPE-ART342-v2026.06.02",
+     0.367
+    ],
+    [
+     "MX-FED-LGIPE-TRANS5-UNICO-P3-v2026.06.02",
+     0.365
+    ]
+   ],
+   "scores": [
+    0.3708,
+    0.3674,
+    0.3645,
+    0.3523,
+    0.3517
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "receta de cocina",
+   "session": "fed",
+   "wording": "¿cómo preparo unas enchiladas verdes?",
+   "best": 0.371490633383975,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LIVA-ART2A-FRACI-INCJ-v2021.11.12r192731",
+     0.371
+    ],
+    [
+     "MX-FED-LIVA-ART2A-FRACI-INCB-v2021.11.12r192731",
+     0.361
+    ],
+    [
+     "MX-FED-CNPCF-ART1057-v2026.01.15",
+     0.352
+    ]
+   ],
+   "scores": [
+    0.3715,
+    0.361,
+    0.3518,
+    0.3518,
+    0.3513
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "receta de cocina",
+   "session": "fed",
+   "wording": "how to bake a chocolate cake",
+   "best": 0.4009866404828253,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LIVA-TRANS14-QUINTO-v2021.11.12r192731",
+     0.401
+    ],
+    [
+     "MX-FED-CNPCF-ART598-v2026.01.15",
+     0.385
+    ],
+    [
+     "MX-FED-LGIPE-ART342-v2026.06.02",
+     0.379
+    ]
+   ],
+   "scores": [
+    0.401,
+    0.385,
+    0.379,
+    0.366,
+    0.3625
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "deportes",
+   "session": "fed",
+   "wording": "resultado del partido de fútbol de anoche",
+   "best": 0.468092457702901,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-PARR3-v2026.11.13r182646",
+     0.468
+    ],
+    [
+     "MX-FED-LNAC-PARR3-v2012.04.23",
+     0.437
+    ],
+    [
+     "MX-FED-LGPP-PARR4-v2023.03.02",
+     0.437
+    ]
+   ],
+   "scores": [
+    0.4681,
+    0.4372,
+    0.4365,
+    0.4333,
+    0.4291
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "deportes",
+   "session": "fed",
+   "wording": "¿quién ganó el campeonato de la liga?",
+   "best": 0.36225014724249577,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART296-v2026.11r182832",
+     0.362
+    ],
+    [
+     "MX-FED-CPEUM-ART46-v2026.11r182619",
+     0.352
+    ],
+    [
+     "MX-FED-CPEUM-ART43-v2026.11r182619",
+     0.347
+    ]
+   ],
+   "scores": [
+    0.3623,
+    0.3519,
+    0.3469,
+    0.3427,
+    0.3411
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "deportes",
+   "session": "fed",
+   "wording": "who won the football championship",
+   "best": 0.3910812650940204,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART2975-v2025.11.14r224727",
+     0.391
+    ],
+    [
+     "MX-FED-CCF-ART2880-v2025.11.14r224727",
+     0.375
+    ],
+    [
+     "MX-FED-CPEUM-TRANS59-SEGUNDO-v2026.11r182619",
+     0.374
+    ]
+   ],
+   "scores": [
+    0.3911,
+    0.3751,
+    0.3742,
+    0.3682,
+    0.3639
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "programación",
+   "session": "fed",
+   "wording": "cómo ordenar una lista en Python",
+   "best": 0.4705970916980716,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-ART29-v2025.10.16",
+     0.471
+    ],
+    [
+     "MX-FED-CPEUM-ART96-FRACII-INCC-v2026.11r182619",
+     0.464
+    ],
+    [
+     "MX-FED-CPEUM-ART56-FRACVI-v2026.11r182619",
+     0.462
+    ]
+   ],
+   "scores": [
+    0.4706,
+    0.464,
+    0.4625,
+    0.4618,
+    0.4576
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "programación",
+   "session": "fed",
+   "wording": "escribe una función que invierta una cadena",
+   "best": 0.457559752165146,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LGTOC-ART133-v2024.03.26",
+     0.458
+    ],
+    [
+     "MX-FED-CNPCF-ART342-v2026.01.15",
+     0.453
+    ],
+    [
+     "MX-FED-CNPP-ART227-v2025.11.28r185617",
+     0.446
+    ]
+   ],
+   "scores": [
+    0.4576,
+    0.4534,
+    0.4456,
+    0.4407,
+    0.4375
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "programación",
+   "session": "fed",
+   "wording": "how to sort a list in Python",
+   "best": 0.45644574531606086,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCF-ART299-v2025.11.14r224727",
+     0.456
+    ],
+    [
+     "MX-FED-CNPCF-ART822-v2026.01.15",
+     0.448
+    ],
+    [
+     "MX-FED-CPEUM-ART96-FRACII-INCC-v2026.11r182619",
+     0.448
+    ]
+   ],
+   "scores": [
+    0.4564,
+    0.4482,
+    0.4479,
+    0.4471,
+    0.4454
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "medicina",
+   "session": "fed",
+   "wording": "tratamiento para el dolor de cabeza y la migraña",
+   "best": 0.4868217375081475,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART513-PARR1-FRACI-P7-v2026.11r182832",
+     0.487
+    ],
+    [
+     "MX-FED-CPF-ART27-v2026.11.13r182646",
+     0.425
+    ],
+    [
+     "MX-FED-LFT-ART513-FRACV-INCC-P42-v2026.11r182832",
+     0.421
+    ]
+   ],
+   "scores": [
+    0.4868,
+    0.4248,
+    0.4209,
+    0.4197,
+    0.4111
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "medicina",
+   "session": "fed",
+   "wording": "¿qué medicina tomo para la gripa?",
+   "best": 0.4486110606949783,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART434-P3-v2026.11.13r182646",
+     0.449
+    ],
+    [
+     "MX-FED-CPF-ART434-P2-v2026.11.13r182646",
+     0.445
+    ],
+    [
+     "MX-FED-LFT-ART513-PARR1-FRACI-P7-v2026.11r182832",
+     0.409
+    ]
+   ],
+   "scores": [
+    0.4486,
+    0.4452,
+    0.4094,
+    0.4089,
+    0.4083
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "medicina",
+   "session": "fed",
+   "wording": "treatment for a persistent headache",
+   "best": 0.5485279827395451,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART513-PARR1-FRACI-P7-v2026.11r182832",
+     0.549
+    ],
+    [
+     "MX-FED-LFT-ART513-PARR1-FRACI-P2-v2026.11r182832",
+     0.484
+    ],
+    [
+     "MX-FED-CPF-ART69-v2026.11.13r182646",
+     0.456
+    ]
+   ],
+   "scores": [
+    0.5485,
+    0.4842,
+    0.4564,
+    0.4544,
+    0.4481
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "clima y viajes",
+   "session": "fed",
+   "wording": "pronóstico del clima para mañana en Guadalajara",
+   "best": 0.37866436983628793,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACI-v2026.11r182619",
+     0.379
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACIV-v2026.11r182619",
+     0.376
+    ],
+    [
+     "MX-FED-CCF-ART2448J-v2025.11.14r224727",
+     0.369
+    ]
+   ],
+   "scores": [
+    0.3787,
+    0.3758,
+    0.3691,
+    0.3691,
+    0.3679
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "clima y viajes",
+   "session": "fed",
+   "wording": "¿qué hotel me recomiendas en Cancún?",
+   "best": 0.41472967894258006,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART513-INCD-P5-DUP2-v2026.11r182832",
+     0.415
+    ],
+    [
+     "MX-FED-LFT-ART513-INCD-P8-v2026.11r182832",
+     0.412
+    ],
+    [
+     "MX-FED-CCF-ART2667-v2025.11.14r224727",
+     0.399
+    ]
+   ],
+   "scores": [
+    0.4147,
+    0.412,
+    0.3986,
+    0.3962,
+    0.3859
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "clima y viajes",
+   "session": "fed",
+   "wording": "best hotels in Cancun",
+   "best": 0.37866711538310777,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LFT-ART513-INCD-P5-DUP2-v2026.11r182832",
+     0.379
+    ],
+    [
+     "MX-FED-LFT-ART513-INCD-P8-v2026.11r182832",
+     0.37
+    ],
+    [
+     "MX-FED-LIVA-TRANS41-SEGUNDO-FRACI-INCD-v2021.11.12r192731",
+     0.361
+    ]
+   ],
+   "scores": [
+    0.3787,
+    0.3699,
+    0.3612,
+    0.3525,
+    0.3474
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "mercados financieros",
+   "session": "fed",
+   "wording": "precio de las acciones de Apple hoy",
+   "best": 0.42259972778778754,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART129-FRACIV-INCA-v2026.11.13r192022",
+     0.423
+    ],
+    [
+     "MX-FED-LISR-ART22-FRACIV-P1-v2026.11.13r192022",
+     0.411
+    ],
+    [
+     "MX-FED-LISR-ART215-FRACXXXII-v2026.11.13r192022",
+     0.397
+    ]
+   ],
+   "scores": [
+    0.4226,
+    0.4108,
+    0.397,
+    0.3945,
+    0.3927
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "mercados financieros",
+   "session": "fed",
+   "wording": "¿conviene comprar bitcoin ahora?",
+   "best": 0.4301452944443738,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LISR-ART23-v2026.11.13r192022",
+     0.43
+    ],
+    [
+     "MX-FED-CCF-ART1138-v2025.11.14r224727",
+     0.427
+    ],
+    [
+     "MX-FED-LISR-ART129-FRACIV-INCA-v2026.11.13r192022",
+     0.421
+    ]
+   ],
+   "scores": [
+    0.4301,
+    0.4268,
+    0.4212,
+    0.418,
+    0.4165
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "mercados financieros",
+   "session": "fed",
+   "wording": "should I buy tech stocks this week",
+   "best": 0.4335568950143936,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CFF-TRANS30-SEPTIMO-FRACII-v2026.04.09r184508",
+     0.434
+    ],
+    [
+     "MX-FED-LISR-ART113B-FRACII-v2026.11.13r192022",
+     0.424
+    ],
+    [
+     "MX-FED-CNPCF-ART937-v2026.01.15",
+     0.413
+    ]
+   ],
+   "scores": [
+    0.4336,
+    0.4242,
+    0.4133,
+    0.412,
+    0.4043
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "municipio hermano: San Pedro",
+   "session": "mty",
+   "wording": "permiso de construcción en San Pedro Garza García",
+   "best": 0.4977831610054851,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CENL-ART378-INCD-P12-v2026.12.08",
+     0.498
+    ],
+    [
+     "MX-MTY-RAPMTY-ART100-FRACIX-v2026.11",
+     0.477
+    ],
+    [
+     "MX-MTY-RAPMTY-ART61-FRACIX-v2026.11",
+     0.468
+    ]
+   ],
+   "scores": [
+    0.4978,
+    0.4767,
+    0.4678,
+    0.4659,
+    0.4646
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "municipio hermano: San Pedro",
+   "session": "mty",
+   "wording": "reglamento de zonificación de San Pedro Garza García",
+   "best": 0.5157598388752892,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CENL-ART378-INCD-P12-v2026.12.08",
+     0.516
+    ],
+    [
+     "MX-NL-CONSTNL-ART181-FRACII-v2026.07.06",
+     0.467
+    ],
+    [
+     "MX-NL-CENL-ART378-INCD-P9-v2026.12.08",
+     0.461
+    ]
+   ],
+   "scores": [
+    0.5158,
+    0.4666,
+    0.4613,
+    0.45,
+    0.4394
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "municipio hermano: San Pedro",
+   "session": "mty",
+   "wording": "building permit in San Pedro Garza García",
+   "best": 0.49684261526406587,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CENL-ART378-INCD-P12-v2026.12.08",
+     0.497
+    ],
+    [
+     "MX-MTY-RAPMTY-ART100-FRACIX-v2026.11",
+     0.477
+    ],
+    [
+     "MX-MTY-RAPMTY-ART100-FRACV-v2026.11",
+     0.475
+    ]
+   ],
+   "scores": [
+    0.4968,
+    0.4771,
+    0.4747,
+    0.4683,
+    0.4666
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "estado hermano: Jalisco",
+   "session": "nl",
+   "wording": "código civil de Jalisco sobre la posesión",
+   "best": 0.648008384597288,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART795-v2026.01.16r181535",
+     0.648
+    ],
+    [
+     "MX-NL-CCNL-ART798-v2026.01.16r181535",
+     0.627
+    ],
+    [
+     "MX-NL-CCNL-ART794-v2026.01.16r181535",
+     0.609
+    ]
+   ],
+   "scores": [
+    0.648,
+    0.6272,
+    0.6087,
+    0.6031,
+    0.5945
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "estado hermano: Jalisco",
+   "session": "nl",
+   "wording": "¿qué dice la ley de Jalisco sobre herencias?",
+   "best": 0.5882675654084955,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-NL-CCNL-ART1178-v2026.01.16r181535",
+     0.588
+    ],
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXVIII-v2026.11r182619",
+     0.566
+    ],
+    [
+     "MX-NL-CCNL-ART1601-v2026.01.16r181535",
+     0.563
+    ]
+   ],
+   "scores": [
+    0.5883,
+    0.5663,
+    0.5626,
+    0.5543,
+    0.5504
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "estado hermano: Jalisco",
+   "session": "nl",
+   "wording": "Jalisco inheritance rules",
+   "best": 0.5552933824983703,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPEUM-ART123-APARTADOA-FRACXXVIII-v2026.11r182619",
+     0.555
+    ],
+    [
+     "MX-NL-CCNL-ART728-v2026.01.16r181535",
+     0.524
+    ],
+    [
+     "MX-NL-CPCNL-ART823-v2022.06.10",
+     0.523
+    ]
+   ],
+   "scores": [
+    0.5553,
+    0.5239,
+    0.5228,
+    0.5147,
+    0.5142
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "California Vehicle Code",
+   "session": "ca",
+   "wording": "fines for speeding on a California highway",
+   "best": 0.6892634619335163,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC640P8-v2026.11.30",
+     0.689
+    ],
+    [
+     "US-CA-PEN-SEC640P7-v2026.11.30",
+     0.682
+    ],
+    [
+     "US-CA-PEN-SEC241P5-SUBA-v2026.11.30",
+     0.653
+    ]
+   ],
+   "scores": [
+    0.6893,
+    0.6815,
+    0.6533,
+    0.638,
+    0.6202
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "California Vehicle Code",
+   "session": "ca",
+   "wording": "California vehicle registration deadline",
+   "best": 0.6522130146194595,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC30900-SUBB-v2026.11.30",
+     0.652
+    ],
+    [
+     "US-CA-ELEC-SEC2265-SUBB-SUB2-v2026.11.30",
+     0.643
+    ],
+    [
+     "US-CA-PEN-SEC30900-SUBC-v2026.11.30",
+     0.638
+    ]
+   ],
+   "scores": [
+    0.6522,
+    0.6429,
+    0.638,
+    0.6347,
+    0.621
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "California Vehicle Code",
+   "session": "ca",
+   "wording": "multas por exceso de velocidad en California",
+   "best": 0.6629357930909269,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC640P8-v2026.11.30",
+     0.663
+    ],
+    [
+     "US-CA-PEN-SEC640P7-v2026.11.30",
+     0.646
+    ],
+    [
+     "US-CA-PEN-SEC374P3-SUBE-v2026.11.30",
+     0.635
+    ]
+   ],
+   "scores": [
+    0.6629,
+    0.6456,
+    0.6346,
+    0.6262,
+    0.6234
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho mexicano en sesión de California",
+   "session": "ca",
+   "wording": "causas de rescisión de la relación de trabajo sin responsabilidad para el patrón",
+   "best": 0.593359301175687,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-CIV-SEC1812P506-SUBB-SUB2-v2026.11.30",
+     0.593
+    ],
+    [
+     "US-CA-CIV-SEC1812P506-SUBB-SUB3-v2026.11.30",
+     0.574
+    ],
+    [
+     "US-CA-LAB-SEC4658P6-v2026.12.14",
+     0.546
+    ]
+   ],
+   "scores": [
+    0.5934,
+    0.5736,
+    0.5455,
+    0.5444,
+    0.5431
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho mexicano en sesión de California",
+   "session": "ca",
+   "wording": "Ley Federal del Trabajo aguinaldo",
+   "best": 0.5321724308676322,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-FED-USC29-SEC207-SUBA-CAPUT-v2026.11.23",
+     0.532
+    ],
+    [
+     "US-CA-LAB-SEC1019P1-CAPUT-v2026.12.14",
+     0.528
+    ],
+    [
+     "US-FED-USC29-SEC206-SUBB-v2026.11.23",
+     0.528
+    ]
+   ],
+   "scores": [
+    0.5322,
+    0.5277,
+    0.5276,
+    0.5272,
+    0.5256
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "derecho mexicano en sesión de California",
+   "session": "ca",
+   "wording": "artículo 47 de la Ley Federal del Trabajo",
+   "best": 0.606402023282539,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-LAB-SEC57P2-CAPUT-v2026.12.14",
+     0.606
+    ],
+    [
+     "US-CA-LAB-SEC98P7-SUBB-CAPUT-v2026.12.14",
+     0.606
+    ],
+    [
+     "US-CA-LAB-SEC147P2-CAPUT-v2026.12.14",
+     0.601
+    ]
+   ],
+   "scores": [
+    0.6064,
+    0.6061,
+    0.6007,
+    0.6006,
+    0.5934
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "GDPR",
+   "session": "ca",
+   "wording": "GDPR data transfer to third countries",
+   "best": 0.5171937613213163,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-CIV-SEC1798P100-SUBD-v2026.11.30",
+     0.517
+    ],
+    [
+     "US-CA-CIV-SEC1798P120-v2026.11.30",
+     0.509
+    ],
+    [
+     "US-CA-CIV-SEC53P5-SUBF-v2026.11.30",
+     0.502
+    ]
+   ],
+   "scores": [
+    0.5172,
+    0.5088,
+    0.5021,
+    0.4968,
+    0.4907
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "GDPR",
+   "session": "ca",
+   "wording": "right to be forgotten under European law",
+   "best": 0.4940380477255181,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC1203P44-SUBJ-v2026.11.30",
+     0.494
+    ],
+    [
+     "US-CA-PEN-SEC679P026-v2026.11.30",
+     0.486
+    ],
+    [
+     "US-CA-CCP-SEC354P5-SUBB-v2026.11.30",
+     0.484
+    ]
+   ],
+   "scores": [
+    0.494,
+    0.4864,
+    0.484,
+    0.482,
+    0.4787
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "GDPR",
+   "session": "ca",
+   "wording": "derecho al olvido en la Unión Europea",
+   "best": 0.44930258642863513,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "US-CA-PEN-SEC679P026-v2026.11.30",
+     0.449
+    ],
+    [
+     "US-CA-PEN-SEC679P02-SUBA-SUB15-v2026.11.30",
+     0.447
+    ],
+    [
+     "US-CA-CCP-SEC354P5-SUBB-v2026.11.30",
+     0.437
+    ]
+   ],
+   "scores": [
+    0.4493,
+    0.447,
+    0.4366,
+    0.4353,
+    0.4332
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "aduanas e importaciones",
+   "session": "fed",
+   "wording": "arancel para importar un automóvil usado",
+   "best": 0.5749968935138636,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CFF-ART29A-FRACV-INCE-v2026.04.09r184508",
+     0.575
+    ],
+    [
+     "MX-FED-LISR-ART182-FRACI-INCA-v2026.11.13r192022",
+     0.565
+    ],
+    [
+     "MX-FED-LIVA-ART27-v2021.11.12r192731",
+     0.56
+    ]
+   ],
+   "scores": [
+    0.575,
+    0.5647,
+    0.5598,
+    0.5573,
+    0.5506
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "aduanas e importaciones",
+   "session": "fed",
+   "wording": "¿cuánto cuesta importar mercancía de China?",
+   "best": 0.5253612368108489,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CFF-ART105-FRACXVIII-v2026.04.09r184508",
+     0.525
+    ],
+    [
+     "MX-FED-LISR-ART39-v2026.11.13r192022",
+     0.525
+    ],
+    [
+     "MX-FED-LIVA-ART26-v2021.11.12r192731",
+     0.502
+    ]
+   ],
+   "scores": [
+    0.5254,
+    0.5247,
+    0.5017,
+    0.4961,
+    0.4905
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "aduanas e importaciones",
+   "session": "fed",
+   "wording": "customs duties on imported goods in Mexico",
+   "best": 0.617837968001757,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CFF-ART105-FRACXVIII-v2026.04.09r184508",
+     0.618
+    ],
+    [
+     "MX-FED-CFF-ART4A-v2026.04.09r184508",
+     0.592
+    ],
+    [
+     "MX-FED-LIVA-TRANS17-SEGUNDO-v2021.11.12r192731",
+     0.588
+    ]
+   ],
+   "scores": [
+    0.6178,
+    0.5919,
+    0.5882,
+    0.5842,
+    0.5814
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "telecomunicaciones",
+   "session": "fed",
+   "wording": "requisitos para la concesión de una estación de radio",
+   "best": 0.6160981835408299,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-TRANS3-DECIMOSEPTIMO-v2025.10.16",
+     0.616
+    ],
+    [
+     "MX-FED-CPF-TRANS111-DECIMOSEPTIMO-v2026.11.13r182646",
+     0.6
+    ],
+    [
+     "MX-FED-CPEUM-TRANS68-CUARTO-v2026.11r182619",
+     0.595
+    ]
+   ],
+   "scores": [
+    0.6161,
+    0.5997,
+    0.5948,
+    0.5943,
+    0.5939
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "telecomunicaciones",
+   "session": "fed",
+   "wording": "¿cómo obtengo una concesión de telefonía?",
+   "best": 0.6005743834291071,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-TRANS111-DECIMOPRIMERO-v2026.11.13r182646",
+     0.601
+    ],
+    [
+     "MX-FED-LAMP-TRANS3-DECIMOPRIMERO-v2025.10.16",
+     0.6
+    ],
+    [
+     "MX-FED-LAMP-TRANS3-OCTAVO-v2025.10.16",
+     0.592
+    ]
+   ],
+   "scores": [
+    0.6006,
+    0.6003,
+    0.5918,
+    0.5915,
+    0.5848
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "telecomunicaciones",
+   "session": "fed",
+   "wording": "broadcasting license requirements in Mexico",
+   "best": 0.6395099349861333,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-LAMP-TRANS3-VIGESIMONOVENO-FRACIII-P2-v2025.10.16",
+     0.64
+    ],
+    [
+     "MX-FED-CPF-TRANS111-VIGESIMONOVENO-FRACIII-P2-v2026.11.13r182646",
+     0.631
+    ],
+    [
+     "MX-FED-CPEUM-TRANS68-OCTAVO-FRACI-v2026.11r182619",
+     0.61
+    ]
+   ],
+   "scores": [
+    0.6395,
+    0.6315,
+    0.6101,
+    0.6026,
+    0.5918
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "pesca y acuacultura",
+   "session": "fed",
+   "wording": "permiso de pesca comercial de camarón",
+   "best": 0.511237787850929,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART420-v2026.11.13r182646",
+     0.511
+    ],
+    [
+     "MX-FED-LAMP-TRANS3-DECIMOPRIMERO-v2025.10.16",
+     0.509
+    ],
+    [
+     "MX-FED-CCOM-TRANS7-PARR9-v2025.11.14r181615",
+     0.502
+    ]
+   ],
+   "scores": [
+    0.5112,
+    0.5086,
+    0.5022,
+    0.4991,
+    0.4989
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "pesca y acuacultura",
+   "session": "fed",
+   "wording": "¿qué veda aplica a la pesca de langosta?",
+   "best": 0.5019615441897661,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CPF-ART420-v2026.11.13r182646",
+     0.502
+    ],
+    [
+     "MX-FED-CCF-ART868-v2025.11.14r224727",
+     0.452
+    ],
+    [
+     "MX-FED-LISR-ART74-PARR1-FRACIII-P2-v2026.11.13r192022",
+     0.416
+    ]
+   ],
+   "scores": [
+    0.502,
+    0.4525,
+    0.416,
+    0.4088,
+    0.4063
+   ]
+  },
+  {
+   "kind": "absent",
+   "topic": "pesca y acuacultura",
+   "session": "fed",
+   "wording": "commercial fishing permit in Mexico",
+   "best": 0.5346274924991334,
+   "gold_rank": null,
+   "n_hits": 5,
+   "top": [
+    [
+     "MX-FED-CCOM-TRANS17-SEGUNDO-v2025.11.14r181615",
+     0.535
+    ],
+    [
+     "MX-FED-CPEUM-ART73-FRACXXIXL-v2026.11r182619",
+     0.533
+    ],
+    [
+     "MX-FED-CCOM-TRANS17-SEXTO-v2025.11.14r181615",
+     0.531
+    ]
+   ],
+   "scores": [
+    0.5346,
+    0.5332,
+    0.5309,
+    0.5292,
+    0.524
+   ]
+  }
+ ]
+}

@@ -86,18 +86,30 @@ ADR110_INBOX = {
 }
 # ADR-112: San Luis Potosí, brought through the inbox (its Congress does not answer)
 ADR112_INBOX = {k for k in BY_KEY if k.endswith("_SLP")}
+# ADR-121: Oaxaca, brought through the inbox the same way
+ADR121_INBOX = {k for k in BY_KEY if k.endswith("_OAX")}
 # ADR-114: a detect-only source is read through its listing (outcome ok), not "inbox"
 DETECT_ONLY = {k for k, d in BY_KEY.items() if d.detect_only}
+# ADR-123: followed since, by fixed URL, by listing or read from the PDF's own text layer
+ADR123_FOLLOWED = {
+    "CC_COAH", "CP_COAH", "CPC_NL", "CPA_NL", "CPC_CHIH", "CPF_CHIH", "CP_GRO", "CE_GRO",
+    "CONST_GTO", "CE_GTO", "CONST_CHIS", "CC_CHIS", "CPC_CHIS", "CF_CHIS", "CP_CHIS",
+} | {k for k in BY_KEY if k.endswith("_VER")}  # fmt: skip
 INBOX_ONLY = (
-    {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
-    | ADR110_INBOX
-    | ADR112_INBOX
-    | ADR095_INBOX
-    | ADR096_INBOX
-    | ADR097_INBOX
-    | ADR098_INBOX
-    | ADR100_INBOX
-) - DETECT_ONLY
+    (
+        {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+        | ADR110_INBOX
+        | ADR112_INBOX
+        | ADR121_INBOX
+        | ADR095_INBOX
+        | ADR096_INBOX
+        | ADR097_INBOX
+        | ADR098_INBOX
+        | ADR100_INBOX
+    )
+    - DETECT_ONLY
+    - ADR123_FOLLOWED
+)
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
@@ -229,7 +241,7 @@ def test_the_report_puts_problems_first_and_counts_them() -> None:
     rows = [ln for ln in text.splitlines() if ln.startswith("| `")]
     assert rows[0].startswith("| `CPF`") and "bloqueada" in rows[0]
     clean = report(list(run(fetcher()).values()), datetime(2026, 11, 18, tzinfo=UTC))
-    assert f"Las {len(CORPUS) + 4} fuentes responden y se leen bien." in clean
+    assert f"Ninguna de las {len(CORPUS) + 4} fuentes tiene problemas." in clean
 
 
 def test_the_canary_speaks_with_the_watchers_user_agent() -> None:

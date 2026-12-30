@@ -156,7 +156,7 @@ class Settings(BaseSettings):
     retrieval_explicit_max: int = (
         8  # units taken from explicit references (an article's fracciones)
     )
-    rerank_breadcrumb: bool = False
+    rerank_breadcrumb: bool = True  # ADR-122: score what was embedded; tau calibrated on it
     # ADR-020: the units of an expanded article are citable (they are rendered to the model)
     context_citable_units: bool = True
     # ADR-023: a unit inside an apartado expands to that apartado, not to the whole article

@@ -3323,6 +3323,208 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   reviews the site's terms of use and checks that no reform after 2021-04-05 is missing from the published file; lawyer
   review of the 10 cases.
 
+- ADR-121 (Accepted 2026-12-13, at the owner's message "Ahora tienes los códigos y constitución de Oaxaca"; the reading,
+  the preparation and the cases decided by Claude under the owner's delegation): Oaxaca's Constitution and five codes
+  are loaded from official files a person brought through the inbox, read from the PDFs' own text layer in an
+  `oaxaca` mode because Docling mixed lines of neighbouring articles.
+  Context: ADR-110 recorded that the Congress of Oaxaca does not answer automated requests and that the only reachable
+  copy of its Constitution (1998) is not law in force; an Oaxaca session saw federal law only. The owner downloaded
+  eight files from www.congresooaxaca.gob.mx into `data/corpus/inbox/`; the program downloaded nothing. Loaded: the
+  Constitution (last reform P.O. 2026-08-01), the Código Civil (2026-09-05), the Código Familiar (2026-09-26), the
+  Código Penal (2026-10-10), the Código de Procedimientos Civiles (2021-03-13) and the Código Fiscal Municipal
+  (2021-10-16; a state law governing municipal finances, the only fiscal code delivered). Not loaded: both Códigos de
+  Procedimientos Penales delivered (2006 with a 2015 reform, and one with a 2016 reform), superseded by the CNPP, as
+  for San Luis Potosí (ADR-112). Options for the text: (A) Docling, as for most PDFs; (B) the PDF's text layer
+  (`scripts/corpus/pdf_text_layer.py`, as for Chiapas and Veracruz, ADR-096/110); (C) B with an Oaxaca mode.
+  Measured, article by article (each text parsed, the page header removed, text compared): Docling put lines of one
+  article into another in the Código Familiar (26 articles, e.g. 200-201, 278, 290-291, 840-841: "Artículo 840.- El
+  testamento cerrado que carezca de alguna de las formalidades indicadas, Código.") and in the Código Penal (272-277),
+  and left the Congress' page header in the middle of sentences; the plain text layer kept the order but glued the page
+  header, every transitorio item and some cross-references ("... fijadas en el / Artículo 531. Si ...") into the wrong
+  paragraphs. Decision: C. `pdf_text_layer.py --source oaxaca` drops the page header where it is printed (the first
+  lines of every page), opens a paragraph at a capitalised numbered article heading, a transitorio item ("PRIMERO.-",
+  "Artículo Primero:"), the editor's note, a decree's "P.O. <date>." line, a lone "Derogado." and the text after a
+  whole reform note, and opens a mixed-case division ("Capítulo VI") only after a sentence end or a short heading line;
+  the default reading is unchanged (Chiapas and Veracruz byte-identical). Then the declared preparation `oaxaca`
+  (`app/ingestion/prep_mx.py`): transitorios headings normalised, one block per transcribed decree opened at its date
+  line (its own heading after the date is not repeated), two kinds of broken heading restored ("Artículo 280 Se
+  deroga." -> "Artículo 280.- Se deroga.", "Artículo l°.-" -> "Artículo 1°.-"). Against Docling, the result has the same
+  article text wherever Docling read correctly (Código Fiscal Municipal 203/203 and Procedimientos Civiles 1 003/1 003
+  identical) and the right order where it did not; the cost is that paragraphs inside one article are joined (text
+  complete, fewer párrafo units), as for Chiapas. Every text reads every article it prints, with no duplicate: CONST 155
+  articles, CC 2 983 (arts. 338, 2617 and 2669 are not printed in the official file; 1 139 repealed, the family
+  matters moved to the Código Familiar in 2021), CFAM 1 077, CP 575, CPC 1 004, CFM 203; no live article sits under a
+  repealed division. Loaded into the live generation with the same embedder, chunker version and thresholds: 8 906
+  chunks (CONST 1 251, CC 3 490, CFAM 1 158, CP 1 485, CPC 1 207, CFM 315), 0 over the window, all `inbox_only`,
+  labelled with their last reform's publication date. The watcher reads Oaxaca's header date ("Última reforma: Decreto
+  ..., publicado en el Periódico Oficial ... de fecha 1 de agosto del 2026": the publication, never the approval date);
+  no stored text's date changes. The citation grammar names the six laws with their state (`verify_ext`: state OAX,
+  and a kind CFM so "Código Fiscal Municipal" is never read as a state "Código Fiscal").
+  Evidence. Suite `evals/golden/golden_mx_states11_v1.jsonl` (12 ai-draft cases: homicide, lease, marriage age,
+  alimentos and divorce with San Luis Potosí's, Veracruz', Nuevo León's, Michoacán's and the CCF's same-subject
+  articles as distractors, concubinato, the governor's requirements, the claim, the prescription of a municipal tax
+  credit, "artículo 349" against Baja California Sur's art. 349, a cross-lingual case and a refusal): retrieval-only
+  `golden-20261213T154341Z-adr121-mx-states11-retrieval` recall 9/11, leakage 0; full
+  `golden-20261213T155055Z-adr121-mx-states11-full` (gemma4:26b): 10 of 11 answered, refusal accuracy 1/1, citation
+  precision 1.00, gold cited 7/10, regenerations 0, leakage 0. Misses: ge9-002 (lease, art. 2273) refused by the tau
+  gate with its gold at rank 1 (the short-unit pattern of ADR-022/097); ge9-001 (homicide) answered from the
+  qualified homicides, art. 285's one-line definition not retrieved, and the answer says no general definition was in
+  its fragments (faithful, incomplete); ge9-011 (cross-lingual marriage age) answered from the Constitution's art. 12,
+  which states the same rule (an alternative only a lawyer may credit). FOUND BY READING: ge9-005 (divorce) states the
+  definition of CFAM art. 118, which was in its context, but cites CC art. 117, the article on the divorce record:
+  a real, retrieved id that does not support its sentence. The validator proves provenance, not faithfulness (rag.md),
+  so it accepted the answer; this is the gap ADR-034/060 name, left as is and recorded for the lawyer. Regression,
+  retrieval-only: `golden_mx_states8_v1` (the only earlier suite with an Oaxaca session) against ADR-120's run
+  (`golden-20261213T155226Z-adr121-regress-golden_mx_states8_v1`), case by case ignoring version suffixes: only ge6-015
+  (an Oaxaca refusal) changes, now retrieving Oaxaca law and still refused by the gate; no other session can see the
+  new laws (the predicate). tau (`tau-20261213T155553Z`, probe set v3): AUC 0.905, at 0.58 covered answered 88.2 %,
+  absent refused 68.2 %, identical; 0.58 kept (record updated by hand); doctor 67/67; pytest 2 563 passed; tests
+  `tests/ingestion/test_oaxaca_adr121.py` (header and openers of the mode, the preparation, the parse, the header date,
+  the names).
+  Consequences: (+) an Oaxaca session stacks its own Constitution and codes; (-) all cases ai-draft; no electoral,
+  administrative-procedure or state fiscal law (not delivered); the Code of Civil Procedure is the 2021 compilation and
+  the Código Fiscal Municipal the 2021 one; a reform is seen only when a person brings the new file (the site does not
+  answer automation); paragraph boundaries inside an article are lost. Pending: a person reviews the site's terms of use
+  and the version dates; lawyer review of the 12 cases, ge9-005's wrong citation included; the missing laws through the
+  inbox.
+
+- ADR-122 (Accepted 2026-12-21, at the owner's choice "empiezo con la 1" (the τ-gate refusals of short units); the
+  option decided by Claude under the owner's delegation): The reranker scores the breadcrumb and the text, as the chunks
+  were embedded, and τ is 0.60 calibrated on that score. Closes ADR-022's option B.
+  Context: since ADR-097 every state suite lost cases to the τ gate with the gold already retrieved (rank 1-5): one-line
+  units such as a homicide definition ("Comete el delito de homicidio el que priva de la vida a otro") or a lease
+  definition score under 0.58 against a natural question, because the dense reranker compared the question with the bare
+  `text` while the vector was embedded from breadcrumb + text (rag.md). The breadcrumb names the law, the chapter
+  ("Del homicidio", "Del arrendamiento") and the article, which is what the question asks about. ADR-022 had measured
+  breadcrumb + text (option B) on 25 cases, found it fixed gd2-025 and changed the score scale, and left it off until τ
+  was recalibrated. Options: (A) leave it (one answer case in ten refused across the state suites); (B) lower τ alone
+  (rejected: it opens the gate to absent topics, ADR-036); (C) breadcrumb + text in the reranker
+  (`rerank_breadcrumb`) with τ recalibrated on the probe sets; (D) a different reranker (three lost already: ADR-014,
+  037 A, 047). Decision: C.
+  τ, probe set v3 (93 covered / 63 absent wordings): bare text `tau-20261213T155553Z` AUC 0.905, at 0.58 covered answered
+  87.1 %, absent refused 68.3 %; breadcrumb `tau-20261221T231435Z` AUC 0.921, at 0.58 92.5 % / 69.8 %, at 0.60 90.3 % /
+  77.8 %, gold at rank 1 for 53 of 93 covered wordings (44 before), top 5 77 = 77. Per topic (ADR-036): at 0.58 bare,
+  9 of 31 covered topics have a wording refused and 11 of 21 absent topics one that passes; breadcrumb at 0.60, 8 of 31
+  and 9 of 21. τ 0.60 chosen: it answers more covered wordings AND refuses more absent ones than today's operating point.
+  Retrieval-only, the 18 suites (245 answer cases with gold, 29 refusal cases; `golden-20261221T23*-bcgate-base-*` vs
+  `...-bcgate-bc60-*`, case by case ignoring version suffixes): gold found 203 -> 222; answer cases refused by the gate
+  24 -> 2; gold rank better in 65 cases, worse in 11; refusal cases passing the gate 12 -> 12 (gb1-015 and ge2-018 in,
+  gt-002 and gd2-020 out); leakage 0 in every suite. Lost gold: gc1-010 (cross-lingual Mexico City marriage age: CCF
+  art. 148 ranks first) and gd2-017 (its top 5 is Ley de Amparo suspension articles, legitimate competitors).
+  Full runs, gemma4:26b, the 18 suites (`golden-20261222T*-adr122-full-*`) against each suite's previous full run:
+  33 cases better, 7 worse (exact McNemar p = 4e-5); answer cases answered 208 -> 238 of 246; refusal cases refused
+  26 -> 23 of 28; citation precision 1.00 and leakage 0 in every suite; regenerations at most 0.10 per suite. The
+  state suites carry the gain: false refusal mx_states4 0.35 -> 0, mx_states5 0.45 -> 0, mx_states6 0.45 -> 0,
+  mx_states8 0.21 -> 0, mx_states9 0.22 -> 0, US states2 0.16 -> 0, US branches 0.12 -> 0. The 7 worse, read one by one:
+  gb1-015 (English question on the ISR rate, now gate-refused, gold rank 2 -> 4); ge8-009 (cross-lingual, refused by
+  the validator, was answered from the wrong article); gc1-007 (declined by the model, was answered from art. 980
+  instead of 255); gd2-025 (historical session, declined, same context rank); ge2-018 (Tijuana speed limits, written as
+  a refusal: answered from the Bando's 30 km/h school-zone rule, grounded but not the general limit the question asks,
+  the completeness risk of ADR-095's gs1-025); ge3-018 and gt-003 are stale evals, not errors: ge3-018 (homicide in
+  Veracruz, written as a refusal before ADR-110 loaded Veracruz's Penal Code) is answered from arts. 129-132 of that
+  code, and gt-003 (LFT art. 47 as of 2026-11-20, written as a refusal) is answered from the version whose header date
+  ADR-109 read (valid from 2026-05-14). Both left for a lawyer. A first branches and multi-issue full run errored
+  (Postgres stopped by a restart) and was repeated; the errored runs are kept as `...-adr122-errored-dbdown-...`.
+  Eval upkeep, found by the runs: ge3-019 (lease in San Luis Potosí, written as a refusal before ADR-112) re-pointed to
+  CCSLP art. 2227; 32 gold and distractor ids re-pointed through the lineage (all `unchanged`) to the versions the daily
+  watcher loaded since 2026-12-07 (California Labor Code 2026.12.14, Jalisco, Aguascalientes, US Code, Texas Penal
+  Code), whose old suffixes had made "gold cited" fall in golden_v2 and states_v1 although the same articles were
+  cited. Checks: pytest 2 563 passed (the τ provenance test now reads the label from `rerank_label`); ruff clean;
+  doctor 67/67.
+  Consequences: (+) about thirty answers per 250 cases that the gate refused with the right fragment in hand are now
+  given, with the same validator; the gate separates covered from absent topics better (AUC 0.905 -> 0.921); (−) a
+  few more answers to questions the corpus covers only in part (ge2-018), which the validator cannot see; English
+  questions over Spanish law score a little lower (gb1-015); every earlier τ comparison was on the bare-text score.
+  Pending: lawyer review of ge2-018, ge3-018 and gt-003; the cross-lingual cases (ADR-079).
+
+- ADR-123 (Accepted 2026-12-22, at the owner's request "sigue con la automatización de las leyes estatales"; decided by
+  Claude under the owner's delegation): 22 more state laws are followed by the daily watcher, which can now read a PDF
+  from its own text layer and rank file names that carry a day-month-year date; one more is watched by detection.
+  Context: after ADR-113/114, 97 of the 266 Mexican laws in the registry moved only when a person brought a file (11 of
+  them watched by detection). The freshness report (ADR-111) listed why. Three causes could be fixed in code or by
+  finding the source: (a) laws marked inbox-only only because their declared preparation did not exist in the
+  registry when they were loaded (Coahuila 2, Nuevo León 2, Chihuahua 2, Guerrero 2, Chiapas 2, Guanajuato 2);
+  (b) laws whose stored text was read from the PDF's own text layer, which the watcher could not do (Chiapas 3,
+  Veracruz 7, ADR-096/110); (c) Veracruz names each reform NAME + ddmmyyyy, which a numeric `order` ranks wrongly
+  (27112026 > 17122026). Options: (A) leave them manual; (B) fix each cause and accept a law only if its official file
+  is byte-identical to the stored one (or the listing names it as the newest) AND its declared reading reproduces the
+  checksum of the version in use (`scripts/corpus/verify_prep.py`), the ADR-113 acceptance test; (C) also automate
+  sources whose listing cannot rank versions (Puebla) or whose reading does not reproduce (rejected: a wrong reading
+  would enter as a reform the ADR-103 gate does not catch). Decision: B.
+  Built: `app/ingestion/pdf_text.py` (the text-layer reader, moved from the script, which is now its command line);
+  `CorpusDoc.reader` (`docling` default, `text_layer`, `text_layer:oaxaca`) used by the watcher and by
+  `verify_prep.py`; `listing._order` ranks groups `d`, `m`, `y` as a date (a two-digit year is 20yy). Sources found in
+  the official sites, each confirmed by sha256 against the stored raw file: Coahuila coa02.pdf (Civil) and
+  coa08_Nuevo_Codigo.pdf (Penal); Nuevo León's Civil Procedure and Administrative Justice files on hcnl.gob.mx; Chihuahua
+  archivosCodigos/62 and 63; Guerrero's Penal Code and its electoral law (found on the "leyes ordinarias" page);
+  Guanajuato's Constitution and electoral law (the newest S3 id on each law's page, prefixes CPELYSG_ and LIPEEG_);
+  Chiapas LEY_0002/0003/0009 (text layer) and LEY_0007/0012 (Docling + `leading-notes`); Veracruz's seven laws from its
+  two listing pages (Inicio.php?p=le, ?p=co). Evidence: `verify_prep.py` SAME for all 22 (12 through Docling, 10
+  through the text layer); the watcher's dry run "same file as the version in use" for 20 and "a different file is
+  available" for Veracruz's Constitution and Penal Code, whose reforms of 2026-12-17 the watcher then ingested
+  (CONST_VER 2026.12.17: 509 units unchanged, 9 amended, 2 added, 1 removed; CP_VER 2026.12.17: 910 unchanged, 3 amended,
+  5 added; vectors reused for unchanged text; neither held by ADR-103). 11 eval ids re-pointed through the lineage (all
+  `unchanged`). Retrieval-only, the four suites with sessions in those states (`golden-20261222T*-adr123-*` vs
+  `...-bcgate-bc60-*`): identical case by case ignoring version suffixes, except ge6-005, whose gold id now matches after
+  the re-pointing; leakage 0. Tests: `tests/reforms/test_reader_adr123.py` (the date ranks as a date, the held Veracruz
+  file is the newest when nothing newer is listed, every text-layer source has an https file, the watcher reads such a
+  source from the text layer and never calls Docling); the canary and discovery tests know the 22 followed laws.
+  Detect only: Tabasco's Code of Civil Procedure is on the laws page (under the older /wp/ folder), but today's Docling
+  prints the code's title on every page, which the stored text never had, and no declared preparation reproduces it:
+  the watcher reports a different file and a person brings it.
+  Not done (each recorded in MANIFEST.md): Jalisco's Constitution and administrative procedure law (every page of its
+  Biblioteca Virtual answered a server error on 2026-12-22); Puebla (its Constitution page also links the 1825, 1861
+  and 2021 texts and its codes page is paginated among codes of conduct: a listing would give false alerts); Michoacán
+  (http only, ADR-017); Colima, Quintana Roo, Sonora, Tijuana, León, Mérida and Yucatán (lists behind services or
+  opaque names); Mexico City (ADR-114); Oaxaca and San Luis Potosí (their sites do not answer automation).
+  Consequences: (+) the report goes from 169 to 191 of 266 Mexican laws followed by themselves, 75 manual of which 12
+  are watched by detection; two real Veracruz reforms were found and loaded the day the route was built; (−) a Docling
+  upgrade that changes how these PDFs are read would make the next reform's text differ from its seed's reading (the
+  same risk as every Docling source since ADR-113); Veracruz's names may change form (a layout failure is reported,
+  never a guess). Pending: a person reviews each site's terms of use; Jalisco when its site answers; Puebla by
+  detection if a per-law page with only the current file is found.
+
+- ADR-124 (Accepted 2026-12-30, at the owner's report that the ETL canary fails every day; decided by Claude under the
+  owner's delegation): The canary lists as "offsite" the hosts that never answer GitHub's addresses, and Morelos'
+  files are requested with the Referer of the compilation's own site.
+  Context: the daily canary (ADR-029) has failed every run since 2026-11-30, so its tracking issue (#39) received a
+  comment a day and stopped meaning anything. The run of 2026-12-30 (`52805735800`) reported 50 of 336 sources with
+  problems, all real outcomes, not a defect of the exit code: (a) 41 laws on six hosts (data.consejeria.cdmx.gob.mx,
+  legislacion.edomex.gob.mx, congresodetlaxcala.gob.mx, www.cbcs.gob.mx, www.congreso-hidalgo.gob.mx,
+  www.congresogto.gob.mx) whose robots.txt gives no answer at all to GitHub's runners, on every run since they were
+  added; the watcher on the demo machine read the same files the same day (source_checks of 2026-12-27 and 2026-12-30:
+  `unchanged`), and from this PC five of the six answered at once (the State of Mexico's host answers intermittently
+  from here too); (b) Morelos' 9 laws: since between 11:02 and 17:46 UTC of 2026-12-30, marcojuridico.morelos.gob.mx
+  answers a download that does not come from its own pages with a redirect to a 404 page (protection against links
+  from other sites); with the Referer of the site the 9 files come back byte-identical to the stored ones
+  (SHA256SUMS). robots.txt of the host is absent (404: everything allowed, RFC 9309). The next local watcher run would
+  have failed on them too. Options for (a): (A) keep failing (the alarm stays useless); (B) self-hosted runner on the
+  demo machine (ADR-029 B, rejected then for running GitHub's jobs on the machine with the database); (C) a closed,
+  measured list of hosts whose SILENCE (no connection, no robots.txt) is reported as "offsite", listed and not a
+  failure, while any HTTP status or a changed page from them is still a failure, and the demo machine's watcher keeps
+  checking them (a failure there reaches `doctor`, ADR-115). Veracruz's host (www.legisver.gob.mx, followed since
+  ADR-123, so never checked by the canary on master) was silent the same way on this branch's first GitHub run
+  (`52845353528`) while it answered from this PC and the local watcher read it that morning; it is the seventh host,
+  on one run's evidence. For (b): (A) make the 9 laws inbox-only; (B) declare the
+  site's own page as the Referer of those files, as a browser following its link sends it. Decision: C and B.
+  Built: `canary.OFFSITE_HOSTS` and `canary.offsite()` (outcome "offsite", "🌎 solo desde México"; the headline says
+  how many sources GitHub could not reach); `CorpusDoc.referer` (None everywhere but the 9 Morelos laws:
+  `_MOR_REF`), sent by `UrllibFetcher.get(..., referer=)` on the watcher's download, the canary's HEAD and
+  `watch --check-urls`; the workflow's closing comment follows the new headline. Evidence: 7 tests in
+  `tests/reforms/test_offsite_adr124.py` (silence from a listed host is offsite and the report says so; a 404, a
+  changed page or another host stay failures; the listed hosts are hosts of the registry; the canary marks a silent
+  listed host; the 9 Morelos laws, and only they, carry the Referer, and the canary sends it; the fetcher sends a
+  Referer only when asked; the watcher downloads with it); the live canary on the 50 laws from this PC: 43 ok, the
+  State of Mexico's 7 offsite (its host silent at that moment); the canary on GitHub for this branch
+  (`52845353528`, before Veracruz was listed): 7 of 342 sources with problems, all Veracruz, and 43 offsite; full
+  suite 2 574 passed.
+  Consequences: (+) the canary fails again only for something GitHub can actually see; Morelos is followed again;
+  (−) a real outage of an offsite host is no longer seen by the canary, only by the watcher on the demo machine (when it
+  is off, nothing sees it); a host is added to the list only with the same evidence (silent from GitHub on every run,
+  read by the local watcher); sending a Referer is a header the source asks for, not a way around a refusal: the
+  file is the one the site's own pages link, and robots.txt allows it. Pending: a person reviews Morelos' terms of
+  use; the State of Mexico's host if it stays silent from Mexico too.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.

@@ -107,8 +107,15 @@
   rule was checked to change only line breaks, the header and punctuation of four headings.
 - ADR-112: declared preparation `slp` (San Luis Potosí, from the inbox): Docling's decomposed accents are NFC-composed and
   the mangled headings ("ARTCULO", "ART 12.-", "ART.-5.-", "ART. 7 · .-") restored; nothing else changes.
+- ADR-121: Oaxaca is read from the PDF's text layer in its own mode (`pdf_text_layer.py --source oaxaca`: the page
+  header dropped where it is printed, transitorio items and decree dates open paragraphs, a wrapped cross-reference
+  never does), because Docling mixed lines of neighbouring articles; then the declared preparation `oaxaca`
+  (transitorios headings, one block per transcribed decree, two broken headings). The default text-layer reading is
+  unchanged.
 - ADR-113: the declared preparations live in `app/ingestion/prep_mx.py` and a source names them in `CorpusDoc.prep`; the watcher
   applies them after Docling (or, for Word, LibreOffice: `app/ingestion/word.py`), so a reform of a prepared law is read like its seed.
+- ADR-123: `CorpusDoc.reader = "text_layer"` makes the watcher read a PDF from its own text layer (`app/ingestion/pdf_text.py`,
+  as Chiapas and Veracruz were loaded); a listing ranks names with a day-month-year date (groups `d`, `m`, `y`).
 - Embedder window (ADR-095, 2026-12-01): Ollama serves bge-m3 with a 2 048-token physical batch by default, so an
   input over it failed with 413 although the model and `embedder_window` take 8 192. Every embedding request now asks
   `num_batch` = `num_ctx` = 8 192 (`app/ingestion/embedders.py`), and `OLLAMA_CONTEXT_LENGTH=8192` is set where Ollama
@@ -149,7 +156,8 @@
 ## Retrieval defaults (tune only via eval evidence)
 - Semantic arm: top 40, cosine, prefiltered. Lexical arm: top 40, websearch_to_tsquery, prefiltered.
 - Fusion: RRF k=60 → top 20. Rerank: dense cosine → top 5 (ADR-042 D, 2026-11-28; was 8: same golden outcomes,
-  4x fewer regenerations, p90 answer 72 s -> 49 s).
+  4x fewer regenerations, p90 answer 72 s -> 49 s). The rerank scores breadcrumb + text, as the chunk was embedded
+  (ADR-122, `rerank_breadcrumb`, 2026-12-21: τ 0.60 recalibrated on it; answer cases refused by the gate 24 -> 2).
 - Determinism: RRF and every sort break ties by a stable secondary key (`cite_id`), never by
   insertion or DB order, so a run is reproducible and `--compare` diffs are real. Property test:
   same inputs → same ranking, and fusion depends only on ranks (never on raw scores).

@@ -44,10 +44,26 @@ TIMEOUT_S = 60.0
 MAX_BYTES = 20 * 1024 * 1024  # an index page or a feed; laws are only HEAD-requested
 MIN_ARCHIVE_BYTES = 100 * 1024 * 1024  # California's yearly archive is ~1.2 GB
 
-Outcome = Literal["ok", "inbox", "blocked", "robots", "unreachable", "layout"]
+Outcome = Literal["ok", "inbox", "offsite", "blocked", "robots", "unreachable", "layout"]
 # "inbox": a source declared without a fixed official file (corpus.CorpusDoc.inbox_only); listed,
-# not a problem. Every other outcome but "ok" is one.
-_FINE = ("ok", "inbox")
+# not a problem. "offsite" (ADR-124): a host of OFFSITE_HOSTS gave no answer at all (no
+# connection, no robots.txt); listed, not a problem here, because those hosts never answer GitHub's
+# addresses and the watcher on the demo machine checks them every day (its failures reach `doctor`,
+# ADR-115). An HTTP status (404, 403...) or a changed page from those hosts is still a problem.
+# Every other outcome but "ok" is one.
+_FINE = ("ok", "inbox", "offsite")
+# ADR-124: hosts that have not answered GitHub's runners since 2026-11-30 (robots.txt unanswered on
+# every daily run) while the watcher on the demo machine, in Mexico, read the same files each day.
+# A closed list, measured; a host is added only with that evidence.
+OFFSITE_HOSTS = frozenset({
+    "data.consejeria.cdmx.gob.mx",
+    "legislacion.edomex.gob.mx",
+    "congresodetlaxcala.gob.mx",
+    "www.cbcs.gob.mx",
+    "www.congreso-hidalgo.gob.mx",
+    "www.congresogto.gob.mx",
+    "www.legisver.gob.mx",  # silent on its first GitHub run (2026-12-30), read locally that day
+})  # fmt: skip
 Kind = Literal["law", "index", "news"]
 NETWORK_NEWS: tuple[NewsSource, ...] = tuple(s for s in SOURCES if s.reader != "internal")
 
@@ -144,7 +160,7 @@ class Canary:
             return self._refused(d.key, "law", found, head) or Check(
                 d.key, "law", found, "ok", head.status, detail=note
             )
-        head = self.fetcher.get(url, method="HEAD")
+        head = self.fetcher.get(url, method="HEAD", referer=d.referer)
         return self._refused(d.key, "law", url, head) or Check(d.key, "law", url, "ok", head.status)
 
     def _detect(self, d: CorpusDoc) -> Check:
@@ -223,14 +239,25 @@ class Canary:
     @staticmethod
     def _safe(key: str, kind: Kind, fn: Callable[[], Check]) -> Check:
         try:
-            return fn()
+            return offsite(fn())
         except Exception as exc:  # one source failing never hides the others
             return Check(key, kind, "", "unreachable", detail=f"{type(exc).__name__}: {exc}")
+
+
+def offsite(c: Check) -> Check:
+    """ADR-124: no answer at all from a host of OFFSITE_HOSTS is "offsite", not a failure. Only a
+    silent host: any HTTP status it returns (a 404, a 403) is still judged as usual."""
+    host = urllib.parse.urlsplit(c.url).netloc
+    if c.outcome == "unreachable" and c.http_status is None and host in OFFSITE_HOSTS:
+        detail = f"{c.detail}; this host does not answer GitHub, the demo machine checks it"
+        return Check(c.key, c.kind, c.url, "offsite", None, c.items, detail)
+    return c
 
 
 _LABEL = {
     "ok": "✅ ok",
     "inbox": "📥 solo bandeja",
+    "offsite": "🌎 solo desde México",
     "blocked": "⛔ bloqueada",
     "robots": "🚫 robots.txt",
     "unreachable": "⚠️ sin respuesta",
@@ -240,8 +267,12 @@ _LABEL = {
 
 def report(checks: list[Check], when: datetime) -> str:
     bad = [c for c in checks if c.outcome not in _FINE]
+    away = sum(c.outcome == "offsite" for c in checks)
     head = (f"**{len(bad)} de {len(checks)} fuentes con problemas.**" if bad
-            else f"**Las {len(checks)} fuentes responden y se leen bien.**")  # fmt: skip
+            else f"**Ninguna de las {len(checks)} fuentes tiene problemas.**")  # fmt: skip
+    if away:
+        head += (f" {away} no responden a los servidores de GitHub; el equipo de la demo las "
+                 "revisa cada día (`doctor` avisa si fallan allí).")  # fmt: skip
     lines = [
         f"## Canario ETL · {when:%Y-%m-%d %H:%M} UTC",
         "",
