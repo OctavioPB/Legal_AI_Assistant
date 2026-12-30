@@ -66,5 +66,5 @@ jobs:
             exit 1
           fi
           if [ -n "$num" ]; then
-            gh issue close "$num" --comment "Todas las fuentes responden y se leen bien de nuevo ($(date -u +'%Y-%m-%d %H:%M') UTC)."
+            gh issue close "$num" --comment "Ninguna fuente con problemas de nuevo ($(date -u +'%Y-%m-%d %H:%M') UTC)."
           fi

@@ -66,6 +66,11 @@ class CorpusDoc:
     # `text_layer` (the PDF's own text layer, `app/ingestion/pdf_text.py`: Chiapas, Veracruz) or
     # `text_layer:oaxaca` (the same with Oaxaca's page header and openers, ADR-121).
     reader: Literal["docling", "text_layer", "text_layer:oaxaca"] = "docling"
+    # ADR-124: the source's own page that links `source_url`, sent as the Referer of the file's
+    # request. Morelos' compilation answers a download without it with a redirect to a 404 page
+    # (protection against links from other sites), as a browser following the site's link never
+    # sees. None: no Referer is sent.
+    referer: str | None = None
 
     @property
     def filename(self) -> str:
@@ -77,6 +82,8 @@ _DIP = "https://www.diputados.gob.mx/LeyesBiblio/pdf/"
 # data/corpus/SHA256SUMS; robots.txt of both hosts allows these paths (a person reviews the terms).
 _HCNL = "https://www.hcnl.gob.mx/trabajo_legislativo/leyes/pdf/"
 _MTY = "https://www.monterrey.gob.mx/pdf/reglamentos/1/"
+# ADR-124: Morelos' compilation serves a file only to a request that comes from its own pages.
+_MOR_REF = "https://marcojuridico.morelos.gob.mx/"
 # ADR-123: Veracruz publishes each reform under a new name, NAME + ddmmyyyy (+ a letter suffix such as
 # "F" or "SCJN"); its listing pages link them (Inicio.php?p=le: laws and the Constitution; p=co: codes)
 _LEGISVER = "https://www.legisver.gob.mx/leyes/LeyesPDF/"
@@ -982,47 +989,47 @@ CORPUS: tuple[CorpusDoc, ...] = (
               "Constitución Política del Estado Libre y Soberano de Morelos",
               ('MX', 'state', 'MOR', None), ('constitutional',),
               version_label="2026.01.27",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/3/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/3/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CC_MOR", "text", "MX", "MOR", "CCMOR", "es", "codigo",
               "Código Civil para el Estado Libre y Soberano de Morelos",
               ('MX', 'state', 'MOR', None), ('civil',),
               version_label="2026.12.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1778/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1778/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CFAM_MOR", "text", "MX", "MOR", "CFAMMOR", "es", "codigo",
               "Código Familiar para el Estado Libre y Soberano de Morelos",
               ('MX', 'state', 'MOR', None), ('family', 'civil'),
               version_label="2026.11.18",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1782/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1782/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CPC_MOR", "text", "MX", "MOR", "CPCMOR", "es", "codigo",
               "Código Procesal Civil para el Estado Libre y Soberano de Morelos",
               ('MX', 'state', 'MOR', None), ('procedural', 'civil'),
               version_label="2026.12.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1776/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1776/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CPF_MOR", "text", "MX", "MOR", "CPFMOR", "es", "codigo",
               "Código Procesal Familiar para el Estado Libre y Soberano de Morelos",
               ('MX', 'state', 'MOR', None), ('procedural', 'family'),
               version_label="2026.12.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1774/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1774/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CP_MOR", "text", "MX", "MOR", "CPMOR", "es", "codigo",
               "Código Penal para el Estado de Morelos",
               ('MX', 'state', 'MOR', None), ('criminal',),
               version_label="2026.10.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1815/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1815/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CF_MOR", "text", "MX", "MOR", "CFMOR", "es", "codigo",
               "Código Fiscal para el Estado de Morelos",
               ('MX', 'state', 'MOR', None), ('fiscal',),
               version_label="2026.12.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1773/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1773/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CE_MOR", "text", "MX", "MOR", "CEMOR", "es", "codigo",
               "Código de Instituciones y Procedimientos Electorales para el Estado de Morelos",
               ('MX', 'state', 'MOR', None), ('electoral',),
               version_label="2026.12.07",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/1781/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/1781/download", prep=("morelos",), referer=_MOR_REF),
     CorpusDoc("CPA_MOR", "text", "MX", "MOR", "CPAMOR", "es", "ley",
               "Ley de Procedimiento Administrativo para el Estado de Morelos",
               ('MX', 'state', 'MOR', None), ('administrative', 'procedural'),
               version_label="2023.02.08",
-              source_url="https://marcojuridico.morelos.gob.mx/documentos/2734/download", prep=("morelos",)),
+              source_url="https://marcojuridico.morelos.gob.mx/documentos/2734/download", prep=("morelos",), referer=_MOR_REF),
     # ADR-101 (2026-12-07): Mexico City. Its sources refuse automation (ADR-095/100), so a person
     # downloaded the official PDFs of the Consejería Jurídica (data.consejeria.cdmx.gob.mx) into the
     # inbox; the texts need the declared `cdmx` preparation (headings printed without ".-", reform
