@@ -96,16 +96,20 @@ ADR123_FOLLOWED = {
     "CONST_GTO", "CE_GTO", "CONST_CHIS", "CC_CHIS", "CPC_CHIS", "CF_CHIS", "CP_CHIS",
 } | {k for k in BY_KEY if k.endswith("_VER")}  # fmt: skip
 INBOX_ONLY = (
-    {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
-    | ADR110_INBOX
-    | ADR112_INBOX
-    | ADR121_INBOX
-    | ADR095_INBOX
-    | ADR096_INBOX
-    | ADR097_INBOX
-    | ADR098_INBOX
-    | ADR100_INBOX
-) - DETECT_ONLY - ADR123_FOLLOWED
+    (
+        {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
+        | ADR110_INBOX
+        | ADR112_INBOX
+        | ADR121_INBOX
+        | ADR095_INBOX
+        | ADR096_INBOX
+        | ADR097_INBOX
+        | ADR098_INBOX
+        | ADR100_INBOX
+    )
+    - DETECT_ONLY
+    - ADR123_FOLLOWED
+)
 
 
 def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
