@@ -53,6 +53,10 @@ class CorpusDoc:
     # ADR-069: fields a browser posts back to `listing_url` to show the list (an ASP.NET selector);
     # the page's own hidden fields are added by `listing.read_listing`. None: a plain GET.
     listing_form: tuple[tuple[str, str], ...] | None = None
+    # ADR-125: `listing_url` answers JSON, not a page (Sonora's Congress: `publico/ley`, the
+    # service its laws page is built from): (the law's `idLey`, "pdf" | "doc"), the file of the
+    # law's record the stored text was read from; the result must still match `listing_pattern`.
+    listing_api: tuple[int, Literal["pdf", "doc"]] | None = None
     # ADR-111: the declared preparation (`app/ingestion/prep_mx.RULES`, in order) the watcher applies to
     # what it parses, the same one that prepared the stored text; empty: the parse is used as is.
     prep: tuple[str, ...] = ()
@@ -88,6 +92,22 @@ _MOR_REF = "https://marcojuridico.morelos.gob.mx/"
 # "F" or "SCJN"); its listing pages link them (Inicio.php?p=le: laws and the Constitution; p=co: codes)
 _LEGISVER = "https://www.legisver.gob.mx/leyes/LeyesPDF/"
 _LEGISVER_RX = r"^https://www\.legisver\.gob\.mx/leyes/LeyesPDF/"
+# ADR-125: Colima names each reform's file by its date with a Spanish month ("Constitucion_21noviembre2026",
+# "codigo_procedimiento_civiles_17JUL2021"); the legislation page builds its lists from its own service
+# plantilla_datos.php (authorized 2026-12-01), one list per section, read once per run
+_COL_UP = "https://congresocol.gob.mx/web/Sistema/uploads/LegislacionEstatal/"
+_COL_RX = r"^https://congresocol\.gob\.mx/web/Sistema/uploads/LegislacionEstatal/"
+_COL_DATE = r"_?(?P<d>\d{1,2})(?P<mon>[a-z]+)(?P<y>\d{4})_?\.pdf$"
+_COL_LIST = "https://congresocol.gob.mx/web/www/leyes/plantilla_datos.php?"
+_COL_CONST = _COL_LIST + "v=constitucion&l=id_constitucion&ld=Constitucion&lc=%25"
+_COL_CODES = _COL_LIST + "v=codigos&l=id_codigo&ld=Codigos&lc=%25"
+_COL_LAWS = _COL_LIST + "v=leyesestatales&l=id_ley&ld=Leyes&lc=%25"
+# ADR-125: Sonora's Congress serves each law's current files by an opaque uuid; its laws page is built
+# from the public service publico/ley (authorized 2026-12-01), read once per run with every record
+_SON_DL = "https://gestion.api.congresoson.gob.mx/publico/descarga?uuid="
+_SON_RX = r"^https://gestion\.api\.congresoson\.gob\.mx/publico/descarga\?uuid=[0-9a-f-]{36}$"
+_SON_LIST = ("https://gestion.api.congresoson.gob.mx/publico/ley"
+             "?limite=1000&pagina=1&ordenar=nombre-asc&expand=archivos")  # fmt: skip
 LEGINFO = "https://downloads.leginfo.legislature.ca.gov/"
 
 CORPUS: tuple[CorpusDoc, ...] = (
@@ -517,35 +537,43 @@ CORPUS: tuple[CorpusDoc, ...] = (
     CorpusDoc("CONST_SON", "text", "MX", "SON", "CONSTSON", "es", "ley",
               "Constitución Política del Estado de Sonora",
               ('MX', 'state', 'SON', None), ('constitutional',),
-              version_label="2026.11.01", inbox_only=True),
+              version_label="2026.11.01", source_url=_SON_DL + "58d4df06-1f07-41a6-adc5-3dbeb90320ea",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(243, "doc")),
     CorpusDoc("CC_SON", "text", "MX", "SON", "CCSON", "es", "codigo",
               "Código Civil para el Estado de Sonora",
               ('MX', 'state', 'SON', None), ('civil',),
-              version_label="2021.05.14", inbox_only=True),
+              version_label="2021.05.14", source_url=_SON_DL + "45331023-22b1-4895-98c4-920453a66e19",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(1, "pdf")),
     CorpusDoc("CFAM_SON", "text", "MX", "SON", "CFAMSON", "es", "codigo",
               "Código de Familia para el Estado de Sonora",
               ('MX', 'state', 'SON', None), ('family', 'civil'),
-              version_label="2026.01.26", inbox_only=True),
+              version_label="2026.01.26", source_url=_SON_DL + "c2fbbf60-7caa-4a31-8212-dc1c793bfe59",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(244, "pdf")),
     CorpusDoc("CP_SON", "text", "MX", "SON", "CPSON", "es", "codigo",
               "Código Penal del Estado de Sonora",
               ('MX', 'state', 'SON', None), ('criminal',),
-              version_label="2026.11.25", inbox_only=True),
+              version_label="2026.11.25", source_url=_SON_DL + "6ebd1329-c30d-4c66-ae5a-b48c53dee509",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(246, "doc")),
     CorpusDoc("CPC_SON", "text", "MX", "SON", "CPCSON", "es", "codigo",
               "Código de Procedimientos Civiles para el Estado de Sonora",
               ('MX', 'state', 'SON', None), ('procedural', 'civil'),
-              version_label="2019.03.05", inbox_only=True),
+              version_label="2019.03.05", source_url=_SON_DL + "5d007896-29ca-448b-a9b3-16e89118f25a",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(2, "pdf")),
     CorpusDoc("CF_SON", "text", "MX", "SON", "CFSON", "es", "codigo",
               "Código Fiscal del Estado de Sonora",
               ('MX', 'state', 'SON', None), ('fiscal',),
-              version_label="2025.12.12", inbox_only=True),
+              version_label="2025.12.12", source_url=_SON_DL + "19a5f20a-0128-4d79-b0fd-43957ba4ab00",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(245, "doc")),
     CorpusDoc("CE_SON", "text", "MX", "SON", "CESON", "es", "ley",
               "Ley de Instituciones y Procedimientos Electorales para el Estado de Sonora",
               ('MX', 'state', 'SON', None), ('electoral',),
-              version_label="2026.06.04", inbox_only=True),
+              version_label="2026.06.04", source_url=_SON_DL + "3b71cde1-ed42-473a-b8d7-bb43497f62ff",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(96, "doc")),
     CorpusDoc("CPA_SON", "text", "MX", "SON", "CPASON", "es", "ley",
               "Ley de Procedimiento Administrativo del Estado de Sonora",
               ('MX', 'state', 'SON', None), ('administrative', 'procedural'),
-              version_label="2020.02.20", inbox_only=True),
+              version_label="2020.02.20", source_url=_SON_DL + "2f2663e4-8cb7-42df-921b-8f8445e023fd",
+              listing_url=_SON_LIST, listing_pattern=_SON_RX, listing_api=(131, "pdf")),
     CorpusDoc("CC_TAMPS", "text", "MX", "TAMPS", "CCTAMPS", "es", "codigo",
               "Código Civil para el Estado de Tamaulipas",
               ('MX', 'state', 'TAMPS', None), ('civil',),
@@ -694,31 +722,38 @@ CORPUS: tuple[CorpusDoc, ...] = (
     CorpusDoc("CONST_COL", "text", "MX", "COL", "CONSTCOL", "es", "ley",
               "Constitución Política del Estado Libre y Soberano de Colima",
               ('MX', 'state', 'COL', None), ('constitutional',),
-              version_label="2026.11.21", inbox_only=True),
+              version_label="2026.11.21", source_url=_COL_UP + "Constitucion/Constitucion_21noviembre2026.pdf",
+              listing_url=_COL_CONST, listing_pattern=_COL_RX + r"Constitucion/Constitucion" + _COL_DATE),
     CorpusDoc("CC_COL", "text", "MX", "COL", "CCCOL", "es", "codigo",
               "Código Civil para el Estado de Colima",
               ('MX', 'state', 'COL', None), ('civil',),
-              version_label="2025.05.17", inbox_only=True),
+              version_label="2025.05.17", source_url=_COL_UP + "Codigos/codigo_civil_17mayo2025.pdf",
+              listing_url=_COL_CODES, listing_pattern=_COL_RX + r"Codigos/codigo_civil" + _COL_DATE),
     CorpusDoc("CPC_COL", "text", "MX", "COL", "CPCCOL", "es", "codigo",
               "Código de Procedimientos Civiles para el Estado de Colima",
               ('MX', 'state', 'COL', None), ('procedural', 'civil'),
-              version_label="2021.07.17", inbox_only=True),
+              version_label="2021.07.17", source_url=_COL_UP + "Codigos/codigo_procedimiento_civiles_17JUL2021.pdf",
+              listing_url=_COL_CODES, listing_pattern=_COL_RX + r"Codigos/codigo_(de_)?procedimientos?_civiles" + _COL_DATE, prep=('plural-headings',)),
     CorpusDoc("CP_COL", "text", "MX", "COL", "CPCOL", "es", "codigo",
               "Código Penal para el Estado de Colima",
               ('MX', 'state', 'COL', None), ('criminal',),
-              version_label="2026.10.10", inbox_only=True),
+              version_label="2026.10.10", source_url=_COL_UP + "Codigos/codigo_penal_10octubre2026.pdf",
+              listing_url=_COL_CODES, listing_pattern=_COL_RX + r"Codigos/codigo_penal" + _COL_DATE),
     CorpusDoc("CF_COL", "text", "MX", "COL", "CFCOL", "es", "codigo",
               "Código Fiscal del Estado de Colima",
               ('MX', 'state', 'COL', None), ('fiscal',),
-              version_label="2025.07.12", inbox_only=True),
+              version_label="2025.07.12", source_url=_COL_UP + "Codigos/codigo_fiscal_estatal_12JULIO2025_.pdf",
+              listing_url=_COL_CODES, listing_pattern=_COL_RX + r"Codigos/codigo_fiscal_estatal" + _COL_DATE),
     CorpusDoc("CE_COL", "text", "MX", "COL", "CECOL", "es", "codigo",
               "Código Electoral del Estado de Colima",
               ('MX', 'state', 'COL', None), ('electoral',),
-              version_label="2026.06.27", inbox_only=True),
+              version_label="2026.06.27", source_url=_COL_UP + "Codigos/codigo_electoral_del_estado_27junio2026.pdf",
+              listing_url=_COL_CODES, listing_pattern=_COL_RX + r"Codigos/codigo_electoral(_del_estado)?" + _COL_DATE),
     CorpusDoc("CPA_COL", "text", "MX", "COL", "CPACOL", "es", "ley",
               "Ley del Procedimiento Administrativo del Estado de Colima y sus Municipios",
               ('MX', 'state', 'COL', None), ('administrative', 'procedural'),
-              version_label="2025.09.27", inbox_only=True),
+              version_label="2025.09.27", source_url=_COL_UP + "LeyesEstatales/Procedimiento_Administrativo_27septiembre2025_.pdf",
+              listing_url=_COL_LAWS, listing_pattern=_COL_RX + r"LeyesEstatales/Procedimiento_Administrativo" + _COL_DATE),
     CorpusDoc("CONST_CAMP", "text", "MX", "CAMP", "CONSTCAMP", "es", "ley",
               "Constitución Política del Estado de Campeche",
               ('MX', 'state', 'CAMP', None), ('constitutional',),

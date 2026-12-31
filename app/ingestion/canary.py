@@ -33,7 +33,7 @@ from typing import Any, Literal
 from app.ingestion.corpus import CORPUS, CorpusDoc
 from app.ingestion.indexes import INDEXES, IndexLayoutError, IndexSpec, read_index
 from app.ingestion.leginfo import latest_archive
-from app.ingestion.listing import detection, newest_listed, read_listing
+from app.ingestion.listing import detection, find_listed, read_listing
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.news.sources import SOURCES, FeedError, NewsSource, parse_rss, parse_scjn
 
@@ -147,7 +147,7 @@ class Canary:
             bad = self._refused(d.key, "law", d.listing_url, page)
             if bad:
                 return bad
-            found = newest_listed(page.body or b"", d.listing_url, d.listing_pattern)
+            found = find_listed(page.body or b"", d.listing_url, d.listing_pattern, d.listing_api)
             if found is None:
                 return Check(d.key, "law", d.listing_url, "layout", page.status,
                              detail="no link on the listing matches the law's pattern")  # fmt: skip

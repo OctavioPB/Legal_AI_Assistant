@@ -21,6 +21,7 @@ Standard library only (the canary imports it).
 from __future__ import annotations
 
 import html
+import json
 import re
 import urllib.parse
 
@@ -65,14 +66,30 @@ def listed_links(page: bytes, base_url: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def _order(m: re.Match[str]) -> int:
+# ADR-125: a month written in Spanish, read by its first three letters ("JUL", "julio",
+# "Septiembre" and the older "setiembre")
+_MONTHS = {
+    "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9,
+    "set": 9, "oct": 10, "nov": 11, "dic": 12,
+}  # fmt: skip
+
+
+def _order(m: re.Match[str]) -> int | None:
     """The rank of a matching link: its ``order`` group, or (ADR-123) a date written day, month,
     year in groups ``d``, ``m``, ``y`` ("CODIGOPENAL17122026" -> 20261217); a two-digit year is
-    20yy. No group: 0."""
+    20yy. ADR-125: the month may be a Spanish name in group ``mon`` ("21noviembre2026"); a name
+    that is no month gives None (the link is not ranked: never a guessed date). No group: 0."""
     g = m.groupdict()
-    if g.get("y") and g.get("m") and g.get("d"):
+    month: int | None = None
+    if g.get("mon"):
+        month = _MONTHS.get(g["mon"][:3].lower())
+        if month is None:
+            return None
+    elif g.get("m"):
+        month = int(g["m"])
+    if g.get("y") and g.get("d") and month is not None:
         y = int(g["y"])
-        return (2000 + y if y < 100 else y) * 10000 + int(g["m"]) * 100 + int(g["d"])
+        return (2000 + y if y < 100 else y) * 10000 + month * 100 + int(g["d"])
     return int(g.get("order") or 0)
 
 
@@ -86,10 +103,52 @@ def newest_listed(page: bytes, base_url: str, pattern: str) -> str | None:
         m = rx.search(url)
         if m is None or urllib.parse.urlsplit(url).scheme != "https":
             continue
-        key = (_order(m), url)
+        rank = _order(m)
+        if rank is None:
+            continue
+        key = (rank, url)
         if best is None or key > best:
             best = key
     return best[1] if best else None
+
+
+_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def api_listed(page: bytes, base_url: str, law_id: int, kind: str) -> str | None:
+    """ADR-125: the current file of one law in Sonora's JSON list (`publico/ley`, read with
+    ``expand=archivos``): the download link of the `kind` ("pdf" | "doc") file of the one
+    record whose ``idLey`` is `law_id`. None (a layout failure, never a guess) when the answer is
+    not that JSON, the list is cut short (``paginacion.total`` above the records returned), the
+    law has no record or several, is repealed, or its file id is not a uuid."""
+    try:
+        data = json.loads(decode(page))
+        records = data["resultado"]
+        total = int(data["paginacion"]["total"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(records, list) or total > len(records):
+        return None
+    mine = [r for r in records if isinstance(r, dict) and r.get("idLey") == law_id]
+    if len(mine) != 1 or mine[0].get("abrogado"):
+        return None
+    uuid = (mine[0].get("archivos") or {}).get(kind)
+    if not isinstance(uuid, str) or not _UUID.match(uuid):
+        return None
+    return urllib.parse.urljoin(base_url, "/publico/descarga?uuid=" + uuid)
+
+
+def find_listed(
+    page: bytes, base_url: str, pattern: str, api: tuple[int, str] | None = None
+) -> str | None:
+    """The file a law's listing points to now: the newest matching link of an HTML page, or
+    (ADR-125) the law's record of a JSON list, which must match `pattern` too."""
+    if api is None:
+        return newest_listed(page, base_url, pattern)
+    url = api_listed(page, base_url, *api)
+    if url is None or urllib.parse.urlsplit(url).scheme != "https":
+        return None
+    return url if re.search(pattern, url, re.IGNORECASE) else None
 
 
 def form_fields(page: bytes, overrides: dict[str, str]) -> dict[str, str]:
@@ -126,7 +185,10 @@ def read_listing(
     return res
 
 
-__all__ = ["canonical", "decode", "form_fields", "listed_links", "newest_listed", "read_listing"]
+__all__ = [
+    "api_listed", "canonical", "decode", "find_listed", "form_fields", "listed_links",
+    "newest_listed", "read_listing",
+]  # fmt: skip
 
 
 def detection(page: bytes, base_url: str, pattern: str, held: str) -> tuple[str, list[str]]:

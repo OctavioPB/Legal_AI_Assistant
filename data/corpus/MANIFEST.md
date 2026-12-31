@@ -393,3 +393,20 @@ nombres opacos), Ciudad de México (ADR-114), Oaxaca y San Luis Potosí (sus sit
 ## Morelos y el Referer, 2026-12-30 (ADR-124)
 
 Desde el 30 de diciembre de 2026, marcojuridico.morelos.gob.mx responde a una descarga que no viene de sus propias páginas con una redirección a una página 404. Los 9 archivos de Morelos se piden con el Referer del sitio (`CorpusDoc.referer`), como lo envía un navegador que sigue su enlace; los 9 regresaron idénticos byte a byte a los guardados (SHA256SUMS). Su robots.txt no existe (todo permitido).
+
+## Colima y Sonora se siguen solos, 2026-12-31 (ADR-125)
+
+Las dos listas que el dueño autorizó leer el 2026-12-01 ya alimentan al vigilante, una lectura por lista y por corrida:
+
+- **Colima**: la página de legislación arma sus listas con su servicio `plantilla_datos.php` (`v=constitucion`,
+  `v=codigos`, `v=leyesestatales`). Cada reforma sube un archivo nuevo con la fecha en el nombre y el mes en español
+  («Constitucion_21noviembre2026.pdf», «codigo_procedimiento_civiles_17JUL2021.pdf»); el vigilante sigue el más
+  reciente por su fecha. Un nombre cuyo mes no se lee no se ordena (nunca se adivina una fecha). El Código Fiscal
+  Municipal (`COD_FISC_…`) no es el estatal y no lo toma el patrón.
+- **Sonora**: el servicio público del Congreso (`publico/ley?…&expand=archivos`) da, por ley (`idLey`), el uuid de
+  su PDF y de su Word vigentes; el vigilante descarga el mismo formato del que se leyó el texto guardado (Word para
+  la Constitución, el Penal, el Fiscal y la ley electoral; PDF para las otras cuatro). Una ley ausente, repetida,
+  abrogada o con un identificador que no es uuid, o una lista cortada, es una falla de formato, no una suposición.
+
+Los 15 archivos que las listas enlazan hoy son idénticos byte a byte a los guardados (SHA256SUMS), y el vigilante en
+seco dice «same file as the version in use» para los 15.

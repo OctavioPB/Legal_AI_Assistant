@@ -5,6 +5,7 @@ the pages are the real ones, saved and trimmed."""
 from __future__ import annotations
 
 import dataclasses
+import json
 import re
 import subprocess
 import sys
@@ -95,6 +96,9 @@ ADR123_FOLLOWED = {
     "CC_COAH", "CP_COAH", "CPC_NL", "CPA_NL", "CPC_CHIH", "CPF_CHIH", "CP_GRO", "CE_GRO",
     "CONST_GTO", "CE_GTO", "CONST_CHIS", "CC_CHIS", "CPC_CHIS", "CF_CHIS", "CP_CHIS",
 } | {k for k in BY_KEY if k.endswith("_VER")}  # fmt: skip
+# ADR-125: Colima, through the lists of its legislation page (plantilla_datos.php), and Sonora, through
+# the Congress' public service (publico/ley)
+ADR125_FOLLOWED = {k for k in BY_KEY if k.endswith(("_COL", "_SON"))}
 INBOX_ONLY = (
     (
         {"CC_MICH", "TX_LABOR_CODE", "FL_LABOR", "AZ_LABOR"}
@@ -109,6 +113,7 @@ INBOX_ONLY = (
     )
     - DETECT_ONLY
     - ADR123_FOLLOWED
+    - ADR125_FOLLOWED
 )
 
 
@@ -129,6 +134,16 @@ def healthy_routes() -> dict[str, FetchResult | list[FetchResult]]:
             pages.setdefault(d.listing_url, []).append(d.source_url)
             if d.listing_form:
                 forms.add(d.listing_url)
+    apis: dict[str, list[dict[str, object]]] = {}
+    for d in CORPUS:  # ADR-125: a JSON list names each law's current file by its uuid
+        if d.listing_url and d.listing_api and d.source_url:
+            pages.pop(d.listing_url, None)
+            law_id, kind = d.listing_api
+            uuid = d.source_url.rsplit("=", 1)[1]
+            apis.setdefault(d.listing_url, []).append({"idLey": law_id, "archivos": {kind: uuid}})
+    for url, records in apis.items():
+        page = {"paginacion": {"total": len(records)}, "resultado": records}
+        routes[url] = ok(json.dumps(page).encode())
     for url, links in pages.items():
         body = "".join(f'<a href="{u}">vigente</a>' for u in links).encode()
         if url in forms:
