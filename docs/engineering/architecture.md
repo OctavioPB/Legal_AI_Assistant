@@ -3564,9 +3564,9 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   Consequences: (+) the report goes from 191 to 206 of 266 Mexican laws followed by themselves; (−) a Docling upgrade
   can make a future reform's reading differ from the stored one (the risk of every Docling source since ADR-113);
   Sonora's uuids say nothing about the version, so a re-upload of the same text with a new uuid is downloaded and
-  found "new file, same legal text"; whether both hosts answer GitHub's addresses is known only after the canary's
-  first run (if silent, they join `OFFSITE_HOSTS` with ADR-124's evidence). Pending: a person reviews both sites'
-  terms of use.
+  found "new file, same legal text". Both hosts answer GitHub's addresses: the canary on this branch (`53022181301`)
+  read the 15 laws ok, "Ninguna de las 342 fuentes tiene problemas". Pending: a person reviews both sites' terms of
+  use.
 
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
