@@ -57,7 +57,7 @@ from app.ingestion.leginfo import (
     load_cache,
     save_cache,
 )
-from app.ingestion.listing import detection, newest_listed, read_listing
+from app.ingestion.listing import detection, find_listed, read_listing
 from app.ingestion.model import ChunkThresholds, DocMeta
 from app.ingestion.net import Fetcher, FetchResult, UrllibFetcher, robots_allows
 from app.ingestion.normalizer_generic import normalize_generic_text
@@ -443,7 +443,7 @@ class Watcher:
             if o.outcome == "pending":
                 o.outcome, o.detail = "failed", "the listing page answered without a body"
             return o
-        url = newest_listed(res.body, d.listing_url, d.listing_pattern)
+        url = find_listed(res.body, d.listing_url, d.listing_pattern, d.listing_api)
         if url is None:
             o.outcome = "failed"
             o.detail = ("layout: no link on the official listing matches this law's pattern; "

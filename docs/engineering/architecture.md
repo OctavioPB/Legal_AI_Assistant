@@ -3525,6 +3525,49 @@ migration 0024, `app/api/matter_work.py`, `web/src/components/tools/MatterWork.t
   file is the one the site's own pages link, and robots.txt allows it. Pending: a person reviews Morelos' terms of
   use; the State of Mexico's host if it stays silent from Mexico too.
 
+- ADR-125 (Accepted 2026-12-31, at the owner's request "sigue con los ADRs pendientes"; decided by Claude under the
+  owner's delegation): Colima's seven laws and Sonora's eight are followed by the watcher through the lists their
+  official pages are built from (the services the owner authorized on 2026-12-01), and a listing ranks dates whose
+  month is written in Spanish.
+  Context: ADR-111 phase 2 left both states manual (ADR-123: "lists behind services or opaque names"), so a reform of
+  any of their 15 laws was seen only when a person brought the file. Colima's legislation page builds each section's
+  list from its own `plantilla_datos.php` (`v=constitucion|codigos|leyesestatales`); each reform is a new file named
+  by its date with a Spanish month ("Constitucion_21noviembre2026.pdf", "codigo_procedimiento_civiles_17JUL2021.pdf",
+  "codigo_fiscal_estatal_12JULIO2025_.pdf"). Sonora's laws page is built from the Congress' public JSON service
+  (`publico/ley?...&expand=archivos`), whose record for each law (`idLey`) names its current PDF and Word by an
+  opaque uuid (`publico/descarga?uuid=`). robots.txt allows every URL read (both hosts).
+  Options: (A) keep them manual; (B) detect only (ADR-114: the person still brings the file); (C) follow them: for
+  Colima, the ADR-066 listing with a date pattern whose month may be a name; for Sonora, a declared record of the
+  JSON list (`CorpusDoc.listing_api = (idLey, "pdf"|"doc")`) instead of turning the JSON into made-up links. Decision: C.
+  Built: `listing._order` reads a month name by its first three letters (`ene` ... `dic`, `set` for "setiembre"; a
+  name that is no month leaves the link unranked: never a guessed date); `listing.api_listed` returns the law's file
+  only when the answer is that JSON, the list is not cut short (`paginacion.total` above the records returned), the
+  law has exactly one record, it is not repealed and its id is a uuid (else a layout failure); `listing.find_listed`
+  is what the watcher and the canary call, and a JSON result must still match `listing_pattern` and be https. The
+  registry declares, for each Sonora law, the format its stored text was read from (Word: Constitution, Penal, Fiscal,
+  electoral law; PDF: the other four), so the next version is read the same way; Colima's Civil Procedure Code
+  declares `plural-headings`; Colima's municipal fiscal code (`COD_FISC_...`) is not matched.
+  Evidence: the 15 files the lists link today are byte-identical to the stored ones (SHA256SUMS); the live canary from
+  this PC: 15 ok, "newest listed file"; `watch --dry-run`: 15 "same file as the version in use"; `verify_prep.py`:
+  SAME for Sonora's 8 and for 6 of Colima's 7. CC_COL differs in one unit only: the stored text reads "Artículo.
+  669.-" (ADR-098's stray period) where today's Docling reads "Artículo 669.-" (structure identical, 4 361 nodes), so
+  the next reform would have reported art. 669 as amended for a period; it was re-read now through the ADR-106 route
+  (`watch --reparse CC_COL`, its own stored PDF): version 2025.05.17r104246, 3 166 units unchanged, 1 amended (art.
+  669), 3 167 of 3 168 vectors reused; the two gold ids of `golden_mx_states4_v1` re-pointed through the lineage
+  (same text); retrieval-only `golden-20261231T190412Z-adr125` vs `golden-20261222T070934Z-adr123-golden_mx_states4_v1`:
+  no case flipped, leakage 0. Tests: `tests/reforms/test_colima_adr125.py` (20: every law of
+  both states followed; the held file is the newest on today's codes list; a Spanish month ranks by date; "setiembre"
+  is September; an unreadable month is never ranked; the municipal fiscal code is not the state's; a new uuid is the
+  law's new file; a missing, doubled or repealed record, a non-uuid id, a cut-short list or an HTML answer is a
+  layout failure; a link off the pattern is refused; the watcher follows a JSON list to the new file); full suite
+  2 594 passed.
+  Consequences: (+) the report goes from 191 to 206 of 266 Mexican laws followed by themselves; (−) a Docling upgrade
+  can make a future reform's reading differ from the stored one (the risk of every Docling source since ADR-113);
+  Sonora's uuids say nothing about the version, so a re-upload of the same text with a new uuid is downloaded and
+  found "new file, same legal text"; whether both hosts answer GitHub's addresses is known only after the canary's
+  first run (if silent, they join `OFFSITE_HOSTS` with ADR-124's evidence). Pending: a person reviews both sites'
+  terms of use.
+
 JWT → middleware sets app.tenant_id → SessionContext validated → jurisdiction predicate →
 hybrid search (prefiltered) → RRF → rerank → τ check → parent expansion → prompt composer →
 LiteLLM → citation validator → audit log → response.
